@@ -59,6 +59,11 @@ const mapProviderBodyError = (type?: string, message?: string): OtpProviderError
 };
 
 /**
+ * Canonical MSG91 control-panel API base URL for v5 OTP Widget operations.
+ */
+const MSG91_BASE_URL = 'https://control.msg91.com';
+
+/**
  * Dispatch OTP via WhatsApp using MSG91 EsparexLogin OTP Widget API.
  * Phase requirement: WhatsApp OTP = ENABLED, SMS OTP = DISABLED.
  */
@@ -89,24 +94,21 @@ export const dispatchOtpWhatsApp = async (mobile: string): Promise<ProviderDispa
             ? mobile.slice(1)
             : `91${mobile.replace(/\D/g, '').slice(-10)}`;
 
-        const payload: Record<string, unknown> = {
+        const payload = {
             widgetId: env.MSG91_WIDGET_ID,
             identifier,
         };
 
-        if (!env.MSG91_AUTH_KEY && env.MSG91_TOKEN_AUTH) {
-            payload.tokenAuth = env.MSG91_TOKEN_AUTH;
-        }
-
         const headers: Record<string, string> = {
             'Content-Type': 'application/json',
+            'Accept': 'application/json',
         };
         if (env.MSG91_AUTH_KEY) {
             headers.authkey = env.MSG91_AUTH_KEY;
         }
 
         const response = await axios.post(
-            'https://api.msg91.com/api/v5/widget/sendOtp',
+            `${MSG91_BASE_URL}/api/v5/widget/sendOtp`,
             payload,
             {
                 headers,
@@ -140,7 +142,15 @@ export const dispatchOtpWhatsApp = async (mobile: string): Promise<ProviderDispa
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         const { providerStatus, providerCode } = mapProviderDispatchError(err);
-        logger.error('WhatsApp OTP dispatch failed', { phone: mobile.slice(-4), error: message, providerStatus, providerCode });
+        const errData = axios.isAxiosError(err) ? (err.response?.data as { message?: string; type?: string; code?: string | number } | undefined) : undefined;
+        const providerMessage = typeof errData?.message === 'string' ? errData.message : undefined;
+        logger.error('WhatsApp OTP dispatch failed', {
+            phone: mobile.slice(-4),
+            error: message,
+            providerStatus,
+            providerCode,
+            providerMessage
+        });
         return {
             success: false,
             error: 'Failed to deliver OTP via WhatsApp. Please try again.',
@@ -175,7 +185,7 @@ export const retryOtpWhatsApp = async (mobile: string, reqId?: string): Promise<
     }
 
     try {
-        const payload: Record<string, unknown> = {
+        const payload = {
             widgetId: env.MSG91_WIDGET_ID,
             reqId,
             retryChannel: 12 // 12 = WhatsApp in MSG91 OTP Widget
@@ -183,13 +193,14 @@ export const retryOtpWhatsApp = async (mobile: string, reqId?: string): Promise<
 
         const headers: Record<string, string> = {
             'Content-Type': 'application/json',
+            'Accept': 'application/json',
         };
         if (env.MSG91_AUTH_KEY) {
             headers.authkey = env.MSG91_AUTH_KEY;
         }
 
         const response = await axios.post(
-            'https://api.msg91.com/api/v5/widget/retryOtp',
+            `${MSG91_BASE_URL}/api/v5/widget/retryOtp`,
             payload,
             {
                 headers,
@@ -217,7 +228,15 @@ export const retryOtpWhatsApp = async (mobile: string, reqId?: string): Promise<
     } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         const { providerStatus, providerCode } = mapProviderDispatchError(err);
-        logger.error('WhatsApp OTP retry failed', { phone: mobile.slice(-4), error: message, providerStatus, providerCode });
+        const errData = axios.isAxiosError(err) ? (err.response?.data as { message?: string; type?: string; code?: string | number } | undefined) : undefined;
+        const providerMessage = typeof errData?.message === 'string' ? errData.message : undefined;
+        logger.error('WhatsApp OTP retry failed', {
+            phone: mobile.slice(-4),
+            error: message,
+            providerStatus,
+            providerCode,
+            providerMessage
+        });
         return {
             success: false,
             error: 'Failed to resend WhatsApp OTP. Please try again.',
@@ -255,13 +274,14 @@ export const verifyOtpWithProvider = async (reqId: string, otp: string): Promise
 
         const headers: Record<string, string> = {
             'Content-Type': 'application/json',
+            'Accept': 'application/json',
         };
         if (env.MSG91_AUTH_KEY) {
             headers.authkey = env.MSG91_AUTH_KEY;
         }
 
         const response = await axios.post(
-            'https://api.msg91.com/api/v5/widget/verifyOtp',
+            `${MSG91_BASE_URL}/api/v5/widget/verifyOtp`,
             payload,
             {
                 headers,
@@ -300,8 +320,14 @@ export const verifyOtpWithProvider = async (reqId: string, otp: string): Promise
             return { success: false, isInvalid: true, error: 'Invalid OTP.' };
         }
 
-        logger.error('MSG91 server-side OTP verification request failed', { error: errMessage });
         const { providerStatus, providerCode } = mapProviderDispatchError(err);
+        const providerMessage = typeof errData?.message === 'string' ? errData.message : undefined;
+        logger.error('MSG91 server-side OTP verification request failed', {
+            error: errMessage,
+            providerStatus,
+            providerCode,
+            providerMessage
+        });
         return {
             success: false,
             error: 'Server-side OTP verification failed. Please try again.',

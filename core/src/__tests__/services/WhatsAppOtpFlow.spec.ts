@@ -3,9 +3,9 @@
  *
  * Requirements covered:
  * 1. Valid Indian mobile number
- * 2. WhatsApp OTP request (POST https://api.msg91.com/api/v5/widget/sendOtp)
+ * 2. WhatsApp OTP request (POST https://control.msg91.com/api/v5/widget/sendOtp)
  * 3. OTP delivery returns reqId
- * 4. Correct OTP verification (POST https://api.msg91.com/api/v5/widget/verifyOtp)
+ * 4. Correct OTP verification (POST https://control.msg91.com/api/v5/widget/verifyOtp)
  * 5. Incorrect OTP
  * 6. Expired OTP
  * 7. Reused OTP
@@ -161,7 +161,7 @@ describe('WhatsApp OTP Authentication Flow (MSG91 EsparexLogin Widget)', () => {
 
             // Verify the exact MSG91 OTP Widget sendOtp endpoint was called
             expect(mockAxios.post).toHaveBeenCalledWith(
-                'https://api.msg91.com/api/v5/widget/sendOtp',
+                'https://control.msg91.com/api/v5/widget/sendOtp',
                 expect.objectContaining({
                     widgetId: 'test-widget-id-3461',
                     identifier: '919876543210'
@@ -169,10 +169,14 @@ describe('WhatsApp OTP Authentication Flow (MSG91 EsparexLogin Widget)', () => {
                 expect.objectContaining({
                     headers: expect.objectContaining({
                         authkey: 'test-msg91-auth-key',
-                        'Content-Type': 'application/json'
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json'
                     })
                 })
             );
+
+            // Verify payload adheres strictly to account-level authkey strategy without tokenAuth collision
+            expect(mockAxios.post.mock.calls[0][1]).not.toHaveProperty('tokenAuth');
 
             // Verify Otp model stores reqId and channel: whatsapp
             expect(mockOtpModel.create).toHaveBeenCalledWith(expect.objectContaining({
@@ -219,7 +223,7 @@ describe('WhatsApp OTP Authentication Flow (MSG91 EsparexLogin Widget)', () => {
 
             // Verify server-side MSG91 verifyOtp call
             expect(mockAxios.post).toHaveBeenCalledWith(
-                'https://api.msg91.com/api/v5/widget/verifyOtp',
+                'https://control.msg91.com/api/v5/widget/verifyOtp',
                 expect.objectContaining({
                     widgetId: 'test-widget-id-3461',
                     reqId: 'msg91-req-12345',
@@ -227,7 +231,9 @@ describe('WhatsApp OTP Authentication Flow (MSG91 EsparexLogin Widget)', () => {
                 }),
                 expect.objectContaining({
                     headers: expect.objectContaining({
-                        authkey: 'test-msg91-auth-key'
+                        authkey: 'test-msg91-auth-key',
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json'
                     })
                 })
             );
@@ -373,7 +379,7 @@ describe('WhatsApp OTP Authentication Flow (MSG91 EsparexLogin Widget)', () => {
 
             // Verify MSG91 retryOtp was called with channel 12 (WhatsApp)
             expect(mockAxios.post).toHaveBeenCalledWith(
-                'https://api.msg91.com/api/v5/widget/retryOtp',
+                'https://control.msg91.com/api/v5/widget/retryOtp',
                 expect.objectContaining({
                     widgetId: 'test-widget-id-3461',
                     reqId: 'msg91-req-12345',
@@ -381,7 +387,9 @@ describe('WhatsApp OTP Authentication Flow (MSG91 EsparexLogin Widget)', () => {
                 }),
                 expect.objectContaining({
                     headers: expect.objectContaining({
-                        authkey: 'test-msg91-auth-key'
+                        authkey: 'test-msg91-auth-key',
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json'
                     })
                 })
             );
@@ -440,9 +448,9 @@ describe('WhatsApp OTP Authentication Flow (MSG91 EsparexLogin Widget)', () => {
             });
 
             const forbidden = new Error('Request failed with status code 403') as Error & {
-                response: { status: number };
+                response: { status: number; data?: unknown };
             };
-            forbidden.response = { status: 403 };
+            forbidden.response = { status: 403, data: { message: 'IP is not allowed' } };
             jest.mocked(mockAxios.isAxiosError).mockReturnValueOnce(true);
             mockAxios.post.mockRejectedValueOnce(forbidden);
 
@@ -497,6 +505,7 @@ describe('WhatsApp OTP Authentication Flow (MSG91 EsparexLogin Widget)', () => {
             const allAxiosCalls = mockAxios.post.mock.calls;
             for (const [url] of allAxiosCalls) {
                 expect(url).not.toBe('https://api.msg91.com/api/v5/otp');
+                expect(url).not.toBe('https://control.msg91.com/api/v5/otp');
             }
         });
     });
