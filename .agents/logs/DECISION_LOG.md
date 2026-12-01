@@ -289,3 +289,64 @@ Format per entry:
   - `npm run guard:auth-ssot`: PASS (0 raw role string violations).
   - `npm run guard:ai-governance`: PASS.
   - `node scripts/git/repo-gate.js`: PASS (Health Score 100%) after every commit.
+
+## [2026-12-01] USER WEB UI AND UX AUDIT
+
+Baseline `96cdaf4` on `develop`. Scope was the user-facing Next.js web app at desktop, tablet, and mobile widths, including public and authenticated routes. The inventory was reconciled against `docs/USER_FACING_FRONTEND_CATALOG.md` and the route files on disk. Production observations below were made as a guest.
+
+### Route and workflow coverage
+
+| Route family | Entry points reviewed | Checks and status |
+| --- | --- | --- |
+| Marketplace discovery | `/`, `/search`, `/category/[category]`, `/services`, `/brands/[slug]`, `/models/[slug]` | Traced shell, cards, filter controls, loading, empty and error branches. Sampled home, search and services in production. |
+| Public listing and identity | `/ads/[slug]`, `/services/[slug]`, `/spare-part-listings/[slug]`, `/business/[slug]`, `/seller/[id]` | Reviewed shared listing detail, galleries, contact, save and report controls, and profile surfaces. Verified duplicate title markup on a live service detail. |
+| Public information and system | `/about`, `/contact`, `/faq`, `/how-it-works`, `/privacy`, `/safety-tips`, `/site-map`, `/terms`, `/unauthorized`, `/offline` | Audited content wrapper and recovery screens. Live About and FAQ reproduced the landmark defect. Offline and error branches were reviewed in source. |
+| Public redirects | `/browse-services`, `/browse-spare-parts`, `/business`, `/spare-parts/[slug]` | Confirmed these delegate to canonical destinations. Design changes belong at the destinations. |
+| Account and inventory | `/account/profile`, `/account/settings`, `/account/ads`, `/account/services`, `/account/spare-parts`, `/account/saved`, `/account/alerts` | Traced account shell, settings, tabs, inventory actions, dialogs and empty states. Confirmed a guest visit to Profile did not show the profile form. |
+| Messaging and billing | `/account/messages`, `/account/messages/[conversationId]`, `/account/wallet`, `/account/plans`, `/account/purchases` | Reviewed inbox, thread, payment and ledger states, keyboard semantics, table reflow, invoice controls and retry paths in source. |
+| Business and publishing | `/account/business`, `/account/business/apply`, `/business/edit`, `/post-ad`, `/post-service`, `/post-spare-part-listing`, `/edit-ad/[id]`, `/edit-service/[id]`, `/edit-spare-part/[id]` | Traced the posting and editing flow owners, form validation, media controls, entitlement and business gates, and unsaved-change dialogs in source. |
+| Cross-route chrome and overlays | Header, footer, navigation drawer, cookie consent, OTP, location, share, report and listing promotion | Reviewed shared component ownership and visibility. Live desktop OTP opened with focus inside and returned focus to Login after Escape. Mobile dialog open and signed-in overlay tests need follow-up. |
+
+Total was 46 route entry points, comprising 25 public or offline entries and 21 authenticated entries. Source coverage includes shared owners and guards. It does not establish successful authenticated, payment, or upload journeys.
+
+### Findings and impact
+
+| Status and priority | Artifact | Location | Type | Action | Current behavior, expected behavior and impact |
+| --- | --- | --- | --- | --- | --- |
+| Verified P0 | Page landmarks and bypass | `packages/ui/src/layout/PageLayout.tsx:81`, `apps/web/src/components/common/InfoPage.tsx:16`, `apps/web/src/app/(public)/unauthorized/page.tsx:12` | Architecture Violation | Extend | The shell and content wrappers each claim the main landmark. About and FAQ render two nested main landmarks. Desktop home offers no skip-to-content link. A single main landmark and a keyboard bypass should be available across the route groups. |
+| Verified P0 | Listing card interaction | `apps/web/src/components/user/ad-card/primitives/AdCardShell.tsx:30`, `apps/web/src/components/user/ad-card/primitives/AdCardMeta.tsx:98` | Architecture Violation | Extend | The visual card declares itself a button and contains independent controls. The real destination link is excluded from sequential focus. The live accessibility tree showed the favorite button under the outer button. Browse and favorite actions should be separately discoverable and operable. |
+| Verified P0 | Touch target and focus affordance | `apps/web/src/components/user/header/HeaderTopBar.tsx:43`, `apps/web/src/components/auth/AuthModal.tsx:58`, `apps/web/src/components/common/CookieConsentBanner.tsx:119` | Architecture Violation | Extend | Local size overrides shrink shared actions. The live mobile drawer trigger measured 36 × 36 CSS px. Auth back and close use 40 px on narrow layouts and 32 px from the next breakpoint in source. The Esparex touch target is 44 × 44 CSS px. |
+| Verified P1 | Account keyboard tabs | `apps/web/src/components/user/profile/tabs/PlansTab.tsx:57`, `apps/web/src/components/user/profile/tabs/SmartAlertsTab.tsx:143`, `apps/web/src/components/user/profile/tabs/BuyPlansSection.tsx:41` | Architecture Violation | Extend | Feature-specific ARIA tabs use click handlers without the expected arrow-key and roving-tab-stop behavior. Wallet, alerts, and shopping tabs should expose a coherent keyboard model and correctly linked panels. |
+| Verified P1 | Responsive listing detail | `apps/web/src/components/user/ListingDetail.tsx:195`, `apps/web/src/components/user/listing-detail/ListingDetailSidebar.tsx:72` | Duplicate | Extend | Two responsive placements render the same title and price markup. The live service page had two H1 elements in the DOM while CSS hid one. The title should have one responsive placement. |
+| Verified P1 | Wallet and recovery states | `apps/web/src/components/user/profile/cards/CreditLedgerHistoryCard.tsx:95`, `apps/web/src/app/loading.tsx:4`, `apps/web/src/app/error.tsx:38`, `apps/web/src/app/not-found.tsx:19` | Architecture Violation | Extend | A failed ledger read can fall through to an empty result message because the branches are independent. The root fallback provides no visible feedback on its own. Error routes also use inconsistent visual and motion treatments. Loading, empty, failure and retry states should communicate distinct outcomes without leaking details. |
+| Verified P1 | Wallet and invoice table controls | `apps/web/src/components/user/profile/cards/CreditLedgerTable.tsx:48`, `apps/web/src/components/user/profile/cards/RecentPaymentsCard.tsx:110` | Architecture Violation | Extend | The wallet repeats its activity detail trigger and invoice controls rely on small local button sizing. Small-screen users need a clear table reading order, accessible scrolling, and sufficient action targets with values and action context retained. |
+| Verified P1 | Message workspace | `apps/web/src/components/chat/AccountMessagesWorkspace.tsx:35`, `apps/web/src/components/chat/AccountMessagesWorkspace.tsx:94` | Architecture Violation | Extend | An unselected desktop thread shows “No conversations yet” before inbox data can establish that. The desktop layout repeats a fixed 480 px cap. Inbox emptiness, thread selection and error recovery need distinct states. Short viewport and on-screen keyboard behavior need a runtime check. |
+| Needs verification P2 | Baseline and test confidence | `docs/performance/baseline-report.md:11`, `apps/web/tests/a11y-wcag-suite.spec.ts:118`, `apps/web/tests/a11y-wcag-suite.spec.ts:177` | Architecture Violation | Extend | Historical performance figures are not measurements of this checkout. Assertions accepting a count of zero or greater cannot prove dismissal or a live region. Measure LCP, CLS and INP on representative routes and verify desktop, tablet and mobile input and focus behavior. |
+
+### Business-rule boundaries
+
+The redesign must retain account and ownership guards, quota and availability checks, business verification, and unsaved-change recovery. Source owners include `AuthGuard.tsx`, the private route layouts, the server-side posting gate in `post-ad/page.tsx`, and the listing and business form controllers. Preserve the current permission decisions for viewing or revealing phone numbers, chat participation and read-only conditions, listing status and retry handling, upload validation and submission, and provider-driven payment, ledger, and invoice rules. Route URLs and redirects, server authorization and metadata remain part of the verification surface. Runtime confirmation with representative authorized data is still required.
+
+### Prioritized redesign plan
+
+1. **P0 — Global accessibility and interaction.** Address landmarks, bypass, header and footer navigation, card actions and auth/dialog touch targets. Check keyboard order, visible focus, Escape and focus restoration, touch target dimensions and narrow viewport overflow.
+2. **P1 — Marketplace and account journeys.** Normalize layouts and type hierarchy, category and search controls, listing details, account navigation, tables, chat, and create or edit flows. Use one shared source for loading, empty, error, offline and retry behavior where each state applies. Check pending, expired, unavailable, permission-denied, validation and upload-failure states.
+3. **P2 — Performance and rollout verification.** Measure representative public and signed-in routes before and after, test reflow and zoom, check screen-reader announcements, and exercise auth, listing, chat, payment and recovery flows in staging. Release individual route groups only after regression checks.
+
+Applicable checks were selected from `skill-orchestrator`, `esparex-ui-ux`, `esparex_engineering_stack` and `code-quality`. The UI technical specification, shared UI governance and design tokens define the design constraints. Browser inspection provided runtime corroboration. No substitute design system or product fixture was created.
+
+Implementation remains at the audit approval gate in `.agents/workflow/AI_WORKFLOW.md` phases 2a–2f. Further gates require a linked GitHub issue and draft PR. The checkout lacks the workflow's referenced `.agents/governance/GOVERNANCE.md` and `.agents/verification/pre_implementation.md`; `docs/governance/REPOSITORY-GOVERNANCE.md` is present. The audit did not create duplicate governance files.
+
+### Runtime baseline and approved P0 scope
+
+The development checkout returned HTTP 200 for About through the local preview. The existing Chromium desktop and mobile suite completed with 20 passes and 10 failures. Failures included browse text contrast, home and post-ad accessibility runs, and duplicate search controls and location-prompt expectations. Those results predate implementation.
+
+Approved implementation option is to correct the existing owners in place. A broader chrome or card replacement would increase risk to saved-item actions, focus, routing and authorization with limited benefit for the P0 defects. The feature branch starts from `main` to give the draft PR a focused diff. The separate `develop` changes include listing badge behavior and are outside this branch.
+
+Repository impact statement
+
+- Problem — inconsistent shell landmarks, card navigation semantics and small touch targets.
+- Existing owners — shared `PageLayout`, web `CommonLayout`, `InfoPage`, the ad-card primitives, header and existing Radix-based auth and consent controls.
+- New product files — zero. Existing owners and focused tests will be updated.
+- State coverage — signed-out, loading, empty, error, forbidden, offline, pending and sold states retain their existing guards and state owners. P0 changes their shared navigation or affordance only. Existing form validation, upload, quota, favorite, auth and review behavior governs the corresponding states.
+- Linked issue — https://github.com/esparexin/Esparex/issues/709
