@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function UnauthorizedPage() {
     return (
-        <main className="min-h-dvh flex items-center justify-center px-4">
+        <section aria-labelledby="unauthorized-heading" className="flex flex-1 items-center justify-center px-4 py-8">
             <div
                 role="alert"
                 className="text-center space-y-4 max-w-md"
@@ -18,7 +18,7 @@ export default function UnauthorizedPage() {
                     <ShieldOff className="h-12 w-12 text-destructive/60" />
                 </div>
 
-                <h1 className="text-h1 font-bold text-foreground">
+                <h1 id="unauthorized-heading" className="text-h1 font-bold text-foreground">
                     Unauthorized Access
                 </h1>
 
@@ -29,6 +29,6 @@ export default function UnauthorizedPage() {
 
                 <UnauthorizedActions />
             </div>
-        </main>
+        </section>
     );
 }

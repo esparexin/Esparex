@@ -350,3 +350,14 @@ Repository impact statement
 - New product files — zero. Existing owners and focused tests will be updated.
 - State coverage — signed-out, loading, empty, error, forbidden, offline, pending and sold states retain their existing guards and state owners. P0 changes their shared navigation or affordance only. Existing form validation, upload, quota, favorite, auth and review behavior governs the corresponding states.
 - Linked issue — https://github.com/esparexin/Esparex/issues/709
+
+
+### P0 implementation and verification
+
+[Draft PR #710](https://github.com/esparexin/Esparex/pull/710) contains the first implementation wave. The shared layout owns the main landmark and its keyboard bypass. The footer is a separate landmark. Listing destinations use native links or a native callback control, with a separate favorite action. The mobile menu, sign-in controls, and consent dismiss affordances use shared button sizing.
+
+- Accessible navigation and focus — desktop and mobile Playwright confirmed a single main landmark, a usable skip link, sign-in autofocus, Escape dismissal and focus restoration, and 44 CSS px targets on the tested controls.
+- Listing semantics — unit checks covered independent destination and favorite controls, callback markup, canonical listing routes, and existing badge and mobile focus regressions.
+- Verification — 58 focused unit tests and 10 browser tests passed. Web, shared UI and Admin type checks passed. Staged design-token and code-quality checks passed.
+- Repository gate — the shared Admin `SectionProps` duplicate is present on `main`, and the auditor reports one SSOT violation. The direct UI architecture guard reports inline SVG debt in unchanged files. The location guard uses a POSIX fallback unavailable in the Windows shell. The repository gate remains open.
+- Remaining accessibility verification — complete real authenticated journeys, screen reader checks and device coverage in staging, then measure performance for the following waves.
