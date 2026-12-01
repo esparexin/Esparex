@@ -5,7 +5,7 @@ import { AlertCircle, CheckCircle2, Loader2, Mail } from "@esparex/ui";
 import { ADMIN_ROUTES } from "@/lib/api/routes";
 import { adminFetch, AdminApiError } from "@/lib/api/adminClient";
 import { GenericSettingsSection, type SettingsFieldSchema } from "./GenericSettingsSection";
-import type { SectionProps } from "./types";
+import type { AdminSettingsSectionProps } from "./types";
 
 const FIELDS: SettingsFieldSchema[] = [
   {
@@ -97,7 +97,7 @@ const FIELDS: SettingsFieldSchema[] = [
   },
 ];
 
-export function NotificationSettings(props: SectionProps) {
+export function NotificationSettings(props: AdminSettingsSectionProps) {
   const [testEmail, setTestEmail] = useState("");
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);

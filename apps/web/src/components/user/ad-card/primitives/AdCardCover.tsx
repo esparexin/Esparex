@@ -1,6 +1,7 @@
 "use client";
 
 import { memo } from "react";
+import { Image as ImageIcon } from "@esparex/ui";
 import { SafeImage } from "@/components/common/SafeImage";
 import { cn } from "@/lib/utils";
 import { getPlanBadge, ListingTypeBadge, type AdCardData } from "../shared";
@@ -57,22 +58,7 @@ export const AdCardCover = memo(function AdCardCover({
           aria-hidden="true"
         >
           <div className="flex flex-col items-center gap-1.5 text-foreground-subtle/40">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="28"
-              height="28"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <circle cx="8.5" cy="8.5" r="1.5" />
-              <path d="M21 15l-5-5L5 21" />
-            </svg>
+            <ImageIcon className="size-7" strokeWidth={1.5} aria-hidden="true" />
           </div>
         </div>
       )}

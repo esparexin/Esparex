@@ -1,7 +1,7 @@
 "use client";
 
 import { GenericSettingsSection, type SettingsFieldSchema } from "./GenericSettingsSection";
-import type { SectionProps } from "./types";
+import type { AdminSettingsSectionProps } from "./types";
 
 const splitLines = (value: string) =>
   value
@@ -64,7 +64,7 @@ const FIELDS: SettingsFieldSchema[] = [
   },
 ];
 
-export function PlatformSettings(props: SectionProps) {
+export function PlatformSettings(props: AdminSettingsSectionProps) {
   return (
     <GenericSettingsSection
       {...props}
