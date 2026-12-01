@@ -127,4 +127,26 @@ test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
         await expect(login).toBeFocused();
     });
 
+    test("sign-in actions stay reachable when the visible height shrinks", async ({ page }) => {
+        await page.setViewportSize({ width: 760, height: 700 });
+        await page.goto("/");
+        await page.getByRole("button", { name: /^(?:login|log in to esparex)$/i }).click();
+
+        const dialog = page.getByRole("dialog", { name: "Authentication" });
+        await expect(dialog.locator('input[name="mobile"]')).toBeFocused();
+        await page.setViewportSize({ width: 760, height: 340 });
+
+        await expect.poll(() => dialog.evaluate((element) => {
+            const { top, bottom } = element.getBoundingClientRect();
+            const viewport = window.visualViewport;
+            const visibleTop = viewport?.offsetTop ?? 0;
+            return top >= visibleTop && bottom <= visibleTop + (viewport?.height ?? window.innerHeight);
+        })).toBe(true);
+
+        const submit = dialog.getByRole("button", { name: /WhatsApp OTP|Connecting/ });
+        await submit.scrollIntoViewIfNeeded();
+        await expect(submit).toBeInViewport({ ratio: 1 });
+        await expect(dialog.getByRole("button", { name: "Close", exact: true })).toBeInViewport({ ratio: 1 });
+    });
+
 });

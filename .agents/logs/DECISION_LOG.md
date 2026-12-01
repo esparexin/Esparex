@@ -361,3 +361,12 @@ Repository impact statement
 - Verification — 58 focused unit tests and 10 browser tests passed. Web, shared UI and Admin type checks passed. Staged design-token and code-quality checks passed.
 - Repository gate — the shared Admin `SectionProps` duplicate is present on `main`, and the auditor reports one SSOT violation. The direct UI architecture guard reports inline SVG debt in unchanged files. The location guard uses a POSIX fallback unavailable in the Windows shell. The repository gate remains open.
 - Remaining accessibility verification — complete real authenticated journeys, screen reader checks and device coverage in staging, then measure performance for the following waves.
+
+
+### Brave Login and OTP viewport follow-up
+
+The user identified Brave and the Login/OTP screen. A live browser measurement at a simulated 340 px visible height and 745 px page width showed a 480 px sign-in sheet anchored from −70 px to 410 px, with the submit button reaching 381 px. The 320 px portrait-height check kept the phone form visible. These are browser viewport simulations. The user's physical device keyboard and OTP delivery require device verification.
+
+The existing AuthModal now derives its minimum and maximum height from the same visual viewport limit. It retains the shared visual viewport hook and its scrollable form body. Four desktop/mobile Chromium sign-in browser checks passed, including contained geometry and reachable actions after a resize.
+
+Live mobile home measured a royal-blue primary token, slate background, Geist, 14 px body copy, and 14 px feed and listing titles. The engineering register's EA-042 records the active Royal Blue design decision, and AGENTS.md §21 still documents Green + Warm Neutral. Resolve that decision before changing shared color tokens. The mobile design proposal is to improve hierarchy using the existing Geist scale and review a Deep Green + Warm Neutral web palette with measured text contrast.
