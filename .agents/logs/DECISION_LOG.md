@@ -289,3 +289,67 @@ Format per entry:
   - `npm run guard:auth-ssot`: PASS (0 raw role string violations).
   - `npm run guard:ai-governance`: PASS.
   - `node scripts/git/repo-gate.js`: PASS (Health Score 100%) after every commit.
+
+## [2026-12-04T03:19:10Z] Phase 1 — Governance reference integrity
+
+- Phase 1 evidence for issue #716 and draft PR #717.
+- Phases 0–7: Isolated checkout from `origin/develop` at
+  `96cdaf456b85727360a03698527233edeffa3073`. Original OTP branch and working
+  tree preserved. Reviewed open PR file overlap. Owner approved Phase 1 and the
+  issue-linked draft PR. GitHub required an empty bootstrap commit before
+  opening the draft against `develop`.
+- AGENTS-BOOTSTRAP (Phase 0): Read and verified `AGENTS.md`,
+  `docs/governance/REPOSITORY-GOVERNANCE.md`, `.agents/workflow/AI_WORKFLOW.md`
+  , and `.agents/project/PROJECT_CONTEXT.json` as present, readable, and
+  non-empty.
+- Phase 2.5: Evaluated skill-orchestrator for classification; code-quality,
+  esparex_engineering_stack, and esparex-ui-ux concern application code or UI
+  and were out of scope. Workflow and policy data govern this reference repair.
+- Phases 8–11: Source evidence from deletion commit `81d944a86` and its parent
+  checklists. Use the existing owners for policy and discovery (`AGENTS.md`,
+  repository governance, Workflow Gate 0), skill guidance (code-quality),
+  verification (workflow Phases 11/15), and policy data (`POLICY_ENGINE.json`).
+  UI registry documentation points to the existing package governance. Preserve
+  historical entries above.
+- Baseline: governance validation/check, AI governance guard, hygiene, PR
+  quality, and Mobile Toolchain passed. Repository gate reached 100% with normal
+  local IPC enabled. Sandboxed tsx invocation received EPERM on its IPC socket.
+  Existing GitHub CI run 38019825170 failed at Android APK compilation.
+
+### SCOPE-CONTRACT
+
+- Request: Restore phase-scoped governance references and consolidate redundant
+  pointers.
+Declared files:
+
+- AGENTS.md
+- .agents/workflow/AI_WORKFLOW.md
+- .agents/policy_engine/POLICY_ENGINE.md
+- .agents/skills/skill-orchestrator/SKILL.md
+- .agents/skills/code-quality/SKILL.md
+- .agents/skills/README.md
+- .agents/skills/esparex_engineering_stack/SKILL.md
+- .agents/skills/esparex_engineering_stack/references/ownership.md
+- .agents/decisions/ADR-002-knowledge-creation-rule.md
+- .agents/governance/CANONICAL_OWNERSHIP_REGISTRY.json
+- .github/PULL_REQUEST_TEMPLATE.md
+- .agents/logs/DECISION_LOG.md
+
+High-risk touched:
+
+- none; registry change is a documentation path in boundary
+  prose.
+- Ownership evidence: AGENTS.md, AI_WORKFLOW.md, POLICY_ENGINE.json,
+  code-quality, and packages/ui/GOVERNANCE.md retain their existing authority.
+- Blast radius and actual diff: Markdown references, gate instructions,
+  evidence, and one registry documentation pointer. No application, API, schema,
+  shared contract, CI configuration, or verification-profile changes.
+- New owners: none. Scope exceeded: no.
+- Regression rows: SKIP (no overlay/auth, listing-card, or API retry surface
+  changed). Phase 16 governance check results recorded in PR #717.
+
+- Phase 16/17: Architecture review now points to Phase 10, preserving the
+  checklist from the standard removed in `b767f969`. Core's posting-balance
+  contract suite failed four tests with a missing `UserWallet.updateOne` mock
+  on both the branch and clean `develop`. The pre-push hook kept the draft
+  at its bootstrap commit.

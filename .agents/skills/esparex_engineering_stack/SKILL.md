@@ -15,7 +15,7 @@ This skill establishes the authoritative engineering contract, library limits, a
   - Canonical code execution flows (Form → RHF → Shared Zod → API → Core Service → DB).
   - Environment-specific linting, compiling, and testing tooling constraints.
 - **Does NOT Own**:
-  - General workspace governance (handled by `GOVERNANCE.md`).
+  - General workspace governance (owned by [`AGENTS.md`](../../../AGENTS.md)).
   - Form UI accessibility, CSS transitions, responsive spacing (handled by `ui_ux` skill).
   - API security session policies or routing guards (handled by Security Governance).
   - General step-by-step AI workflows (handled by `AI_WORKFLOW.md`).

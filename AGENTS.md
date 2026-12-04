@@ -1002,13 +1002,13 @@ export default Entitlement;
 ## 7. MANDATORY PRE-COMMIT CODE QUALITY & CLEAN CODE GOVERNANCE STANDARD (SSOT & SOP)
 
 > **CORE OPERATING PRINCIPLE**:  
-> Code quality, modularity, and repository hygiene audits MUST be performed BEFORE committing. Every code change must satisfy the `clean-code` and `code-quality` skills, pass pre-commit quality gates (`npm run guard:pr-quality`), and leave the repository cleaner than it was before.
+> Code quality, modularity, and repository hygiene audits MUST be performed BEFORE committing. Every code change must satisfy the [code-quality skill](.agents/skills/code-quality/SKILL.md) and the discovery and hygiene steps below, pass pre-commit quality gates (`npm run guard:pr-quality`), and leave the repository cleaner than it was before.
 
 ### 1. Mandatory Pre-Commit Workflow Protocol (8 Sequential Steps)
 
 Every developer and AI agent MUST execute these 8 steps sequentially before staging or committing changes:
 
-1. **Phase 0 Discovery & Repository Audit (`clean-code` skill)**:
+1. **Discovery & Repository Audit ([Workflow Gate 0](.agents/workflow/AI_WORKFLOW.md#workflow-gate-0--repository-discovery--reuse))**:
    - Verify live local repository state (`git status`).
    - Audit target files, imports, exports, and dependency chains.
    - Calculate existing component line counts (`wc -l`).
@@ -1102,7 +1102,7 @@ Safe-area insets and dynamic positioning concerns must use Tailwind arbitrary br
 
 ### 19.1 Four-Tier Skill & Governance Precedence Hierarchy
 1. **Tier 1 (Master SSOT Pillars)**: `AGENTS.md`, `PLATFORM_ARCHITECTURE.md`, `REPOSITORY-GOVERNANCE.md`, `engineering-action-register.md`, `packages/ui/GOVERNANCE.md`. Highest authority.
-2. **Tier 2 (AI Execution & Pre-Commit Gates)**: `AI_WORKFLOW.md`, `skill-orchestrator`, `clean-code`, `code-quality`. Mandatory lifecycle gates.
+2. **Tier 2 (AI Execution & Pre-Commit Gates)**: [AI Workflow](.agents/workflow/AI_WORKFLOW.md), [Skill Orchestrator](.agents/skills/skill-orchestrator/SKILL.md), [code-quality](.agents/skills/code-quality/SKILL.md). Mandatory lifecycle gates.
 3. **Tier 3 (Authoritative Monorepo Skills)**: `esparex-ui-ux`, `esparex_engineering_stack`. Binding constraints for design tokens, Geist font, and library limits.
 4. **Tier 4 (Auxiliary Design Guides)**: Generic external templates (`design`, `design-system`, `brand`, `slides`, `banner-design`, `ui-styling`, `ui-ux-pro-max`) are deprecated and removed. All visual styling, tokens, and component guidelines are consolidated into Tier 3 `esparex-ui-ux`.
 
