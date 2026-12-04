@@ -12,20 +12,30 @@
  *    an Esparex User-Agent, and ReverseGeocodeService resolves via Nominatim before $near fallback.
  */
 
-const { execSync } = require('child_process');
+const { spawnSync } = require('node:child_process');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const violations = [];
 
+function gitGrep(pattern, paths, matcher = '-F') {
+    const result = spawnSync('git', ['grep', '-n', matcher, '-e', pattern, '--', ...paths], {
+        cwd: ROOT,
+        encoding: 'utf8',
+    });
+    if (result.error) throw result.error;
+    if (result.status === 1 && !result.stderr.trim()) return '';
+    if (result.status !== 0) {
+        throw new Error(result.stderr.trim() || `git grep exited with status ${result.status}`);
+    }
+    return result.stdout.trim();
+}
+
 console.log('🛡️  Running Location Architecture & SSOT Guard...\n');
 
 // 1. Check for legacy/duplicate reverse-geocode admin route
 try {
-    const reverseGeocodeRoutes = execSync(
-        "git grep -n 'locations/reverse-geocode' -- 'backend/api/src/routes/' 'core/src/' || true",
-        { cwd: ROOT, encoding: 'utf8' }
-    ).trim();
+    const reverseGeocodeRoutes = gitGrep('locations/reverse-geocode', ['backend/api/src/routes/', 'core/src/']);
     if (reverseGeocodeRoutes) {
         violations.push(`Duplicate reverse-geocode admin route detected:\n${reverseGeocodeRoutes}`);
     }
@@ -35,10 +45,7 @@ try {
 
 // 2. Check for dead cache keys/constants
 try {
-    const deadCacheKeys = execSync(
-        "git grep -n -E 'nearbyCity|NEARBY_LOOKUP' -- 'core/src/' 'backend/api/src/' || true",
-        { cwd: ROOT, encoding: 'utf8' }
-    ).trim();
+    const deadCacheKeys = gitGrep('nearbyCity|NEARBY_LOOKUP', ['core/src/', 'backend/api/src/'], '-E');
     if (deadCacheKeys) {
         violations.push(`Dead cache keys or constants detected:\n${deadCacheKeys}`);
     }
@@ -48,10 +55,7 @@ try {
 
 // 3. Check for non-canonical multi-tab location storage listeners
 try {
-    const wrongStorageKeys = execSync(
-        "git grep -n '\"esparex_app_location\"' -- 'apps/web/src/' || true",
-        { cwd: ROOT, encoding: 'utf8' }
-    ).trim();
+    const wrongStorageKeys = gitGrep('"esparex_app_location"', ['apps/web/src/']);
     if (wrongStorageKeys) {
         violations.push(`Non-canonical storage key 'esparex_app_location' detected:\n${wrongStorageKeys}`);
     }
@@ -61,10 +65,7 @@ try {
 
 // 4. Check for orphaned auto-detect ingest route
 try {
-    const ingestRoutes = execSync(
-        "git grep -n '\"/ingest\"' -- 'backend/api/src/routes/locationRoutes.ts' || true",
-        { cwd: ROOT, encoding: 'utf8' }
-    ).trim();
+    const ingestRoutes = gitGrep('"/ingest"', ['backend/api/src/routes/locationRoutes.ts']);
     if (ingestRoutes) {
         violations.push(`Orphaned /ingest route detected in locationRoutes.ts:\n${ingestRoutes}`);
     }
@@ -125,10 +126,11 @@ function checkNoShadowFormatters() {
     const fs = require('fs');
     let matches = '';
     try {
-        matches = execSync(
-            "git grep -n -E '(function formatLocation[\\s(]|const formatLocation[\\s=]|function normalizeGeoPoint[\\s(]|const normalizeGeoPoint[\\s=])' -- 'apps/' 'core/src/' 'backend/api/src/' 'packages/' || true",
-            { cwd: ROOT, encoding: 'utf8' }
-        ).trim();
+        matches = gitGrep(
+            '(function (formatLocation|normalizeGeoPoint)[[:space:](]|const (formatLocation|normalizeGeoPoint)[[:space:]=])',
+            ['apps/', 'core/src/', 'backend/api/src/', 'packages/'],
+            '-E'
+        );
     } catch (error) {
         violations.push(`Failed to check shadow location formatters: ${error.message}`);
         return;

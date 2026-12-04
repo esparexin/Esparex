@@ -3,7 +3,7 @@ import type { SystemConfig } from "@/types/systemConfig";
 
 type SettingsSaveHandler = (patch: SystemConfigPatch, successMessage: string) => Promise<{ success: boolean; error?: string } | void>;
 
-export type SectionProps = {
+export type AdminSettingsSectionProps = {
   config: SystemConfig | null;
   saving: boolean;
   onSave: SettingsSaveHandler;
