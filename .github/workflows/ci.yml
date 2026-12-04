@@ -109,6 +109,12 @@ jobs:
       - name: Generate duplicate code report
         run: npm run guard:duplicate-code
 
+      - name: Set up Java 17 for repository checks
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
       - name: Run Repository Gate
         run: npm run repo:gate
 
@@ -228,13 +234,6 @@ jobs:
           echo "Running Expo Doctor checks..."
           cd apps/mobile
           npx expo-doctor
-
-      - name: Setup Java 17 (Required for Android Native Compilation)
-        if: steps.mobile_check.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
-        uses: actions/setup-java@v6
-        with:
-          distribution: 'temurin'
-          java-version: '17'
 
       - name: Compile Android Release APK
         # APK is a release artifact: build on main pushes and manual dispatch,
