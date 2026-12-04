@@ -117,7 +117,7 @@
     "@types/uuid": "^10.0.0",
     "@typescript-eslint/eslint-plugin": "^8.50.1",
     "@typescript-eslint/parser": "^8.50.1",
-    "eslint": "^9.39.2",
+    "eslint": "^10.16.0",
     "eslint-plugin-unused-imports": "^4.3.0",
     "jest": "^30.2.0",
     "light-my-request": "^6.6.0",
