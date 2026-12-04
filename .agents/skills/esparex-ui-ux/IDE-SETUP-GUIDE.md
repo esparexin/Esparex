@@ -7,21 +7,11 @@
 ## 🎯 WHAT YOU'LL DO
 
 ```
-1. Upload 4 files to your IDE AI:
-   ✓ SKILL.md
-   ✓ HOW-TO-USE-THIS-SKILL.md
-   ✓ QUICK-REFERENCE-CARD.md
-   ✓ IDE-AI-PROMPTS.md
-
-2. Copy a prompt from IDE-AI-PROMPTS.md
-
-3. Paste into AI chat in your IDE
-
-4. AI reads the skill files and helps you build components
-
-5. Copy AI's code into your project
-
-6. Done! 🚀
+1. Identify the task, affected UI states, and current component owner.
+2. Use SKILL.md frontmatter to confirm applicability.
+3. Open the relevant skill sections and canonical tokens or primitives.
+4. Use one optional example prompt if it fits the task.
+5. Verify affected accessibility, responsive, and interaction states.
 ```
 
 ---
@@ -58,11 +48,7 @@
 ```
 1. In Claude chat, look for: "+" or "Attach" button
 2. Click to attach files
-3. Select these 4 files:
-   ✓ SKILL.md
-   ✓ HOW-TO-USE-THIS-SKILL.md
-   ✓ QUICK-REFERENCE-CARD.md
-   ✓ IDE-AI-PROMPTS.md
+3. Select the relevant sections identified in WHAT YOU'LL DO above.
 4. Click "Attach" or "Upload"
 5. Wait for upload to complete ✓
 ```
@@ -124,7 +110,7 @@ You can:
 ```
 1. In Copilot Chat, click: "+" button
 2. Select: "Attach files"
-3. Choose your 4 .md files
+3. Choose the relevant skill and reference excerpts
 4. Attach them
 5. Files are now available in chat ✓
 ```
@@ -167,8 +153,8 @@ You can:
 #### Step 4: Attach Files
 ```
 1. In AI Chat, look for: "Attach" button
-2. Browse to your 4 .md files
-3. Select all 4 files
+2. Open the relevant skill and reference excerpts
+3. Select the relevant excerpts
 4. Click: Attach
 5. Ready ✓
 ```
@@ -196,7 +182,7 @@ Cursor is built for AI, so it's extra easy:
 
 #### Step 2: Attach Files (Easiest!)
 ```
-1. In Cursor Tab, drag & drop your 4 .md files
+1. In Cursor Tab, drag & drop the relevant skill excerpts
 OR
 2. Click: "+" → "Attach files"
 3. Select files
@@ -245,7 +231,7 @@ STEP 3: Create New Chat (30 sec)
 
 STEP 4: Attach Files (1 min)
 → Click "+" in chat
-→ Select 4 .md files
+→ Select the sections needed for this task
 → Click Attach
 → Wait for upload ✓
 
@@ -424,7 +410,7 @@ Before pasting a prompt:
    → Look for file icons in chat area
 2. Re-attach if needed:
    → Click "+" button
-   → Select all 4 files again
+   → Select the relevant excerpts again
    → Wait for upload to complete
 3. Try new chat:
    → Close current chat
@@ -445,7 +431,7 @@ Before pasting a prompt:
 
 2. Re-attach files:
    → Remove attachment
-   → Re-attach all 4 files
+   → Re-attach the relevant sections
    → Wait for confirmation
 
 3. Try referencing specific file:
@@ -520,16 +506,8 @@ JetBrains:
 
 ### 1. Keep Files Attached
 ```
-DON'T:
-- Close and re-open chat
-- Remove files between prompts
-- Start new chat for each prompt
-
-DO:
-- Keep same chat open
-- Files stay attached
-- Use one chat for multiple prompts
-- All context is preserved
+Reuse relevant excerpts during the same task while the source and scope match.
+Refresh them when the revision, scope, or canonical owner changes.
 ```
 
 ---

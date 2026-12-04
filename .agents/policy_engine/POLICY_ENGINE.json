@@ -117,6 +117,14 @@
         "next_build"
       ]
     },
+    "mobile": {
+      "extends": "shared",
+      "gates": ["eslint", "unit_test", "mobile_toolchain"]
+    },
+    "security": {
+      "extends": "governance",
+      "gates": ["security_scan"]
+    },
     "release": {
       "extends": "backend",
       "gates": [
@@ -160,21 +168,65 @@
       }
     ]
   },
+  "resolution": {
+    "precedence": "For each touched path, apply the governance path and extension rule first, the generic documentation extension rule second, and the workspace rule for other files. Apply matching security intent and critical-path risk in addition. Generic text risk overrides apply only to documentation-only scope.",
+    "mixed_scope": "Take the highest applicable risk. Expand inherited profiles and combine checks across all touched paths, workspaces and affected verification rows. Keep mandatory AGENTS.md, workflow and CI gates.",
+    "fallback": "Use live owner, consumers and repository evidence for unmatched or ambiguous paths. Apply the existing affected-workspace and high-risk verification until coverage is resolved. Generic documentation is never the fallback for unknown changes.",
+    "mobile_toolchain_command": "node scripts/guard-mobile-toolchain.js"
+  },
   "change_rules": [
     {
-      "trigger": "documentation",
-      "condition": "only (*.md, *.txt)",
-      "resolved_risk": "trivial",
-      "profile": "documentation"
-    },
-    {
-      "trigger": ".agents/governance/**, .agents/workflow/**",
-      "condition": "only markdown/json/yaml",
+      "trigger": "governance",
+      "paths": [
+        "AGENTS.md",
+        ".agents/**",
+        "docs/governance/**",
+        ".github/workflows/**",
+        "ARCHITECTURE.md",
+        "docs/architecture/PLATFORM_ARCHITECTURE.md",
+        "docs/tracking/engineering-action-register.md",
+        "packages/ui/GOVERNANCE.md",
+        "SECURITY.md"
+      ],
+      "extensions": [
+        ".md",
+        ".txt",
+        ".json",
+        ".yaml",
+        ".yml"
+      ],
       "resolved_risk": "low",
       "profile": "governance"
     },
     {
+      "trigger": "documentation",
+      "extensions": [
+        ".md",
+        ".txt"
+      ],
+      "resolved_risk": "trivial",
+      "profile": "documentation"
+    },
+    {
+      "task_types": [
+        "security_review",
+        "security_remediation"
+      ],
+      "default_risk": "high",
+      "profile": "security"
+    },
+    {
       "workspace_target": "@esparex/shared",
+      "default_risk": "medium",
+      "profile": "shared"
+    },
+    {
+      "workspace_target": "@esparex/contracts",
+      "default_risk": "medium",
+      "profile": "shared"
+    },
+    {
+      "workspace_target": "@esparex/design-tokens",
       "default_risk": "medium",
       "profile": "shared"
     },
@@ -184,14 +236,34 @@
       "profile": "backend"
     },
     {
-      "workspace_target": "web",
+      "workspace_target": "@esparex/backend-api",
+      "default_risk": "medium",
+      "profile": "backend"
+    },
+    {
+      "workspace_target": "@esparex/ui",
       "default_risk": "medium",
       "profile": "frontend"
     },
     {
-      "workspace_target": "admin",
+      "workspace_target": "@esparex/apps-web",
       "default_risk": "medium",
       "profile": "frontend"
+    },
+    {
+      "workspace_target": "@esparex/apps-admin",
+      "default_risk": "medium",
+      "profile": "frontend"
+    },
+    {
+      "workspace_target": "@esparex/mobile-ui",
+      "default_risk": "medium",
+      "profile": "mobile"
+    },
+    {
+      "workspace_target": "@esparex/apps-mobile",
+      "default_risk": "medium",
+      "profile": "mobile"
     }
   ],
   "output_specification": {

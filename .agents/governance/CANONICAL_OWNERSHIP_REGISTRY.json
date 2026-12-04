@@ -104,7 +104,8 @@
       "prohibited": ["custom body{position:fixed} scroll locks", "sheetScrollLock duplicates", "overlayClassName masking"]
     },
     "viewportVariables": {
-      "owner": "apps/web/src/hooks/useVisualViewport.ts (--visual-viewport-height, --keyboard-height on <html>)",
+      "owner": "packages/ui/src/hooks/useVisualViewport.ts (--visual-viewport-height, --keyboard-height on <html>)",
+      "adapter": "apps/web/src/hooks/useVisualViewport.ts (re-export from @esparex/ui)",
       "evidence": "apps/web/src/__tests__/visual-viewport-ssot.spec.tsx",
       "prohibited": ["second --keyboard-height compensator", "window.scrollTo viewport locks outside the owner"]
     },
