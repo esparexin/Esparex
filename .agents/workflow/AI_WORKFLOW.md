@@ -221,10 +221,10 @@ Before any code changes are written or implementation plans are finalized, the A
 
 ### Mandatory Process
 1. **Repository Discovery & Classification**: Leverage the results of live repository discovery and task classification (Phase 2) to determine the exact requirements of the task.
-2. **Discover Available Skills**: Enumerate skill paths in `.agents/skills/*` and any configured `skills.json` mappings. Read only `name` and `description` frontmatter for discovery.
+2. **Discover Available Skills**: Scan the standard customization roots (`.agents/skills/*`) and any custom mapped locations (`skills.json`) to find all available skills.
 3. **Resolve Applicable Skills**: Map the requirements of the classified task against the frontmatter definitions (`name`, `description`) of the discovered skills. Select only the skills that directly govern the current task.
 4. **Enforce Isolation & Ownership Boundaries**: Check all selected skills to ensure no duplicate responsibilities or conflicting directives exist. If any duplication or conflict is found, resolve it by prioritizing the most specific skill or consulting documented ownership boundaries.
-5. **Log Resolution & Load**: Read the applicable sections of each selected skill and linked canonical references. Expand when applicability, mandatory coverage, or ownership is uncertain. Record selected sections, skipped skills, and reasons.
+5. **Log Resolution & Load**: Load only the finalized, non-overlapping subset of resolved skills. Record the resolution data.
 
 ### Required Output
 For every task execution, the AI must record and include in the implementation plan / reports:
@@ -300,18 +300,7 @@ Classification: Execution Phase
 Only live source code and live git output are authoritative for questions of *current code state*. Documentation, comments, and prior conversation are not evidence of current state. For questions of *governance and process*, AGENTS.md and this workflow are authoritative.
 
 Process
-Perform the applicable Repository Intelligence tiers before implementation.
-Start with the changed paths, owning symbols, consumers, and relevant diff.
-Expand the search when effects cross workspaces, a high-risk path is touched,
-the owner is uncertain, or Workflow Gate 0 requires a repository-wide reuse
-search for a new artifact.
-
-Record scope, owner, search command, result, and source location once in the
-existing scope evidence. Reuse an earlier search in Phases 7 and 9 only when
-the repository, revision, relevant working-tree changes, and search scope
-still match. Reuse individual excerpts by path, blob, and line range. Refresh
-branch status, working diff, CI, and security evidence when it can change.
-Run missing searches and keep every applicable gate.
+Perform a tiered Repository Intelligence audit before implementation to prevent architectural drift. Do not guess.
 
 ### Execution Tiers
 Execute only the tiers applicable to the task's classification (determined in Phase 2):
@@ -382,11 +371,9 @@ Phase 8 — Policy Engine
 Classification: Execution Phase
 Process
 
-Use [the policy data](../policy_engine/POLICY_ENGINE.json) with the classified
-task, live paths and workspaces, and project context. Apply `resolution` and
-`change_rules` to select risk and verification. Use the Phase 2.5 skill
-selection and applicable canonical rule sections. Where routing is uncertain,
-use live owner evidence and the policy fallback before implementation.
+Load .agents/policy_engine/POLICY_ENGINE.json.
+Map Change Type × Repository Discovery × Project Context.
+Load only the Required Skills, Required Rules, Required Verification, and Priority the engine dictates. Load nothing else.
 
 Exit Criteria
 | PASS | Policy Engine executed, task-specific context loaded |
@@ -414,9 +401,7 @@ Classification: Execution Gate
 This is the single duplicate-detection gate in this workflow. All other phases (Conflict Detection, Repository Hygiene, Audit) reference this gate's Evidence Standard rather than defining their own.
 
 Process
-Before creating any new artifact, confirm Workflow Gate 0 repository-wide
-reuse evidence covers the proposed artifact. Search missing locations and
-consumers as needed:
+Before creating any new artifact, search existing locations:
 ArtifactSearch LocationHookapps/*/src/hooks/Componentapps/*/src/components/Service methodcore/src/services/API endpointbackend/api/src/routes/Utility functioncore/src/utils/, shared/src/Validator / schemacore/src/validators/Type / interfaceshared/src/types/Constant / enumshared/src/constants/Middlewarebackend/api/src/middleware/Business logiccore/src/services/
 For every match or near-match, record it using the Evidence Standard (file:line, Type: Duplicate, Action: Reuse/Extend/Remove). Extend existing files instead of creating new ones whenever practical. Before creating a new utility, hook, manager, provider, abstraction, or ownership mechanism, prove the existing SSOT cannot satisfy the requirement; a second owner for an already-owned behavior is prohibited.
 Exit Criteria
@@ -572,7 +557,7 @@ Exit Criteria
 Phase 16 — Change-Aware Verification Pipeline
 Classification: Execution Gate
 Process
-Inspect the modified files and execute the matching workspace-aware and change-aware verification steps mapped in `.agents/policy_engine/POLICY_ENGINE.json` under `verification_matrix` (subject to the global Iteration Limit and the Flaky Test Policy below). Expand inherited verification profiles and retain checks for every touched surface. Affected `verification_matrix` rows must resolve to PASS or SKIP(reason); a correct-looking screenshot alone is never sufficient.
+Inspect the modified files and execute the matching workspace-aware and change-aware verification steps mapped in `.agents/policy_engine/POLICY_ENGINE.json` under `verification_matrix` (subject to the global Iteration Limit and the Flaky Test Policy below). Affected `verification_matrix` rows must resolve to PASS or SKIP(reason); a correct-looking screenshot alone is never sufficient.
 
 Coverage threshold: new or changed code introduced by this task must meet the repository's configured minimum coverage threshold (branch + line). A passing test:unit run with coverage below threshold is a FAIL, not a PASS.
 Secret & Dependency Scan (step 9): no leaked credentials, API keys, or tokens in the diff; no newly introduced dependency with a known critical/high vulnerability. Any hit is a FAIL — remove the secret/rotate it, or address the vulnerable dependency per the Dependency Policy.

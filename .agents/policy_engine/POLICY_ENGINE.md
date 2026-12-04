@@ -42,8 +42,6 @@ The [AI Workflow](../workflow/AI_WORKFLOW.md) owns skill resolution, policy
 application, and verification in Phases 2.5, 8, and 16.
 
 ## Execution
-In Phase 8, apply `resolution` and `change_rules` to live paths, workspace
-IDs and task classification. Apply profile inheritance and retain all checks
-for mixed scopes. Resolve skills in Workflow Phase 2.5 and obtain canonical
-rules from the relevant owner sections. Apply the fallback when scope or
-ownership remains uncertain.
+In Phase 8, apply the policy data to the classified change and live repository
+evidence. Resolve the applicable rules, verification, and risk and load only the
+task-specific context required by the workflow.

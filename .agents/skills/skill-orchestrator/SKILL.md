@@ -1,6 +1,6 @@
 ---
 name: skill-orchestrator
-description: Classifies Esparex monorepo tasks and selects applicable specialist skills using live repository evidence.
+description: Master AI Skill Orchestrator for Esparex monorepo. Classifies tasks, selects specialized skills, enforces skill execution order, and validates quality gates before any implementation.
 ---
 
 # Esparex AI Skill Orchestrator
@@ -16,8 +16,8 @@ Before responding to ANY coding request:
 1. Identify the user's intent.
 2. Classify the task.
 3. Select the required skills.
-4. Hand off skill resolution and verification to Workflow Phases 2.5, 8, and
-   16.
+4. Execute the skills in the correct order.
+5. Never skip mandatory quality gates.
 
 Do NOT start implementation immediately.
 
@@ -132,6 +132,29 @@ Always determine:
 
 ---
 
+## Mandatory Two-Phase Execution Lifecycle
+
+> Owned by `.agents/workflow/AI_WORKFLOW.md` (Phases 2.5–16). Summary only — do not
+> diverge from the workflow contract.
+
+```
+Phase A: Domain & Skill Work
+  ├── Task Classification & Context Audit
+  ├── Architecture & Dependency Review
+  ├── Implementation & Modularity (Extract-before-split standard)
+  ├── Design Token & Typography Scale Application (Geist SSOT)
+  └── Unit / Integration Testing (100% green)
+
+Phase B: Mathematical Platform Gate Closeout (Mandatory)
+  ├── 1. `npm run guard:duplicate-code` (0 new token clones, within ratchet)
+  ├── 2. `npm run guard:design-token-adoption` (0 raw color/inline style violations)
+  ├── 3. `npm run guard:pr-quality` (0 file size/ratchet violations)
+  ├── 4. `npm run type-check` (0 TypeScript errors across all workspaces)
+  └── 5. `npm run repo:gate` (All Checks PASS, Health Score 100%)
+```
+
+---
+
 ## Skill Context Streamlining Principle
 
 - The canonical Esparex UI/UX skill (`esparex-ui-ux`) strictly governs all UI work alongside `esparex_engineering_stack`.
@@ -139,12 +162,21 @@ Always determine:
 
 ---
 
-## Verification References
+## Quality Gate Checklist
 
-Use [AI Workflow](../../workflow/AI_WORKFLOW.md) Phases 7–16 for architecture,
-dependency, security, implementation, and verification gates. The
-[repository policy](../../../AGENTS.md) owns the pre-commit command checklist,
-including duplication, design-token adoption, PR quality, type-check, tests,
-and repository gate. Apply its requirements alongside affected verification
-rows. Use the existing code-quality skill for modularity. The
-[pre-push hook](../../../.husky/pre-push) and CI retain their test requirements.
+Before writing code:
+- [ ] Architecture Rules (DDD Ports & Adapters)
+- [ ] Dependency Rules (No circular deps, no external deep imports)
+- [ ] Code Standards (Clean code, zero duplicate logic, extract-before-split)
+- [ ] Security Rules (ObjectId validation, `$eq`, sanitization)
+- [ ] Testing Rules (All test suites pass)
+- [ ] Build Rules (Full monorepo type-check clean)
+- [ ] Monorepo Rules (No duplicate services/utilities/types, no symbol shadowing)
+
+Before push/PR:
+- [ ] `npm run guard:duplicate-code` (Fresh JSCPD report generated)
+- [ ] `npm run guard:design-token-adoption` (0 violations)
+- [ ] `npm run guard:pr-quality` (0 violations)
+- [ ] `npm run type-check` (all workspaces clean)
+- [ ] `npm test` (all test suites pass)
+- [ ] `npm run repo:gate` (18/18 Checks PASS, 100% Health Score)
