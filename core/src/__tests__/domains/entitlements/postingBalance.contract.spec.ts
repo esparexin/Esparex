@@ -60,7 +60,12 @@ function mockWalletDoc(overrides: Record<string, unknown> = {}) {
 }
 
 beforeEach(() => {
+  jest.useFakeTimers({ now: CYCLE_START });
   jest.clearAllMocks();
+});
+
+afterEach(() => {
+  jest.useRealTimers();
 });
 
 describe('ad-slot balance agreement (C-15)', () => {

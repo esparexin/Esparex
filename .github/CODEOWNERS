@@ -2,43 +2,43 @@
 # Enforces structural changes and code ownership reviews on Pull Requests.
 
 # Global owners for overall repository
-* @esparex/architects
+* @esparexin @kalyansmv
 
 # GitHub Configurations and CI Workflows
-/.github/ @esparex/architects
+/.github/ @esparexin @kalyansmv
 
 # Core package changes (services, models, database configs)
-/core/ @esparex/architects @esparex/core-leads
+/core/ @esparexin @kalyansmv
 
 # Backend API package changes (routes, controllers, middlewares)
-/backend/ @esparex/architects @esparex/backend-leads
+/backend/ @esparexin @kalyansmv
 
 # Shared library contracts & validations
-/shared/ @esparex/architects
+/shared/ @esparexin @kalyansmv
 
 # UI package — all new primitives require architect review to prevent duplication
-/packages/ui/ @esparex/architects
+/packages/ui/ @esparexin @kalyansmv
 
 # Shared contracts (DTOs, schemas) — changes here affect all consumers
-/packages/contracts/ @esparex/architects
+/packages/contracts/ @esparexin @kalyansmv
 
 # Design tokens — changes propagate to all platforms
-/packages/design-tokens/ @esparex/architects
+/packages/design-tokens/ @esparexin @kalyansmv
 
 # Mobile UI package
-/packages/mobile-ui/ @esparex/architects
+/packages/mobile-ui/ @esparexin @kalyansmv
 
 # Web app components — highest SSOT violation risk area per RCA audit
-/apps/web/src/components/ @esparex/architects
+/apps/web/src/components/ @esparexin @kalyansmv
 
 # Admin app components
-/apps/admin/src/components/ @esparex/architects
+/apps/admin/src/components/ @esparexin @kalyansmv
 
 # Mobile app screens and components
-/apps/mobile/ @esparex/architects
+/apps/mobile/ @esparexin @kalyansmv
 
 # Governance configuration files — require architect review to prevent enforcement bypass
-/knip.json @esparex/architects
-/.jscpd.json @esparex/architects
-/.jscpd-baseline.json @esparex/architects
-/eslint-baseline.json @esparex/architects
+/knip.json @esparexin @kalyansmv
+/.jscpd.json @esparexin @kalyansmv
+/.jscpd-baseline.json @esparexin @kalyansmv
+/eslint-baseline.json @esparexin @kalyansmv

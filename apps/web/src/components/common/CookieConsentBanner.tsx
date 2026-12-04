@@ -3,8 +3,7 @@
 import { useSyncExternalStore, useCallback, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Button } from "@esparex/ui";
-import { X } from "@esparex/ui";
+import { Button, X } from "@esparex/ui";
 import { getMobileChromePolicy } from "@/lib/mobile/chromePolicy";
 import { cn } from "@/lib/utils";
 
@@ -112,42 +111,36 @@ export function CookieConsentBanner() {
                                 Learn more
                             </Link>
                         </p>
-                        {/* Mobile-only dismiss button */}
-                        <button
-                            type="button"
-                            onClick={handleDismiss}
-                            className="md:hidden ml-auto text-foreground-tertiary hover:text-foreground rounded-lg p-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0 -mr-1 -mt-0.5"
-                            aria-label="Dismiss cookie banner"
-                        >
-                            <X className="h-4 w-4" />
-                        </button>
                     </div>
 
                     {/* Action buttons */}
                     <div className="flex items-center gap-2.5 shrink-0 w-full md:w-auto">
                         <Button
+                            type="button"
                             variant="outline"
                             onClick={handleDecline}
-                            className="flex-1 md:flex-none h-10 md:h-9 px-4 text-body font-medium rounded-xl border-border bg-card hover:bg-muted/60 text-foreground transition-all shadow-sm active:scale-[0.98]"
+                            className="flex-1 md:flex-none px-3 text-body font-medium rounded-xl border-border bg-card hover:bg-muted/60 text-foreground transition-all shadow-sm active:scale-[0.98]"
                         >
                             Essential
                         </Button>
                         <Button
+                            type="button"
                             variant="primary"
                             onClick={handleAccept}
-                            className="flex-1 md:flex-none h-10 md:h-9 px-5 text-body font-semibold rounded-xl transition-all shadow-sm active:scale-[0.98]"
+                            className="flex-1 md:flex-none px-3 text-body font-semibold rounded-xl transition-all shadow-sm active:scale-[0.98]"
                         >
                             Accept All
                         </Button>
-                        {/* Desktop-only dismiss button */}
-                        <button
+                        <Button
                             type="button"
+                            variant="ghost"
+                            size="icon"
                             onClick={handleDismiss}
-                            className="hidden md:inline-flex text-foreground-tertiary hover:text-foreground rounded-lg p-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0"
+                            className="shrink-0"
                             aria-label="Dismiss cookie banner"
                         >
-                            <X className="h-4 w-4" />
-                        </button>
+                            <X className="size-4" aria-hidden="true" />
+                        </Button>
                     </div>
                 </div>
             </div>

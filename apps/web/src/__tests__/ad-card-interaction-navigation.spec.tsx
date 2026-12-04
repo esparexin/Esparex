@@ -1,27 +1,11 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AdCardGrid } from "@/components/user/ad-card/AdCardGrid";
 import { AdCardList } from "@/components/user/ad-card/AdCardList";
-import {
-  useAdCardNavigation,
-  type AdCardClickEvent,
-  type AdCardKeyboardEvent,
-} from "@/components/user/ad-card/shared";
 import { buildPublicListingDetailRoute } from "@/lib/publicListingRoutes";
 import { parseListingSlugParam, parseSlugIdParam } from "@/lib/slug";
 import { ListingItem } from "@/components/user/shared/ListingItem";
 
-
-const pushMock = vi.fn();
-
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({
-    push: pushMock,
-    replace: vi.fn(),
-    prefetch: vi.fn(),
-    back: vi.fn(),
-  }),
-}));
 
 vi.mock("@/hooks/listings/useFavoriteAd", () => ({
   useFavoriteAd: (_adId: string | number, isSaved = false) => ({
@@ -32,10 +16,6 @@ vi.mock("@/hooks/listings/useFavoriteAd", () => ({
 }));
 
 describe("Ad Card & Listing Click Interaction & Navigation Architecture", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   describe("1. Canonical Route Generation SSOT", () => {
     it("generates correct public routes for device ads, services, and spare parts", () => {
       const hexId = "507f1f77bcf86cd799439011";
@@ -103,114 +83,7 @@ describe("Ad Card & Listing Click Interaction & Navigation Architecture", () => 
     });
   });
 
-  describe("3. useAdCardNavigation Event Propagation & Target Guarding", () => {
-    class MockElement extends EventTarget {
-      tagName: string;
-      parent: MockElement | null;
-
-      constructor(tagName = "DIV", parent: MockElement | null = null) {
-        super();
-        this.tagName = tagName;
-        this.parent = parent;
-      }
-
-      closest(selector: string): MockElement | null {
-        if (selector.toLowerCase().split(",").map((s) => s.trim()).includes(this.tagName.toLowerCase())) {
-          return this;
-        }
-        return this.parent ? this.parent.closest(selector) : null;
-      }
-    }
-
-    const createMouseEvent = (target: MockElement, currentTarget: MockElement = target): AdCardClickEvent => {
-      return {
-        target,
-        currentTarget,
-      };
-    };
-
-    const createKeyboardEvent = (key: string, target: MockElement, preventDefault = vi.fn()): AdCardKeyboardEvent => {
-      return {
-        key,
-        target,
-        currentTarget: target,
-        preventDefault,
-      };
-    };
-
-    it("triggers router.push when card body surface is clicked", () => {
-      const { handleCardClick } = useAdCardNavigation({
-        href: "/ads/iphone-13-507f1f77bcf86cd799439011",
-      });
-
-      const cardContainer = new MockElement("ARTICLE");
-      const cardSurfaceElement = new MockElement("DIV", cardContainer);
-
-      const mockEvent = createMouseEvent(cardSurfaceElement, cardContainer);
-
-      handleCardClick(mockEvent);
-      expect(pushMock).toHaveBeenCalledWith("/ads/iphone-13-507f1f77bcf86cd799439011");
-    });
-
-    it("does NOT navigate when an interactive child button is clicked (e.g. Favorite button)", () => {
-      const { handleCardClick } = useAdCardNavigation({
-        href: "/ads/iphone-13-507f1f77bcf86cd799439011",
-      });
-
-      const cardContainer = new MockElement("ARTICLE");
-      const buttonElement = new MockElement("BUTTON", cardContainer);
-
-      const mockEvent = createMouseEvent(buttonElement, cardContainer);
-
-      handleCardClick(mockEvent);
-      expect(pushMock).not.toHaveBeenCalled();
-    });
-
-    it("does NOT navigate again if the stretched link <a> itself is clicked", () => {
-      const { handleCardClick } = useAdCardNavigation({
-        href: "/ads/iphone-13-507f1f77bcf86cd799439011",
-      });
-
-      const cardContainer = new MockElement("ARTICLE");
-      const anchorElement = new MockElement("A", cardContainer);
-
-      const mockEvent = createMouseEvent(anchorElement, cardContainer);
-
-      handleCardClick(mockEvent);
-      expect(pushMock).not.toHaveBeenCalled();
-    });
-
-    it("executes custom onClick callback when provided instead of router.push", () => {
-      const customOnClick = vi.fn();
-      const { handleCardClick } = useAdCardNavigation({
-        href: "/ads/test",
-        onClick: customOnClick,
-      });
-
-      const cardContainer = new MockElement("ARTICLE");
-      const cardSurfaceElement = new MockElement("DIV", cardContainer);
-
-      handleCardClick(createMouseEvent(cardSurfaceElement, cardContainer));
-      expect(customOnClick).toHaveBeenCalledTimes(1);
-      expect(pushMock).not.toHaveBeenCalled();
-    });
-
-    it("supports keyboard Enter and Space navigation on card container", () => {
-      const { handleKeyDown } = useAdCardNavigation({
-        href: "/ads/iphone-13-507f1f77bcf86cd799439011",
-      });
-
-      const preventDefault = vi.fn();
-      const cardContainer = new MockElement("ARTICLE");
-
-      handleKeyDown(createKeyboardEvent("Enter", cardContainer, preventDefault));
-
-      expect(preventDefault).toHaveBeenCalled();
-      expect(pushMock).toHaveBeenCalledWith("/ads/iphone-13-507f1f77bcf86cd799439011");
-    });
-  });
-
-  describe("4. DOM Structure & HTML5 Spec Compliance (Stretched Link Pattern)", () => {
+  describe("3. DOM Structure & HTML5 Spec Compliance (Stretched Link Pattern)", () => {
     const mockAd = {
       id: "507f1f77bcf86cd799439011",
       title: "Apple iPhone 13 128GB Blue",
@@ -218,7 +91,9 @@ describe("Ad Card & Listing Click Interaction & Navigation Architecture", () => 
       image: "https://example.com/phone.jpg",
       status: "live",
       listingType: "ad",
-      location: { city: "Hyderabad", state: "Telangana" },
+      category: "Mobiles",
+      time: "Today",
+      location: { display: "Hyderabad, Telangana", city: "Hyderabad", state: "Telangana" },
     };
 
     const mockService = {
@@ -242,7 +117,7 @@ describe("Ad Card & Listing Click Interaction & Navigation Architecture", () => 
     };
 
     it("renders AdCardGrid with stretched link on title and correct route for Device Ads", () => {
-      const html = renderToStaticMarkup(<AdCardGrid ad={mockAd as any} />);
+      const html = renderToStaticMarkup(<AdCardGrid ad={mockAd} />);
 
       // Title link contains canonical route
       expect(html).toContain(`/ads/apple-iphone-13-128gb-blue-${mockAd.id}`);
@@ -252,9 +127,11 @@ describe("Ad Card & Listing Click Interaction & Navigation Architecture", () => 
       expect(html).toContain("after:inset-0");
       expect(html).toContain("after:z-10");
 
-      // Verify HTML5 validity: Button is NOT nested inside <a>
-      // The outer shell is <article> without an outer <a> wrapping the button
-      expect(html).not.toMatch(/<a\b[^>]*>[\s\S]*?<button/i);
+      const link = html.match(/<a\b[^>]*>[^<]*<\/a>/)?.[0];
+      expect(link).toContain(mockAd.title);
+      expect(link).not.toMatch(/aria-hidden|tabindex/i);
+      expect(html).not.toContain('role="button"');
+      expect(html).toMatch(/<\/a>[\s\S]*<button[^>]*aria-label="Add to favorites"/);
 
       // Favorite button exists and sits at higher z-index (z-20) above the stretched link
       expect(html).toContain("z-20");
@@ -273,17 +150,28 @@ describe("Ad Card & Listing Click Interaction & Navigation Architecture", () => 
     });
 
     it("renders AdCardList with stretched link on title and z-20 on actions", () => {
-      const html = renderToStaticMarkup(<AdCardList ad={mockAd as any} />);
+      const html = renderToStaticMarkup(<AdCardList ad={mockAd} />);
 
       expect(html).toContain(`/ads/apple-iphone-13-128gb-blue-${mockAd.id}`);
       expect(html).toContain("after:inset-0");
       expect(html).toContain("after:z-10");
       // Favorite button in list view must be relative z-20 (not static)
       expect(html).toContain("relative z-20");
+      expect(html).not.toContain('role="button"');
+      expect(html).toMatch(/<\/a>[\s\S]*<button[^>]*aria-label="Add to favorites"/);
+    });
+
+    it("renders callback-driven listing navigation and favorites as separate buttons", () => {
+      const html = renderToStaticMarkup(<AdCardGrid ad={mockAd} onClick={vi.fn()} />);
+
+      expect(html).not.toContain("<a ");
+      expect(html).toContain(`>${mockAd.title}</button>`);
+      expect(html).toContain('aria-label="Add to favorites"');
+      expect(html).not.toContain('role="button"');
     });
   });
 
-  describe("5. Account Listing Item (ListingItem) Click Coverage", () => {
+  describe("4. Account Listing Item (ListingItem) Click Coverage", () => {
     it("renders ListingItem with stretched link on title and z-20 on actions", () => {
       const detailHref = "/ads/iphone-13-507f1f77bcf86cd799439011";
 
