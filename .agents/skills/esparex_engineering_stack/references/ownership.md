@@ -16,7 +16,7 @@ This skill is the single source of truth (SSOT) for:
 This skill references, but does **not** duplicate:
 - **UI/UX & Styling Guidelines**: Refer directly to UI/UX and styling skill definitions (`ui_ux`). This skill only dictates whether Tailwind or CSS Modules are loaded, not visual guidelines like responsive breakpoints, color styling, or animations.
 - **Workflow Steps**: Refer to `.agents/workflow/AI_WORKFLOW.md` for AI pipeline gates.
-- **Global Governance Rules**: Refer to `.agents/governance/GOVERNANCE.md` for standard rules (like Live Repository First and minimal documentation rules).
+- **Global Governance Rules**: Follow [`AGENTS.md`](../../../../AGENTS.md) for repository and documentation rules and [Workflow Gate 0](../../../workflow/AI_WORKFLOW.md#workflow-gate-0--repository-discovery--reuse) for live discovery.
 - **Security Protocols**: Refer to Security Governance for JWT session parameters, CORS configuration arrays, or encryption standards.
 
 ---

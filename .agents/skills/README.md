@@ -3,7 +3,7 @@
 This directory contains executable expertise for the AI.
 
 ## Skill Creation Rules
-Do **not** create a new skill unless you comply with the `Skill Creation Rule` defined in `governance/GOVERNANCE.md`.
+Apply [repository documentation governance](../../AGENTS.md) and the skill creation requirements below.
 
 A Skill can only be created if:
 * It has been used at least three times.
