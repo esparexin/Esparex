@@ -145,7 +145,7 @@ export function registerResponseInterceptor(client: AxiosInstance, health: {
                 latestStatus >= 500) && // Server error
                 latestStatus !== 429 && // Exclude 429 from auto-retries
                 !isSendOtp &&
-                !isAuthMutation; // Exclude /auth/send-otp and auth mutations under any circumstance
+                !isAuthMutation;
 
             const normalizedMessage = normalized.message.toLowerCase();
             const isAbortLikeNetworkError =

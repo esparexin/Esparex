@@ -9,6 +9,8 @@ import { Z_INDEX, zIndexStyle } from "../tokens/zIndex";
 import { OVERLAY_STYLES } from "../styles/overlay";
 import { useDialogFocusRestore } from "./useDialogFocusRestore";
 
+export const sheetKeyboardOffset = "bottom-[var(--keyboard-height,0px)]";
+
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
 }
@@ -83,8 +85,9 @@ function SheetContent({
           "data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left inset-y-0 left-0 h-full w-[85vw] sm:w-3/4 border-r sm:max-w-sm",
           side === "top" &&
           "data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b",
+          side === "bottom" && sheetKeyboardOffset,
           side === "bottom" &&
-          "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-[var(--keyboard-height,0px)] transition-[bottom,transform] duration-[var(--duration-keyboard)] ease-out h-auto max-h-[var(--visual-viewport-height,100dvh)] border-t",
+          "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 transition-[bottom,transform] duration-[var(--duration-keyboard)] ease-out h-auto max-h-[var(--visual-viewport-height,100dvh)] border-t",
           side === "none" &&
           "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 duration-200",
           className,

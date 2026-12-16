@@ -1,4 +1,5 @@
-import mongoose from 'mongoose';
+import { isObjectIdInstance } from '../../../../utils/idUtils';
+import type mongoose from 'mongoose';
 import { createHash } from 'crypto';
 import { logDuplicateDetection } from './DuplicateEventLog';
 
@@ -29,7 +30,7 @@ export type DuplicatePayload = {
 // HELPERS
 // ─────────────────────────────────────────────────
 export const toObjectIdString = (value: unknown): string | undefined => {
-    if (value instanceof mongoose.Types.ObjectId) return value.toString();
+    if (isObjectIdInstance(value)) return value.toString();
     if (typeof value === 'string') return value.trim() || undefined;
     if (typeof value === 'number') return String(value).trim() || undefined;
     if (value && typeof value === 'object' && (('_id' in value) || ('id' in value))) {

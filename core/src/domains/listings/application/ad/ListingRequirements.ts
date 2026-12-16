@@ -1,4 +1,5 @@
-import mongoose from 'mongoose';
+import { isObjectIdInstance, toObjectId } from '../../../../utils/idUtils';
+import type mongoose from 'mongoose';
 import { AppError } from '../../../../shared-kernel/errors/AppError';
 import { validateSparePartsForCategory } from './AdSparePartValidator';
 import Brand from '../../../../models/Brand';
@@ -10,7 +11,7 @@ import { isBusinessPublishedStatus } from '../../../../utils/businessStatus';
 import { type PreparedPayload } from './ListingPayload';
 
 const normalizeObjectId = (value: unknown): mongoose.Types.ObjectId | undefined =>
-    value instanceof mongoose.Types.ObjectId ? value : typeof value === 'string' && mongoose.Types.ObjectId.isValid(value) ? new mongoose.Types.ObjectId(value) : undefined;
+    typeof value === 'string' || isObjectIdInstance(value) ? toObjectId(value) ?? undefined : undefined;
 
 const extractBusinessLocationId = (business: { locationId?: unknown; location?: unknown } | null | undefined): mongoose.Types.ObjectId | undefined =>
     normalizeObjectId(business?.locationId || (typeof business?.location === 'object' && business?.location ? (business.location as { locationId?: unknown }).locationId : undefined));

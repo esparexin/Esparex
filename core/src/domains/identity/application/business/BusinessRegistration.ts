@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import { generateId } from '../../../../utils/idUtils';
 import Business from '../../../../models/Business';
 import User from '../../../../models/User';
 import { AppError } from '../../../../shared-kernel/errors/AppError';
@@ -45,7 +45,7 @@ export const registerBusiness = async (data: BusinessPayload, userId: string) =>
         throw new AppError(`${field} is already registered with another business account.`, 409, 'BUSINESS_ALREADY_EXISTS');
     }
 
-    const bId = business?._id?.toString() || new mongoose.Types.ObjectId().toString();
+    const bId = business?._id?.toString() || generateId();
     const shopImagesInput = toStringArray(data.images);
     const resolvedShopImages =
         shopImagesInput.length > 0

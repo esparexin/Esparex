@@ -1,3 +1,4 @@
+import { API_ROUTES } from './routes';
 import { AxiosRequestConfig } from 'axios';
 
 export interface EsparexRequestConfig extends AxiosRequestConfig {
@@ -47,9 +48,9 @@ export function isSendOtpRequest(url?: string): boolean {
     if (!url) return false;
     const normalized = normalizeRequestPath(url);
     return (
-        normalized === 'auth/send-otp' ||
-        normalized.endsWith('/auth/send-otp') ||
-        url.replace(/^\//, '').includes('auth/send-otp')
+        normalized === API_ROUTES.USER.SEND_OTP ||
+        normalized.endsWith(`/${API_ROUTES.USER.SEND_OTP}`) ||
+        url.replace(/^\//, '').includes(API_ROUTES.USER.SEND_OTP)
     );
 }
 

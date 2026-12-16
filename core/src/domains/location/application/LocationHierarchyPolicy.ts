@@ -1,4 +1,5 @@
-import mongoose from 'mongoose';
+import { toObjectId } from '../../../utils/idUtils';
+import type mongoose from 'mongoose';
 import { env } from '../../../config/env';
 import { locationRepository } from '../../../composition/location';
 import { CACHE_KEYS } from '../../../utils/redisCache';
@@ -100,11 +101,7 @@ export const withPublicCanonicalLocationFilter = <T extends Record<string, unkno
  * Master logic for coordinate flipping [lng, lat] -> {lat, lng}
  */
 export const toLocationObjectId = (locationId: unknown): mongoose.Types.ObjectId | null => {
-    const value = asString(locationId);
-    if (!value || !mongoose.Types.ObjectId.isValid(value)) {
-        return null;
-    }
-    return new mongoose.Types.ObjectId(value);
+    return toObjectId(asString(locationId));
 };
 
 export const roundCacheCoord = (value: number): string => Number(value.toFixed(3)).toString();

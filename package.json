@@ -14,6 +14,7 @@
     "shared"
   ],
   "scripts": {
+    "verify:worker:local": "node scripts/ops/payment-worker-stage.cjs",
     "docs:inventory": "node scripts/generate-source-inventory.cjs",
     "prepare": "node -e \"const e=process.env,fs=require('fs');if(!e.CI&&!e.VERCEL&&!e.RENDER&&fs.existsSync('.git')){require('child_process').execSync('husky',{stdio:'inherit'})}\"",
     "postinstall": "node scripts/patch-tar-interop.js",

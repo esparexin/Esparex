@@ -1,4 +1,5 @@
-import mongoose from 'mongoose';
+import { requireObjectId } from '../../../../utils/idUtils';
+import type mongoose from 'mongoose';
 import Category from '../../../../models/Category';
 import Brand from '../../../../models/Brand';
 import Model from '../../../../models/Model';
@@ -78,7 +79,7 @@ export async function seedDevices(devices: { type: string, brand: string, name: 
             );
 
             if (!brand || !brand._id) continue;
-            const safeBrandId = new mongoose.Types.ObjectId(brand._id.toString());
+            const safeBrandId = requireObjectId(brand._id.toString());
 
             const safeSpecs: Record<string, string | number | boolean> = {};
             if (device.specs && typeof device.specs === 'object' && !Array.isArray(device.specs)) {

@@ -1,4 +1,5 @@
-import mongoose, { ClientSession } from 'mongoose';
+import { isValidObjectId, requireObjectId } from '../../../../utils/idUtils';
+import type { default as mongoose, ClientSession } from 'mongoose';
 import DuplicateEvent from '../../../../models/DuplicateEvent';
 import logger from '../../../../utils/logger';
 
@@ -28,11 +29,11 @@ export const logDuplicateEvent = async (
     session?: ClientSession
 ) => {
     try {
-        if (!event.sellerId || !mongoose.Types.ObjectId.isValid(event.sellerId)) return;
+        if (!event.sellerId || !isValidObjectId(event.sellerId)) return;
         const duplicateEvent = new DuplicateEvent({
-            sellerId: new mongoose.Types.ObjectId(event.sellerId),
-            adId: event.adId ? new mongoose.Types.ObjectId(String(event.adId)) : undefined,
-            matchedAdId: event.matchedAdId ? new mongoose.Types.ObjectId(String(event.matchedAdId)) : undefined,
+            sellerId: requireObjectId(event.sellerId),
+            adId: event.adId ? requireObjectId(String(event.adId)) : undefined,
+            matchedAdId: event.matchedAdId ? requireObjectId(String(event.matchedAdId)) : undefined,
             action: event.action,
             reason: event.reason || 'Duplicate detected',
             score: event.score,
