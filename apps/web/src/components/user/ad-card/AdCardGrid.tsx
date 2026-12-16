@@ -73,7 +73,7 @@ export const AdCardGrid = memo(function AdCardGrid({
           ? "flex flex-row sm:flex-col items-stretch rounded-xl sm:rounded-2xl"
           : "flex flex-col rounded-2xl hover:-translate-y-0.5",
         isSpotlightAd(ad) &&
-          "ring-2 ring-amber-400/50 shadow-sm",
+          "ring-2 ring-warning/50 shadow-sm",
         className
       )}
     >

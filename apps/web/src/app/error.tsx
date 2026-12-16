@@ -30,8 +30,8 @@ export default function Error({
                     {/* Compact Icon */}
                     <div className="mb-5 flex justify-center">
                         <div className="relative">
-                            <div className="absolute inset-0 rounded-2xl bg-rose-100 blur-lg opacity-60" />
-                            <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-rose-100 bg-rose-50 text-rose-600 shadow-sm">
+                            <div className="absolute inset-0 rounded-2xl bg-destructive/20 blur-lg opacity-60" />
+                            <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-destructive/30 bg-destructive/10 text-foreground shadow-sm">
                                 <AlertTriangle className="h-8 w-8" strokeWidth={2} />
                             </div>
                         </div>
@@ -39,7 +39,7 @@ export default function Error({
 
                     {/* Badge & Title */}
                     <div className="space-y-2">
-                        <div className="inline-flex items-center gap-1.5 rounded-full border border-rose-200/60 bg-rose-50 px-3 py-1 text-tiny font-bold uppercase tracking-wider text-rose-700">
+                        <div className="inline-flex items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/10 px-3 py-1 text-tiny font-bold uppercase tracking-wider text-foreground">
                             500 · Server Error
                         </div>
                         <h1 className="text-h3 sm:text-h2 font-bold text-foreground">
@@ -52,15 +52,15 @@ export default function Error({
 
                     {/* Developer Error Details (Collapsible) */}
                     {process.env.NODE_ENV === 'development' && (
-                        <details className="mt-4 text-left rounded-xl border border-rose-200/60 bg-rose-50/50 p-3 text-caption">
-                            <summary className="cursor-pointer font-bold text-rose-900 select-none">
+                        <details className="mt-4 text-left rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-caption">
+                            <summary className="cursor-pointer font-bold text-foreground select-none">
                                 View Error Details
                             </summary>
-                            <p className="mt-2 font-mono text-tiny text-rose-700 break-all">
+                            <p className="mt-2 font-mono text-tiny text-foreground break-all">
                                 {safeMessage}
                             </p>
                             {error.digest && (
-                                <p className="mt-1 text-tiny text-rose-600">
+                                <p className="mt-1 text-tiny text-foreground">
                                     Digest: {error.digest}
                                 </p>
                             )}
@@ -96,7 +96,7 @@ export default function Error({
                             href="/contact"
                             className="inline-flex items-center gap-1.5 text-caption font-semibold text-muted-foreground transition-colors hover:text-primary"
                         >
-                            <Mail className="h-3.5 w-3.5" />
+                            <Mail className="size-[theme(spacing[3.5])]" />
                             <span>Contact Support</span>
                         </Link>
                     </div>

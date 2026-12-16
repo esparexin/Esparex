@@ -1,50 +1,14 @@
-/**
- * Catalog Reference Controller
- * Handles service types and screen sizes (reference data)
- * Extracted from catalog.content.controller.ts
- */
-
 import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import { invalidateItemCatalogCache } from './shared';
-import { serviceTypeRepository, screenSizeRepository } from './catalogPortRepositories';
-import {
-    sendCatalogError,
-    QueryRecord,
-    validateActiveCategories,
-    getActiveCategoryIds,
-    handleCatalogCreate,
-    handleCatalogUpdate,
-    handleCatalogToggleStatus,
-    handleCatalogDelete,
-    sendEmptyPublicList,
-    sendSuccessResponse,
-    handlePaginatedContent,
-    CATALOG_PUBLIC_VISIBILITY_QUERY,
-    deriveApprovalStatus,
-    applyCatalogStatusFilter
-} from './shared';
-import { validateScreenSizeRelations } from '@esparex/core';
-import {
-    screenSizeCreateSchema,
-    screenSizeUpdateSchema,
-    serviceTypeCreateSchema,
-    serviceTypeUpdateSchema
-} from '@esparex/core';
+import { serviceTypeRepository } from './catalogPortRepositories';
+import { sendCatalogError, QueryRecord, handleCatalogCreate, handleCatalogUpdate, handleCatalogToggleStatus, handleCatalogDelete, sendSuccessResponse, handlePaginatedContent, CATALOG_PUBLIC_VISIBILITY_QUERY, deriveApprovalStatus, applyCatalogStatusFilter } from './shared';
+import { serviceTypeCreateSchema, serviceTypeUpdateSchema } from '@esparex/core';
 import { CategoryQueryBuilder } from '@esparex/core';
-import {
-    ServiceTypeModel,
-    ScreenSizeModel,
-    findCategoryBySlug,
-    findActiveCategoryBySlug,
-    findServiceTypeById,
-    checkServiceTypeDependencies,
-    findScreenSizeById,
-    getActiveBrandsForScreenSizes,
-} from '@esparex/core';
+import { ServiceTypeModel, findCategoryBySlug, findServiceTypeById, checkServiceTypeDependencies } from '@esparex/core';
 import { CATALOG_APPROVAL_STATUS } from "@esparex/contracts";
-import { toOptionalString } from './inputCoercion';
 
+export { getScreenSizes, getScreenSizeById, createScreenSize, updateScreenSize, toggleScreenSizeStatus, deleteScreenSize } from './screenSizeController';
 // ── Generic CRUD Helpers ───────────────────────────────────────────────────
 // Reference data CRUD now delegated to shared.ts generic handlers.
 
@@ -73,7 +37,7 @@ export const getServiceTypes = async (req: Request, res: Response) => {
         .build();
     applyCatalogStatusFilter(adminQuery, status);
 
-    const publicQuery: QueryRecord = { 
+    const publicQuery: QueryRecord = {
         ...CATALOG_PUBLIC_VISIBILITY_QUERY,
         ...CategoryQueryBuilder.forPlural()
             .withFilters({ categoryIds: categoryObjectId ? [categoryObjectId] : null })
@@ -171,173 +135,6 @@ export const toggleServiceTypeStatus = async (req: Request, res: Response) => {
 export const deleteServiceType = async (req: Request, res: Response) => {
     return handleCatalogDelete(req, res, serviceTypeRepository, checkServiceTypeDependencies, {
         auditAction: 'SERVICE_TYPE_DELETE',
-        postOp: invalidateItemCatalogCache
-    });
-};
-
-/* ==========================================================
-   SCREEN SIZES
-   ========================================================== */
-
-/**
- * Get all screen sizes (with optional category filter)
- */
-export const getScreenSizes = async (req: Request, res: Response) => {
-    const isAdminView = req.originalUrl.includes('/admin');
-    const { categoryId, brandId, status } = req.query;
-
-    let categoryObjectId: string | mongoose.Types.ObjectId | undefined = categoryId as string | undefined;
-    if (!isAdminView && categoryId) {
-        if (!mongoose.Types.ObjectId.isValid(categoryId as string)) {
-            const cat = await findActiveCategoryBySlug(categoryId as string);
-            if (cat) categoryObjectId = cat._id;
-        }
-    }
-    if (!isAdminView && categoryObjectId) {
-        const activeCategoryValidation = await validateActiveCategories([String(categoryObjectId)]);
-        if (!activeCategoryValidation.ok) {
-            return sendEmptyPublicList(res);
-        }
-    }
-
-    const activeCategoryIds = !isAdminView
-        ? (categoryObjectId ? [String(categoryObjectId)] : await getActiveCategoryIds())
-        : [];
-    if (!isAdminView && activeCategoryIds.length === 0) {
-        return sendEmptyPublicList(res);
-    }
-    const activeBrandDocs = !isAdminView
-        ? await getActiveBrandsForScreenSizes(activeCategoryIds)
-        : [];
-    const activeBrandIds = activeBrandDocs.map((brand) => String(brand._id));
-
-    const adminQuery: QueryRecord = CategoryQueryBuilder.forSingular().withFilters({ categoryId: categoryId as string }).build();
-    if (brandId && brandId !== 'all') {
-        adminQuery.brandId = brandId;
-    }
-    applyCatalogStatusFilter(adminQuery, status);
-
-    const publicQuery: QueryRecord = { 
-        ...CATALOG_PUBLIC_VISIBILITY_QUERY,
-        ...CategoryQueryBuilder.forSingular().withFilters({ 
-            categoryId: categoryObjectId ? String(categoryObjectId) : undefined, 
-            categoryIds: activeCategoryIds 
-        }).build(),
-        $or: [
-            { brandId: { $exists: false } },
-            { brandId: null },
-            { brandId: { $in: activeBrandIds } }
-        ]
-    };
-
-    const queryParams: QueryRecord = { ...(req.query as QueryRecord) };
-    delete queryParams.status;
-    delete queryParams.categoryId;
-    delete queryParams.categoryIds;
-    delete queryParams.brandId;
-
-    return handlePaginatedContent(req, res, ScreenSizeModel, {
-        adminQuery,
-        publicQuery,
-        searchFields: ['name', 'size'],
-        queryParams
-    });
-};
-
-/**
- * Get single screen size by ID
- */
-export const getScreenSizeById = async (req: Request, res: Response) => {
-    try {
-        const isAdminView = req.originalUrl.includes('/admin');
-        const size = await findScreenSizeById(req.params.id as string);
-        if (!size) return sendCatalogError(req, res, 'Screen size not found', 404);
-        if (!isAdminView) {
-            const typed = size as { approvalStatus?: string; isActive?: boolean; isDeleted?: boolean; deletedAt?: Date | null };
-            if (
-                typed.approvalStatus !== CATALOG_APPROVAL_STATUS.APPROVED ||
-                typed.isActive !== true ||
-                typed.isDeleted === true ||
-                typed.deletedAt
-            ) {
-                return sendCatalogError(req, res, 'Screen size not found', 404);
-            }
-        }
-        sendSuccessResponse(res, size);
-    } catch (error) {
-        sendCatalogError(req, res, error);
-    }
-};
-
-/**
- * Create new screen size
- */
-export const createScreenSize = async (req: Request, res: Response) => {
-    return handleCatalogCreate(req, res, screenSizeRepository, screenSizeCreateSchema, {
-        auditAction: 'SCREEN_SIZE_CREATE',
-        preOp: async (payload) => {
-            if (!payload.name && payload.size) payload.name = `${String(payload.size)} Screen Size`;
-            const categoryId = toOptionalString(payload.categoryId);
-            const brandId = toOptionalString(payload.brandId);
-            if (!categoryId) throw new Error('categoryId is required');
-            payload.categoryId = categoryId;
-            if (brandId) payload.brandId = brandId;
-            payload.approvalStatus = deriveApprovalStatus({
-                approvalStatus: payload.approvalStatus,
-                isActive: payload.isActive as boolean | undefined,
-                fallback: CATALOG_APPROVAL_STATUS.APPROVED,
-            });
-            const relation = await validateScreenSizeRelations({ categoryId, brandId });
-            if (!relation.ok) throw new Error(relation.reason || 'Invalid relation');
-            return payload;
-        },
-        postOp: invalidateItemCatalogCache
-    });
-};
-
-/**
- * Update existing screen size
- */
-export const updateScreenSize = async (req: Request, res: Response) => {
-    return handleCatalogUpdate(req, res, screenSizeRepository, screenSizeUpdateSchema, {
-        auditAction: 'SCREEN_SIZE_UPDATE',
-        preUpdate: async (id, payload, existingSize) => {
-            if (!payload.name && payload.size) payload.name = `${String(payload.size)} Screen Size`;
-            const typedSize = existingSize as { categoryId?: unknown; brandId?: unknown };
-            const nextCategoryId = toOptionalString(payload.categoryId) ?? toOptionalString(typedSize.categoryId);
-            const nextBrandId = toOptionalString(payload.brandId) ?? toOptionalString(typedSize.brandId);
-            if (!nextCategoryId) throw new Error('categoryId is required');
-            if (payload.categoryId !== undefined) payload.categoryId = nextCategoryId;
-            if (payload.brandId !== undefined && nextBrandId) payload.brandId = nextBrandId;
-            payload.approvalStatus = deriveApprovalStatus({
-                approvalStatus: payload.approvalStatus ?? (existingSize as { approvalStatus?: unknown }).approvalStatus,
-                isActive: (payload.isActive ?? (existingSize as { isActive?: boolean }).isActive) as boolean | undefined,
-                fallback: CATALOG_APPROVAL_STATUS.APPROVED,
-            });
-            const relation = await validateScreenSizeRelations({ categoryId: nextCategoryId, brandId: nextBrandId });
-            if (!relation.ok) throw new Error(relation.reason || 'Invalid relation');
-            return payload;
-        },
-        postOp: invalidateItemCatalogCache
-    });
-};
-
-/**
- * Toggle screen size active status
- */
-export const toggleScreenSizeStatus = async (req: Request, res: Response) => {
-    return handleCatalogToggleStatus(req, res, screenSizeRepository, {
-        auditAction: 'TOGGLE_SCREEN_SIZE_STATUS',
-        postOp: invalidateItemCatalogCache
-    });
-};
-
-/**
- * Delete screen size (soft delete)
- */
-export const deleteScreenSize = async (req: Request, res: Response) => {
-    return handleCatalogDelete(req, res, screenSizeRepository, undefined, {
-        auditAction: 'SCREEN_SIZE_DELETE',
         postOp: invalidateItemCatalogCache
     });
 };

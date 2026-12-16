@@ -28,8 +28,8 @@ export default function GlobalError({
                             {/* Icon */}
                             <div className="mb-5 flex justify-center">
                                 <div className="relative">
-                                    <div className="absolute inset-0 rounded-2xl bg-rose-100 blur-lg opacity-60" />
-                                    <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-rose-100 bg-rose-50 text-rose-600 shadow-sm">
+                                    <div className="absolute inset-0 rounded-2xl bg-destructive/20 blur-lg opacity-60" />
+                                    <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-destructive/30 bg-destructive/10 text-foreground shadow-sm">
                                         <AlertTriangle className="h-8 w-8" strokeWidth={2} />
                                     </div>
                                 </div>
@@ -37,7 +37,7 @@ export default function GlobalError({
 
                             {/* Title & Message */}
                             <div className="space-y-2">
-                                <div className="inline-flex items-center gap-1.5 rounded-full border border-rose-200/60 bg-rose-50 px-3 py-1 text-tiny font-bold uppercase tracking-wider text-rose-700">
+                                <div className="inline-flex items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/10 px-3 py-1 text-tiny font-bold uppercase tracking-wider text-foreground">
                                     500 · System Error
                                 </div>
                                 <h1 className="text-h3 sm:text-h2 font-bold text-foreground">

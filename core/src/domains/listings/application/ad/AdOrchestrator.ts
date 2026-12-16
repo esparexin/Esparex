@@ -4,11 +4,6 @@ import { getListingRepository, getListingUnitOfWork } from '../../../../composit
 import logger from '../../../../utils/logger';
 import { AppError } from '../../../../shared-kernel/errors/AppError';
 import { generateId } from '../../../../utils/idUtils';
-
-
-
-// Specialized Services
-import { AdDuplicateService, logDuplicateEvent, buildDuplicateFingerprint } from './AdDuplicateService';
 import { analyzeFraudRisk, FraudContext } from '../../../../domains/fraud';
 import { AdCreationService } from './AdCreationService';
 import { ListingSubmissionPolicy } from '../../application/policies/ListingSubmissionPolicy';
@@ -20,21 +15,10 @@ import { LISTING_TYPE, type ListingTypeValue } from '@esparex/contracts';
 import { LISTING_STATUS } from '@esparex/contracts';
 import type { AdContext } from '../../../../types/ad.types';
 import { isLocalAutoApproveEnabled } from '../../../../config/env';
+import { assertUniqueListing } from './ListingDuplicateGuard';
+import { type AdOrchestrationContext } from './adOrchestratorTypes';
 
-export interface AdOrchestrationContext {
-    authUserId: string; // The authenticated subject (JWT)
-    sellerId: string;   // The canonical marketplace owner
-    actor: 'USER' | 'ADMIN';
-    idempotencyKey?: string;
-    requestId?: string;
-    fraudRisk?: string;
-    fraudScore?: number;
-    allowQuotaBypass?: boolean;
-    riskState?: string;
-    ip?: string;
-    deviceFingerprint?: string;
-}
-
+export { type AdOrchestrationContext } from './adOrchestratorTypes';
 /**
  * AdOrchestrator
  * The Single Source of Truth for Ad mutations.
@@ -91,47 +75,7 @@ export const createAd = async (data: Record<string, unknown>, context: AdOrchest
             const payload = await AdCreationService.preparePayload(data, adContext, false, undefined, adId);
             (payload as Record<string, unknown>)._id = adId;
 
-            // 3. Duplicate Detection
-            const duplicateCheck = await AdDuplicateService.checkDuplicate(
-                payload,
-                context.sellerId,
-                payload.imageHashes,
-                clientSession
-            );
-
-            if (duplicateCheck.isDuplicate) {
-                const fingerprint = buildDuplicateFingerprint(payload, context.sellerId);
-                logger.warn('AdOrchestrator.createAd: duplicate blocked', {
-                    sellerId: context.sellerId,
-                    adId,
-                    reason: duplicateCheck.reason,
-                    riskScore: duplicateCheck.riskScore,
-                    matchedAdId: duplicateCheck.matchedAdId,
-                    fingerprint,
-                    payloadSnapshot: {
-                        categoryId: payload.categoryId,
-                        brandId: payload.brandId,
-                        modelId: payload.modelId,
-                        price: payload.price,
-                        deviceCondition: payload.deviceCondition,
-                        screenSize: payload.screenSize,
-                        isFree: payload.isFree,
-                        attributes: payload.attributes,
-                    },
-                });
-
-                await logDuplicateEvent({
-                    sellerId: context.sellerId,
-                    matchedAdId: duplicateCheck.matchedAdId,
-                    action: 'blocked',
-                    reason: duplicateCheck.reason,
-                    duplicateFingerprint: fingerprint,
-                    details: { checkResult: duplicateCheck }
-                }, clientSession);
-
-                const { createDuplicateError } = await import('./AdValidationService');
-                throw createDuplicateError(duplicateCheck.reason, duplicateCheck.matchedAdId);
-            }
+            await assertUniqueListing({ payload, context, adId, clientSession });
 
             // 4. Fraud Analysis
             // Map orchestration context to FraudContext
@@ -144,19 +88,19 @@ export const createAd = async (data: Record<string, unknown>, context: AdOrchest
                 description: payload.description,
                 adId
             };
-            
+
             const fraudResult = await analyzeFraudRisk(fraudContext);
             payload.fraudScore = fraudResult.totalScore;
 
             // 5. Apply Moderation based on Fraud Result
             if (fraudResult.riskLevel === 'moderation' || fraudResult.riskLevel === 'block' || context.riskState === 'SAFE_MODE') {
                 payload.moderationStatus = 'held_for_review';
-                payload.moderationReason = fraudResult.riskLevel === 'block' 
-                    ? 'Blocked: High risk fraud score detected' 
+                payload.moderationReason = fraudResult.riskLevel === 'block'
+                    ? 'Blocked: High risk fraud score detected'
                     : context.riskState === 'SAFE_MODE' ? 'SYSTEM_FRAUD_TIMEOUT: Entering Safe Mode' : 'Flagged for moderation by fraud scoring';
-                
+
                 // If in Safe Mode or High Risk, ensure status is PENDING regardless of actor
-                payload.status = 'pending'; 
+                payload.status = 'pending';
             }
 
             // Image optimization is dispatched below after the Ad document is created.
@@ -277,4 +221,3 @@ export const createAd = async (data: Record<string, unknown>, context: AdOrchest
         throw error;
     }
 };
-

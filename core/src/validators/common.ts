@@ -29,8 +29,8 @@ export const commonSchemas = {
      * Pagination query params
      */
     pagination: z.object({
-        page: z.string().transform(Number).pipe(z.number().int().min(1)).default('1'),
-        limit: z.string().transform(Number).pipe(z.number().int().min(1).max(100)).default('20'),
+        page: z.string().transform(Number).pipe(z.number().int().min(1)).prefault('1'),
+        limit: z.string().transform(Number).pipe(z.number().int().min(1).max(100)).prefault('20'),
     }),
 
     /**

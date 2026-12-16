@@ -51,7 +51,7 @@ export const CreditLedgerTable: React.FC<CreditLedgerTableProps> = ({ items, onR
                     className="inline-flex items-center gap-1.5 text-left hover:text-primary transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
                   >
                     {formatAppliedDateTime(tx.createdAt)}
-                    <Info className="w-3.5 h-3.5 opacity-60 sm:opacity-0 sm:group-hover:opacity-60 transition-opacity shrink-0" />
+                    <Info className="size-[theme(spacing[3.5])] opacity-60 sm:opacity-0 sm:group-hover:opacity-60 transition-opacity shrink-0" />
                   </button>
                   {tx.validityText && (
                     <div className="text-tiny text-muted-foreground md:hidden mt-0.5">

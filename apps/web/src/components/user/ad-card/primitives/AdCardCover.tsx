@@ -53,7 +53,7 @@ export const AdCardCover = memo(function AdCardCover({
       ) : (
         /* Empty / error state */
         <div
-          className="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200"
+          className="w-full h-full flex items-center justify-center bg-gradient-to-br from-muted to-border"
           aria-hidden="true"
         >
           <div className="flex flex-col items-center gap-1.5 text-foreground-subtle/40">

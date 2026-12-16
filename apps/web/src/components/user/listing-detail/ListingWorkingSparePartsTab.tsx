@@ -103,7 +103,7 @@ export function ListingWorkingSparePartsTab({ ad, sparePartItems }: ListingWorki
                             className="flex items-start justify-between gap-3 p-3.5 rounded-2xl border border-border bg-card shadow-sm hover:border-primary/40 transition-colors"
                         >
                             <div className="flex items-start gap-2.5 min-w-0">
-                                <div className="size-9 rounded-xl bg-indigo-50/80 flex items-center justify-center shrink-0 border border-indigo-100 text-indigo-600">
+                                <div className="size-9 rounded-xl bg-info/10 flex items-center justify-center shrink-0 border border-info/30 text-foreground">
                                     <CircuitBoard className="size-4" />
                                 </div>
                                 <div className="min-w-0">
@@ -113,7 +113,7 @@ export function ListingWorkingSparePartsTab({ ad, sparePartItems }: ListingWorki
                                     </p>
                                 </div>
                             </div>
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-tiny font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shrink-0">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-tiny font-bold bg-success/10 text-success-dark dark:text-success border border-success/30 shrink-0">
                                 <Check className="size-3" />
                                 Available
                             </span>

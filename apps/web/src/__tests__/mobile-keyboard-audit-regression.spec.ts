@@ -1,3 +1,4 @@
+import { readComponentSource } from './typographySources';
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -8,7 +9,7 @@ describe("Mobile Keyboard Audit & Viewport Governance Regression Suite", () => {
 
     it("ensures app/layout.tsx configures interactiveWidget: 'resizes-content'", () => {
         const layoutPath = path.join(webSrc, "app", "layout.tsx");
-        const fileContent = fs.readFileSync(layoutPath, "utf-8");
+        const fileContent = readComponentSource(layoutPath);
 
         expect(fileContent).toContain("interactiveWidget: 'resizes-content'");
     });
@@ -38,7 +39,7 @@ describe("Mobile Keyboard Audit & Viewport Governance Regression Suite", () => {
 
     it("ensures Dialog no longer has bottomSheet variant in app code", () => {
         const dialogPath = path.join(packagesUiSrc, "feedback", "Dialog.tsx");
-        const fileContent = fs.readFileSync(dialogPath, "utf-8");
+        const fileContent = readComponentSource(dialogPath);
 
         // Dialog still has the variant for internal use, but app code should use Sheet
         expect(fileContent).toContain("bottomSheet");
@@ -92,7 +93,7 @@ describe("Mobile Keyboard Audit & Viewport Governance Regression Suite", () => {
 
     it("ensures EntitySearchCombobox mobile drawer uses Sheet with preventScroll focus", () => {
         const comboboxPath = path.join(webSrc, "components", "user", "EntitySearchCombobox.tsx");
-        const fileContent = fs.readFileSync(comboboxPath, "utf-8");
+        const fileContent = readComponentSource(comboboxPath);
 
         // Should use Sheet, not Drawer
         expect(fileContent).toContain("Sheet");
@@ -111,7 +112,7 @@ describe("Mobile Keyboard Audit & Viewport Governance Regression Suite", () => {
 
     it("ensures DeleteAccountDialog body max-height adapts to visual viewport height", () => {
         const dialogPath = path.join(webSrc, "components", "user", "profile", "dialogs", "DeleteAccountDialog.tsx");
-        const fileContent = fs.readFileSync(dialogPath, "utf-8");
+        const fileContent = readComponentSource(dialogPath);
 
         expect(fileContent).toContain("var(--visual-viewport-height,100dvh)");
     });
@@ -174,7 +175,7 @@ describe("Mobile Keyboard Audit & Viewport Governance Regression Suite", () => {
         // at a responsibility seam (no viewport split). The keyboard behavior
         // lives there — assert there.
         const mobileStepPath = path.join(webSrc, "components", "user", "auth", "LoginMobileStep.tsx");
-        const fileContent = fs.readFileSync(mobileStepPath, "utf-8");
+        const fileContent = readComponentSource(mobileStepPath);
 
         expect(fileContent).toContain('type="tel"');
         expect(fileContent).toContain('enterKeyHint="send"');

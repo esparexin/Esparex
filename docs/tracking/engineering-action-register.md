@@ -1960,7 +1960,9 @@ packages/ui/src/forms/OtpInput.tsx
 
 ---
 
-### EA-042
+### EA-068
+
+Historical alias EA-042 (second occurrence).
 
 **Sprint**: Marketplace Design System & Color Palette Modernization  
 **PR**: PR on `feat/obsidian-emerald-palette`  
@@ -2003,7 +2005,9 @@ packages/design-tokens/src/colors.ts
 
 ---
 
-### EA-043
+### EA-069
+
+Historical alias EA-043 (second occurrence).
 
 **Sprint**: Marketplace Design System & Color Palette Modernization  
 **PR**: PR on `feat/obsidian-emerald-palette`  
@@ -2074,7 +2078,9 @@ packages/ui/src/navigation/Pagination.tsx
 
 ---
 
-### EA-044
+### EA-070
+
+Historical alias EA-044 (second occurrence).
 
 **Sprint**: Marketplace Design System & Color Palette Modernization  
 **PR**: PR on `feat/obsidian-emerald-palette`  
@@ -2115,7 +2121,9 @@ docs/tracking/engineering-action-register.md
 
 ---
 
-### EA-045
+### EA-071
+
+Historical alias EA-045 (second occurrence).
 
 **Sprint**: Marketplace Design System & Color Palette Modernization  
 **PR**: PR on `feat/obsidian-emerald-palette`  
@@ -2155,7 +2163,9 @@ docs/tracking/engineering-action-register.md
 
 ---
 
-### EA-046
+### EA-072
+
+Historical alias EA-046 (second occurrence).
 
 **Sprint**: Marketplace Design System & Color Palette Modernization  
 **PR**: PR on `feat/obsidian-emerald-palette`  
@@ -2200,7 +2210,9 @@ docs/tracking/engineering-action-register.md
 
 ---
 
-### EA-047
+### EA-073
+
+Historical alias EA-047 (second occurrence).
 
 **Sprint**: Marketplace Design System & Color Palette Modernization  
 **PR**: PR on `feat/obsidian-emerald-palette`  
@@ -2247,7 +2259,9 @@ docs/tracking/engineering-action-register.md
 
 ---
 
-### EA-048
+### EA-074
+
+Historical alias EA-048 (second occurrence).
 
 **Sprint**: Marketplace Design System & Color Palette Modernization  
 **PR**: PR on `feat/obsidian-emerald-palette`  
@@ -2279,7 +2293,9 @@ docs/tracking/engineering-action-register.md
 **Verification**:
 ---
 
-### EA-049
+### EA-075
+
+Historical alias EA-049 (second occurrence).
 
 **Sprint**: Marketplace Design System & Color Palette Modernization  
 **PR**: PR on `feat/obsidian-emerald-palette`  
@@ -2319,7 +2335,9 @@ docs/tracking/engineering-action-register.md
 
 ---
 
-### EA-050
+### EA-076
+
+Historical alias EA-050 (second occurrence).
 
 **Sprint**: Marketplace Design System & Color Palette Modernization  
 **PR**: PR on `feat/obsidian-emerald-palette`  
@@ -2354,7 +2372,9 @@ docs/tracking/engineering-action-register.md
 
 ---
 
-### EA-051
+### EA-077
+
+Historical alias EA-051 (second occurrence).
 
 **Sprint**: Catalog Quality & Spare Parts Essentials  
 **PR**: PR on `feat/catalog-spare-parts-essentials`  
@@ -2863,3 +2883,235 @@ docs/tracking/engineering-action-register.md
 - ✅ tests: backend 409 · core 509 · web 467 · admin 111 · mobile 306 — green
 - ✅ `guard:duplicate-code` ──► 0.02% · `guard:knip` ──► PASS · `guard:dependencies` ──► 0 errors (baseline-identical) · `guard:design-token-adoption` ──► 0 violations
 - ✅ Finding-by-finding re-grep: cn 0 · wrapper gone · deep imports 0 · ObjectId locals 0 · placement literals single-sourced · prod console 0 · raw controller/core dates 0
+
+### EA-078
+
+**14 December 2026 · Approved remediation in progress**
+
+The first occurrences of EA-042 through EA-051 retain their numbers. The second occurrences now use EA-068 through EA-077 in the same order. Historical aliases preserve searches. Refer to the sprint and action title when resolving old references.
+
+**New File Justification**. Existing domain reports do not cover the requested whole-project audit. The ten named audit deliverables and PDR-004 document the approved work and contract compatibility. These take the 56 tracked Markdown documents to 67. The documentation cap changes from 65 to 67 for these files only. No source, dependency, or unused-code debt ceiling increases. The source generator and PR guard share one classifier. The checkout, wallet and OTP test fixtures isolate domain-specific cases. The invoice adapter, connection cache and provider modules separate existing responsibilities. See the [remediation plan](../audits/REMEDIATION_PLAN.md) for decisions and rollback order and the [regression ledger](../audits/REGRESSION_REPORT.md) for verification. Metro now resolves workspace peers and the existing postinstall script bridges its legacy asset reader to the image-size 2.x API. Both cold Expo exports passed. CI adds an npm advisory threshold, native exports and Chromium wallet tests. Deployment and permanent lock remain pending.
+
+**Release follow-up · 14 December 2026**. The installed npm graph returned zero findings. Legacy glob adapters use the existing postinstall. The payment and entitlement pass reduced the oversized inventory from 387 to 382. [Ownership and file justification](../audits/CODE_QUALITY_AUDIT.md) covers the four extractions and direct wallet tests. JSCPD found zero clones and tightened its own baseline. [Verification](../audits/REGRESSION_REPORT.md) distinguishes the changed-file guard from the failing absolute guard. Release certification remains open.
+
+**15 December 2026 · F-05 remains open.** The [size audit](../audits/CODE_QUALITY_AUDIT.md) records 74 resolved files and 308 remaining. The absolute scan cleared all 12 complexity findings. Handler and utility size queues are empty. The release lock stays off pending the remaining owner-specific work and operational checks.
+
+### 16 December 2026 · F-05 progress
+
+Use the 15 December inventory as the fixed starting point of 308. Count an item as resolved only after checking the original and extracted files against the unchanged limits. Record targeted tests here. The absolute audit is reserved for the end.
+
+**P1 · Core operations.** Ten services combine posting locks, promotion policy, category statistics and hierarchy, detail and report queries, duplicate detection, seller metrics, lifecycle loading, moderation counts and alert matching or mutation. Keep the existing domain owners and exports. The neighboring policy, matching and telemetry modules do not implement these specific responsibilities. Move only independent operations to siblings and retain transaction, filter, response and error behavior. No new DTO or duplicate implementation.
+
+- **P1.1** Ten original files and 13 extracted modules passed size and export checks. Core type checking and 102 tests in 17 suites passed. 298 original findings remain.
+
+**P1 · Persistence and runtime.** Ten modules within the model, environment, Redis, worker, error handling and backup owners have distinct schema definitions, document types, verification, configuration or diagnostics that lack separate implementations. Keep connection binding, initialization, model names, hooks and index order intact. Use existing runtime configuration and error response utilities. No new model or application contract.
+
+**P1 · Shared configuration and reporting.** Eight sources own sitemap data, fixture visibility, probe lifecycle, validation constants, manifest rules, location labels and report rendering. Reuse existing normalizers, contract exports and score calculations. Isolate each operation that has no independent owner. Preserve command entry points, side effects, field limits and public imports.
+
+**Architecture decision · 16 December.** Keep the contracts barrel and location.format API unchanged. Listing validation limits stay in the contract package. Label sanitization remains shared and formatting stays with the current formatter. Inputs and outputs are unchanged for missing values, auto and IP labels, country, state, city and locality. No migration is required. Compare existing outputs before accepting the change.
+
+- **P1.2** Ten more originals passed size and export checks. Core and API type checks passed. The selected Jest expression also matched the workspace path, so it ran all 556 core tests. All passed. 288 original findings remain.
+- **P1.3 verification finding.** The separate architecture TypeScript project includes informational violations but omitted them from its ordering and totals. Its two existing YAML users also lack a parser declaration. Share severity order in the existing types module, preserve the scoring formula, and declare only the YAML load operation used here with an unknown result.
+- **P1.3** Eight originals passed size and export checks. Contracts, shared, API, web and architecture TypeScript checks passed. All 74 selected web tests passed. Existing constant values and the location hierarchy matrix matched. 280 original findings remain.
+
+**P1 · Configuration and style ownership.** Four files combine unrelated framework settings and CSS concerns. Keep Next and ESLint entry points, move image patterns, redirects and lint configuration into dedicated sibling modules. Chat selectors have no other stylesheet owners. Separate the list, cards, timeline, bubbles, composer and overlays by their existing boundaries. Preserve selector order, breakpoints, ARIA selectors, focus outlines and motion preferences. Global base definitions remain before keyboard and overlay utilities. Check the effective configuration and ordered CSS rules. Manual screen-reader and touch testing stays open.
+- **P1.4** Four source files cleared. Effective Next configuration, ESLint rules and ordered chat rules matched. Compiling the original and composed global CSS with the same Tailwind inputs produced identical output. All 51 selected web tests passed. 276 original findings remain.
+
+**P1 · Script operations.** Existing guard entry points own CLI arguments, exit codes and budgets. Separate the existing discovery, rule and reporting implementations by responsibility without changing inputs, thresholds or exclusions. Catalog utilities will retain their database entry points, with read-only checks separated from mutations. No live migration or fixture writes. Compare the six affected guard outputs to their pre-change runs, check scope exports and validate syntax and references.
+- **P1.5** Ten script entry points now meet their limits. Compared design-token, mobile, routing, typography, UI and API contract output and exit codes. All six matched. Scope tests passed. Reference checks caught and corrected the catalog index helper import. 266 original findings remain.
+
+**P1 · Historical operations.** Six scripts combine entry points, frozen migration transforms, fixture creation, data inspection and writes. Preserve versioned migration filenames and up/down exports. The repository uses file hash tracking disabled. Move the historical helpers outside the migration discovery directory, without substituting current domain rules. Separate CLI and ledger state from catalog operations and preserve call order. No live operations.
+- **P1.6** Six scripts cleared, leaving 260 originals. Migration simulations matched 12 and 29 calls on empty records. JS reference checks and focused strict TypeScript passed. The marketplace runner now reports failed auth and missing business registration explicitly. No live data was touched.
+
+**P1.7** Nine core services mix queries, registration, expiry, document handling and location policies with orchestration. Extract these distinct responsibilities while keeping service entry points and exports stable. Check types, named exports and focused suites.
+- **P1.7** All nine passed core type-check and named export/size checks. 44 tests passed across seven suites. 251 original findings remain.
+
+**P1.8** Keep public catalog facades, OTP and notification entry points. Separate catalog operations from initialization, isolate OTP verification and delivery execution, group email definitions and retain scheduling ownership. Verify focused suites and API shape.
+- **P1.8** Seven files cleared. Core type-check and 166 tests across 24 suites passed. 244 originals remain.
+
+**P1.9** Separate listing preparation, duplicate checks, search location enrichment and per-image processing from their callers. Preserve ordering, transaction context and atomic updates. Keep HTTP route order in app.ts and move security configuration into config. Keep one Axios instance per APIClient with shared health and retry state.
+- **P1.9** All 70 P1 originals are within policy. Core, API and web type-checks and the core build passed. Focused suites passed 50 core, six client and 98 API tests. Type-check caught a missing bucket parameter in the worker extraction and passed after correction. No live upload or database verification. 238 originals remain.
+
+**P2.1** Twelve controller and service test files combine mocks, fixtures and multiple scenarios. Reuse existing test doubles in suite-local fixture modules. Keep the test registration order, per-test setup and assertions, compare original test bodies, then run the affected Jest suites.
+- **P2.1** Twelve specs cleared. All 68 selected API and 71 selected core tests passed. 226 originals remain.
+
+**P2.2** Eleven frontend specs need separate fixture, route interception and scenario owners. Keep mock setup before application imports and preserve Playwright file selection, case titles and order. Check Jest, Vitest and Playwright discovery without contacting live services.
+- **P2.2** All 23 original specs cleared. The before/after comparison matched 257 direct it/test calls after whitespace normalization. 78 web and 30 mobile tests passed. Playwright discovered 28 web and two admin project cases. These were listed only, not run. 215 originals remain.
+
+**P3** The existing hooks own public signatures and workflow order. Separate related state, query, mutation and event handling by domain. Preserve callback bodies, dependencies and state initialization. No new UI, changed focus behavior or duplicated controls intended. Compare hook call order and check package types, lint and focused tests.
+- **P3** 32 hooks cleared. Admin, mobile and web types passed. Focused runs passed 20 admin, 107 mobile and 107 web tests. An initial filter for the final two submission hooks selected no files. The corrected posting, API-error and listing normalization selection passed 16 tests. Those are related suites, not a live posting flow. 183 originals remain.
+
+**P4** 28 route files mix data loading, state, rendering and configuration. Keep Next exports, server/client directives and route parameters in place. Use route-local hooks and pure render helpers where needed. Preserve DOM order, accessible names, focus handling, breakpoints and existing loading and error paths. Check types, targeted tests and source structure. Manual device and assistive technology checks remain outstanding.
+- **P4** All 28 route originals passed size, admin and web types. 31 admin tests passed. Two web placeholder assertions initially missed extracted sections. Their test now follows local form imports and all 72 selected web tests passed. A structural comparison retained JSX tags and attribute names. Location modal setup is now returned by a typed helper. 155 originals remain.
+
+**P5** Before extraction, the original client inventory (including hooks and shells) contains 4,979 JSX tags. Compare each batch against its original JSX tags, handlers, ARIA, focus, keyboard, native accessibility and style attributes. Keep all primitive exports, component instances, render branches and hooks in order. Use existing feature or package owners, with local modules only for distinct sections and state. No change to accessibility or styling budgets. This structural check cannot verify screen readers, actual focus movement or device behavior.
+- **P5.1** 18 multi-component modules cleared. UI, web and admin type-checks and 83 web tests passed. Structural checks retained the original JSX tags and accessibility attributes. 137 originals remain.
+- **P5.2** 44 further components cleared. Admin and web types and 83 web tests passed. Preserved JSX tag and attribute inventories. Mobile types and screen tests are included in the following mobile batch. 93 originals remain.
+- **P5.3** 19 mobile originals cleared. Type-check caught three screen-hook naming collisions. After correction, mobile types and 227 tests passed. The before/after structural comparison matched mobile JSX and accessibility attributes. 74 originals remain.
+- **P5.4** 22 admin components cleared. Admin type-check and 38 tests passed after retaining the original moderation guards and checkbox literal type at the helper boundary. 52 originals remain.
+- **P5.5** 52 final web and shared UI originals cleared. Web and UI types and 163 selected web tests passed after fixing nullable branches, callback inputs, attachment rendering and source checks for extracted controls. Inventory comparison covered all 308 original paths. All named exports remained present. Across 220 hook, page and UI originals, all 4,979 JSX tag and attribute-name signatures matched by count. The location editor callback moved into renderLocationEditor. This check does not prove runtime parity.
+
+**Final verification** Run the repository checks now that the original queue is empty. Track new findings and rerun only affected checks after repairs.
+- **Final gate repairs** The first census passed both size and complexity. Lint and repository governance found naming, import cycles, script ownership and dependency issues. Move persistence pieces to outbound persistence, keep migration mutations in migration support, and update the Ad guard to require the wired schema and indexes. Existing migration simulations matched again. Mobile registrations and native back handling passed after moving screen helpers to feature hooks and components.
+- **Duplicate repair** Live and cached location buttons share UI, selection, validation, DTO and keyboard workflow. All five dimensions exceed 90%. Preserve both ID formats, maximum counts and fallback semantics in one renderer. Reuse posting form state directly instead of repeating the full return binding list. The first production build found an incorrect reset image array during dependency cleanup. Restore the empty array and retain setter dependencies.
+- **Public interface regression coverage** Knip identified unused type exports on the new boundaries. Keep the existing public names. Add a web consumer spec for the split listing, location and auth components because the profile contract suite covers schema validation only. Exercise identifier fallback and verify imported prop types still match the actual component and hook signatures.
+
+### F-05 closure · 16 December 2026
+
+**F-05 closed on 16 December 2026.** All 308 outstanding files now pass. The absolute guard reviewed 3,389 sources and found zero size or complexity violations. The [per-file comparison](../audits/evidence/post/size-verification.json) retains the original inventory and records all 382 resolutions. All 308 entry files retained their named exports. The refreshed inventory covers 3,396 files and reports zero over budget.
+
+| Phase | Scope | Resolved | Remaining originals |
+|---|---|---:|---:|
+| P1 | General source | 70 | 238 |
+| P2 | Tests | 23 | 215 |
+| P3 | Hooks | 32 | 183 |
+| P4 | Page shells | 28 | 155 |
+| P5 | UI components | 155 | 0 |
+
+The passing workspace runs covered 434 API, 556 core, 530 web, 111 admin and 307 mobile tests. Four additional web contract tests bring the total to 1,942. Focused reruns of 203 core, 101 API and 30 mobile tests are excluded from that total. Chromium passed seven edit-listing and seven plan-purchase scenarios against local production output with mocked data.
+
+The first aggregate test run stopped at 15 web assertions that read only entry files. The checks now follow extracted modules. The first aggregate build stopped at the web listing image setter. After repairs, web tests and the web production build passed separately. The other build stages had passed. Migration checks compared 12 and 29 mocked operations. No live migration was run.
+
+The repository gate, type-check, changed-file guard (1,147 sources) and lint passed. JSCPD found zero clones. Two mobile fixtures now live in Jest mock directories. Seven hook warnings remain around admin filter synchronization and web cleanup refs. The gate also warns about HTTP client creation in `ApiTransport.ts`. No release approval is implied.
+
+The extraction retained JSX controls and their keyboard, focus, label and ARIA attributes in the structural comparison across 4,979 tags. Live and cached location results use one renderer with their original ID formats. The two Chromium flows passed 14 checks. These checks cannot establish screen-reader announcements, full focus traversal, touch behavior or WCAG 2.2 AA compliance. Manual assistive-technology and device testing remain open.
+
+The marketplace executor reports authentication and missing business registration failures explicitly. Its payload checks ran without live writes. Native exports and live provider workflows were outside this verification.
+
+### 2026-12-16 · విడుదల తనిఖీలు
+- ప్రారంభ స్థితి `fix/msg91-whatsapp-otp-auth-integrity` @ `77f954154`. P1–P5 మార్పులు స్థానికంగా ఉన్నాయి. మళ్లీ పూర్తి ఆడిట్ అవసరం లేదు.
+- ప్రభావం — 4 హుక్‌లు, వెబ్ APIలో 2 ఫైళ్లు, సంబంధిత పరీక్షలు. ప్రస్తుత state, API client, DTOలనే వాడాలి. అడ్మిన్ పరీక్షల్లో CRUD హుక్‌ను మౌంట్ చేసే పరీక్ష లేదు. అందుకే ఒకే కొత్త పరీక్ష ఫైల్ అవసరం. కొత్త ప్రొడక్షన్ మాడ్యూల్ లేదా కాంట్రాక్ట్ అవసరం లేదు.
+- దశ 1 పూర్తయింది. అడ్మిన్ డిఫాల్ట్‌లను effect ద్వారా మళ్లీ రాయడం వల్ల 4 హెచ్చరికలు వచ్చాయి. ఇప్పుడు విలువ మారినప్పుడు మాత్రమే రెండర్‌లో సర్దుబాటు జరుగుతుంది. CRUD పరీక్షలో సమానమైన డిఫాల్ట్‌లకు స్థానిక ఎంపికలు నిలిచాయి, మారిన రెండు డిఫాల్ట్‌లకు ఒక్క అభ్యర్థన వెళ్లింది. అడ్మిన్ టైప్ చెక్, పరీక్ష, కఠిన లింట్ ఉత్తీర్ణం. తర్వాత వెబ్ వనరుల శుభ్రపరిచే కోడ్.
+- దశ 2 పూర్తయింది. సెర్చ్, లాగిన్ అభ్యర్థన, చిత్రాల cleanupలో ref.currentను నేరుగా చదవడం వల్ల 3 హెచ్చరికలు వచ్చాయి. ప్రతి effect తన refను పట్టుకుని మూసేటప్పుడు తాజా వనరును చదువుతుంది. 10 పరీక్షలు ఉత్తీర్ణం. మౌంట్ తర్వాత పెట్టిన టైమర్, అభ్యర్థన, స్థానిక చిత్ర URL తొలగాయి. రిమోట్ చిత్రం అలాగే ఉంది. పరీక్ష ఫిక్చర్ టైపులు సరిచేశాక వెబ్ టైప్ చెక్, లింట్ ఉత్తీర్ణం. తర్వాత API యాజమాన్యం.
+- దశ 3 పూర్తయింది. విభజనలో axios నిర్మాణం transportలోకి వెళ్లింది. client.ts ఇప్పుడు పర్యావరణ తనిఖీ తర్వాత అదే instanceను సృష్టించి transportకు ఇస్తుంది. 20 సెకన్ల పరిమితి, credentials, JSON, base URLకు పరీక్ష జోడించాం. ARCH-001లో 0 హెచ్చరికలు, లింట్, వెబ్ టైప్ చెక్, 38 పరీక్షలు ఉత్తీర్ణం. గార్డులు మార్చలేదు.
+- దశ 4 పాక్షికం. Expo ద్వారా iOS 7.52 MB, Android 7.54 MB Hermes బండిల్స్ తయారయ్యాయి. ఈ హోస్ట్‌లో simctl, adb దొరకలేదు. పరికరాలపై పరీక్షలు పెండింగ్.
+- దశ 5. GitHubలో develop, main రక్షితం. రెండు బ్రాంచ్‌లకు deletion, non_fast_forward పరిమితులు ఉన్నాయి. CI, E2E – Listing Edit Suite, test, Analyze (javascript-typescript) చెక్‌లు rulesetలో ఉన్నాయి. అదనంగా branch protectionలో CodeQL కనిపించింది. స్థానిక మార్పులకు remote CI ఫలితం ఇంకా లేదు.
+- దశ 6. వెబ్, అడ్మిన్ ప్రొడక్షన్ బిల్డ్‌లు స్థానిక సెట్టింగులతో పాసయ్యాయి. సైట్‌మ్యాప్‌కు లైవ్ డేటా లేదు. Chromiumలో లిస్టింగ్ 7, కొనుగోలు 7 పాసయ్యాయి. అడ్మిన్ పరీక్షల్లో Device Catalog హెడింగ్ కింద Catalog Requests ఎంచుకున్న ట్యాబ్‌గా కనిపించింది. రెండు పాత heading సెలెక్టర్లను selected tabగా సరిచేశాం. మళ్లీ తనిఖీ పెండింగ్.
+- దశ 7. టైమ్‌అవుట్ తర్వాత రెండో ఆపరేషన్ విజయవంతం. వేరుచేసిన స్థానిక MongoDB ఆపి మళ్లీ ప్రారంభించగా user, admin రెండూ up → down → up. టెస్ట్ మోడ్‌లో Redis నిలిపి ఉంటుంది. స్థానిక Redisతో నిజమైన BullMQ పరీక్షలో payment IDలో కోలన్ వల్ల job చేరలేదు. async వైఫల్యం catchకు అందలేదు. paymentQueue, ప్రస్తుత queueIdempotency యాజమాన్యం అలాగే ఉంచాలి. చెల్లింపు క్యూకి ప్రత్యేక పరీక్ష లేదు కాబట్టి కొత్త regression spec అవసరం. పేమెంట్ ప్రొవైడర్‌ను పిలవకూడదు.
+- దశ 6 తుది ఫలితం. ట్యాబ్‌తో పాటు native inputను బలవంతంగా ఎంచుకునే పాత సెలెక్టర్ తొలగించాం. వినియోగదారుకు కనిపించే పేరుతో checkbox ఎంచుకున్నాం. రెండు Chromium పరీక్షలు పాసయ్యాయి. reject కారణం, duplicate లక్ష్యం payload తనిఖీలు అలాగే ఉన్నాయి.
+- దశ 7 తుది ఫలితం. 24 గంటల Redis reservation కీ అలాగే ఉంచి BullMQ ID మాత్రమే encode చేశాం. పాత IDతో lookup కొనసాగుతుంది. awaitతో enqueue విఫలమైతే reservation విడుదల అవుతుంది. Core build, లింట్, 5 queue పరీక్షలు, 8 API పరీక్షలు పాసయ్యాయి. తాత్కాలిక Redisలో రెండుసార్లు పంపితే ఒకే job, కావాలని విఫలం చేసిన తర్వాత retryకి ఒక job వచ్చాయి. లైవ్ లావాదేవీలు చేయలేదు. ఇంతకు ముందు విఫలమైన webhookలకు మిగిలిన reservations, provider reconciliation వేరు పరిశీలించాలి. ఆటోమేటిక్ replay చేయలేదు.
+- దశ 8. వేరు స్థానిక MongoDBలో రెండు నమూనా డేటాబేసులను mongodumpతో తీసి వేరు పేర్లతో mongorestore చేశాం. రెండు సందర్భాల్లోనూ డాక్యుమెంట్లు, unique ఇండెక్సులు పూర్తిగా సరిపోయాయి. స్టేజింగ్ బ్యాకప్ లేదా రికవరీ సమయ లక్ష్యానికి ఇది ఆధారం కాదు.
+- దశ 9. Chromiumలో 390, 768, 1366 వెడల్పుల్లో Spaceతో checkbox, Enterతో పేరున్న dialog, Tab/Shift+Tabతో ఫోకస్ నియంత్రణ, Escape తర్వాత triggerకు ఫోకస్ తిరిగి రావడం పాసయ్యాయి. పాత CSS selectorతో మధ్యంతర రన్ టైమ్‌అవుట్ అయింది. తుది రెండు role ఆధారిత పరీక్షలు పాసయ్యాయి. మారిన 12 ఫైళ్లు పరిమితుల్లో ఉన్నాయి. git diff --check శుభ్రంగా ఉంది.
+
+### Release checkpoint 20261216
+
+- బ్రాంచ్ `fix/msg91-whatsapp-otp-auth-integrity`, HEAD `77f9541542dc78e11f262e53e8bf89fdf7db32fc`. మార్పులు ఇంకా కమిట్ కాలేదు. అదే వర్కింగ్ ట్రీలో కొనసాగాలి. కొత్త, ట్రాక్ చేయని ఫైళ్లను కూడా భద్రపరచాలి. HEAD ఒక్కటితో ఈ పని తిరిగి రాదు.
+- [P1–P5 పూర్తి ఆడిట్](../audits/evidence/post/size-verification.json) ముగిసింది. [తదుపరి పరీక్షల ఆధారాలు](../audits/evidence/post/verification.json) లో `releaseFollowUp20261216` చూడాలి. ఏడు హుక్ హెచ్చరికలు, ARCH-001 హెచ్చరిక, payment queue పరిష్కారం పూర్తయ్యాయి. పూర్తి ఆడిట్ మళ్లీ చేయవద్దు.
+- తదుపరి పని — ఆమోదించిన స్టేజింగ్‌లో provider రికార్డులు, చెల్లింపు ఈవెంట్లు, పాత 24 గంటల reservationలు సరిపోల్చాలి. స్వయంచాలకంగా replay లేదా keys తొలగించవద్దు. లైవ్ డేటా, provider calls వాడలేదు. స్టేజింగ్ DB/backup, provider delivery, పాత్రలవారీ సెషన్లు, వాస్తవ లోడ్ కొలతలు ఇంకా అవసరం.
+- పరికరాలు, స్క్రీన్ రీడర్లు, నిజమైన టచ్ పరీక్షలు పెండింగ్. GitHub branch protection ఉంది. మునుపటి ఆధారాల్లో required approvals 0. ఈ స్థానిక మార్పులకు remote CI లేదు. అనుమతి లేకుండా మెర్జ్ లేదా డిప్లాయ్ చేయకూడదు.
+
+### 20261216 · చెల్లింపుల సరిపోలిక, స్టేజింగ్ సిద్ధత
+
+- దశ 1 — పరిసరాల గుర్తింపు. బ్రాంచ్, HEAD చెక్‌పాయింట్‌తో సరిపోయాయి. backend/api మరియు coreలో development, టెస్ట్ కీ సూచన ఉన్నాయి. MongoDB, Redis స్టేజింగ్‌కు మాత్రమే చెందినవని నిర్ధారణ కాలేదు. అందుబాటులోని Render workspaceలో Esparex సేవ లేదు. GitHubలో Preview, Production, main పేర్లు కనిపించాయి. Previewని స్టేజింగ్‌గా పరిగణించలేదు. GitHub variables అడిగితే 404 వచ్చింది. స్థానికంగా సరిపోల్చే ఎక్స్‌పోర్టులు కనబడలేదు. అందువల్ల వాస్తవ రికార్డుల సంఖ్య తెలియదు.
+- పరిధి — core/src/jobs/reconcilePayments.job.ts డేటాను మారుస్తుంది. నడపలేదు. అప్లికేషన్, DTO, స్కీమా, డిప్లాయ్‌మెంట్ ఫైళ్లలో మార్పులు 0. ప్రస్తుత GatewayService నియమాలతో వేరుచేసిన నమూనా పరీక్షలు మాత్రమే. కొత్త ప్రొడక్షన్ ఫైళ్లు అవసరం లేదు.
+- దశ 2 — చెల్లింపు పోలిక. తాత్కాలికంగా వేరుచేసిన పరీక్షలో GatewayServiceలోని matchesGatewayAmount, normalizeGatewayCurrency వాడాం. 17 నమూనా కేసులు ఆశించిన ఫలితాలిచ్చాయి. మొత్తాలు, కరెన్సీ, ID అసమానతలు, ఒకే ఆర్డర్‌కు పలువురు అభ్యర్థులు, కనిపించని ఈవెంట్లు, applied స్థితి, పాత/కొత్త job IDలు, 24 గంటల రిజర్వేషన్ పరిశీలించాం. జాబ్ కనిపించకపోవడం ఒక్కటే చెల్లింపు విఫలమైందని రుజువు కాదు. వాస్తవ చెల్లింపుల సరిపోలిక పెండింగ్.
+- దశ 3 — స్టేజింగ్ సిద్ధత. render.yamlలో production validator కోరిన 8 కీలు ఉన్నాయి. అన్నింటికీ విలువలు బయట నుంచి రావాలి. నిషేధిత 8 ఫ్లాగుల్లో ఏదీ స్పష్టంగా true కాదు. ఇవి ఫైల్‌లోని ప్రకటనలు మాత్రమే. వాస్తవ deployment విలువలు నిర్ధారణ కాలేదు. API పాత్రలో package import వల్ల payment worker తయారయ్యే ప్రమాదం మాక్ పరీక్షలో నిర్ధారించాం. Redis ఆఫ్ 0, ఆన్ 1. నిజమైన worker లేదా processor నడపలేదు. ప్రత్యామ్నాయ worker ఉందో తెలియక రన్‌టైమ్ మార్చలేదు.
+- తదుపరి సెషన్ — [ఆధారాలు](../audits/evidence/post/verification.json)లో paymentAndStagingReadiness20261216, [పెండింగ్ తనిఖీలు](../audits/REMEDIATION_PLAN.md) చూడాలి. ఆమోదిత స్టేజింగ్, ఒకే ఖాతా/కాలపరిధి ఎక్స్‌పోర్టులు, worker heartbeat ఆధారాలు లభించినప్పుడే వాస్తవ సరిపోలిక కొనసాగించాలి. 0 రికార్డులు పోల్చాం. వ్యత్యాసాల సంఖ్య తెలియదు. చెల్లింపు replay, Redis key తొలగింపు, merge, deploy చేయలేదు.
+
+### 20261216 · స్థానిక స్టేజింగ్, P0 payment worker
+
+- దశ 0 — ప్రభావం. ప్రస్తుత backend/api/src/index.tsలో worker పాత్రకు startWorkers() ఉంది. కానీ core barrel నుంచి workers/index.ts లోడ్ అయితే paymentWorker.ts నేరుగా BullMQ consumer సృష్టిస్తోంది. ఇతర consumerల ప్రవర్తన మార్చకుండా payment worker నిర్మాణాన్ని ఆ startup మార్గంలోకి తరలించాలి. ప్రస్తుత Redis factory, DB readiness, worker diagnostics, shutdown, queue మరియు DTO యాజమాన్యం కొనసాగాలి.
+- కోడ్ పరిధి — core worker ఫైళ్లు 2, అవసరమైతే backend entry. స్థానికంగా ఖాళీ MongoDB, Redis సృష్టించి పాత్రలు పరీక్షించే సాధనం, ఆ పాత్రలకే పరిమితమైన unit spec లేవు. అందుకే scripts/opsలో ఒక స్థానిక పరీక్షా సాధనం, coreలో ఒక regression spec. కొత్త API, DTO, సేవ లేదా production configuration అవసరం లేదు. పాత workspace మార్పులు కొనసాగాలి.
+- దశ 1 — స్థానిక స్టేజింగ్ సిద్ధం. scripts/ops/payment-worker-stage.cjs తాత్కాలిక డైరెక్టరీలో కొత్త loopback MongoDB replica set, పాస్‌వర్డ్ ఉన్న Redis సృష్టిస్తుంది. child environmentలో పాత .env, credentials లేవు. మొదట primary సిద్ధం కాకముందు DB జాబితా కోరినందున ఆగింది. క్రమం సరిచేశాక రెండు process IDలు, primary స్థితి, ఖాళీ డేటా తనిఖీలు పాసయ్యాయి. పరీక్ష అనంతరం సర్వర్లు ఆపాం. తర్వాత పాత్రల తనిఖీ.
+- దశ 2 — పాత core build, వేరుచేసిన Redisలో APIగా import చేస్తే payment-events queueకు 0 బదులు 1 consumer నమోదైంది. క్యూలో జాబ్‌లేమీ లేవు. మాక్ ఫలితం వాస్తవ BullMQతో నిర్ధారణ అయింది. దిద్దుబాటుకు ముందు పరీక్ష ఇక్కడే ఆగింది.
+- దశ 3 — payment workerను worker పాత్ర, క్రియాశీల Redis, స్పష్టమైన startupకు పరిమితం చేశాం. రెండుసార్లు ప్రారంభించినా ఒకే instance. backend workerకి DB, Redis readiness తప్పనిసరి. core, API బిల్డ్‌లు, 5 యూనిట్ కేసులు, లింట్ పాసయ్యాయి. స్థానిక BullMQలో API 0, scheduler 0, worker 1. heartbeat up, జాబ్‌లు 0. అయితే SIGTERM సమయంలో DB handler ముందుగా exit కావడంతో worker shutdown పూర్తయినట్లు ఆధారం రాలేదు.
+- దశ 4 పరిధి — ప్రస్తుతం ఉన్న core/src/config/db.ts, utils/shutdownHandler.tsలో worker పాత్ర shutdown యాజమాన్యం స్పష్టం చేయాలి. ముందుగా BullMQ మూసి, తర్వాత Redis, యూజర్ మరియు అడ్మిన్ DBలు మూయాలి. API, scheduler signal విధానం మారదు. స్టేజింగ్ పరీక్షలో backend worker entry, heartbeat, shutdown క్రమం ధృవీకరించాలి.
+- దశ 4 ఫలితం — backend worker entryలో heartbeat వచ్చింది. SIGTERMకు ఐదు BullMQ workerలు, Redis, రెండు DBలు ఆ క్రమంలో మూసుకున్నాయి. అయితే workerDiagnostics.tsలో ప్రతి closed eventను వైఫల్యంగా భావించి recovery పిలిచింది. ప్రణాళికాబద్ధమైన shutdownలో మాత్రమే recovery ఆపి, down స్థితి కొనసాగించాలి.
+- దశ 4 పూర్తి — సాధారణంగా మూసినప్పుడు down స్థితి నమోదవుతుంది. అనుకోకుండా మూసినప్పుడు మాత్రమే recovery మొదలవుతుంది. 7/7 యూనిట్ పరీక్షలు, core మరియు backend API బిల్డ్‌లు, లక్ష్యిత లింట్, 8 సోర్స్ ఫైళ్ల పరిమితులు పాసయ్యాయి. కొత్త స్థానిక పరిసరంలో అసలు backend worker entry ద్వారా heartbeat up. API 0, scheduler 0, worker 1. ప్రతి పాత్రలో రెండో startup కూడా అదే ఫలితం. SIGTERM తర్వాత BullMQ → Redis → user, admin DBలు మూసుకున్నాయి. unexpected close ఎర్రర్‌లు 0. సమర్పించిన లేదా replay చేసిన చెల్లింపులు 0.
+
+### Payment worker continuation · 20261216
+
+- బ్రాంచ్ `fix/msg91-whatsapp-otp-auth-integrity` @ `77f954154`. స్థానిక మార్పులు కమిట్ కాలేదు. అదే వర్కింగ్ ట్రీలో కొనసాగించాలి. [ఆధారాలు](../audits/evidence/post/verification.json)లో paymentWorkerIsolation20261216 ప్రస్తుత ఫలితం. గత paymentAndStagingReadiness20261216 లోపాన్ని గుర్తించినప్పటి ఫలితం.
+- స్థానిక P0 పరిష్కారం పూర్తయింది. అవసరమైనప్పుడు మాత్రమే core మరియు backend API బిల్డ్‌ల తర్వాత `node scripts/ops/payment-worker-stage.cjs` వాడాలి. స్థానిక mongod, redis-server అవసరం. ప్రతి రన్ కొత్త తాత్కాలిక వాతావరణాన్ని సృష్టించి తీసివేస్తుంది. API, scheduler తనిఖీలకు core startup మార్గం మాత్రమే వాడాం. workerకి backend entry వాడాం. నిజమైన webhook, provider, చెల్లింపు జాబ్ లేదా చెల్లింపు మధ్యలో shutdown పరీక్షించలేదు.
+- విడుదలకు ముందు ఆమోదిత స్టేజింగ్ పరిసరం, ప్రత్యేక worker సామర్థ్యం, heartbeat, సరిపోలే Redis/DB గుర్తింపు, పెండింగ్ రికార్డుల మానవ సమీక్ష అవసరం. ప్రస్తుత render.yamlలో వేరే worker సేవ లేదు. APIని ఒక్కటే మార్చితే చెల్లింపులు క్యూలో నిలిచిపోవచ్చు. రిమోట్ సెట్టింగులు మార్చలేదు. పూర్తి ఆడిట్, replay, merge, deploy చేయలేదు.
+
+### 20261216 · Render ప్రత్యేక worker కాన్ఫిగరేషన్
+
+- దశ 1 — భద్రత, యాజమాన్యం. ప్రస్తుత backend entryకి PROCESS_ROLE=worker మద్దతు ఉంది. render.yamlలో API మాత్రమే ఉంది. ఒకే build మార్గం, అదే ప్యాకేజ్, environmentలోని సేవా రిఫరెన్సులు వాడాలి. కొత్త runtime, application source, secrets లేదా ప్రాజెక్ట్ ఫైళ్లు అవసరం లేదు. Render అధికారిక schemaలో పాత env: node చెల్లలేదు. runtime: nodeతో మిగిలిన API నిర్వచనం పాసైంది.
+- రిమోట్ గుర్తింపు — అందుబాటులోని Render workspaceలో 1 project, previews సహా 2 web services. వాటి పేర్లు, repo లింకులలో Esparex సరిపోలిక 0. GitHubలో staging అనే environmentకు deployment రికార్డులు 0. ఇతర సేవలను ప్రారంభించలేదు, logs లేదా credentials చదవలేదు. సరైన లక్ష్యం నిర్ధారణ కాలేదు.
+- దశ 2 — render.yamlలో esparex-worker, ఒక్క instance, PROCESS_ROLE=worker, scheduler flags false, autoDeployTrigger off, preview generation off. APIతో ఒకే build command. workerకి Node నేరుగా ప్రారంభమయ్యేలా చేశాం. API రిఫరెన్సులతో సెట్టింగులు పంచుకుంటుంది. ALLOW_REDIS మాత్రం workerకు విడిగా sync: false. Render schemaతో YAML స్థానికంగా పాసైంది. Render projectలో 1 environment, staging లేదా Esparex పేరుతో 0. ఈ workspaceకి ఫైల్ పంపలేదు.
+- దశ 3 — Render అధికారిక JSON Schema (2020-12)తో స్థానిక నిర్మాణం పాసైంది. పూర్వ API నిర్వచనాన్ని runtime పేరుకు సర్దుబాటు చేసి పోల్చగా మిగిలిన విలువలన్నీ యథాతథం. workerలోని 22 fromService పేర్లు API నిర్వచనంతో సరిపోయాయి. backend start లక్ష్యం dist/index.jsతో సరిపోయింది. అసలు production validatorsకు కల్పిత విలువలు ఇస్తే సరైన నమూనా పాసైంది. ALLOW_REDIS ఇవ్వనప్పుడు, false ఉన్నప్పుడు, ADMIN_MONGODB_URI లేనప్పుడు మూడు నమూనాలు తిరస్కరించబడ్డాయి. ఏ సర్వర్ లేదా payment consumer ప్రారంభించలేదు.
+- దశ 4 — రిమోట్ స్థితి నిర్ధారణ కాలేదు. అందుబాటులోని Render workspaceకి ఈ బ్లూప్రింట్‌ను పంపలేదు. సరైన Esparex staging workspace, service IDs, వేరుచేసిన DBలు/Redis, టెస్ట్ ప్రొవైడర్ గుర్తింపు, worker heartbeat, pending jobs సమీక్ష ఇంకా అవసరం. sync: false విలువలు ఇప్పటికే ఉన్న బ్లూప్రింట్‌ను నవీకరించినప్పుడు ఆటోమేటిక్‌గా రావు. ALLOW_REDIS ఆమోదం, API references విలువలు, ఒకే revision నిర్ధారించకముందు workerను ప్రారంభించకూడదు. autoDeployTrigger off కొత్త సేవ మొదటి సృష్టిని నిరోధిస్తుందని అనుకోకూడదు. ఎలాంటి sync, replay, merge, deploy జరగలేదు.
+
+### Render worker continuation · 20261216
+
+`fix/msg91-whatsapp-otp-auth-integrity` @ `77f954154`. మార్పులు స్థానిక working treeలోనే ఉన్నాయి. render.yamlలో API మరియు worker నిర్వచనాలు ఉన్నాయి. [పరీక్షా ఆధారాలు](../audits/evidence/post/verification.json)లో renderWorkerBlueprint20261216 చూడాలి. తదుపరి దశకు Esparex staging పరిసరం గుర్తించే ఆధారం అవసరం. పాత పూర్తి ఆడిట్లు లేదా payment replay చేయకూడదు.
+
+### 20261216 · రిమోట్ స్టేజింగ్ గుర్తింపు
+
+- దశ 1 — origin esparexin/Esparex. స్థానిక origin/main (9d2e6b0a2), origin/develop (4d5bd7571) కమిట్‌లకు GitHub combined statusesలో Vercel frontend checks మాత్రమే కనిపించాయి. apps/web/next.config.mjsలో esparex-backend.onrender.com fallback ఉంది. ఇది workspace లేదా stagingకు రుజువు కాదు.
+- దశ 2 — Braveలో Render Dashboard తెరిచినప్పుడు CLIలో కనిపించిన palnadu's workspace క్రియాశీలంగా ఉంది. workspace ఎంపిక పరిశీలన మధ్యలో నిలిచింది. ఈ workspaceలో Esparex ఉన్నట్లు నిర్ధారణ లేదు. వేరే ఖాతా లేదా workspace లేదని నిర్ధారించలేదు.
+- దశ 3 — స్టేజింగ్ గుర్తింపు లేక MongoDB జత, Redis isolation, worker heartbeat, active revision నిర్ధారించలేకపోయాం. DB, queue, provider కనెక్షన్లు చేయలేదు. తదుపరి అడుగు — Esparex ప్రాజెక్ట్ కనిపించే Render dashboard సెషన్ లేదా గుర్తింపు లింక్ ద్వారా కొనసాగించాలి. సీక్రెట్లు అవసరం లేదు. audit, replay, sync, merge, deploy చేయలేదు.
+
+### 20261216 · Braveలో Esparex Render workspace నిర్ధారణ
+
+- దశ 1 — గత CLI గుర్తింపును సవరించాం. Braveలో Render స్విచర్‌లో My Workspace కనిపించింది. [లైవ్ API](https://dashboard.render.com/web/srv-d7t2ga50lvsc73d57teg) esparexin/Esparex main, 2b0c65c, api.esparex.in. [esparex_Backend వనరులు](https://dashboard.render.com/blueprint/exs-d794m4n5r7bs73fk9gp0/resources)లో esparex-api ఒక్కటే. Overviewలో 3 ungrouped web services, suspended 0. ప్రత్యేక worker లేదా Render Key Value కనిపించలేదు. ఇతర ప్రొవైడర్ల వనరులపై నిర్ధారణ లేదు.
+- దశ 2 — [esparex-api-test](https://dashboard.render.com/web/srv-db3rmbjtqb8s73f50jpg) అదే repo develop శాఖ. [చివరి ప్రయత్నం](https://dashboard.render.com/web/srv-db3rmbjtqb8s73f50jpg/deploys/dep-db4qqrp5efls73a1ss5g) 2026-10-10, 96cdaf4, runtime exit 1. Renderలో లాగ్‌లు కనిపించలేదు. మూలకారణం, ప్రస్తుతం పనిచేసే revision తెలియవు. ఈ సేవను ఆమోదిత stagingగా ఇంకా నిర్ధారించలేదు.
+- దశ 3 — MONGODB_URI, ADMIN_MONGODB_URI, REDIS_URL, REDIS_MODE, ALLOW_REDIS, PROCESS_ROLE, RUN_SCHEDULERS పేర్లు మాత్రమే తనిఖీ చేశాం. రహస్య విలువలు తెరవలేదు. Productionతో DB జత, Redis instance/namespace వేరుగా ఉన్నట్లు ఆధారం లేదు. Worker heartbeat, consumer సంఖ్య తెలియవు. 96cdaf4లో Redis అందుబాటులో ఉంటే import సమయంలోనే payment worker నిర్మించే పాత కోడ్ ఉంది. విఫలమైన కారణమని తేల్చలేదు.
+- విడుదల పెండింగ్. తదుపరి దశలో credentials లేని DB, Redis resource గుర్తింపుల పోలిక, workerకు ప్రత్యేక సేవా ఆధారం, తాజా heartbeat, విఫలమైన రన్‌కు శుద్ధి చేసిన startup error అవసరం. వేరుచేసినట్లు నిర్ధారించే వరకు టెస్ట్ సేవను పునఃప్రారంభించవద్దు. DB, Redisకు కనెక్ట్ కాలేదు. ఆడిట్, replay, sync, merge, deploy చేయలేదు.
+
+### 20261216 · esparex-api-test startup నిర్ధారణ · విడుదల నిలిపి ఉంచాలి
+
+- దశ 1 — [Render test service](https://dashboard.render.com/web/srv-db3rmbjtqb8s73f50jpg) ప్రస్తుత start command `npm start -w @esparex/backend-api` 96cdaf4లోని `node dist/index.js`తో సరిపోతుంది. ప్రస్తుతం `NODE_ENV=test` అని చూసి మళ్లీ దాచాం. ఇతర flags పరిశీలనలో Brave timeout వచ్చింది. అక్టోబర్ 10 నాటి environment snapshot లేదా మొదటి fatal error అందుబాటులో లేవు. అప్పటి exit 1కి ఖచ్చితమైన కారణం ఇంకా తెలియదు.
+- దశ 2 — 96cdaf4లో core/src/config/env.ts, db.ts ప్రకారం testలో `ALLOW_DB_CONNECT` డిఫాల్ట్ false అయితే connectDB కనెక్షన్ లేకుండానే తిరిగి వస్తుంది. backend/api/src/server.ts తదుపరి success సందేశం కనెక్షన్‌కు రుజువు కాదు. రెండు కనెక్షన్లూ లేకపోతే core/src/config/db/health.ts ఫలితం down. core/src/utils/startupValidator.ts అప్పుడు startupను నిలిపివేస్తుంది. Renderలో ఆ flag విలువ నిర్ధారించలేదు.
+- దశ 3 — అదే commitలో core/src/config/redis.ts ప్రకారం testలో `ALLOW_REDIS=true` ఉన్నా Redis నిలిచిపోతుంది. readiness కోసం వేచి ఉండదు. git show ద్వారా ఆ commitలోని రెండు షరతులు, DB probe, readiness functionను TypeScriptతో విడిగా పరీక్షించాం. బయటి సేవలు, alerts అన్నీ mocks. రెండు షరతులు, మూడు పరీక్షలు పాస్ అయ్యాయి. DB రెండూ లేకుంటే `database subsystem is down`తో విఫలం. DB up, Redis/queue down అయితే testలో పాస్, productionలో విఫలం. ఇవి పాత deployment logsకు ప్రత్యామ్నాయం కావు.
+- దశ 4 — స్థానిక render.yamlలో esparex-workerకు MongoDB జత, Redis వివరాలు esparex-api నుంచి వస్తాయి (పంక్తులు 165–175). ఈ నిర్వచనాన్ని stagingకు యథాతథంగా వాడకూడదు. ప్రత్యేక staging Worker, heartbeat, consumer సంఖ్య, productionతో పోల్చిన DB/Redis వనరుల వేరుపై నిర్ధారణ లేదు. కనెక్షన్ సీక్రెట్లు తెరవలేదు. పాత startupలో catalog migration రాతలు జరగవచ్చు కాబట్టి సేవను ప్రారంభించలేదు.
+- తదుపరి — పాత runలో మొదటి fatal error, అప్పటి NODE_ENV మరియు ALLOW_DB_CONNECT ఆధారాలు సేకరించాలి. credentials లేని MongoDB cluster/database గుర్తింపులు, Redis instance/queue గుర్తింపులు productionతో పోల్చాలి. ప్రత్యేక staging Worker revision, heartbeat, consumer సంఖ్యను ఆ తర్వాత తనిఖీ చేయాలి. ఈ దశలో ledger మాత్రమే మార్చాం. audit, replay, sync, merge, deploy చేయలేదు.
+
+### 20261216 · Braveలో runtime flags మరియు వనరుల పోలిక
+
+- దశ 1 — esparex-api-test Environmentలో ALLOW_DB_CONNECT, ENABLE_SCHEDULER, REDIS_DB కనిపించలేదు. Linked group లేదా జోడించిన secret file కనిపించలేదు. ప్రస్తుత flags `PROCESS_ROLE=api`, `RUN_SCHEDULERS=false`, `ALLOW_REDIS=true`, `REDIS_MODE=single`, `ENABLE_SWAGGER=false`, `OTP_PROVIDER=msg91`, `USE_DEFAULT_OTP=false`. ఇవి Renderలో సేవకు నిల్వ చేసిన సెట్టింగ్‌లు. పాత రన్‌కు ప్రత్యక్ష ఆధారం కాదు.
+- దశ 2 — మునుపటి 96cdaf4 పరీక్షల ప్రకారం `NODE_ENV=test`తో ఇతర override లేకపోతే MongoDB కనెక్షన్ దాటవేస్తుంది. ALLOW_REDIS ఉన్నా testలో Redis నిలిచిపోతుంది. అందువల్ల ప్రస్తుత సెట్టింగ్‌లు గతంలో పునరుత్పత్తి చేసిన DB readiness వైఫల్యానికి అనుగుణంగా ఉన్నాయి. పాత fatal log ఇంకా అవసరం.
+- దశ 3 — **P0 · వనరుల వేరుపు విఫలం.** [Test](https://dashboard.render.com/web/srv-db3rmbjtqb8s73f50jpg/env), [Production](https://dashboard.render.com/web/srv-d7t2ga50lvsc73d57teg/env) సేవల్లో URIల నుంచి host, port, database మాత్రమే మెమరీలో పోల్చాం. రెండు సేవల్లో user DB ఒకటే, admin DB ఒకటే. ఒక్కో సేవలో user, admin DB పేర్లు వేరు. Redis host, port, logical DB కూడా రెండింటికీ ఒకటే. ప్రత్యేక REDIS_DB override కనిపించలేదు. ట్యాబ్ మారినప్పుడు అసలు test ట్యాబ్‌లో Redis వరుస తెరిచి ఉండిపోయింది. తిరిగి దాచి అన్ని పరిశీలించిన ట్యాబ్‌లలో మాస్కింగ్ నిర్ధారించాం. URIలు, credentials నమోదు చేయలేదు.
+- దశ 4 — Render Overviewలో మూడు web services మాత్రమే కనిపించాయి. Testకు Failed deploy. ప్రత్యేక Worker, క్రియాశీల Worker revision, heartbeat, consumer సంఖ్య నిర్ధారణ కాలేదు. `96cdaf4`, `2b0c65c` రెండింటిలో core/src/queues/paymentQueue.ts ఒకే `payment-events` పేరును వాడుతోంది. Redis ప్రారంభిస్తే production jobsతో కలిసే ప్రమాదం ఉంది. ప్రస్తుతం jobs ప్రాసెస్ అయినట్లు లేదా డేటా మారినట్లు ఈ పోలిక నిరూపించదు.
+- విడుదల నిలిపి ఉంచాలి. మొదట ప్రత్యేక staging MongoDB జత, Redis instance, పరిమిత staging credentials సిద్ధం చేసి productionతో మళ్లీ లక్ష్యాలను పోల్చాలి. ఆ తర్వాతే ప్రత్యేక staging API, Worker అమరికను పరిశీలించాలి. ఇప్పుడే ALLOW_DB_CONNECT లేదా NODE_ENV మార్చడం, restart చేయడం ప్రమాదకరం. ఈ దశలో ledger మాత్రమే మార్చాం. DB, Redis, payment providerకు కనెక్ట్ కాలేదు. ఆడిట్, replay, sync, merge, deploy చేయలేదు.
+
+### 20261216 · మొదటి విడుదలలో ప్రజల వినియోగానికి ప్రాధాన్యం
+
+- వినియోగదారు నిర్ణయం ప్రకారం చెల్లింపులు తర్వాతి దశకు వాయిదా. మొదటి విడుదల లక్ష్యం ఉచితంగా ప్రకటనలు వెతకడం, OTPతో ప్రవేశించడం, ఫొటోలతో ప్రకటన ప్రచురించడం, సవరించడం, విక్రేతను సంప్రదించడం, దుర్వినియోగాన్ని నివేదించడం. ఇవి ఇంకా ధృవీకరించాల్సిన ప్రవాహాలు.
+- స్థానిక కోడ్‌లో core/src/config/validateEnv.ts productionకు RAZORPAY_WEBHOOK_SECRET తప్పనిసరి చేస్తోంది. core/src/config/razorpay.tsలో చెల్లింపులు డిఫాల్ట్‌గా సక్రియం. apps/web/src/lib/errorMapper.tsలో ఉచిత పరిమితి దాటితే upgrade సూచన ఉంది. అందువల్ల keys తొలగించడం ఒక్కటే పరిష్కారం కాదు.
+- తదుపరి పని — వేరుచేసిన డేటాతో ఉచిత ప్రకటనల పరిమితి, కొనుగోలు అవసరం లేని ప్రచురణ, సంప్రదింపులు, moderation పరీక్షించాలి. కొనుగోలు మార్గాలు అందుబాటులో లేవని, చెల్లింపులు లేకుండా API ప్రారంభమవుతుందని నిర్ధారించాలి. పాత dummy dataను ప్రజలకు చూపకూడదు. సేవలు, కోడ్, డేటా మార్చలేదు.
+
+### 20261216 · P0 స్థానిక checkpoint · డిసెంబర్ 13–16 పని
+
+- శాఖ `fix/msg91-whatsapp-otp-auth-integrity`, మూల commit `77f954154`. ప్రారంభంలో staged మార్పులు లేవు. Git సంక్షిప్త జాబితాలో 1,173 entries ఉన్నాయి. evidence ఫోల్డర్‌లోని 38 ఫైళ్లను విడిగా లెక్కిస్తే 496 మారినవి, 730 కొత్తవి, మొత్తం 1,226. తొలగింపులు లేవు.
+- ఫైళ్ల పేర్లు, రకాలు, credential patterns, అనుమానాస్పద matches, 26 UI చిత్రాల చిన్న ప్రివ్యూలను పరిశీలించాం. నిజమైన credentials గుర్తించలేదు. పరీక్షల నమూనాలు, audit ఆధారాలు ఉంచాం. స్థానిక env ఫైళ్లు, build outputs, caches, backup జాబితాలో లేవు. ఎంచుకున్న paths మాత్రమే stage చేశాం.
+- ఈ నమోదుకు ముందు స్థానికంగా Git విస్మరించే `backups/p0-20261216.fOsxrF/work.tar.gz`లో మారిన ఫైళ్లను భద్రపరిచాం. Archive నుంచి మళ్లీ చదివి 1,226 SHA-256 విలువలను అసలుతో పోల్చాం. అన్నీ సరిపోయాయి. ఇది ఈ కంప్యూటర్‌లోనే ఉన్న మార్పుల కాపీ. పూర్తి Git చరిత్ర ఇందులో లేదు.
+- Staged జాబితా backupతో సరిపోయింది. whitespace తనిఖీలో MongoListingFilterAdapter.ts పంక్తి 110లో ఖాళీ లైన్‌పై spaces మాత్రమే తొలగించాం. ఈ checkpointకు గుర్తింపు `chore: checkpoint Esparex audit and release preparation`. పూర్తి ఆడిట్ మళ్లీ చేయలేదు. Push, merge, deploy చేయలేదు. తదుపరి పని ఉచిత public వినియోగానికి వేరుచేసిన పరిసరం, ప్రచురణ ప్రవాహాల ధృవీకరణ.
+- సాధారణ branch commit ప్రయత్నం ఆగింది. Generated artifacts, unused imports, type safety guards పాస్ అయ్యాయి. Design Token Adoption Guard staged diffలో 44 ఫైళ్లలో 116 matches చూపింది. రంగులు 65, fractional spacing 39, typography 7, inline style 5. తరలించిన పాత లైన్లూ ఇందులో ఉన్నాయి. మిగతా commit hooks పూర్తికాలేదు. గార్డులు మార్చలేదు, దాటవేయలేదు.
+- భద్రపరిచే విధానం — branchను కదపకుండా `git stash create` ద్వారా తయారయ్యే స్థానిక snapshot commitకు `refs/checkpoints/esparex-p0-20261216` అనే స్థిరమైన Git గుర్తింపు. అసలు మార్పులు working treeలో ఉంటాయి. ఇది branch commitకు ఆమోదం కాదు. తదుపరి పని — 44 ఫైళ్లలో తరలించిన కోడ్, నిజంగా కొత్త మార్పులను వేరు చేసి design token సమస్యలను పరిష్కరించి సాధారణ hooksతో commit చేయాలి.
+
+### 20261216 · P0.1 · Design Token Adoption
+
+- వర్గీకరణ పూర్తయింది. `codex/p0-1-design-token-remediation`లో 44 ఫైళ్లను `92b7cd002`తో పోల్చాం. `77f954154` నుంచి checkpoint diffలో 114 వేర్వేరు లైన్లు, 116 rule matches. ఒక్కో లైన్‌కు ఒక్కో తొలగించిన లైన్ సరిపోయింది. విభజనలో పాత styles కొత్త ఫైళ్లకు మారాయి. రంగులు 65, కొలతలు 39, typography 7, లోగో 1, chart 1, dialog layers 3. Tailwind 3.4.19లో fractional spacing ఉన్నా repository guard నేరుగా ఆ class పేర్లను అనుమతించదు.
+- ప్రభావం — Admin, Web, Native, shared UI. రంగులు, రాత, icon కొలతలు, chart, dialog styles మాత్రమే. 44 UI ఫైళ్లు, అవసరమైతే ఇప్పటికే ఉన్న zIndexStyle, ఈ ledger. కొత్త ఫైళ్లు లేదా వేరే token registry అవసరం లేదు. ముందుగా roles, labels, focus handlers, input sizes, dark theme, runtime overrides పరిశీలించాం. వీటిని, API contractsను, చెల్లింపు ప్రవర్తనను అలాగే ఉంచాలి. లక్ష్యం staged guardలో సున్నా. పాత baseline లేదా guard మార్చకూడదు.
+- అమలు — 65 రంగు matchesకు semantic status, surface, foreground, focus tokens వాడాం. 39 కొలతలకు Tailwind theme spacing, 7 అక్షర పరిమాణాలకు caption, small వాడాం. Web, Adminలో పాత xs, sm అసలు కొలతలు 12, 13px. లోగో ఎత్తు 26px. Nativeలో చాట్, balance cardకు రంగులు మాత్రమే మారాయి. చెల్లింపుల logic, API, DTO, architecture మారలేదు.
+- మొదటి chart మార్పులో inline SVGని UI guard తిరస్కరించింది. అదే లెక్కను native progressకు ఇచ్చాం. సంఖ్య, label యథాతథం. Dialogలో మూడు style blocksకు ఉన్న zIndexStyle helperను వాడాం. సంఖ్యతో ఇచ్చిన overrideకు ప్రాధాన్యం, మిగతా చోట్ల canonical default. కొత్త CSS registry, suppression, మినహాయింపు లేవు.
+- ధృవీకరణ — Web 46, Admin 3, Mobile 3 పరీక్షలు పాస్. UI, Web, Admin, Mobile type checks పాస్. 45 source files ESLintలో 0 warnings, పరిమితులు పాస్. 204 JSX attributes పోల్చాం. Chartలో 0, 33, 100, 100 శాతాలు వచ్చాయి. Chromiumలో 390/768/1366 వద్ద dialog పేరు, Enter, Tab, Shift+Tab, Escape, focus restoration, overlay override పాస్. Screen reader, అసలు మొబైల్ పరికరాలపై పూర్తి పరీక్ష పెండింగ్.
+- నిరోధం — Tree guard ఒక్కో లైన్‌ను ఒక్కసారే లెక్కిస్తుంది. 114 లైన్లు పరిష్కారమై ratchet 546 నుంచి 432కు స్వయంగా తగ్గింది. UI guard 0 errors, 388 warnings. ARCH-001, mobile zoom, 5 policy tests పాస్. jscpdలో 2,038 sourcesకు 0 clones. Knip gate పాస్ అయినా 168 exports, 77 types, 41 duplicate exports మిగిలాయి. Project-wide Zero-Baseline Lock ఇంకా సాధించలేదు.
+- చివరి స్థానిక తనిఖీ — తాత్కాలిక Git indexలో 1,228 pathsకు generated artifacts, whitespace తనిఖీలు పాస్. Staged Design Token Guard 728 filesలో 0 violations. PR quality guard 1,158 sourcesలో 0 violations. DangerJS స్థానికంగా పాస్. Guard wiringలో Tier A 20/20, scripts 53/53, counted validators 23/24. Tailwind Web, Adminలో 15 utility తనిఖీలు, Nativeలో 4 token పేర్లు ధృవీకరించాం. ఈ దశలో checkpointతో పోలిస్తే 47 ఫైళ్లే మారాయి. అసలు indexలో మార్పులు లేవు.
+- మిగిలిన అడ్డంకి — GOV-GUARDS-001లో compatibility guard విఫలమైంది. core/src/__tests__/services/PaymentQueue.spec.ts పంక్తులు 37–43లో ఆరు legacy matches ఉన్నాయి. checkpoint, ప్రస్తుత blob రెండూ `ccc0440954eb9ee764ee675cff21788e2c1a9637`. చెల్లింపులు వాయిదాలో ఉన్నందున ఆ ఫైల్, ఆ baseline మార్చలేదు. పూర్తి audit, release gate, remote CI, commit, PR, push, merge, deploy చేయలేదు. వేరే scopeకు ఆమోదం వచ్చిన తర్వాత పాత compatibility అడ్డంకిని పరిష్కరించాలి. మిగిలిన 432 token లైన్లను వేరే పనిగా తీసుకోవాలి.
+
+### 20261216 · P0.2 · మిగిలిన token debt, compatibility
+
+- ప్రారంభం — `codex/p0-2-token-ratchet`. అదే guardతో 157 ఫైళ్లలో 432 లైన్లు గుర్తించాం. Admin 22, Mobile 112, Web 259, Mobile UI 4, Shared UI 35. రంగులు 304, అక్షర పరిమాణం 13, inline style 25, shadow 1, spacing 89. ఫైల్ బడ్జెట్లు, handlers, focus, ARIA, Native accessibility props పరిశీలించాం. మార్పులకు ముందు స్థానిక backup తీసుకున్నాం.
+- పరిధి — ఈ UI ఫైళ్లు, mock queue పరీక్ష పేరు, fixture, ఉన్న ratchet, ledger మాత్రమే. కొత్త library, registry లేదా guard అవసరం లేదు. వినియోగదారుల చర్యలు, contracts, payment runtime మార్చకుండా semantic tokens, theme spacing, zIndexStyle వాడాలి. ప్రతి దశలో తనిఖీ చేసి, చివరలో staged guard, governance పరీక్షించాలి.
+- దశ 1 — PaymentQueue.spec.tsలో పాత IDతో దొరికిన jobను మళ్లీ చేర్చకూడదనే పరీక్షకు స్పష్టమైన పేరు, reservedJob fixture ఇచ్చాం. ఆరు matches తొలగాయి. Assertions, mocks ప్రవర్తన, production logic, compatibility baseline మార్చలేదు. Guard, ఐదు mock పరీక్షలు పాస్.
+- దశ 2 — Admin 9 ఫైళ్లలోని 22 లైన్లకు semantic colors, theme spacing వాడాం. Trust శాతం, 85 కంటే ఎక్కువైతే సూచిక అలాగే ఉంచి, లెక్కించిన hue స్థానంలో స్పష్టమైన సంఖ్య, primary/success progress వాడాం. Type-check, 12 పరీక్షలు పాస్. Ratchet 432 → 410.
+- దశ 3 పరిధి — Nativeలో చిన్న అక్షరాలకు తగిన contrast కోసం ఇప్పటికే ఉన్న mobileSemanticColors లోని dark shadesను NativeWindలో అందుబాటులోకి తేవాలి. కొత్త రంగులు, DTOలు అవసరం లేదు.
+- దశ 3 — Mobile 29, Mobile UI 2 ఫైళ్లలో 116 లైన్లు పరిష్కరించాం. NativeWind light themeకి semantic రంగులు, font scale, సరైన shadow, logo dimensions, multiline alignment వాడాం. నాలుగు dark shades ఇప్పటికే ఉన్న mobileSemanticColors నుంచే వస్తాయి. Balance, history UIలో styles మాత్రమే. Mobile type-check, 20 పరీక్షలు పాస్. Ratchet 410 → 294.
+- దశ 4 — Shared UIలో 16 ఫైళ్లు, 35 లైన్లు. Sidebar, popup, table, formsలో రంగులు, కొలతలు, typography సరిపోల్చాం. కొలిచిన virtual row ఎత్తును ఒక్క spacerRowతో నిర్వహించి ఖాళీ వరుసలను screen reader నుంచి దాచాం. Dialog, sheetలో zIndexStyleను వాడాం. UI type-check, 31 పరీక్షలు పాస్. Ratchet 294 → 259. తర్వాత Webలో ఉన్న CSS variables నుంచి status textకు సరిపడే contrast అందించాలి.
+- దశ 5 — Webలో 45 ఫైళ్లు, 85 లైన్లు. Chat uploadకు native progress, dropdownకు anchor కొలతలు మరియు selectContent layer, ఇతర overlaysకు zIndexStyle వాడాం. రంగులు, focus, icon పరిమాణాలు theme నుంచి వస్తాయి. Web type-check, 55 పరీక్షలు పాస్. Ratchet 259 → 174. తదుపరి Parts badge స్టైల్‌ను అక్షరాలా పరీక్షించే రెండు assertions కూడా semantic classesకు సరిపోలాలి.
+- దశ 6 — Web 101 ఫైళ్లలో చివరి 56 ఫైళ్లకు 174 లైన్లు పరిష్కరించాం. Category, status, badge tokens, ఒకే scrollbar utility, CSS auto-columns, modal layers వాడాం. Parts badgeకు రెండు assertionsలో కొత్త classes సరిపోల్చాం. ధరలు, orders, చెల్లింపుల logic మారలేదు. Web type-check, 47 పరీక్షలు పాస్. Ratchet 174 → 0.
+- నిరోధ దశ — పాత tree guard baseline లేకపోతే అప్పటి debtతో పునఃసృష్టించేది. తప్పుగా పెంచిన సంఖ్యను కూడా అంగీకరించేది. అదే guard, ఉన్న policy పరీక్షలు, architecture governance వివరణలో design-token సున్నా పరిమితిని స్థిరపరచాలి.
+- దశ 7 — `scripts/design-token-tree.js`లో 0 మాత్రమే చెల్లుతుంది. Baseline పోయినా, పెరిగినా, corrupt అయినా, కొత్త ఉల్లంఘన లేదా కారణం లేని మినహాయింపు ఉన్నా తనిఖీ ఆగుతుంది. ఆటోమేటిక్ రీసెట్ తొలగించాం. ఉన్న CI policy suiteలో negative casesతో 6/6 పాస్. ఈ నియమం పరిధిని ARCHITECTURE.mdలో సరిచేశాం. పాత justified exclusionsకు, ఇతర governance baselinesకు ఈ సున్నా వర్తించదు.
+- తుది తనిఖీ — 1,800 UI sourcesలో design-token 0. తాత్కాలిక indexలో 1,324 pathsకు generated artifacts, whitespace పాస్. 822 UI files staged token guard 0. 1,254 sources PR quality guard 0. GOV-GUARDS-001 34/34, ARCH-001, స్థానిక DangerJS పాస్. jscpd 2,038 sourcesలో 0 clones. Knip ratchet పాస్, మిగిలిన exports 168, types 77, duplicate exports 41. Web, Admin, Mobile, UI, Mobile UI type-check పాస్. Badge పరీక్షలో 5 any castsను UiAdతో మార్చాక 165 ఫైళ్లకు strict ESLint పాస్. 170 లక్ష్యిత పరీక్షలు మరియు 6 policy పరీక్షలు పాస్. మళ్లీ నడిపిన 9 badge పరీక్షలను రెండుసార్లు లెక్కించలేదు.
+- Backupతో 768 JSX ప్రవర్తన, accessibility props సరిపోయాయి. స్థానిక Chromiumలో 390, 768, 1366px వద్ద AlertDialog పేరు, focus trap, Escape, focus restoration, upload progress పాస్. 390px వద్ద touch, desktopలో sidebar 260/64px పాస్. CSS తయారీలో Sheetలో పాత duration variable ambiguity హెచ్చరిక ఉంది. పూర్తి screen reader, నిజమైన mobile పరికరాలు, release gate, hosted CI ఇంకా నిర్ధారణ కాలేదు. పాత audit, payment replay, push, merge, deploy చేయలేదు.
+- పాత P0.1 తరువాతి మార్పుల స్థానిక కాపీ `backups/p02-oZ8bgp/p02.patch`. అసలు index ఖాళీగానే ఉంచాం. తదుపరి దశలో పాత uncommitted మార్పులతో కలపకుండా branch commit, PR పరిధి నిర్ణయించాలి.
+
+### 20261216 · సాధారణ Git checkpoint
+
+- `codex/p0-2-token-ratchet` శాఖలో `77f954154` తర్వాత పూర్తయిన పనిని ఒకే checkpointలో చేర్చేందుకు గత P0, P0.1, P0.2 ఆధారాలతో ఫైళ్లను పోల్చాం. మొదటి 1,226కు అదనంగా 98 మారిన ఫైళ్లు. మొత్తం 1,324లో 594 మారినవి, 730 కొత్తవి. తొలగింపులు లేవు. గత తాత్కాలిక indexతో పోలిస్తే అదనంగా మారింది ఈ ledger మాత్రమే.
+- P0.2 backup checksums, patch reverse check పాస్. ఎంపిక చేసిన ఫైళ్లలో credential patterns కనిపించలేదు. స్థానిక secrets, backups, build outputs, caches చేర్చలేదు. పాత visual evidence 26 చిత్రాలు, సంబంధిత నివేదికలు ఉంచాం. కొత్త application మార్పులేమీ లేవు.
+- గత దశలో అడ్డుకున్న design-token, compatibility guards పాస్ అయ్యాయి. commit గుర్తింపు `chore: checkpoint Esparex audit and quality remediation`. సాధారణ Husky hooksతోనే స్థానిక commit చేయాలి. ఈ నమోదు release approval కాదు. Hosted CI, పూర్తి release gate, push, merge, deploy ఈ దశలో లేవు.
+- అసలు indexలో కూడా ledger మినహా ప్రతి ఫైల్ Git object ID, mode గత P0.2 తనిఖీతో సరిపోయాయి. Staged whitespace, SEC-001, BIN-001, LOCK-001 పాస్. Commitlintలో 0 errors, 0 warnings. చివరి commit విజయానికి ఆధారం ఇదే శీర్షికతో ఉన్న Git చరిత్ర.

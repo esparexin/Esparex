@@ -1,26 +1,12 @@
 "use client";
-
 import { memo } from "react";
 import Link from "next/link";
 import { MapPin, Clock } from "@esparex/ui";
-import { formatPrice, formatStableDate, formatShortRelativeTime } from "@/lib/formatters";
-import { resolveListingLocationLabel, sanitizeListingTitle } from "@/lib/listings/listingPresentation";
+import { formatStableDate } from "@/lib/formatters";
+import { sanitizeListingTitle } from "@/lib/listings/listingPresentation";
 import { cn } from "@/lib/utils";
-import {
-  type AdCardData,
-  getConditionBadge,
-} from "../shared";
-
-/* -------------------------------------------------------------------------- */
-/* Component                                                                   */
-/* -------------------------------------------------------------------------- */
-
-interface AdCardMetaProps {
-  ad: AdCardData;
-  href?: string;
-  className?: string;
-  variant?: "default" | "dashboard" | "list";
-}
+import { resolveCardMeta } from './cardMetaValues';
+import { type AdCardMetaProps } from './adCardMetaTypes';
 
 export const AdCardMeta = memo(function AdCardMeta({
   ad,
@@ -28,49 +14,14 @@ export const AdCardMeta = memo(function AdCardMeta({
   className,
   variant = "default",
 }: AdCardMetaProps) {
-  const adRecord = ad as Record<string, unknown>;
-
-  const rawViews = adRecord.views;
-  const dashboardViews =
-    typeof rawViews === "number"
-      ? rawViews
-      : rawViews && typeof rawViews === "object" && "total" in rawViews && typeof (rawViews as { total?: unknown }).total === "number"
-        ? (rawViews as { total: number }).total
-        : 0;
-
-  const isDashboard = variant === "dashboard";
-  const isList = variant === "list";
-  const locationLabel = resolveListingLocationLabel(ad.location, "brief");
-
-  /* ── Price display & Type guards ───────────────────────────────── */
-  const isService = typeof adRecord.listingType === "string" && adRecord.listingType === "service";
-  const isDevice = adRecord.listingType === "ad";
-  const conditionBadge = isDevice ? getConditionBadge(ad) : null;
-
-  const priceDisplay = (() => {
-    if (isService && (adRecord.priceMin || adRecord.priceMax)) {
-      if (adRecord.priceMin && adRecord.priceMax)
-        return `${formatPrice(adRecord.priceMin as number)} – ${formatPrice(adRecord.priceMax as number)}`;
-      if (adRecord.priceMin) return `From ${formatPrice(adRecord.priceMin as number)}`;
-      return formatPrice(adRecord.priceMax as number);
-    }
-    return ad.price === 0 || ad.price === undefined ? "Free" : formatPrice(ad.price);
-  })();
-
-  const postedDate =
-    "publishedAt" in ad && typeof ad.publishedAt === "string" && ad.publishedAt
-      ? formatShortRelativeTime(ad.publishedAt)
-      : "createdAt" in ad && ad.createdAt
-        ? formatShortRelativeTime(ad.createdAt as string)
-        : "Just now";
-
+  const { dashboardViews, isDashboard, isList, locationLabel, conditionBadge, priceDisplay, postedDate } = resolveCardMeta(ad, variant);
   return (
     <div className={cn("flex flex-col justify-between gap-1.5", className)}>
       {/* Price + Condition Badge Row */}
       <div className="flex items-center justify-between min-h-[1.25rem] sm:min-h-[1.5rem] gap-1.5">
         <span
           className={cn(
-            "font-bold tracking-tight text-emerald-700 dark:text-emerald-400 truncate tabular-nums",
+            "font-bold tracking-tight text-success-dark dark:text-success truncate tabular-nums",
             isDashboard ? "text-body sm:text-body-lg" : "text-body sm:text-h4"
           )}
           aria-label={`Price: ${priceDisplay}`}
@@ -131,7 +82,7 @@ export const AdCardMeta = memo(function AdCardMeta({
             <div className="flex items-center gap-1 min-w-0 flex-1 overflow-hidden">
               {locationLabel && (
                 <>
-                  <MapPin className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 text-foreground-subtle" aria-hidden="true" />
+                  <MapPin className="h-3 w-3 sm:h-[theme(spacing[3.5])] sm:w-[theme(spacing[3.5])] shrink-0 text-foreground-subtle" aria-hidden="true" />
                   <span className="truncate font-medium text-tiny sm:text-caption block shrink min-w-0 text-foreground-tertiary">
                     {locationLabel}
                   </span>

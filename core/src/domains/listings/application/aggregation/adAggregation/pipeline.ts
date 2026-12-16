@@ -1,14 +1,17 @@
 import mongoose from 'mongoose';
 import Ad from '../../../../../models/Ad';
-import { serializeDoc, normalizeLocationResponse, buildGeoNearStage, normalizeGeoInput, buildPublicAdFilter, logger, RankingTelemetry, uuidv4, extractLocationIdFromAd, normalizeAdImagesForResponse, FeatureFlag, isEnabled, getBlockedSellerIds, touchLocationSearchAnalytics } from '../../../../../domains/listings/application/ad/_shared/adServiceBase';
+import { serializeDoc, normalizeLocationResponse, buildGeoNearStage, normalizeGeoInput, buildPublicAdFilter, logger, extractLocationIdFromAd, normalizeAdImagesForResponse, FeatureFlag, isEnabled, getBlockedSellerIds, touchLocationSearchAnalytics } from '../../../../../domains/listings/application/ad/_shared/adServiceBase';
 import type { AdsListResult, AdFilters, UnknownRecord, AggregationStage, PaginationOptions, PublicQueryOptions, SortStage } from '../../../../../domains/listings/application/ad/_shared/adServiceBase';
 import { buildAdMatchStage, buildAdSortStage } from '../../../../../domains/listings/application/ad/AdSearchService';
-import { resolveCanonicalLocationForQuery } from '../../../../../services/location/LocationQueryService';
-import type { HydratedAd, TelemetryAd } from './types';
+import type { HydratedAd } from './types';
 import { hydrateAdMetadata } from './metadata';
+import { enrichLocationFilters } from './LocationFilterEnrichment';
 
+export { recordRankingTelemetry } from './RankingTelemetry';
 const MAX_PAGE_SIZE = 50;
+
 const MAX_PAGE = 1000;
+
 const MAX_RADIUS_KM = 500;
 
 export const getAds = async (
@@ -26,28 +29,7 @@ export const getAds = async (
     const shouldApplyLocationIntelligence = !options.disableLocationIntelligence && !isCursorMode;
     const effectiveFilters: AdFilters = { ...filters };
 
-    if (effectiveFilters.locationId && !effectiveFilters.lat && !effectiveFilters.lng && !effectiveFilters.coordinates) {
-        try {
-            const canonicalLocation = await resolveCanonicalLocationForQuery(effectiveFilters.locationId);
-            if (canonicalLocation) {
-                if (canonicalLocation.lat !== undefined && canonicalLocation.lng !== undefined) {
-                    effectiveFilters.lat = canonicalLocation.lat;
-                    effectiveFilters.lng = canonicalLocation.lng;
-                }
-                if (!effectiveFilters.state && canonicalLocation.state && canonicalLocation.level !== 'country' && canonicalLocation.state.toLowerCase() !== 'india') {
-                    effectiveFilters.state = canonicalLocation.state;
-                }
-                if (!effectiveFilters.level && canonicalLocation.level) {
-                    effectiveFilters.level = canonicalLocation.level as AdFilters['level'];
-                }
-            }
-        } catch (error) {
-            logger.warn('[AdAggregation] Failed to enrich canonical location coordinates', {
-                locationId: effectiveFilters.locationId,
-                error: error instanceof Error ? error.message : String(error)
-            });
-        }
-    }
+    await enrichLocationFilters(effectiveFilters);
 
     const { lat, lng, hasGeo } = normalizeGeoInput(
         effectiveFilters.coordinates ? effectiveFilters.coordinates.coordinates[1] : effectiveFilters.lat,
@@ -251,19 +233,3 @@ export const getAds = async (
         }
     };
 };
-
-// Ranking telemetry — sampled 5%
-export async function recordRankingTelemetry(data: Record<string, unknown>[]) {
-    if (Math.random() < 0.05 && data && data.length > 0) {
-        setImmediate(() => {
-            try {
-                const eventId = uuidv4();
-                const docs = (data as TelemetryAd[]).slice(0, 10).map((ad, index) => ({
-                    eventId, adId: ad.id || ad._id, position: index + 1, rankScore: ad.rankScore || 0,
-                    components: { qualityScore: ad.listingQualityScore || 0, distanceScore: ad.distanceScore || 0, freshnessScore: ad.freshnessScore || 0, popularityScore: ad.popularityScore || 0, sellerTrust: ad.sellerTrustSnapshot || 50 }
-                }));
-                RankingTelemetry.insertMany(docs).catch((err: Error) => logger.warn('Failed to insert ranking telemetry', { error: err.message }));
-            } catch (error: unknown) { logger.warn('Ranking telemetry error', { error: error instanceof Error ? error.message : String(error) }); }
-        });
-    }
-}

@@ -2,38 +2,9 @@ import mongoose from 'mongoose';
 import { normalizeGeoInput } from './mongoGeoUtils';
 import { normalizeAdStatus } from '../domains/listings/application/lifecycle/AdStatusService';
 import CategoryQueryBuilder from './CategoryQueryBuilder';
+import { type AdFilterCriteria, type UnknownRecord } from './adFilterCriteria';
 
-type UnknownRecord = Record<string, unknown>;
-
-export interface AdFilterCriteria {
-    categoryId?: string;
-    categoryIds?: string[];
-    brandId?: string;
-    modelId?: string;
-    minPrice?: number;
-    maxPrice?: number;
-    priceMin?: number;
-    priceMax?: number;
-    onsiteService?: boolean;
-    screenSize?: string;
-    deviceCondition?: 'power_on' | 'power_off';
-
-    keywords?: string;
-    locationId?: string;
-    location?: string;
-    level?: 'country' | 'state' | 'district' | 'city' | 'area' | 'village';
-    district?: string;
-    state?: string;
-    country?: string;
-    lat?: number | string;
-    lng?: number | string;
-    sellerId?: string;
-    isSpotlight?: boolean;
-    createdAfter?: string;
-    createdBefore?: string;
-    status?: string | string[] | UnknownRecord;
-}
-
+export { type AdFilterCriteria } from './adFilterCriteria';
 /**
  * SSOT: Centralized Ad Filter Builder
  * Used by adQueryService (search/listing).
@@ -51,7 +22,6 @@ export const buildAdFilterFromCriteria = (criteria: AdFilterCriteria): UnknownRe
             })
             .build()
     );
-
 
     // Brand
     if (criteria.brandId && mongoose.Types.ObjectId.isValid(criteria.brandId)) {

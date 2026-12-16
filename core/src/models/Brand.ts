@@ -10,7 +10,7 @@ import {
 import { applyCatalogGovernanceDefaults } from '../utils/catalogGovernance'
 import {
   IMarketplaceTrust,
-  marketplaceTrustDefinition,
+  catalogIdentityFields,
 } from '../domains/catalog'
 
 export interface IBrand extends Document, ISoftDeleteDocument {
@@ -35,13 +35,7 @@ export interface IBrand extends Document, ISoftDeleteDocument {
 }
 
 const BrandSchema = new Schema<IBrand>({
-  name: { type: String, required: true, trim: true },
-  displayName: { type: String, required: true, trim: true },
-  canonicalName: { type: String, required: true, trim: true },
-  slug: { type: String, required: true, trim: true, lowercase: true },
-  aliases: { type: [String], default: [] },
-  synonyms: { type: [String], default: [] },
-  marketplaceTrust: marketplaceTrustDefinition,
+  ...catalogIdentityFields(),
   categoryIds: [{ type: Schema.Types.ObjectId, ref: 'Category' }],
   isActive: { type: Boolean, default: true },
   approvalStatus: {

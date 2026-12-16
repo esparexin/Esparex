@@ -1,9 +1,10 @@
 "use client";
 
+import type { Location } from "@esparex/contracts";
 import { useCallback } from "react";
 import { apiClient } from "@/lib/api/client";
 import { API_ROUTES } from "@/lib/api/routes";
-import { DEFAULT_APP_LOCATION, type AppLocation, type AppLocationSource, type GeoJSONPoint } from "@/types/location";
+import { DEFAULT_APP_LOCATION, type AppLocation, type AppLocationSource } from "@/types/location";
 import { normalizeToAppLocation as normalizeLocation } from "@/lib/location/locationService";
 
 interface UseLocationActionHandlersProps {
@@ -42,21 +43,15 @@ export function useLocationActionHandlers({
     logAnalytics,
     autoDetectedRef
 }: UseLocationActionHandlersProps) {
-    const setManualLocation = useCallback((
-        city: string,
-        state?: string,
-        name?: string,
-        id?: string,
-        coordinates?: GeoJSONPoint,
-        options?: {
-            silent?: boolean;
-            country?: string;
-            level?: AppLocation["level"];
-            persistProfile?: boolean;
-            logSelectionAnalytics?: boolean;
-            source?: AppLocationSource;
-        }
-    ) => {
+    const setManualLocation = useCallback((location: Location, options?: {
+        silent?: boolean;
+        persistProfile?: boolean;
+        logSelectionAnalytics?: boolean;
+        source?: AppLocationSource;
+    }) => {
+        const { state, name, coordinates, level, country } = location;
+        const city = location.city || name;
+        const id = location.locationId || location.id;
         const resolvedName = name || city;
         const resolvedState = state || city;
         let resolvedDisplay =
@@ -64,7 +59,7 @@ export function useLocationActionHandlers({
                 ? `${resolvedName}, ${resolvedState}`
                 : resolvedName;
 
-        if ((options?.level === "area" || options?.level === "village") && city && city.toLowerCase() !== resolvedName.toLowerCase()) {
+        if ((level === "area" || level === "village") && city && city.toLowerCase() !== resolvedName.toLowerCase()) {
             resolvedDisplay = `${resolvedName}, ${city}, ${resolvedState}`;
         }
 
@@ -74,8 +69,8 @@ export function useLocationActionHandlers({
             {
                 city,
                 state: resolvedState,
-                country: options?.country,
-                level: options?.level,
+                country,
+                level,
                 name: resolvedName,
                 display: resolvedDisplay,
                 locationId: id,

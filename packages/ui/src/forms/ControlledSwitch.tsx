@@ -31,7 +31,7 @@ export function ControlledSwitch<
         <FormItem className={className}>
           <div className="flex flex-row items-center justify-between rounded-lg border p-4">
             <Stack gap="xs">
-              <FieldLabel className="text-base">{label}</FieldLabel>
+              <FieldLabel className="text-body">{label}</FieldLabel>
               {description && <FieldDescription>{description}</FieldDescription>}
             </Stack>
             <FieldControl>

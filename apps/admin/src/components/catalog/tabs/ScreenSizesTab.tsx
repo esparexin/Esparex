@@ -1,80 +1,19 @@
 "use client";
-
-import { useSearchParams } from "next/navigation";
-import { Monitor } from "@esparex/ui";
-import { useAdminCategories } from "@/hooks/useAdminCategories";
-import { useAdminScreenSizes } from "@/hooks/useAdminScreenSizes";
 import type { ScreenSize } from "@esparex/contracts";
-import { useAssignableCategories } from "@/hooks/useAssignableCategories";
 import { CatalogPageTemplate } from "@/components/catalog/CatalogPageTemplate";
-import { useCatalogTabState } from "@/hooks/useCatalogTabState";
 import { CatalogDeleteModal } from "@/components/catalog/CatalogDeleteModal";
-import { normalizeSearchParamValue, parsePositiveIntParam } from "@/lib/urlSearchParams";
-import {
-    CatalogActiveCheckboxField,
-    CatalogActiveToggleButton,
-    CatalogEditDeleteActions,
-    CatalogEntityCell,
-    CatalogSelectField,
-    CatalogTextInputField,
-    CatalogSearchAndCategoryFilters,
-} from "@/components/catalog/primitives";
-import { toCategoryOptions } from "@/components/catalog/catalogDomainUtils";
 import type { ScreenSizeMutationPayload } from "@/lib/api/screenSizes";
+import { useScreenSizeDirectory } from './useScreenSizeDirectory';
+import { renderScreenSizeColumns } from './RenderScreenSizeColumns';
+import { renderScreenSizeFilters } from './RenderScreenSizeFilters';
+import { renderScreenSizeForm } from './RenderScreenSizeForm';
 
 export default function ScreenSizesTab() {
-    const searchParams = useSearchParams();
-    const initialSearch = normalizeSearchParamValue(searchParams.get("q") ?? searchParams.get("search"));
-    const initialCategoryId = normalizeSearchParamValue(searchParams.get("categoryId")) || "all";
-    const initialStatus = normalizeSearchParamValue(searchParams.get("status")) || "all";
-    const initialPage = parsePositiveIntParam(searchParams.get("page"), 1);
-
-    const { categories } = useAdminCategories();
+    const screenSizeDirectoryState = useScreenSizeDirectory();
     const {
-        screenSizes,
-        loading,
-        error,
-        pagination,
-        handleDelete,
-        handleCreate,
-        handleUpdate,
-        handleToggleStatus
-    } = useAdminScreenSizes({
-        initialFilters: {
-            search: initialSearch,
-            categoryId: initialCategoryId,
-            status: initialStatus,
-        },
-        initialPagination: { page: 1, limit: 20 },
-    });
-
-    const {
-        searchInput, setSearchInput,
-        deletingItem: deletingScreenSize, setDeletingItem: setDeletingScreenSize,
-        isDeleting, setIsDeleting, closeDelete, replaceQueryState
-    } = useCatalogTabState<ScreenSize>({ 
-        totalPages: pagination.totalPages, 
-        loading,
-        initialSearch,
-        initialCategoryId,
-        initialStatus,
-        initialPage
-    });
-
-
-    const confirmDelete = async () => {
-        if (!deletingScreenSize) return;
-        setIsDeleting(true);
-        const success = await handleDelete(deletingScreenSize.id);
-        setIsDeleting(false);
-        if (success) setDeletingScreenSize(null);
-    };
-
-    const { assignableCategories } = useAssignableCategories(
-        categories,
-        (cat) => cat.hasScreenSizes === true
-    );
-    const categoryOptions = toCategoryOptions(assignableCategories);
+        screenSizes, loading, error, pagination, handleCreate, handleUpdate, deletingScreenSize,
+        isDeleting, closeDelete, replaceQueryState, confirmDelete,
+    } = screenSizeDirectoryState;
 
     return (
         <>
@@ -107,118 +46,12 @@ export default function ScreenSizesTab() {
                         });
                     }
                 }}
-                generateColumns={(openEditModal) => [
-                    {
-                        header: "Screen Size",
-                        cell: (screenSize) => (
-                            <CatalogEntityCell
-                                icon={<Monitor size={20} />}
-                                iconClassName="bg-primary-subtle text-primary"
-                                title={screenSize.size}
-                                subtitle={screenSize.name}
-                            />
-                        ),
-                    },
-                    {
-                        header: "Category",
-                        cell: (screenSize) => {
-                            const category = categories.find((cat) => cat.id === screenSize.categoryId);
-                            return <span className="text-body font-medium text-foreground-secondary">{category?.name || screenSize.categoryId || "—"}</span>;
-                        },
-                    },
-                    {
-                        header: "Sort Order",
-                        cell: (screenSize) => <span className="text-body font-semibold text-foreground-secondary">{screenSize.value}</span>,
-                    },
-                    {
-                        header: "Status",
-                        cell: (screenSize) => (
-                            <CatalogActiveToggleButton
-                                isActive={screenSize.isActive}
-                                onClick={() => void handleToggleStatus(screenSize.id)}
-                            />
-                        ),
-                    },
-                    {
-                        header: "Actions",
-                        className: "text-right",
-                        cell: (screenSize) => (
-                            <CatalogEditDeleteActions
-                                onEdit={() => openEditModal(screenSize)}
-                                onDelete={() => setDeletingScreenSize(screenSize)}
-                            />
-                        ),
-                    },
-                ]}
+                generateColumns={renderScreenSizeColumns(screenSizeDirectoryState)}
                 filterLayoutClassName="md:grid-cols-3"
                 filtersRenderer={
-                    <CatalogSearchAndCategoryFilters
-                        searchValue={searchInput}
-                        searchPlaceholder="Search screen sizes..."
-                        onSearchChange={setSearchInput}
-                        categories={categoryOptions}
-                        categoryValue={initialCategoryId}
-                        onCategoryChange={(categoryId) =>
-                            replaceQueryState({
-                                categoryId: categoryId !== "all" ? categoryId : null,
-                                page: null,
-                            })
-                        }
-                        withCategoryFilterIcon
-                        statusValue={initialStatus}
-                        onStatusChange={(status) =>
-                            replaceQueryState({
-                                status: status !== "all" ? status : null,
-                                page: null,
-                            })
-                        }
-                    />
+                    renderScreenSizeFilters(screenSizeDirectoryState)
                 }
-                formRenderer={(formData, setFormData) => (
-                    <>
-                        <div className="grid grid-cols-2 gap-4">
-                            <CatalogTextInputField
-                                label="Size"
-                                placeholder='e.g. 55"'
-                                value={formData.size}
-                                onChange={(size) => setFormData((prev) => ({ ...prev, size }))}
-                            />
-                            <div className="space-y-1.5">
-                                <label className="text-tiny font-bold text-foreground-tertiary uppercase tracking-wider">Sort Order</label>
-                                <input
-                                    required
-                                    type="number"
-                                    min={1}
-                                    className="w-full px-4 py-2 bg-background border border-input rounded-lg text-body-lg md:text-body text-foreground font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                                    value={formData.value}
-                                    onChange={(e) => setFormData((prev) => ({ ...prev, value: Number(e.target.value) }))}
-                                />
-                            </div>
-                        </div>
-
-                        <CatalogTextInputField
-                            label="Display Name (Optional)"
-                            placeholder='e.g. 55" TV'
-                            value={formData.name}
-                            required={false}
-                            onChange={(name) => setFormData((prev) => ({ ...prev, name }))}
-                        />
-
-                        <CatalogSelectField
-                            label="Category"
-                            placeholder="Select Category"
-                            value={formData.categoryId}
-                            options={categoryOptions.map((opt) => ({ value: opt.id, label: opt.name }))}
-                            required
-                            onChange={(categoryId) => setFormData((prev) => ({ ...prev, categoryId }))}
-                        />
-
-                        <CatalogActiveCheckboxField
-                            checked={formData.isActive}
-                            onChange={(isActive) => setFormData((prev) => ({ ...prev, isActive }))}
-                        />
-                    </>
-                )}
+                formRenderer={renderScreenSizeForm(screenSizeDirectoryState)}
             />
 
             <CatalogDeleteModal

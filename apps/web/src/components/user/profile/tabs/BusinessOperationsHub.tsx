@@ -40,7 +40,7 @@ export function BusinessOperationsHub({ navigateTo }: BusinessOperationsHubProps
                         size="sm" 
                         className="h-8 px-3 rounded-xl shadow-sm bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-caption gap-1.5 flex-1 sm:flex-initial whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                        <Plus className="h-3.5 w-3.5" />
+                        <Plus className="size-[theme(spacing[3.5])]" />
                         Add Service
                     </Button>
                 </div>
@@ -75,7 +75,7 @@ export function BusinessOperationsHub({ navigateTo }: BusinessOperationsHubProps
                         size="sm" 
                         className="h-8 px-3 rounded-xl shadow-sm bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-caption gap-1.5 flex-1 sm:flex-initial whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                        <Plus className="h-3.5 w-3.5" />
+                        <Plus className="size-[theme(spacing[3.5])]" />
                         Add Spare Part
                     </Button>
                 </div>

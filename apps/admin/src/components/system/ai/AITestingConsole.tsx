@@ -34,7 +34,7 @@ export function AITestingConsole() {
         <div className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-sm flex flex-col gap-3">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-50 text-purple-600 border border-purple-100 shrink-0">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary border border-primary/20 shrink-0">
                         <Zap size={16} />
                     </div>
                     <div>
@@ -116,7 +116,7 @@ export function AITestingConsole() {
                         <span className="inline-flex items-center gap-1 rounded-full bg-primary-subtle px-2.5 py-1 font-bold text-primary border border-primary/20">
                             <Clock size={12} /> Latency: {testResult.latencyMs} ms
                         </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2.5 py-1 font-bold text-purple-700 border border-purple-200">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 font-bold text-foreground border border-primary/20">
                             <FileText size={12} /> Tokens: {(testResult.usage as AiTestUsage)?.totalTokens} ({(testResult.usage as AiTestUsage)?.promptTokens} in / {(testResult.usage as AiTestUsage)?.completionTokens} out)
                         </span>
                     </div>

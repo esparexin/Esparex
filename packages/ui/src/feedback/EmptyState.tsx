@@ -57,7 +57,7 @@ export function EmptyState({
         <p
           className={cn(
             isSimple
-              ? "mt-1 max-w-sm text-caption text-muted-foreground leading-normal"
+              ? "mt-1 max-w-sm text-caption text-foreground-secondary dark:text-muted-foreground leading-normal"
               : "mt-1.5 max-w-sm text-caption text-muted-foreground leading-relaxed"
           )}
         >

@@ -1,0 +1,22 @@
+{
+  "source": "tests/plans-purchase.spec.ts:41",
+  "schema": "plansWalletV1Schema",
+  "success": false,
+  "paths": [
+    "subscription.planId",
+    "subscription.category",
+    "subscription.status",
+    "subscription.startDate",
+    "wallet.userId",
+    "wallet.monthlyFreeAdsTotal",
+    "wallet.monthlyFreeAdsUsed",
+    "wallet.monthlyFreeAdsRemaining",
+    "wallet.paidAdCredits",
+    "wallet.topAdCredits",
+    "wallet.smartAlertSlots",
+    "wallet.freeAlertSlotsBase",
+    "wallet.paidAlertSlots",
+    "activePromotions.0.type",
+    "recentUsage"
+  ]
+}

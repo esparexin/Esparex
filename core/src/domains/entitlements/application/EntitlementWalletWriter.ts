@@ -136,16 +136,8 @@ export async function resetMonthlyCycleForUser(params: {
         .session(session ?? null)
         .lean();
 
-    const lastMonthlyReset = existingWallet?.lastMonthlyReset
-        ? new Date(existingWallet.lastMonthlyReset)
-        : null;
-
-    const requiresReset =
-        !existingWallet ||
-        !lastMonthlyReset ||
-        lastMonthlyReset.getTime() < cycleStart.getTime();
-
-    if (!requiresReset) return;
+    const marker = existingWallet?.lastMonthlyReset;
+    if (marker && !(new Date(marker).getTime() < cycleStart.getTime())) return;
 
     await UserWallet.updateOne(
         { userId },

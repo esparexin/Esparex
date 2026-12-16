@@ -41,7 +41,7 @@ export const WizardNavBar = ({
 
   return (
     <View
-      className="flex-row items-center px-4 py-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800"
+      className="flex-row items-center px-4 py-3 bg-card border-t border-border"
       accessibilityRole="toolbar"
       accessibilityLabel="Wizard navigation"
     >

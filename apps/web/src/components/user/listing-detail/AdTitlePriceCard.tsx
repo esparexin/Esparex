@@ -31,12 +31,12 @@ export function AdTitlePriceCard({
                 )}
 
                 {isActiveSpotlight && (
-                    <Badge className="flex-shrink-0 text-caption md:text-tiny font-bold px-2.5 py-0.5 bg-amber-500 text-white rounded-lg md:rounded-full border-none shadow-sm flex items-center gap-1">
+                    <Badge className="flex-shrink-0 text-caption md:text-tiny font-bold px-2.5 py-0.5 bg-warning-dark text-white rounded-lg md:rounded-full border-none shadow-sm flex items-center gap-1">
                         Spotlight
                     </Badge>
                 )}
                 {ad.isFeatured && !ad.isSpotlight && !ad.isBoosted && (
-                    <Badge className="bg-yellow-500 flex-shrink-0 text-caption text-white rounded-lg border-none">
+                    <Badge className="bg-warning-dark flex-shrink-0 text-caption text-white rounded-lg border-none">
                         Featured
                     </Badge>
                 )}
@@ -92,12 +92,12 @@ export function AdTitlePriceCard({
 
                 <div className="flex items-center gap-3 text-caption text-foreground-subtle">
                     <div className="flex items-center gap-1 text-foreground-secondary font-medium">
-                        <MapPin className="h-3.5 w-3.5 text-foreground-subtle flex-shrink-0" />
+                        <MapPin className="size-[theme(spacing[3.5])] text-foreground-subtle flex-shrink-0" />
                         <span className="truncate max-w-[140px] sm:max-w-[180px]">{locationLabel}</span>
                     </div>
                     <span>•</span>
                     <div className="flex items-center gap-1 text-foreground-secondary font-medium">
-                        <Clock className="h-3.5 w-3.5 text-foreground-subtle flex-shrink-0" />
+                        <Clock className="size-[theme(spacing[3.5])] text-foreground-subtle flex-shrink-0" />
                         <span className="truncate">{ad.time}</span>
                     </div>
                 </div>

@@ -1,49 +1,19 @@
 "use client";
-
 import { AdminModuleTabs } from "@/components/layout/AdminModuleTabs";
 import { AdminPageShell } from "@/components/layout/AdminPageShell";
 import { notificationsTabs } from "@/components/layout/adminModuleTabSets";
-
-import { useNotifications } from "./hooks/useNotifications";
 import { BroadcastComposer } from "./components/BroadcastComposer";
 import { NotificationHistory } from "./components/NotificationHistory";
 import { NotificationFilters } from "./components/NotificationFilters";
+import { useNotifications } from "./hooks/useNotifications";
 
 export default function NotificationsPage() {
     const {
-        // State
-        history,
-        loading,
-        error,
-        success,
-        pagination,
-        
-        // Router state
-        page,
-        status,
-        historyTargetType,
-        searchInput,
-        setSearchInput,
-        replaceQueryState,
-
-        // Composer
-        sending,
-        title, setTitle,
-        body, setBody,
-        targetType, setTargetType,
-        targetValue, setTargetValue,
-        actionUrl, setActionUrl,
-        sendAt, setSendAt,
-        handleSend,
-
-        // Recipients
-        recipientQuery, setRecipientQuery,
-        recipientResults,
-        recipientSearchLoading,
-        recipientSearchError,
-        selectedUsers,
-        addRecipient,
-        removeRecipient,
+        history, loading, error, success, pagination, page, status, historyTargetType, searchInput,
+        setSearchInput, replaceQueryState, sending, title, setTitle, body, setBody, targetType,
+        setTargetType, targetValue, setTargetValue, actionUrl, setActionUrl, sendAt, setSendAt,
+        handleSend, recipientQuery, setRecipientQuery, recipientResults, recipientSearchLoading,
+        recipientSearchError, selectedUsers, addRecipient, removeRecipient,
     } = useNotifications();
 
     return (

@@ -3,15 +3,9 @@ import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { AppText, Card, Badge, AppIcon } from '@esparex/mobile-ui';
 import { base, semantic } from '@esparex/design-tokens';
-import { Listing } from '../../domain/Listing';
+import { type ListingCardProps, styles } from './listingCardStyles';
 
-interface ListingCardProps {
-  listing: Listing;
-  onPress: (id: string) => void;
-  isSaved?: boolean;
-  onToggleSave?: (id: string) => void;
-}
-
+export { listingThumbnailStyle } from './listingCardStyles';
 export const ListingCard = React.memo<ListingCardProps>(({ listing, onPress, isSaved = false, onToggleSave }) => {
   const primaryImage = listing.images.find((img) => img.isPrimary)?.url || listing.images[0]?.url;
 
@@ -148,10 +142,3 @@ export const ListingCard = React.memo<ListingCardProps>(({ listing, onPress, isS
 });
 
 ListingCard.displayName = 'ListingCard';
-
-/** Shared thumbnail dimensions (audit C2): single owner, also used by ListingSkeleton. */
-export const listingThumbnailStyle = { width: '100%', height: 130 } as const;
-
-const styles = StyleSheet.create({
-  thumbnailContainer: listingThumbnailStyle,
-});

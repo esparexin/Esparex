@@ -1,15 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, TouchableOpacity, ScrollView } from 'react-native';
 import { AppText, AppButton, AppInput, AppModalSheet } from '@esparex/mobile-ui';
 import { ListingQueryParams } from '@esparex/contracts';
-
-interface FilterModalProps {
-  visible: boolean;
-  initialFilters: ListingQueryParams;
-  onClose: () => void;
-  onApply: (filters: ListingQueryParams) => void;
-  onReset: () => void;
-}
+import { type FilterModalProps, useFilterDraft } from './useFilterDraft';
 
 const SORT_OPTIONS: Array<{ label: string; value: ListingQueryParams['sortBy'] }> = [
   { label: 'Newest First', value: 'newest' },
@@ -23,49 +16,12 @@ const CONDITION_OPTIONS = [
   { label: 'Power Off (For Parts)', value: 'power_off' },
 ];
 
-export const FilterModal: React.FC<FilterModalProps> = ({
-  visible,
-  initialFilters,
-  onClose,
-  onApply,
-  onReset,
-}) => {
-  const [sortBy, setSortBy] = useState<ListingQueryParams['sortBy']>(initialFilters.sortBy);
-  const [condition, setCondition] = useState<string | undefined>(
-    initialFilters.deviceCondition || initialFilters.condition
-  );
-  const [minPrice, setMinPrice] = useState<string>(
-    initialFilters.minPrice !== undefined ? String(initialFilters.minPrice) : ''
-  );
-  const [maxPrice, setMaxPrice] = useState<string>(
-    initialFilters.maxPrice !== undefined ? String(initialFilters.maxPrice) : ''
-  );
-
-  const handleApply = () => {
-    const minVal = minPrice ? Number(minPrice) : undefined;
-    const maxVal = maxPrice ? Number(maxPrice) : undefined;
-    const devCond = (condition === 'power_on' || condition === 'power_off') ? condition : undefined;
-
-    onApply({
-      ...initialFilters,
-      sortBy,
-      condition,
-      deviceCondition: devCond,
-      minPrice: minVal,
-      maxPrice: maxVal,
-      page: 1, // Explicitly reset pagination to page 1 on filter change
-    });
-    onClose();
-  };
-
-  const handleResetInternal = () => {
-    setSortBy(undefined);
-    setCondition(undefined);
-    setMinPrice('');
-    setMaxPrice('');
-    onReset();
-    onClose();
-  };
+export const FilterModal: React.FC<FilterModalProps> = (...args: Parameters<typeof useFilterDraft>) => {
+    const filterDraftState = useFilterDraft(...args);
+    const {
+        visible, onClose, sortBy, setSortBy, condition, setCondition, minPrice, setMinPrice, maxPrice,
+        setMaxPrice, handleApply, handleResetInternal,
+    } = filterDraftState;
 
   return (
     <AppModalSheet
@@ -172,4 +128,4 @@ export const FilterModal: React.FC<FilterModalProps> = ({
       </View>
     </AppModalSheet>
   );
-};
+}

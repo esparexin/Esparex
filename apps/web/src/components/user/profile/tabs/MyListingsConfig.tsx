@@ -1,46 +1,13 @@
-import React from "react";
-import { Package, Wrench, CircuitBoard, MapPin, Timer, Home, Wifi } from "@esparex/ui";
+import { Timer, Home, Wifi } from "@esparex/ui";
 import type { UserListing } from "@/lib/api/user/listings";
 import type { ListingStatus } from "@/hooks/useUserListingManagement";
 import { ListingItem } from "@/components/user/shared/ListingItem";
-import {
-  resolveListingLocationLabel,
-  resolveReadableListingReferenceLabel,
-} from "@/lib/listings/listingPresentation";
+import { resolveReadableListingReferenceLabel } from "@/lib/listings/listingPresentation";
 import { formatPrice, formatStableNumber } from "@/lib/formatters";
 import { buildPublicListingDetailRoute } from "@/lib/publicListingRoutes";
+import { type ListingActionHandlers, buildLocationMetaBadge, buildTag } from './ListingMeta';
 
-export type ListingSubTab = "ads" | "services" | "spare-parts";
-
-export const SUB_TABS: { value: ListingSubTab; label: string; icon: React.ReactNode; color: string }[] = [
-  { value: "ads", label: "Ads", icon: <Package className="h-4 w-4" />, color: "blue" },
-  { value: "services", label: "Services", icon: <Wrench className="h-4 w-4" />, color: "violet" },
-  { value: "spare-parts", label: "Spare Parts", icon: <CircuitBoard className="h-4 w-4" />, color: "teal" },
-];
-
-const buildLocationMetaBadge = (location: unknown) => {
-  const locationLabel = resolveListingLocationLabel(location, "brief");
-  return locationLabel
-    ? { label: locationLabel, icon: <MapPin className="h-3 w-3" /> }
-    : null;
-};
-
-const buildTag = (label: string | null, className?: string) => (
-  label ? { label, className } : null
-);
-
-export interface ListingActionHandlers {
-  onDelete: (listing: UserListing) => void;
-  onDeactivate: (listing: UserListing) => void;
-  onActivate: (listing: UserListing) => void;
-  onMarkSoldAd?: (listing: UserListing) => void;
-  onMarkSoldSpare?: (listing: UserListing) => void;
-  onRepostAd?: (id: string) => void;
-  onRepostService?: (id: string) => void;
-  onRepostSpare?: (id: string) => void;
-  onBoost?: (listing: UserListing) => void;
-}
-
+export { type ListingSubTab, SUB_TABS, type ListingActionHandlers } from './ListingMeta';
 export function renderAdItem(
   listing: UserListing,
   adsStatus: ListingStatus,
@@ -116,7 +83,7 @@ export function renderServiceItem(
       tags={([
         buildTag(
           resolveReadableListingReferenceLabel(service.category),
-          "bg-violet-50 text-violet-700 border-violet-100"
+          "bg-primary/10 text-foreground border-primary/30"
         ),
         buildTag(resolveReadableListingReferenceLabel(service.brand))
       ].filter((v): v is NonNullable<typeof v> => v != null))}

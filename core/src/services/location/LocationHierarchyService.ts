@@ -3,7 +3,6 @@ import {
     Location,
     escapeRegExp,
     toTitleCase,
-    formatLocationResponse,
     AppError,
     asString,
     normalizeLocationLevel,
@@ -166,92 +165,12 @@ export const getHierarchy = async (
     return mapLocationDocsToResponses(hierarchyItems);
 };
 
-export const getDefaultCenterLocation = async (
-    configuredCenter?: { lat?: number; lng?: number }
-): Promise<(NormalizedLocationResponse & { source: 'default' }) | null> => {
-    const configuredLat = Number(configuredCenter?.lat);
-    const configuredLng = Number(configuredCenter?.lng);
-    const hasConfiguredCenter =
-        Number.isFinite(configuredLat) &&
-        Number.isFinite(configuredLng) &&
-        (configuredLat !== 0 || configuredLng !== 0);
+export { getDefaultCenterLocation } from './LocationQueryService';
 
-    if (hasConfiguredCenter) {
-        const nearest = await Location.findOne(withPublicCanonicalLocationFilter({
-            coordinates: {
-                $near: {
-                    $geometry: { type: 'Point', coordinates: [configuredLng, configuredLat] },
-                    $maxDistance: 250000,
-                },
-            },
-        }))
-            .select('name country level coordinates isPopular isActive verificationStatus parentId path')
-            .lean();
-
-        if (nearest) {
-            const [mappedNearest] = await mapLocationDocsToResponses([nearest]);
-            if (!mappedNearest) {
-                return null;
-            }
-            return {
-                ...mappedNearest,
-                source: 'default',
-            };
-        }
-
-        return {
-            ...formatLocationResponse({
-                name: 'Default Center',
-                display: 'Default Center',
-                city: 'Default Center',
-                state: '',
-                country: 'Unknown',
-                level: 'city',
-                coordinates: {
-                    type: 'Point',
-                    coordinates: [configuredLng, configuredLat],
-                },
-            }),
-            source: 'default',
-        };
-    }
-
-    const fallbackLocation = await Location.findOne(
-        withPublicCanonicalLocationFilter({ level: 'city' as const, isPopular: true })
-    )
-        .select('name country level coordinates isPopular isActive verificationStatus parentId path')
-        .sort({ priority: -1, name: 1 })
-        .lean();
-
-    if (fallbackLocation) {
-        const [mappedFallbackLocation] = await mapLocationDocsToResponses([fallbackLocation]);
-        if (!mappedFallbackLocation) {
-            return null;
-        }
-        return {
-            ...mappedFallbackLocation,
-            source: 'default',
-        };
-    }
-
-    const anyActiveLocation = await Location.findOne({ isActive: true, level: 'city' })
-        .select('name country level coordinates isPopular isActive verificationStatus parentId path')
-        .sort({ priority: -1, name: 1 })
-        .lean();
-
-    if (anyActiveLocation) {
-        const [mappedActiveLocation] = await mapLocationDocsToResponses([anyActiveLocation]);
-        if (!mappedActiveLocation) {
-            return null;
-        }
-        return {
-            ...mappedActiveLocation,
-            source: 'default',
-        };
-    }
-
-    return null;
-};
+async function parentState(id: mongoose.Types.ObjectId): Promise<string | undefined> {
+    const parent = await Location.findById(id).select('name level').lean<{ name: string; level: string } | null>();
+    return parent?.level === 'state' ? parent.name : undefined;
+}
 
 export const deriveLocationMetadata = async (
     locationId?: string | mongoose.Types.ObjectId,
@@ -296,20 +215,14 @@ export const deriveLocationMetadata = async (
 
         if (loc.level === 'city') {
             city = loc.name;
-            if (loc.parentId) {
-                const parent = await Location.findById(loc.parentId).select('name level').lean<{ name: string; level: string } | null>();
-                if (parent && parent.level === 'state') state = parent.name;
-            }
+            if (loc.parentId) state = await parentState(loc.parentId);
         } else if (loc.level === 'state') {
             state = loc.name;
         } else if (loc.level === 'area' && loc.parentId) {
             const cityDoc = await Location.findById(loc.parentId).select('name parentId level').lean<{ name: string; parentId?: mongoose.Types.ObjectId; level: string } | null>();
             if (cityDoc && cityDoc.level === 'city') {
                 city = cityDoc.name;
-                if (cityDoc.parentId) {
-                    const stateDoc = await Location.findById(cityDoc.parentId).select('name level').lean<{ name: string; level: string } | null>();
-                    if (stateDoc && stateDoc.level === 'state') state = stateDoc.name;
-                }
+                if (cityDoc.parentId) state = await parentState(cityDoc.parentId);
             }
         }
     } catch {

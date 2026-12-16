@@ -21,7 +21,9 @@ const fs = require('fs');
 const path = require('path');
 
 const repoRoot = path.resolve(__dirname, '..');
-const DOC_BASELINE = 65;
+// EA-078. Ten requested audit deliverables and PDR-004 bring 56 tracked
+// documents to 67. No capacity reserved for future additions.
+const DOC_BASELINE = 67;
 
 const AUDIT_REPORTS_ALLOWLIST = new Set([
   'repository-audit.json',

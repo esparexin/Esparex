@@ -48,8 +48,8 @@ export function BusinessProfileCard({
                     <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                             <h2 className="text-body-lg font-semibold text-foreground truncate">{businessData.name}</h2>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 text-tiny font-semibold shrink-0">
-                                <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+                            <span className="inline-flex items-center gap-1 rounded-full bg-success/10 text-success-dark dark:text-success border border-success/30 px-2 py-0.5 text-tiny font-semibold shrink-0">
+                                <CheckCircle2 className="h-3 w-3 text-success-dark dark:text-success" />
                                 Verified
                             </span>
                         </div>
@@ -108,9 +108,9 @@ export function BusinessProfileCard({
                                 variant="outline"
                                 size="sm"
                                 onClick={onOpenDeactivate}
-                                className="h-8 border-amber-300 text-amber-800 bg-amber-50 hover:bg-amber-100 font-semibold text-caption rounded-xl gap-1.5 px-3 whitespace-nowrap shrink-0 cursor-pointer"
+                                className="h-8 border-warning/30 text-warning-dark dark:text-warning bg-warning/10 hover:bg-warning/20 font-semibold text-caption rounded-xl gap-1.5 px-3 whitespace-nowrap shrink-0 cursor-pointer"
                             >
-                                <PowerOff className="h-3.5 w-3.5" />
+                                <PowerOff className="size-[theme(spacing[3.5])]" />
                                 Deactivate
                             </Button>
                         )}
@@ -122,7 +122,7 @@ export function BusinessProfileCard({
                                 onClick={onOpenClose}
                                 className="h-8 border-destructive/30 text-destructive bg-destructive/5 hover:bg-destructive/10 font-semibold text-caption rounded-xl gap-1.5 px-3 whitespace-nowrap shrink-0 cursor-pointer"
                             >
-                                <LogOut className="h-3.5 w-3.5" />
+                                <LogOut className="size-[theme(spacing[3.5])]" />
                                 Close Business
                             </Button>
                         )}

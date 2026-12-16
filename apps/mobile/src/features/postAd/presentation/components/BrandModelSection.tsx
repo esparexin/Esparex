@@ -34,8 +34,8 @@ export const BrandModelSection = ({
   onSelectModel,
 }: BrandModelSectionProps) => {
   return (
-    <View className="mb-5 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 gap-3">
-      <AppText variant="body" className="font-bold text-slate-900 dark:text-white">
+    <View className="mb-5 p-4 rounded-2xl bg-card border border-border gap-3">
+      <AppText variant="body" className="font-bold text-foreground">
         Brand & Model
       </AppText>
 
@@ -44,7 +44,7 @@ export const BrandModelSection = ({
         <ActivityIndicator size="small" color={base.brand[600]} />
       ) : brands.length > 0 ? (
         <View>
-          <AppText variant="caption" className="text-slate-500 dark:text-slate-400 mb-2">
+          <AppText variant="caption" className="text-foreground-secondary mb-2">
             Select Brand
           </AppText>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row pb-1">

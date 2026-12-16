@@ -1,10 +1,11 @@
 "use client";
-
 import type { User } from "@esparex/contracts";
-
 import { notificationApi } from "@/lib/api/user/notifications";
-import { isNativeShell } from "@/lib/runtime/nativeShell";
+import { clearBrowserPushCache, readRegistrationCache, FCM_TOKEN_STORAGE_KEY, writeRegistrationCache } from './pushRegistrationCache';
+import { isBrowserPushSupported, getMessagingRuntime, getFirebaseWebConfig, waitForServiceWorkerReady } from './pushRuntime';
 
+export { isBrowserPushSupported, isBrowserPushConfigured } from './pushRuntime';
+export { clearBrowserPushCache } from './pushRegistrationCache';
 type WebPushStatus =
     | "connected"
     | "disabled"
@@ -31,158 +32,7 @@ type SyncBrowserPushResult = {
     reason?: string;
 };
 
-type FirebaseWebConfig = {
-    apiKey: string;
-    authDomain: string;
-    projectId: string;
-    storageBucket: string;
-    messagingSenderId: string;
-    appId: string;
-    measurementId?: string;
-    vapidKey: string;
-};
-
-const FCM_TOKEN_STORAGE_KEY = "esparex_fcm_token";
-const FCM_REGISTRATION_STORAGE_KEY = "esparex_fcm_registration_v1";
-
 let foregroundListenerAttached = false;
-
-const getFirebaseWebConfig = (): FirebaseWebConfig | null => {
-    const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY?.trim();
-    const authDomain = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN?.trim();
-    const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID?.trim();
-    const storageBucket = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET?.trim();
-    const messagingSenderId = process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID?.trim();
-    const appId = process.env.NEXT_PUBLIC_FIREBASE_APP_ID?.trim();
-    const measurementId = process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID?.trim();
-    const vapidKey = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY?.trim();
-
-    if (!apiKey || !authDomain || !projectId || !storageBucket || !messagingSenderId || !appId || !vapidKey) {
-        return null;
-    }
-
-    return {
-        apiKey,
-        authDomain,
-        projectId,
-        storageBucket,
-        messagingSenderId,
-        appId,
-        ...(measurementId ? { measurementId } : {}),
-        vapidKey,
-    };
-};
-
-export const isBrowserPushSupported = () =>
-    typeof window !== "undefined" &&
-    typeof navigator !== "undefined" &&
-    !isNativeShell() &&
-    window.isSecureContext &&
-    "Notification" in window &&
-    "serviceWorker" in navigator;
-
-export const isBrowserPushConfigured = () => getFirebaseWebConfig() !== undefined;
-
-const waitForServiceWorkerReady = async (timeoutMs = 5000): Promise<ServiceWorkerRegistration | null> => {
-    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) {
-        return null;
-    }
-
-    const existing = await navigator.serviceWorker.getRegistration();
-    if (existing?.active) {
-        return existing;
-    }
-
-    return await new Promise((resolve) => {
-        let settled = false;
-        const finish = (value: ServiceWorkerRegistration | null) => {
-            if (settled) return;
-            settled = true;
-            resolve(value);
-        };
-
-        const timer = window.setTimeout(() => finish(null), timeoutMs);
-
-        navigator.serviceWorker.ready
-            .then((registration) => {
-                window.clearTimeout(timer);
-                finish(registration);
-            })
-            .catch(() => {
-                window.clearTimeout(timer);
-                finish(null);
-            });
-    });
-};
-
-const readRegistrationCache = (): { userId?: string; token?: string } => {
-    if (typeof window === "undefined") {
-        return {};
-    }
-
-    try {
-        const raw = window.localStorage.getItem(FCM_REGISTRATION_STORAGE_KEY);
-        if (!raw) return {};
-        const parsed = JSON.parse(raw) as { userId?: string; token?: string };
-        return typeof parsed === "object" && parsed !== undefined ? parsed : {};
-    } catch {
-        return {};
-    }
-};
-
-const writeRegistrationCache = (userId: string, token: string) => {
-    if (typeof window === "undefined") {
-        return;
-    }
-
-    window.localStorage.setItem(FCM_TOKEN_STORAGE_KEY, token);
-    window.localStorage.setItem(FCM_REGISTRATION_STORAGE_KEY, JSON.stringify({ userId, token }));
-};
-
-export const clearBrowserPushCache = () => {
-    if (typeof window === "undefined") {
-        return;
-    }
-
-    window.localStorage.removeItem(FCM_TOKEN_STORAGE_KEY);
-    window.localStorage.removeItem(FCM_REGISTRATION_STORAGE_KEY);
-};
-
-const getMessagingRuntime = async () => {
-    const config = getFirebaseWebConfig();
-    if (!config || !isBrowserPushSupported()) {
-        return null;
-    }
-
-    const [{ getApps, initializeApp }, messagingModule] = await Promise.all([
-        import("firebase/app"),
-        import("firebase/messaging"),
-    ]);
-
-    const supported = await messagingModule.isSupported().catch(() => false);
-    if (!supported) {
-        return null;
-    }
-
-    const existingApp = getApps()[0];
-    const app =
-        existingApp ??
-        initializeApp({
-            apiKey: config.apiKey,
-            authDomain: config.authDomain,
-            projectId: config.projectId,
-            storageBucket: config.storageBucket,
-            messagingSenderId: config.messagingSenderId,
-            appId: config.appId,
-            ...(config.measurementId ? { measurementId: config.measurementId } : {}),
-        });
-
-    return {
-        config,
-        module: messagingModule,
-        messaging: messagingModule.getMessaging(app),
-    };
-};
 
 export const describeWebPushStatus = (status: WebPushStatus): string | null => {
     switch (status) {

@@ -56,14 +56,12 @@ export const BaseAdPayloadSchema = z.object({
             return isNaN(n) ? undefined : n;
         },
         z.number({
-            required_error: 'Price is required',
-            invalid_type_error: 'Enter a valid price',
+            error: issue => issue.input === undefined ? 'Price is required' : 'Enter a valid price',
         }).min(PRICE_LIMITS.MIN, PRICE_LIMITS.ERROR_MIN).max(PRICE_LIMITS.MAX, PRICE_LIMITS.ERROR_MAX)
     ),
     images: z
         .array(z.string(), {
-            required_error: 'Please add at least one photo to continue.',
-            invalid_type_error: 'Please add at least one photo to continue.',
+            error: 'Please add at least one photo to continue.',
         })
         .min(1, 'Please add at least one photo to continue.')
         .max(MAX_AD_IMAGES, `Maximum ${MAX_AD_IMAGES} images allowed`),

@@ -1,4 +1,5 @@
 import { Worker } from "bullmq";
+import { env } from "../config/env";
 import { redisConnection, shouldDisableQueueConnection } from "../queues/redisConnection";
 import type { PaymentQueueJobData } from "../queues/paymentQueue";
 import { processSuccessfulPayment } from "../domains/payments/application/PaymentProcessingService";
@@ -8,17 +9,15 @@ import { queueWorkerBackoffStrategy } from '../queues/queueDefaults';
 import { TraceContext } from '@esparex/shared';
 import { clearReliabilityContext, setReliabilityContext } from '../utils/reliabilityContext';
 
-const createNoopWorker = <T>(): Worker<T> => {
-    const dummy: unknown = {
-        on: () => undefined,
-        close: async () => undefined,
-    };
-    return dummy as Worker<T>;
-};
+type PaymentWorker = Worker<PaymentQueueJobData, void, "process_payment_capture">;
+let activeWorker: PaymentWorker | undefined;
 
-export const paymentWorker = shouldDisableQueueConnection
-    ? createNoopWorker<PaymentQueueJobData>()
-    : new Worker<PaymentQueueJobData, void, "process_payment_capture">(
+// The core barrel is imported by API and scheduler processes too.
+export function startPaymentWorker(): PaymentWorker | undefined {
+    if (env.PROCESS_ROLE !== 'worker' || shouldDisableQueueConnection) return undefined;
+    if (activeWorker) return activeWorker;
+
+    const paymentWorker = new Worker<PaymentQueueJobData, void, "process_payment_capture">(
         "payment-events",
         async (job) => {
             const traceId = (job.data as { _trace?: { requestId?: string } } | undefined)?._trace?.requestId || `job-${String(job.id || 'unknown')}`;
@@ -73,7 +72,6 @@ export const paymentWorker = shouldDisableQueueConnection
         }
     );
 
-if (!shouldDisableQueueConnection) {
     paymentWorker.on("failed", (job, err) => {
         logger.error("Payment worker job failed", {
             jobId: job?.id,
@@ -92,4 +90,7 @@ if (!shouldDisableQueueConnection) {
             error: err.message
         });
     });
+
+    activeWorker = paymentWorker;
+    return paymentWorker;
 }

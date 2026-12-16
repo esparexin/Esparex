@@ -1,48 +1,16 @@
 "use client";
-
 import { Check } from "@esparex/ui";
-import type { Category } from "@/lib/api/user/categories";
-import { Input, Label, Checkbox } from "@esparex/ui";
+import { Label, Checkbox } from "@esparex/ui";
 import { cn } from "@/lib/utils";
-import type { PublicBrowseType } from "@/lib/publicBrowseRoutes";
 import { LISTING_TYPE_TABS } from "./ListingTypeTabs";
 import { CONDITION_OPTIONS } from "./BrowseFilterSidebar";
+import { renderBrowseDrawerFilters } from './RenderBrowseDrawerFilters';
+import { type BrowseFiltersDrawerPanelsProps } from './browseFiltersDrawerPanelsTypes';
 
-export type FilterTab = "type" | "category" | "budget" | "condition";
+export { type FilterTab, type BrowseFiltersDrawerPanelsProps } from './browseFiltersDrawerPanelsTypes';
+export function BrowseFiltersDrawerPanels(props: BrowseFiltersDrawerPanelsProps) {
+    const { activeTab, browseType, onTypeChange, onClose, categories, selectedCategory, onCategoryChange, getCategoryValue, deviceCondition, onDeviceConditionChange } = props;
 
-export interface BrowseFiltersDrawerPanelsProps {
-  activeTab: FilterTab;
-  browseType?: PublicBrowseType;
-  onTypeChange?: (type: PublicBrowseType) => void;
-  onClose: () => void;
-  categories: Category[];
-  selectedCategory: string;
-  onCategoryChange: (value: string) => void;
-  getCategoryValue: (category: Category) => string;
-  localMin: string;
-  setLocalMin: (value: string) => void;
-  localMax: string;
-  setLocalMax: (value: string) => void;
-  deviceCondition?: string;
-  onDeviceConditionChange?: (condition: string) => void;
-}
-
-export function BrowseFiltersDrawerPanels({
-  activeTab,
-  browseType,
-  onTypeChange,
-  onClose,
-  categories,
-  selectedCategory,
-  onCategoryChange,
-  getCategoryValue,
-  localMin,
-  setLocalMin,
-  localMax,
-  setLocalMax,
-  deviceCondition,
-  onDeviceConditionChange,
-}: BrowseFiltersDrawerPanelsProps) {
   return (
     <div className="flex-1 p-4 overflow-y-auto bg-card">
       {activeTab === "type" && onTypeChange && (
@@ -114,62 +82,7 @@ export function BrowseFiltersDrawerPanels({
       )}
 
       {activeTab === "budget" && (
-        <div className="space-y-4">
-          <Label className="text-caption font-bold text-foreground-subtle uppercase tracking-wider">
-            Price Range (₹)
-          </Label>
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-body text-muted-foreground font-medium pointer-events-none">
-                ₹
-              </span>
-              <Input
-                type="number"
-                placeholder="Min"
-                value={localMin}
-                onChange={(e) => setLocalMin(e.target.value)}
-                className="h-11 pl-7 text-body-lg md:text-body placeholder:text-foreground-subtle rounded-xl border-input"
-              />
-            </div>
-            <span className="text-muted-foreground text-caption">-</span>
-            <div className="relative flex-1">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-body text-muted-foreground font-medium pointer-events-none">
-                ₹
-              </span>
-              <Input
-                type="number"
-                placeholder="Max"
-                value={localMax}
-                onChange={(e) => setLocalMax(e.target.value)}
-                className="h-11 pl-7 text-body-lg md:text-body placeholder:text-foreground-subtle rounded-xl border-input"
-              />
-            </div>
-          </div>
-
-          <div className="pt-2 space-y-2">
-            <Label className="text-caption font-semibold text-muted-foreground">Quick Presets</Label>
-            <div className="flex flex-wrap gap-2">
-              {[
-                { label: "Under ₹5,000", min: "", max: "5000" },
-                { label: "₹5k - ₹15k", min: "5000", max: "15000" },
-                { label: "₹15k - ₹30k", min: "15000", max: "30000" },
-                { label: "Above ₹30k", min: "30000", max: "" },
-              ].map((preset) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  onClick={() => {
-                    setLocalMin(preset.min);
-                    setLocalMax(preset.max);
-                  }}
-                  className="px-3 py-2 min-h-[36px] rounded-full border border-border text-caption font-medium text-foreground-secondary hover:border-primary hover:bg-muted transition-colors cursor-pointer"
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
+        renderBrowseDrawerFilters(props)
       )}
 
       {activeTab === "condition" && (

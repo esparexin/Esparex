@@ -1,34 +1,8 @@
 "use client";
-
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  useCallback,
-  useMemo,
-  type ReactNode,
-  useRef,
-} from "react";
-import { useRouter } from "next/navigation";
-import type { User } from "@esparex/contracts";
-import { authApi } from "@/lib/api/auth";
-import logger from "@/lib/logger";
-import {
-  AUTH_SESSION_STORAGE_KEY,
-  isValidUser,
-  isBenignLogoutError,
-} from "./auth/authHelpers";
-import { useBackendReadyPoller } from "./auth/useBackendReadyPoller";
-import { useUserFetcher } from "./auth/useUserFetcher";
-import { useSessionSync } from "./auth/useSessionSync";
-import type {
-  AuthStatus,
-  AuthStatusContextType,
-  AuthUserContextType,
-  AuthContextType,
-  BackendReadyContextType,
-} from "./auth/authTypes";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
+import type { AuthStatus, AuthStatusContextType, AuthUserContextType, AuthContextType, BackendReadyContextType } from "./auth/authTypes";
+import { useAuthSession } from './useAuthSession';
+import { useAuthActions } from './useAuthActions';
 
 export type {
   AuthStatus,
@@ -40,7 +14,6 @@ export type {
 /* -------------------------------------------------------------------------- */
 /* Contexts                                                                   */
 /* -------------------------------------------------------------------------- */
-
 const AuthContext =
   createContext<AuthContextType | undefined>(undefined);
 
@@ -56,124 +29,14 @@ const BackendReadyContext =
 /* -------------------------------------------------------------------------- */
 /* Provider                                                                   */
 /* -------------------------------------------------------------------------- */
-
-export function AuthProvider({
-  children,
-  initialHasAuthCookie = false,
-}: {
+export function AuthProvider(props: {
   children: ReactNode;
   initialHasAuthCookie?: boolean;
 }) {
-  const router = useRouter();
-  const routerRef = useRef(router);
-  useEffect(() => {
-    routerRef.current = router;
-  }, [router]);
-
-  const [user, setUser] = useState<User | null>(null);
-  const [error, setError] = useState<Error | null>(null);
-
-  const { backendReady, setBackendReady, hasAuthHint, setHasAuthHint } =
-    useBackendReadyPoller(initialHasAuthCookie);
-
-  const [status, setStatus] = useState<AuthStatus>(
-    initialHasAuthCookie ? "loading" : "unauthenticated"
-  );
-
-  const fetchingRef = useRef(false);
-  const authBannerShownRef = useRef(false);
-  const wasAuthenticatedRef = useRef(false);
-  const staleSessionCleanupRef = useRef(false);
-  const networkRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const networkRetryCountRef = useRef(0);
-
-  const { fetchUser } = useUserFetcher({
-    backendReady,
-    setBackendReady,
-    setHasAuthHint,
-    user,
-    setUser,
-    setStatus,
-    setError,
-    routerRef,
-    fetchingRef,
-    authBannerShownRef,
-    wasAuthenticatedRef,
-    staleSessionCleanupRef,
-    networkRetryTimerRef,
-    networkRetryCountRef,
-  });
-
-  useSessionSync({
-    backendReady,
-    hasAuthHint,
-    fetchUser,
-    setUser,
-    setStatus,
-    setError,
-  });
-
-  /* ------------------------------------------------------------------------ */
-  /* Manual Update                                                            */
-  /* ------------------------------------------------------------------------ */
-
-  const updateUser = useCallback(
-    (newUser: User) => {
-      if (!isValidUser(newUser)) {
-        logger.error(
-          "[Auth] Invalid user payload:",
-          newUser
-        );
-        return;
-      }
-
-      setUser(newUser);
-      setStatus("authenticated");
-      setError(null);
-      setHasAuthHint(true);
-      if (typeof window !== "undefined") {
-        localStorage.setItem(AUTH_SESSION_STORAGE_KEY, "1");
-      }
-      wasAuthenticatedRef.current = true;
-    },
-    [setHasAuthHint]
-  );
-
-  /* ------------------------------------------------------------------------ */
-  /* Logout                                                                   */
-  /* ------------------------------------------------------------------------ */
-
-  const logout = useCallback(async (options?: { skipServerLogout?: boolean }) => {
-    if (networkRetryTimerRef.current) {
-      clearTimeout(networkRetryTimerRef.current);
-      networkRetryTimerRef.current = null;
-    }
-    networkRetryCountRef.current = 0;
-    try {
-      if (!options?.skipServerLogout) {
-        await authApi.logout();
-      }
-    } catch (logoutError) {
-      if (isBenignLogoutError(logoutError)) {
-        logger.info("[Auth] Logout skipped: session already cleared.");
-      } else {
-        logger.error("[Auth] Logout failed:", logoutError);
-      }
-    } finally {
-      if (typeof window !== "undefined") {
-        localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
-        localStorage.removeItem("esparex_fcm_token");
-        localStorage.removeItem("esparex_fcm_registration_v1");
-      }
-      setUser(null);
-      setStatus("unauthenticated");
-      setError(null);
-      setHasAuthHint(false);
-      wasAuthenticatedRef.current = false;
-      authBannerShownRef.current = false;
-      staleSessionCleanupRef.current = false;
-    }
-  }, [setHasAuthHint]);
+    const authSessionState = useAuthSession(props);
+    const authActionsState = useAuthActions(authSessionState);
+    const { children, user, error, backendReady, status, fetchUser } = authSessionState;
+    const { updateUser, logout } = authActionsState;
 
   /* ------------------------------------------------------------------------ */
   /* Provider Values                                                          */
@@ -232,7 +95,6 @@ export function AuthProvider({
 /* -------------------------------------------------------------------------- */
 /* Hooks                                                                      */
 /* -------------------------------------------------------------------------- */
-
 export function useAuthStatus(): AuthStatusContextType {
   const ctx = useContext(AuthStatusContext);
   if (!ctx) throw new Error("useAuthStatus must be used within AuthProvider");

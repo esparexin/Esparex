@@ -7,22 +7,16 @@ import { ClientSession, Types } from "mongoose";
 import UserWallet from "../../../../models/UserWallet";
 import Entitlement from "../../../../models/Entitlement";
 import CreditTransaction from "../../../../models/CreditTransaction";
-import redisClient from "../../../../config/redis";
 import { AppError } from "../../../../shared-kernel/errors/AppError";
 import { BusinessErrorCode } from "@esparex/contracts";
-// P0-6: all UserWallet writes funnel through the entitlements-owned write API.
-import {
-    getMonthlyCycleStart as canonicalGetMonthlyCycleStart,
-    resetMonthlyCycleForUser,
-    adjustWalletCredits,
-    incrementMonthlyUsage,
-} from "../../../entitlements/application/EntitlementWalletWriter";
-
+import { getMonthlyCycleStart as canonicalGetMonthlyCycleStart, resetMonthlyCycleForUser, adjustWalletCredits, incrementMonthlyUsage } from "../../../entitlements/application/EntitlementWalletWriter";
 import Plan from "../../../../models/Plan";
 import logger from "../../../../utils/logger";
 import { DashboardFacade } from "../../../payments/application/DashboardFacade";
 
+export { withUserPostingLock } from './PostingQuotaLock';
 export const DEFAULT_FREE_AD_SLOTS_FALLBACK = 5;
+
 export const MONTHLY_FREE_AD_SLOTS = DEFAULT_FREE_AD_SLOTS_FALLBACK;
 
 /**
@@ -160,32 +154,6 @@ export async function canPostAd(
 ): Promise<boolean> {
     const balance = await getAdPostingBalance(userId, session);
     return balance.totalRemaining > 0;
-}
-
-/**
- * Acquires a Redis-backed distributed lock before executing user quota operations.
- */
-export async function withUserPostingLock<T>(
-    userId: string,
-    ttlSeconds: number,
-    callback: () => Promise<T>
-): Promise<T> {
-    const lockKey = `lock:posting_quota:${userId}`;
-    const acquired = await redisClient.set(lockKey, "locked", "EX", ttlSeconds, "NX");
-
-    if (!acquired) {
-        throw new AppError(
-            "Please wait. Another request is currently consuming your posting quota.",
-            429,
-            BusinessErrorCode.RATE_LIMIT_EXCEEDED
-        );
-    }
-
-    try {
-        return await callback();
-    } finally {
-        await redisClient.del(lockKey);
-    }
 }
 
 /**

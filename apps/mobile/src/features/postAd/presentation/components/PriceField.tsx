@@ -80,7 +80,7 @@ export const PriceField = ({
             />
             <AppText
               variant="caption"
-              className={`ml-2 font-semibold text-xs ${
+              className={`ml-2 font-semibold text-caption ${
                 isFree ? 'text-success' : 'text-foreground-secondary'
               }`}
             >

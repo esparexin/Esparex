@@ -5,7 +5,7 @@ import * as SheetPrimitive from "@radix-ui/react-dialog";
 import { XIcon } from "lucide-react";
 
 import { cn } from "../utils";
-import { Z_INDEX } from "../tokens/zIndex";
+import { Z_INDEX, zIndexStyle } from "../tokens/zIndex";
 import { OVERLAY_STYLES } from "../styles/overlay";
 import { useDialogFocusRestore } from "./useDialogFocusRestore";
 
@@ -39,7 +39,7 @@ const SheetOverlay = React.forwardRef<
     <SheetPrimitive.Overlay
       ref={ref}
       data-slot="sheet-overlay"
-      style={{ zIndex: Z_INDEX.sheetOverlay }}
+      style={zIndexStyle("sheetOverlay")}
       className={cn(
         "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 bg-black/50 touch-none overscroll-contain",
         className,

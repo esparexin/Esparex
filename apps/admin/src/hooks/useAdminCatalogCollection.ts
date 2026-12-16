@@ -1,166 +1,21 @@
 import { useCallback } from "react";
 import { showAdminPopup } from "@/lib/popup/popupEvents";
-import { parseAdminResponse } from "@/lib/api/parseAdminResponse";
-import { useAdminCrudList, type AdminListPagination } from "@/hooks/useAdminCrudList";
+import { type AdminCollectionFilters, type AdminResponseLike, type MutationOptions, extractAdminApiErrorMessage } from './catalogCollectionQuery';
+import { useCatalogPage } from './useCatalogPage';
 
-type FilterValue = string | number | boolean | null | undefined;
-type AdminCollectionFilters = Record<string, FilterValue>;
-
-export type AdminResponseLike = {
-    success?: boolean;
-    message?: string;
-    payload?: {
-        message?: unknown;
-        error?: unknown;
-        details?: Array<{ field?: unknown; message?: unknown }>;
-    };
-};
-
-type MutationOptions = {
-    successMessage: string;
-    errorMessage: string;
-    onSuccess?: () => Promise<void> | void;
-};
-
-interface UseAdminCatalogCollectionOptions<
-    F extends AdminCollectionFilters,
-    CreatePayload,
-    UpdatePayload = CreatePayload,
-> {
-    initialFilters: F;
-    fetchList: (query: Record<string, string | number | boolean>, options?: { signal?: AbortSignal }) => Promise<AdminResponseLike>;
-    listErrorMessage: string;
-    createItem: (data: CreatePayload) => Promise<AdminResponseLike>;
-    createSuccessMessage: string;
-    createErrorMessage: string;
-    updateItem: (id: string, data: UpdatePayload) => Promise<AdminResponseLike>;
-    updateSuccessMessage: string;
-    updateErrorMessage: string;
-    deleteItem: (id: string) => Promise<AdminResponseLike>;
-    deleteSuccessMessage: string;
-    deleteErrorMessage: string;
-    _deleteConfirmMessage?: string;
-    deleteStrategy?: "filter" | "refresh";
-    initialPagination?: Partial<AdminListPagination>;
-}
-
-import { AdminApiError } from "@/lib/api/adminClient";
-
-function extractAdminApiErrorMessage(error: unknown, fallback: string): string {
-    return AdminApiError.resolveMessage(error, fallback);
-}
-
-function buildAdminListQuery<F extends AdminCollectionFilters>(
-    filters: F,
-    pagination: { page: number; limit: number }
-) {
-    const query: Record<string, string | number | boolean> = {
-        page: pagination.page,
-        limit: pagination.limit,
-    };
-
-    Object.entries(filters).forEach(([key, value]) => {
-        if (value === undefined || value === null || value === "" || value === "all") {
-            return;
-        }
-
-        query[key] = value;
-    });
-
-    return query;
-}
-
-async function fetchAdminCatalogPage<T, F extends AdminCollectionFilters>({
-    filters,
-    pagination,
-    fetchList,
-    errorMessage,
-    signal,
-}: {
-    filters: F;
-    pagination: { page: number; limit: number };
-    fetchList: (query: Record<string, string | number | boolean>, options?: { signal?: AbortSignal }) => Promise<AdminResponseLike>;
-    errorMessage: string;
-    signal?: AbortSignal;
-}) {
-    const response = await fetchList(buildAdminListQuery(filters, pagination), { signal });
-    if (!response.success) {
-        return {
-            items: [] as T[],
-            error: response.message || errorMessage,
-        };
-    }
-
-    const parsed = parseAdminResponse<T>(response);
-    const items = parsed.items;
-
-    return {
-        items,
-        pagination: parsed.pagination || {
-            page: pagination.page,
-            limit: pagination.limit,
-            total: items.length,
-            totalPages: 1,
-        },
-    };
-}
-
+export { type AdminResponseLike } from './catalogCollectionQuery';
 export function useAdminCatalogCollection<
     T extends { id: string },
     F extends AdminCollectionFilters,
     CreatePayload,
     UpdatePayload = CreatePayload,
->({
-    initialFilters,
-    fetchList,
-    listErrorMessage,
-    createItem,
-    createSuccessMessage,
-    createErrorMessage,
-    updateItem,
-    updateSuccessMessage,
-    updateErrorMessage,
-    deleteItem,
-    deleteSuccessMessage,
-    deleteErrorMessage,
-    _deleteConfirmMessage,
-    deleteStrategy = "filter",
-    initialPagination,
-}: UseAdminCatalogCollectionOptions<F, CreatePayload, UpdatePayload>, options?: { initialFilters?: Partial<F>; initialPagination?: Partial<AdminListPagination> }) {
-
-    const fetchPage = useCallback(
-        (params: { filters: F; pagination: AdminListPagination; signal?: AbortSignal }) =>
-            fetchAdminCatalogPage<T, F>({
-                filters: params.filters,
-                pagination: params.pagination,
-                fetchList,
-                errorMessage: listErrorMessage,
-                signal: params.signal,
-            }),
-        [fetchList, listErrorMessage]
-    );
-
+>(...args: Parameters<typeof useCatalogPage<T, F, CreatePayload, UpdatePayload>>) {
+    const catalogPageState = useCatalogPage<T, F, CreatePayload, UpdatePayload>(...args);
     const {
-        items,
-        setItems,
-        loading,
-        error,
-        pagination,
-        filters,
-        setFilters,
-        setPage,
-        refresh,
-    } = useAdminCrudList<T, F>({
-        initialFilters: {
-            ...initialFilters,
-            ...options?.initialFilters,
-        } as F,
-        fetchPage,
-        initialPagination: {
-            ...initialPagination,
-            ...options?.initialPagination,
-        },
-    });
+        createItem, createSuccessMessage, createErrorMessage, updateItem, updateSuccessMessage,
+        updateErrorMessage, deleteItem, deleteSuccessMessage, deleteErrorMessage, deleteStrategy,
+        items, setItems, loading, error, pagination, filters, setFilters, setPage, refresh,
+    } = catalogPageState;
 
     const runAction = useCallback(
         async (

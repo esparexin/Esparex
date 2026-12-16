@@ -1,0 +1,355 @@
+{
+  "date": "2026-12-14",
+  "base": "77f9541542dc78e11f262e53e8bf89fdf7db32fc",
+  "lockSha256": "06912625902b54a5b4c0bbb5099d62a81b51dbd4c9ba136aad70a922688dbf8c",
+  "tests": [
+    "Test Suites: 79 passed, 79 total",
+    "Tests:       434 passed, 434 total",
+    "Test Suites: 89 passed, 89 total",
+    "Tests:       547 passed, 547 total",
+    "Test Files  94 passed (94)",
+    "Tests  526 passed (526)",
+    "Test Files  15 passed (15)",
+    "Tests  111 passed (111)",
+    "Test Suites: 72 passed, 72 total",
+    "Tests:       307 passed, 307 total"
+  ],
+  "checkout": [
+    "✓  1 [chromium] › tests/plans-purchase.spec.ts:37:7 › Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite › shows monthly allowances without a paid subscription banner on the free tier (2.8s)",
+    "✓  2 [chromium] › tests/plans-purchase.spec.ts:45:7 › Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite › retries a failed wallet read once and recovers on manual retry (1.9s)",
+    "✓  3 [chromium] › tests/plans-purchase.spec.ts:61:7 › Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite › Satisfies Gates 1, 2, 7, 9, 13 & 14 — Subscription, Promotions, Plan Visibility, Responsive & Accessibility (351ms)",
+    "✓  4 [chromium] › tests/plans-purchase.spec.ts:99:7 › Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite › Satisfies Gates 3, 4, 5, 10 — Credit Packs, Pricing, Validity, and Credit Accounting Invariant (498ms)",
+    "✓  5 [chromium] › tests/plans-purchase.spec.ts:119:7 › Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite › Satisfies Gates 6, 11 & 12 — Upgrade Plan button presents catalog packages and triggers order initialization (566ms)",
+    "✓  6 [chromium] › tests/plans-purchase.spec.ts:134:7 › Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite › Satisfies Gate 8 — Invoices tab renders payment history with receipt PDF download buttons (355ms)",
+    "✓  7 [chromium] › tests/plans-purchase.spec.ts:150:7 › Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite › Satisfies Gate 14 & 15 — Human-friendly error handling suppresses technical raw strings during rate limits (1.0s)",
+    "7 passed (10.3s)"
+  ],
+  "exitCodes": {
+    "tests": 0,
+    "type-check": 0,
+    "lint": 0,
+    "duplicate guard": 0,
+    "repo:gate": 0,
+    "invoice replica set": 0
+  },
+  "database": [
+    "verified wallet_test",
+    "verified admin_test",
+    "PASS session visibility, rollback, commit, profile projection, lookup, pagination, conditional PDF"
+  ],
+  "expo": {
+    "ios": {
+      "exit": 0,
+      "bundles": [
+        "iOS Bundled 36045ms apps/mobile/index.js (3738 modules)",
+        "_expo/static/js/ios/index-39e3fe6eb847b3eadb654222f01468c0.hbc (7.51 MB)"
+      ]
+    },
+    "android": {
+      "exit": 0,
+      "bundles": [
+        "Android Bundled 39915ms apps/mobile/index.js (3743 modules)",
+        "_expo/static/js/android/index-4ce7826ce8d6face52a1575da4f7ae68.hbc (7.53 MB)"
+      ]
+    }
+  },
+  "finalChecks": {
+    "date": "2026-12-14",
+    "exitCodes": {
+      "live": 0,
+      "tree": 0,
+      "guard:license": 0,
+      "ios": 0,
+      "android": 0,
+      "mobile": 0,
+      "pay": 0,
+      "backdrop": 0,
+      "quality": 0,
+      "ratchet": 0,
+      "final-types": 0,
+      "build": 0,
+      "full": 0,
+      "final-lint": 0,
+      "final-gate": 0
+    },
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "jscpd": {
+      "clones": 0,
+      "duplicatedLines": 0,
+      "duplicatedTokens": 0,
+      "lines": 181863,
+      "newClones": 0,
+      "newDuplicatedLines": 0,
+      "percentage": 0,
+      "percentageTokens": 0,
+      "sources": 1510,
+      "tokens": 1044794
+    },
+    "inventory": {
+      "files": 2735,
+      "overBudget": 382,
+      "categories": {
+        "Page shell": 36,
+        "UI component": 156,
+        "Hook": 33,
+        "Source": 91,
+        "Test": 28,
+        "Backend handler": 18,
+        "Utility": 20
+      }
+    },
+    "absolute": "Reviewed 2729 source files. Violations 394",
+    "changed": "Reviewed 80 source files. Violations 0",
+    "listing": "7 passed (20.3s)",
+    "purchase": "7 passed (10.3s)"
+  },
+  "listing": [
+    "✓  1 [chromium] › apps/web/tests/edit-listing.spec.ts:273:5 › 📝 EDIT AD - End-to-End Regression Suite › 1. Load Existing Listing & 2. Locked Identity Fields (1.5s)",
+    "✓  2 [chromium] › apps/web/tests/edit-listing.spec.ts:305:5 › 📝 EDIT AD - End-to-End Regression Suite › 3. Non-Sensitive Edit (2.9s)",
+    "✓  3 [chromium] › apps/web/tests/edit-listing.spec.ts:326:5 › 📝 EDIT AD - End-to-End Regression Suite › 4. Sensitive Edit (Triggers Re-review) (4.3s)",
+    "✓  4 [chromium] › apps/web/tests/edit-listing.spec.ts:353:5 › 📝 EDIT AD - End-to-End Regression Suite › 5. Remove Existing Image & 6. Add New Image (4.6s)",
+    "✓  5 [chromium] › apps/web/tests/edit-listing.spec.ts:400:5 › 📝 EDIT AD - End-to-End Regression Suite › 9. Validation Errors (2.1s)",
+    "✓  6 [chromium] › apps/web/tests/edit-listing.spec.ts:418:5 › 📝 EDIT AD - End-to-End Regression Suite › 10. Network Failure Recovery (804ms)",
+    "✓  7 [chromium] › apps/web/tests/edit-listing.spec.ts:440:5 › 📝 EDIT AD - End-to-End Regression Suite › 11. Navigation Guard Regression Test (1.1s)",
+    "7 passed (20.3s)"
+  ],
+  "releaseFollowUp20261216": {
+    "base": "77f9541542dc78e11f262e53e8bf89fdf7db32fc",
+    "branch": "fix/msg91-whatsapp-otp-auth-integrity",
+    "scope": "Local working tree, targeted checks only",
+    "warnings": {
+      "hooks": [
+        7,
+        0
+      ],
+      "architecture": [
+        1,
+        0
+      ]
+    },
+    "tests": {
+      "adminCrud": 1,
+      "webCleanupBrowseAuth": 10,
+      "webApiIncludingCleanup": 38,
+      "overlappingCleanup": 3,
+      "corePaymentQueue": 5,
+      "apiPayment": 8
+    },
+    "typeChecks": [
+      "admin",
+      "web"
+    ],
+    "builds": [
+      "apps-web",
+      "apps-admin",
+      "core"
+    ],
+    "browser": {
+      "mode": "Chromium, local builds and mocked endpoints",
+      "editListing": 7,
+      "purchase": 7,
+      "adminCatalog": 2,
+      "adminDialogKeyboardWidths": [
+        390,
+        768,
+        1366
+      ]
+    },
+    "nativeExports": [
+      "_expo/static/js/android/index-26d67a2488fdbc1b2987fe776ca360de.hbc (7.54 MB)",
+      "_expo/static/js/ios/index-b74d14d69f9318e5189148bb36c99b78.hbc (7.52 MB)"
+    ],
+    "resilience": {
+      "localProbeResults": [
+        "PASS timeout recovery",
+        "PASS both Mongo probes up",
+        "PASS both Mongo probes down",
+        "PASS both Mongo probes up"
+      ],
+      "queue": [
+        "PASS one waiting payment job after duplicate",
+        "PASS queue rejected, released slot and accepted retry"
+      ],
+      "syntheticRestore": [
+        "PASS user_drill restored contents and indexes",
+        "PASS admin_drill restored contents and indexes"
+      ]
+    },
+    "sourceChecks": [
+      {
+        "file": "apps/admin/src/hooks/useCrudFilters.ts",
+        "lines": 93,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/__tests__/crud-filters.spec.ts",
+        "lines": 38,
+        "limit": 250
+      },
+      {
+        "file": "apps/admin/tests/catalog-requests.modals.spec.ts",
+        "lines": 235,
+        "limit": 250
+      },
+      {
+        "file": "apps/web/src/components/user/useBrowseSync.ts",
+        "lines": 102,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/context/auth/useUserRequestState.ts",
+        "lines": 63,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/hooks/listings/useListingImages.ts",
+        "lines": 99,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/lib/api/client.ts",
+        "lines": 162,
+        "limit": 250
+      },
+      {
+        "file": "apps/web/src/lib/api/ApiTransport.ts",
+        "lines": 132,
+        "limit": 250
+      },
+      {
+        "file": "apps/web/src/__tests__/api-client-health-gate.spec.ts",
+        "lines": 55,
+        "limit": 250
+      },
+      {
+        "file": "apps/web/src/__tests__/resourceCleanup.spec.ts",
+        "lines": 87,
+        "limit": 250
+      },
+      {
+        "file": "core/src/queues/paymentQueue.ts",
+        "lines": 103,
+        "limit": 250
+      },
+      {
+        "file": "core/src/__tests__/services/PaymentQueue.spec.ts",
+        "lines": 51,
+        "limit": 250
+      }
+    ],
+    "releaseReady": false
+  },
+  "paymentAndStagingReadiness20261216": {
+    "base": "77f9541542dc78e11f262e53e8bf89fdf7db32fc",
+    "mode": "offline synthetic comparisons and isolated constructor mocks, read-only environment discovery",
+    "approvedStagingIdentified": false,
+    "actualRecordsCompared": 0,
+    "actualMismatchCount": null,
+    "providerCalls": 0,
+    "paymentReplays": 0,
+    "syntheticComparisonsPassed": 17,
+    "blueprint": {
+      "requiredKeysDeclared": 8,
+      "requiredValuesExternallySupplied": 8,
+      "blockedFlagsChecked": 8,
+      "explicitlyEnabledBlockedFlags": 0,
+      "roles": [
+        "api"
+      ],
+      "deployedValuesVerified": false
+    },
+    "apiRolePaymentWorkerMock": {
+      "redisDisabled": 0,
+      "redisEnabled": 1,
+      "defaultAutorun": true,
+      "processorInvocations": 0
+    },
+    "releaseReady": false
+  },
+  "paymentWorkerIsolation20261216": {
+    "base": "77f9541542dc78e11f262e53e8bf89fdf7db32fc",
+    "scope": "Local working tree. Disposable loopback MongoDB replica set and authenticated Redis. Development mode, no shared credentials.",
+    "command": "node scripts/ops/payment-worker-stage.cjs",
+    "beforeApiConsumersOnImport": 1,
+    "afterConsumersOnImport": {
+      "api": 0,
+      "scheduler": 0,
+      "worker": 0
+    },
+    "afterRepeatedStart": {
+      "api": 0,
+      "scheduler": 0,
+      "worker": 1
+    },
+    "workerBootstrap": "backend/api/dist/index.js",
+    "workerHeartbeat": "up",
+    "submittedJobs": 0,
+    "replayedPayments": 0,
+    "shutdown": [
+      "BullMQ (5 workers)",
+      "Redis",
+      "user and admin MongoDB"
+    ],
+    "unexpectedCloseErrors": 0,
+    "testsPassed": 7,
+    "buildsPassed": [
+      "core",
+      "backend-api"
+    ],
+    "targetedLint": "passed",
+    "sizeChecked": [
+      "core/src/workers/paymentWorker.ts",
+      "core/src/workers/index.ts",
+      "core/src/workers/workerDiagnostics.ts",
+      "core/src/config/db.ts",
+      "core/src/utils/shutdownHandler.ts",
+      "backend/api/src/index.ts",
+      "core/src/__tests__/workers/paymentWorker.spec.ts",
+      "scripts/ops/payment-worker-stage.cjs"
+    ],
+    "remoteStagingVerified": false,
+    "releaseReady": false
+  },
+  "renderWorkerBlueprint20261216": {
+    "base": "77f954154",
+    "blueprintSha256": "8bf07312075dcde983de119ef5675f18ceebe700262792db92edd12b3552700c",
+    "schema": "https://render.com/schema/render.yaml.json",
+    "schemaValidation": "local pass",
+    "apiParity": "unchanged after env to runtime normalization",
+    "service": "esparex-worker",
+    "instanceCount": 1,
+    "autoDeployTrigger": "off",
+    "previewGeneration": "off",
+    "processRole": "worker",
+    "sharedReferencesChecked": 22,
+    "workerAllowRedis": "external opt-in",
+    "syntheticProductionConfig": {
+      "accepted": 1,
+      "rejectedAsExpected": [
+        "ALLOW_REDIS absent",
+        "ALLOW_REDIS false",
+        "ADMIN_MONGODB_URI absent"
+      ]
+    },
+    "accessibleRenderInventory": {
+      "projects": 1,
+      "environments": 1,
+      "servicesIncludingPreviews": 2,
+      "matchingRepositories": 0,
+      "matchingWorkerServices": 0
+    },
+    "githubStagingDeploymentFound": false,
+    "remoteReadiness": "unverified: no identified staging target",
+    "blueprintSynced": false,
+    "workerStarted": false,
+    "paymentReplays": 0,
+    "releaseReady": false
+  }
+}

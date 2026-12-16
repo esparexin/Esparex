@@ -1,40 +1,18 @@
 'use client';
-
 import { useState, useEffect, useRef, useCallback, type Dispatch, type SetStateAction, type MutableRefObject } from 'react';
 import { chatApi } from '@/lib/api/chatApi';
 import { dispatchChatInboxUpdated } from '@/lib/chatEvents';
-import {
-  getChatSocket,
-  emitChatTyping,
-  queryPresenceStatus,
-  type IChatMessageEvent,
-  type IChatReadEvent,
-  type IChatTypingEvent,
-} from '@/lib/chatSocket';
+import { getChatSocket, emitChatTyping, queryPresenceStatus, type IChatMessageEvent, type IChatReadEvent, type IChatTypingEvent } from '@/lib/chatSocket';
 import type { IMessageDTO } from '@esparex/contracts';
+import { withDeliveryStatus } from './chatDelivery';
 
+export { shouldMarkConversationRead, withDeliveryStatus } from './chatDelivery';
 interface UseChatSocketEngineOptions {
   conversationId: string;
   currentUserId: string;
   counterpartyUserId?: string;
   setMessages: Dispatch<SetStateAction<IMessageDTO[]>>;
   latestCreatedAtRef: MutableRefObject<string | undefined>;
-}
-
-export function shouldMarkConversationRead(
-  messages: IMessageDTO[],
-  currentUserId: string
-): boolean {
-  return messages.some((message) => message.senderId !== currentUserId && !message.readAt);
-}
-
-export function withDeliveryStatus(msg: IMessageDTO, currentUserId: string): IMessageDTO {
-  if (msg.deliveryStatus) return msg;
-  if (msg.senderId !== currentUserId) return msg;
-  return {
-    ...msg,
-    deliveryStatus: msg.readAt ? 'read' : 'sent',
-  };
 }
 
 export function useChatSocketEngine({

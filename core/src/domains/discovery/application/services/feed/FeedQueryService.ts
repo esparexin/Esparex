@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { env } from '../../../../../config/env';
 import Boost from '../../../../../models/Boost';
-import Category from '../../../../../models/Category';
+import { getCategoryRepository } from '../../../../../composition/catalog';
 import { getListingRepository } from '../../../../../composition/listings';
 import type { ListingFilter, Listing } from '../../../../../domains/listings/ports/ListingRepositoryPort';
 import { buildPublicAdFilter } from '../../../../../utils/FeedVisibilityGuard';
@@ -78,25 +78,11 @@ export const buildHomeFeed = async (
         }
     }
 
-    let resolvedCategoryId: string | undefined = undefined;
-    if (typeof input.categoryId === 'string' && input.categoryId.trim().length > 0) {
-        resolvedCategoryId = input.categoryId.trim();
-    } else if (typeof input.category === 'string' && input.category.trim().length > 0) {
-        const lookup = input.category.trim();
-        const found = await Category.findOne({
-            $or: [
-                { slug: lookup.toLowerCase() },
-                { name: { $regex: `^${lookup.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' } }
-            ]
-        }).select('_id').lean<{ _id: mongoose.Types.ObjectId } | null>();
-        if (found) {
-            resolvedCategoryId = found._id.toString();
-        }
-    }
-
-    if (resolvedCategoryId) {
-        baseFilter.categoryId = resolvedCategoryId;
-    }
+    const directId = typeof input.categoryId === 'string' ? input.categoryId.trim() : '';
+    const categoryId = directId || (typeof input.category === 'string' && input.category.trim()
+        ? await getCategoryRepository().findIdBySlugOrName(input.category)
+        : undefined);
+    if (categoryId) baseFilter.categoryId = categoryId;
 
     const visibilityFilter = buildPublicAdFilter() as Partial<ListingFilter>;
     Object.assign(baseFilter, visibilityFilter);
@@ -171,7 +157,7 @@ export const buildHomeFeed = async (
     
     const fetch = async (filter: ListingFilter): Promise<readonly Listing[]> => {
         if (shouldUseGeo && lat !== undefined && lng !== undefined) {
-            return getListingRepository().findWithinRadius(lng, lat, safeRadius, filter, sortOption, limit * 2);
+            return getListingRepository().findWithinRadius({ lng, lat, radiusKm: safeRadius, filter, sort: sortOption, limit: limit * 2 });
         }
         return getListingRepository().findWithLimit(filter, sortOption, limit * 2);
     };

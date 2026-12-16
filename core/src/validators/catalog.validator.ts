@@ -19,16 +19,21 @@ const requiredObjectIdSchema = z.preprocess(
     objectIdSchema
 );
 
+function validateText(value: string, ctx: z.RefinementCtx) {
+    const result = validateCatalogName(value);
+    if (!result.ok) ctx.addIssue({ code: 'custom', message: result.reason || 'Invalid catalog text' });
+}
+
 const cleanCatalogText = (maxLength: number) => z.string()
     .trim()
     .min(1)
     .max(maxLength)
-    .refine((value) => validateCatalogName(value).ok, (value) => ({ message: validateCatalogName(value).reason || 'Invalid catalog text' }));
+    .superRefine(validateText);
 
 const optionalCleanCatalogText = (maxLength: number) => z.string()
     .trim()
     .max(maxLength)
-    .refine((value) => validateCatalogName(value).ok, (value) => ({ message: validateCatalogName(value).reason || 'Invalid catalog text' }))
+    .superRefine(validateText)
     .optional();
 
 // Common rejection schema

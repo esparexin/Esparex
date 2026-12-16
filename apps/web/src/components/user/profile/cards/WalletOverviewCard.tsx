@@ -1,129 +1,16 @@
 import React from 'react';
-import type { WalletSummaryDTO, CreditPackDTO } from '@esparex/contracts';
-import {
-  Card,
-  CardContent,
-  ArrowRight,
-  Clock,
-  Grid,
-} from '@esparex/ui';
-import { formatStableDate } from '@/lib/formatters';
+import { Card, CardContent, ArrowRight, Grid } from '@esparex/ui';
+import { type WalletOverviewCardProps } from './walletExpiry';
+import { prepareWalletSummary } from './prepareWalletSummary';
+import { StatTile } from './StatTile';
 
-export interface WalletOverviewCardProps {
-  wallet: WalletSummaryDTO;
-  creditPacks?: CreditPackDTO[];
-  onNavigateToHistory?: (filterType?: string) => void;
-}
-
-/** Returns the nearest expiry date string among active purchased packs of a given type, or null. */
-function nearestExpiry(
-  packs: CreditPackDTO[],
-  type: CreditPackDTO['entitlementType'] | CreditPackDTO['entitlementType'][],
-): string | null {
-  const types = Array.isArray(type) ? type : [type];
-  const active = (packs ?? []).filter(
-    (p): p is CreditPackDTO & { expiresAt: string } =>
-      types.includes(p.entitlementType) &&
-      p.status === 'ACTIVE' &&
-      p.remaining > 0 &&
-      Boolean(p.expiresAt),
-  );
-  if (!active.length) return null;
-  active.sort((a, b) => new Date(a.expiresAt).getTime() - new Date(b.expiresAt).getTime());
-  const first = active[0];
-  return first ? formatStableDate(first.expiresAt) : null;
-}
-
-interface StatTileProps {
-  label: string;
-  value: number | string;
-  unit: string;
-  subtext?: string;
-  expiry?: string | null;
-  onClick?: () => void;
-  ariaLabel: string;
-}
-
-const StatTile: React.FC<StatTileProps> = ({
-  label,
-  value,
-  unit,
-  subtext,
-  expiry,
-  onClick,
-  ariaLabel,
-}) => {
-  const isClickable = Boolean(onClick);
-
-  return (
-    <div
-      role={isClickable ? 'button' : 'region'}
-      tabIndex={isClickable ? 0 : undefined}
-      onClick={onClick}
-      onKeyDown={
-        isClickable && onClick
-          ? (e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onClick();
-              }
-            }
-          : undefined
-      }
-      aria-label={ariaLabel}
-      className={`group relative flex flex-col justify-between p-3.5 sm:p-4 rounded-xl border border-border bg-card text-left transition-all ${
-        isClickable
-          ? 'hover:border-primary/40 hover:bg-muted/30 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
-          : 'cursor-default select-none'
-      }`}
-    >
-      <div className="flex items-center justify-between gap-2 w-full mb-1.5">
-        <span className="text-small sm:text-body font-semibold text-foreground truncate">{label}</span>
-        {isClickable && (
-          <ArrowRight className="hidden sm:block w-3.5 h-3.5 text-muted-foreground/40 group-hover:text-primary transition-colors shrink-0" />
-        )}
-      </div>
-
-      <div className="flex flex-col gap-1 w-full mt-auto">
-        <div className="flex items-baseline gap-1.5 flex-wrap">
-          <span className="text-body-lg sm:text-h3 font-bold text-foreground tracking-tight tabular-nums">{value}</span>
-          <span className="text-caption font-medium text-muted-foreground">{` ${unit}`}</span>
-        </div>
-        {subtext && (
-          <p className="text-tiny font-medium text-muted-foreground truncate">
-            {subtext}
-          </p>
-        )}
-        {expiry && (
-          <span className="inline-flex items-center gap-1 text-tiny text-amber-600 dark:text-amber-400 font-medium mt-0.5 truncate">
-            <Clock className="w-3 h-3 shrink-0" />
-            Expires {expiry}
-          </span>
-        )}
-      </div>
-    </div>
-  );
-};
-
-export const WalletOverviewCard: React.FC<WalletOverviewCardProps> = ({
-  wallet,
-  creditPacks = [],
-  onNavigateToHistory,
-}) => {
-  const freeAdsTotal = wallet.monthlyFreeAdsTotal ?? 5;
-  const freeAdsUsed = wallet.monthlyFreeAdsUsed ?? 0;
-  const freeAdsRemaining = wallet.monthlyFreeAdsRemaining ?? Math.max(0, freeAdsTotal - freeAdsUsed);
-  const paidAds = wallet.paidAdCredits ?? 0;
-
-  const freeAlerts = wallet.freeAlertSlotsBase ?? 2;
-  const extraAlerts = wallet.paidAlertSlots ?? Math.max(0, (wallet.smartAlertSlots ?? 0) - freeAlerts);
-
-  const adExpiry = paidAds > 0 ? nearestExpiry(creditPacks, 'AD_POSTING') : null;
-  const alertExpiry = extraAlerts > 0 ? nearestExpiry(creditPacks, 'SMART_ALERT_SLOT') : null;
-  const spotlightExpiry = (wallet.spotlightCredits ?? 0) > 0 ? nearestExpiry(creditPacks, ['SPOTLIGHT_HP', 'SPOTLIGHT_CAT']) : null;
-  const topAdExpiry = (wallet.topAdCredits ?? 0) > 0 ? nearestExpiry(creditPacks, 'PUSH_TO_TOP') : null;
-
-  const hasFreeAdsUsage = freeAdsUsed > 0;
+export { type WalletOverviewCardProps } from './walletExpiry';
+export const WalletOverviewCard: React.FC<WalletOverviewCardProps> = (...args: Parameters<typeof prepareWalletSummary>) => {
+    const prepareWalletSummaryState = prepareWalletSummary(...args);
+    const {
+        wallet, onNavigateToHistory, freeAdsTotal, freeAdsUsed, freeAdsRemaining, paidAds, freeAlerts,
+        extraAlerts, adExpiry, alertExpiry, spotlightExpiry, topAdExpiry, hasFreeAdsUsage,
+    } = prepareWalletSummaryState;
 
   return (
     <Card className="border-0 sm:border border-border bg-transparent sm:bg-card shadow-none sm:shadow-sm rounded-none sm:rounded-2xl">
@@ -139,7 +26,7 @@ export const WalletOverviewCard: React.FC<WalletOverviewCardProps> = ({
               onClick={() => onNavigateToHistory()}
               className="text-caption font-semibold text-primary hover:underline cursor-pointer flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-2 py-1"
             >
-              View My Usage <ArrowRight className="w-3.5 h-3.5" />
+              View My Usage <ArrowRight className="size-[theme(spacing[3.5])]" />
             </button>
           )}
         </div>
@@ -216,4 +103,4 @@ export const WalletOverviewCard: React.FC<WalletOverviewCardProps> = ({
       </CardContent>
     </Card>
   );
-};
+}

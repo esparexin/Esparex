@@ -70,6 +70,9 @@ jobs:
       - name: Install dependencies
         run: HUSKY=0 npm ci
 
+      - name: Check dependency advisory threshold
+        run: npm audit --audit-level=high
+
       - name: Run clean build
         run: npm run clean
 
@@ -164,6 +167,13 @@ jobs:
       - name: Verify 'as unknown as' type cast baseline
         run: npm run guard:type-casts
 
+      - name: Exercise file policy regression cases
+        run: node --test scripts/__tests__/source-limits.test.cjs
+
+      - name: DangerJS pull request review
+        if: github.event_name == 'pull_request'
+        run: node_modules/.bin/danger local --base "origin/$GITHUB_BASE_REF" --text-only --failOnErrors
+
       - name: Verify PR code quality & file discipline thresholds
         run: npm run guard:pr-quality
 
@@ -214,7 +224,7 @@ jobs:
           else
             CHANGES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo "")
           fi
-          if [ -n "$CHANGES" ] && echo "$CHANGES" | grep -qE '^(apps/mobile/|packages/mobile-ui/)'; then
+          if [ -n "$CHANGES" ] && echo "$CHANGES" | grep -qE '^(apps/mobile/|packages/mobile-ui/|packages/contracts/|shared/|scripts/patch-tar-interop\.js$|package(-lock)?\.json$)'; then
             echo "changed=true" >> $GITHUB_OUTPUT
             echo "Mobile app changes detected — Expo export required."
           else
@@ -228,6 +238,14 @@ jobs:
           echo "Running Expo Doctor checks..."
           cd apps/mobile
           npx expo-doctor
+
+      - name: Verify native production bundles
+        if: steps.mobile_check.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        working-directory: apps/mobile
+        run: |
+          for platform in ios android; do
+            ../../node_modules/.bin/expo export --platform "$platform" --max-workers 1 --output-dir "$RUNNER_TEMP/export-$platform"
+          done
 
       - name: Setup Java 17 (Required for Android Native Compilation)
         if: steps.mobile_check.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
@@ -320,10 +338,15 @@ jobs:
         run: npx playwright test tests/edit-listing.spec.ts --project=chromium --workers=1
         working-directory: apps/web
 
+      - name: Run wallet checkout E2E suite
+        run: node_modules/.bin/playwright test tests/plans-purchase.spec.ts --project=chromium --workers=1
+
       - name: Upload test artifacts on failure
         if: failure()
         uses: actions/upload-artifact@v6
         with:
           name: playwright-report-listing-edit
-          path: apps/web/test-results/
+          path: |
+            apps/web/test-results/
+            test-results/
           retention-days: 7

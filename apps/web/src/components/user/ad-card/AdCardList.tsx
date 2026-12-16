@@ -77,7 +77,7 @@ export const AdCardList = memo(function AdCardList({
       handleKeyDown={handleKeyDown}
       className={cn(
         "hover:shadow-md hover:-translate-y-0.5 border border-border rounded-xl bg-card text-card-foreground",
-        isSpotlightAd(ad) ? "ring-2 ring-amber-400/50 shadow-[0_8px_30px_rgba(245,158,11,0.2)]" : "",
+        isSpotlightAd(ad) ? "ring-2 ring-warning/50 shadow-[0_8px_30px_rgba(245,158,11,0.2)]" : "",
         className
       )}
     >

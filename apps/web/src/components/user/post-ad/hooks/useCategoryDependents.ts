@@ -2,10 +2,9 @@ import { useCallback, useMemo } from "react";
 import { UseFormReturn } from "react-hook-form";
 import { AdPayload as PostAdFormData } from "@/schemas/adPayload.schema";
 import { resolveCatalogEntityId } from "@/lib/listings/postingFormNormalization";
-import { ListingCategory } from "@/types/listing";
+import type { PostAdContextType } from "../context/types";
 import { sanitizeMongoObjectId } from "@esparex/shared";
 import { trackPostAdEvent } from "@/lib/analytics/trackPostAd";
-import type { Brand } from "@/lib/api/user/masterData";
 
 /**
  * Centralized reset of AI-generated/dependent Step 2 details (title & description).
@@ -16,17 +15,15 @@ export function clearStep2GeneratedDetails(form: UseFormReturn<PostAdFormData>) 
     form.setValue("description", "", { shouldDirty: true });
 }
 
-export function useCategoryDependents(
-    form: UseFormReturn<PostAdFormData>,
-    categoryMap: Record<string, ListingCategory>,
-    brandMap: Record<string, Brand>,
-    setFormError: (error: string | null) => void,
-    setBrandIsPending: (isPending: boolean) => void,
-    loadBrandsForCategory: (id: string) => Promise<void>,
-    loadSparePartsForCategory: (id: string) => Promise<void>,
-    loadCategorySchema: (id: string) => Promise<void>,
-    loadModelsForBrand: (brandId?: string, categoryId?: string, search?: string) => Promise<void>
-) {
+type CategoryDependencies = Pick<PostAdContextType,
+    "form" | "categoryMap" | "brandMap" | "setFormError" | "loadBrandsForCategory" |
+    "loadSparePartsForCategory" | "loadCategorySchema" | "loadModelsForBrand"
+> & { setBrandIsPending: (isPending: boolean) => void };
+
+export function useCategoryDependents({
+    form, categoryMap, brandMap, setFormError, setBrandIsPending, loadBrandsForCategory,
+    loadSparePartsForCategory, loadCategorySchema, loadModelsForBrand,
+}: CategoryDependencies) {
     const selectedCategoryId = resolveCatalogEntityId(
         form.watch("categoryId"),
         form.watch("category")
@@ -102,12 +99,7 @@ export function useCategoryDependents(
             clearBrandDependents();
         }
 
-        if (id) {
-            await loadModelsForBrand(id, selectedCategoryId);
-        } else {
-            await loadModelsForBrand("", selectedCategoryId);
-        }
-        
+        await loadModelsForBrand(id || "", selectedCategoryId);
         setBrandIsPending(false);
     }, [form, setFormError, clearBrandDependents, loadModelsForBrand, selectedCategoryId, setBrandIsPending]);
 
@@ -129,29 +121,17 @@ export function useCategoryDependents(
         }
     }, [form, setFormError]);
 
-    /**
-     * Backward-compatible alias for existing callers.
-     */
-    const handleCategoryChange = selectCategory;
-
-    /**
-     * Backward-compatible handler for existing callers passing name + optional requestId.
-     */
     const handleBrandChange = useCallback(async (name: string, requestId?: string) => {
         const brandObj = brandMap[name];
         const brandId = sanitizeMongoObjectId(brandObj?.id || brandObj?._id) || requestId || "";
         return selectBrand(brandId, name);
     }, [brandMap, selectBrand]);
 
-    const handleModelChange = useCallback((id: string, name: string) => {
-        selectModel(id, name);
-    }, [selectModel]);
-
     return {
         requiresScreenSize,
-        handleCategoryChange,
+        handleCategoryChange: selectCategory,
         handleBrandChange,
-        handleModelChange,
+        handleModelChange: selectModel,
         selectCategory,
         selectBrand,
         selectModel,

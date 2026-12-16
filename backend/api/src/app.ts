@@ -13,7 +13,7 @@ import '@esparex/core'; // MUST BE FIRST
 import { initSentry } from '@esparex/core'; // Initialize Sentry early
 import express from 'express';
 import cors from 'cors';
-import helmet from 'helmet';
+import { securityHeaders } from './config/securityHeaders';
 import compression from 'compression';
 import morgan from 'morgan';
 import cookieParser from './middleware/cookieParser';
@@ -35,9 +35,7 @@ validateOtpConfiguration({
     otpProvider: env.OTP_PROVIDER,
 });
 
-/* -------------------------------------------------------------------------- */
-/* ROUTES                                                                      */
-/* -------------------------------------------------------------------------- */
+// ROUTES
 import catalogRoutes from './routes/catalogRoutes';
 import userRoutes from './routes/userRoutes';
 import authRoutes from './routes/authRoutes';
@@ -71,37 +69,27 @@ import monetizationRoutes from './routes/monetizationRoutes';
 
 
 
-/* -------------------------------------------------------------------------- */
-/* MIDDLEWARE                                                                  */
-/* -------------------------------------------------------------------------- */
+// MIDDLEWARE
 import { globalLimiter } from './middleware/rateLimiter';
 import { requireDb } from './middleware/requireDb';
 import { maintenanceMiddleware } from './middleware/maintenanceMiddleware';
 import { enforceErrorResponseContract } from './middleware/errorResponseContract';
 
-/* -------------------------------------------------------------------------- */
-/* DB / HEALTH (health routes + CORS owned by ./routes/healthRoutes, ./config/cors) */
-/* -------------------------------------------------------------------------- */
+// DB / HEALTH (health routes + CORS owned by ./routes/healthRoutes, ./config/cors)
 import { logger } from '@esparex/core';
 
-/* -------------------------------------------------------------------------- */
-/* SWAGGER                                                                     */
-/* -------------------------------------------------------------------------- */
+// SWAGGER
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swagger';
 
-/* -------------------------------------------------------------------------- */
-/* APP INIT                                                                    */
-/* -------------------------------------------------------------------------- */
+// APP INIT
 const app = express();
 app.disable("x-powered-by");
 
 // Trust proxy for rate limiting behind load balancers/proxies
 app.set('trust proxy', 1);
 
-/* -------------------------------------------------------------------------- */
-/* CORS — MUST BE FIRST (options owned by ./config/cors)                       */
-/* -------------------------------------------------------------------------- */
+// CORS — MUST BE FIRST (options owned by ./config/cors)
 import { corsOptions } from './config/cors';
 
 app.use(cors(corsOptions));
@@ -110,38 +98,15 @@ app.options(/.*/, cors(corsOptions)); // ✅ ENABLE PREFLIGHT for all routes
 // 🛡️ API DEPRECATION LAYER
 registerDeprecationRoutes(app);
 
-/* -------------------------------------------------------------------------- */
-/* SECURITY                                                                    */
-/* -------------------------------------------------------------------------- */
+// SECURITY
 // TLS 1.2+ and Secure Cipher Suites must be enforced at the Load Balancer / Ingress layer.
-app.use(helmet({
-    contentSecurityPolicy: {
-        directives: {
-            defaultSrc: ["'none'"],
-            frameAncestors: ["'none'"],
-        }
-    },
-    crossOriginEmbedderPolicy: false,
-    hsts: {
-        maxAge: 31536000, // 1 year
-        includeSubDomains: true,
-        preload: true
-    },
-    noSniff: true,
-    xssFilter: true,
-    frameguard: { action: 'sameorigin' },
-    referrerPolicy: { policy: 'strict-origin-when-cross-origin' }
-}));
+app.use(securityHeaders());
 
-/* -------------------------------------------------------------------------- */
-/* COMPRESSION                                                                 */
-/* -------------------------------------------------------------------------- */
+// COMPRESSION
 // Gzip compress all responses. Must come before routes and body parsers.
 app.use(compression());
 
-/* -------------------------------------------------------------------------- */
-/* CORE MIDDLEWARE & CSRF PROTECTION                                           */
-/* -------------------------------------------------------------------------- */
+// CORE MIDDLEWARE & CSRF PROTECTION
 import { verifyCsrfToken } from './middleware/csrfProtection';
 
 app.use(express.json({
@@ -186,9 +151,7 @@ app.use((_req, res, next) => {
 });
 app.use(enforceErrorResponseContract);
 
-/* -------------------------------------------------------------------------- */
-/* SWAGGER — dev/staging only                                                  */
-/* -------------------------------------------------------------------------- */
+// SWAGGER — dev/staging only
 // API docs are hidden in production to prevent schema exposure.
 if (env.NODE_ENV !== 'production') {
     app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
@@ -198,29 +161,21 @@ if (env.NODE_ENV !== 'production') {
     });
 }
 
-/* -------------------------------------------------------------------------- */
-/* RATE LIMITING                                                               */
-/* -------------------------------------------------------------------------- */
+// RATE LIMITING
 app.use('/api/v1', globalLimiter);
 
-/* -------------------------------------------------------------------------- */
-/* HEALTH & ROOT (NO DB GUARD — routes owned by ./routes/healthRoutes)         */
-/* -------------------------------------------------------------------------- */
+// HEALTH & ROOT (NO DB GUARD — routes owned by ./routes/healthRoutes)
 import healthRoutes from './routes/healthRoutes';
 
 app.use('/', healthRoutes);
 
-/* -------------------------------------------------------------------------- */
-/* FAIL-FAST DB GATE (DATA ROUTES ONLY)                                         */
-/* -------------------------------------------------------------------------- */
+// FAIL-FAST DB GATE (DATA ROUTES ONLY)
 app.use('/api/v1', requireDb, maintenanceMiddleware);
 
 // Fallback routing for un-prefixed requests (Must be applied before /api 404 handler)
 app.use('/api', fallbackRoutes);
 
-/* -------------------------------------------------------------------------- */
-/* ROUTES                                                                      */
-/* -------------------------------------------------------------------------- */
+// ROUTES
 // --- SSOT API Namespace ---
 app.use('/api/v1', rootRoutes);
 app.use('/api/v1/catalog', catalogRoutes);
@@ -271,9 +226,7 @@ app.use('/api/v1', googleAdsRoutes);
 
 // Legacy API deprecation layer handled by registerDeprecationRoutes(app)
 
-/* -------------------------------------------------------------------------- */
-/* 404 & ERROR HANDLERS                                                         */
-/* -------------------------------------------------------------------------- */
+// 404 & ERROR HANDLERS
 app.use((req, res) => {
     res.status(404).json({
         success: false,

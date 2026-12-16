@@ -80,7 +80,7 @@ export function EditAdWrapper({ children }: { children: React.ReactNode }) {
 
     return (
         <div className="edit-ad-wrapper relative">
-            <div className="bg-amber-50 border-b border-amber-200 p-4 text-amber-800 text-body text-center">
+            <div className="bg-warning/10 border-b border-warning/30 p-4 text-warning-dark dark:text-warning text-body text-center">
                 <strong>Editing Listing:</strong> Changes to title, description, price, or images may require re-approval.
             </div>
             {children}

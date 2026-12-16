@@ -12,8 +12,8 @@ export const ListingSkeleton = React.memo(() => {
           {/* Price skeleton */}
           <View className="w-1/2 h-5 bg-muted rounded mb-1.5 animate-pulse" />
           {/* Title skeleton (2 lines) */}
-          <View className="w-full h-3.5 bg-muted rounded mb-1 animate-pulse" />
-          <View className="w-3/4 h-3.5 bg-muted rounded mb-2 animate-pulse" />
+          <View className="w-full h-[theme(spacing[3.5])] bg-muted rounded mb-1 animate-pulse" />
+          <View className="w-3/4 h-[theme(spacing[3.5])] bg-muted rounded mb-2 animate-pulse" />
           {/* Location skeleton */}
           <View className="pt-1.5 border-t border-border">
             <View className="w-2/3 h-3 bg-muted rounded animate-pulse" />

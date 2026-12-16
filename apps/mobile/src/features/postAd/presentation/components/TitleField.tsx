@@ -22,15 +22,15 @@ export const TitleField = ({
   return (
     <View className="mb-4">
       <View className="flex-row items-center justify-between mb-1.5">
-        <AppText variant="caption" className="font-semibold text-slate-900 dark:text-slate-100">
-          Title <AppText className="text-red-500">*</AppText>
+        <AppText variant="caption" className="font-semibold text-foreground">
+          Title <AppText className="text-destructive-dark">*</AppText>
         </AppText>
 
         {onAiGenerate && (
           <TouchableOpacity
             onPress={onAiGenerate}
             disabled={isGeneratingAi}
-            className="flex-row items-center px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800"
+            className="flex-row items-center px-2.5 py-1 rounded-full bg-info/10 border border-info/30"
             accessibilityRole="button"
             accessibilityLabel="Auto-fill title with AI"
           >

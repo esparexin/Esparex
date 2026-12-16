@@ -1,0 +1,82 @@
+[
+  {
+    "width": 320,
+    "props": {
+      "listingType": "services"
+    },
+    "overflow": 0,
+    "focus": "wizard",
+    "inert": true,
+    "violations": []
+  },
+  {
+    "width": 320,
+    "props": {
+      "searchHint": "Search spare parts, electronics, devices..."
+    },
+    "overflow": 0,
+    "focus": "wizard",
+    "inert": true,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "props": {
+      "listingType": "services"
+    },
+    "overflow": 0,
+    "focus": "wizard",
+    "inert": true,
+    "violations": []
+  },
+  {
+    "width": 390,
+    "props": {
+      "searchHint": "Search spare parts, electronics, devices..."
+    },
+    "overflow": 0,
+    "focus": "wizard",
+    "inert": true,
+    "violations": []
+  },
+  {
+    "width": 768,
+    "props": {
+      "listingType": "services"
+    },
+    "overflow": 0,
+    "focus": "wizard",
+    "inert": true,
+    "violations": []
+  },
+  {
+    "width": 768,
+    "props": {
+      "searchHint": "Search spare parts, electronics, devices..."
+    },
+    "overflow": 0,
+    "focus": "wizard",
+    "inert": true,
+    "violations": []
+  },
+  {
+    "width": 1366,
+    "props": {
+      "listingType": "services"
+    },
+    "overflow": 0,
+    "focus": "wizard",
+    "inert": true,
+    "violations": []
+  },
+  {
+    "width": 1366,
+    "props": {
+      "searchHint": "Search spare parts, electronics, devices..."
+    },
+    "overflow": 0,
+    "focus": "wizard",
+    "inert": true,
+    "violations": []
+  }
+]

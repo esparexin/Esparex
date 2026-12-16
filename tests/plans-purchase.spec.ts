@@ -1,8 +1,8 @@
+import { installPlansWalletMocks } from '../apps/web/tests/fixtures/plansWallet';
 import { test, expect } from '@playwright/test';
 import {
   seedAuthenticatedUserSession,
   installAuthenticatedUserApiMocks,
-  smokeUser,
 } from '../apps/web/tests/fixtures/authenticatedUserSession';
 
 /**
@@ -31,149 +31,31 @@ test.describe('Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite
     await seedAuthenticatedUserSession(context);
     await installAuthenticatedUserApiMocks(page);
 
-    // 2. Mock Plans & Wallet Dashboard Facade API response (GET /api/v1/payments/account/plans-wallet)
-    await page.route('**/api/v1/payments/account/plans-wallet', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        json: {
-          success: true,
-          data: {
-            user: {
-              id: smokeUser.id,
-              name: smokeUser.name,
-              email: smokeUser.email,
-              plan: 'Free',
-            },
-            subscription: {
-              id: 'sub_free',
-              planName: 'Free Starter Plan',
-              status: 'active',
-              expiresAt: null,
-            },
-            wallet: {
-              freeMonthlyAds: 5,
-              adCredits: 15,
-              spotlightCredits: 2,
-              topAdBumps: 1,
-            },
-            activePromotions: [
-              {
-                promotionId: 'promo_1',
-                entityId: 'ad_101',
-                entityTitle: '2021 Hyundai Creta Headlight Assembly',
-                type: 'Spotlight Boost',
-                startsAt: new Date().toISOString(),
-                endsAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-                daysRemaining: 7,
-              },
-            ],
-            creditPacks: [
-              {
-                packId: 'pack_1001',
-                planName: 'More Ads 20-Pack',
-                entitlementType: 'AD_POSTING',
-                totalGranted: 20,
-                consumed: 5,
-                remaining: 15,
-                sourceType: 'PURCHASED_PACK',
-                purchaseDate: new Date().toISOString(),
-                expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-                status: 'ACTIVE',
-              },
-              {
-                packId: 'pack_1002',
-                planName: 'Spotlight Boost 1-Pack',
-                entitlementType: 'SPOTLIGHT_CAT',
-                totalGranted: 5,
-                consumed: 5,
-                remaining: 0,
-                sourceType: 'PURCHASED_PACK',
-                purchaseDate: new Date().toISOString(),
-                expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-                status: 'EXHAUSTED',
-              },
-            ],
-            recentPayments: [
-              {
-                orderId: 'order_9001',
-                paymentId: 'pay_9001',
-                transactionId: 'txn_9001',
-                description: 'More Ads 20-Pack',
-                amount: 499,
-                currency: 'INR',
-                status: 'SUCCESS',
-                paymentMethod: 'Razorpay UPI',
-                createdAt: new Date().toISOString(),
-              },
-            ],
-          },
-        },
-      });
-    });
+    await installPlansWalletMocks(page);
+  });
 
-    // 3. Mock Available Plans Catalog API response (GET /api/v1/payments/plans)
-    await page.route('**/api/v1/payments/plans*', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        json: {
-          success: true,
-          data: [
-            {
-              id: 'plan_moreads_20',
-              name: 'More Ads 20-Pack',
-              price: 499,
-              type: 'AD_PACK',
-              userType: 'normal',
-              durationDays: 30,
-              isDefault: true,
-            },
-            {
-              id: 'plan_spotlight_5',
-              name: 'Spotlight Boost 1-Pack',
-              price: 999,
-              type: 'SPOTLIGHT',
-              userType: 'normal',
-              durationDays: 30,
-              isDefault: false,
-            },
-            {
-              id: 'plan_biz_starter',
-              name: 'Business Enterprise Plan',
-              price: 4999,
-              type: 'AD_PACK',
-              userType: 'business',
-              durationDays: 365,
-              isDefault: false,
-            },
-          ],
-        },
-      });
-    });
+  test('shows monthly allowances without a paid subscription banner on the free tier', async ({ page }) => {
+    await installPlansWalletMocks(page, true);
+    await page.goto('http://localhost:3000/account/wallet');
+    await expect(page.getByRole('region', { name: /Free Ads: 5 Available/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Free Starter Plan/i })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Upgrade Plan', exact: true })).toHaveCount(0);
+  });
 
-    // 4. Mock Payment Order Creation API response (POST /api/v1/payments/orders)
-    await page.route('**/api/v1/payments/orders', async (route) => {
-      const requestPayload = route.request().postDataJSON();
-      expect(requestPayload).toHaveProperty('planId');
-
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        json: {
-          success: true,
-          data: {
-            orderId: 'order_mock_998877',
-            transactionId: 'txn_mock_112233',
-            amount: 499,
-            currency: 'INR',
-            keyId: 'rzp_test_key_123456',
-            userName: smokeUser.name,
-            userEmail: smokeUser.email,
-          },
-        },
-      });
+  test('retries a failed wallet read once and recovers on manual retry', async ({ page }) => {
+    let reads = 0;
+    await page.route('**/api/v1/payments/account/plans-wallet', async route => {
+      reads++;
+      if (reads > 2) return route.fallback();
+      await route.fulfill({ status: 503, json: { success: false, error: 'Temporarily unavailable' } });
     });
+    await page.goto('http://localhost:3000/account/wallet');
+    await expect(page.getByText(/Unable to load live plans/)).toBeVisible();
+    expect(reads).toBe(2);
+    await expect(page.getByRole('heading', { name: /Pro Seller Plan/i })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Retry', exact: true }).click();
+    await expect(page.getByRole('heading', { name: /Pro Seller Plan/i })).toBeVisible();
+    expect(reads).toBe(3);
   });
 
   test('Satisfies Gates 1, 2, 7, 9, 13 & 14 — Subscription, Promotions, Plan Visibility, Responsive & Accessibility', async ({ page }) => {
@@ -185,7 +67,7 @@ test.describe('Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite
     await page.goto('http://localhost:3000/account/wallet');
 
     // Verify Subscription Card (Gate 1 & 7)
-    const currentPlanHeading = page.getByRole('heading', { name: /Free Starter Plan/i });
+    const currentPlanHeading = page.getByRole('heading', { name: /Pro Seller Plan/i });
     await expect(currentPlanHeading).toBeVisible({ timeout: 10000 });
 
     // Verify Available Credits & Promotions (Gate 7 & 9)
@@ -290,6 +172,12 @@ test.describe('Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite
     const purchaseButton = page.getByRole('button', { name: /Purchase Package/i }).first();
     await purchaseButton.click();
 
+    const response = page.waitForResponse(res => res.url().endsWith('/payments/orders') && res.status() === 429);
+    await page.getByRole('button', { name: 'Confirm & Pay' }).click();
+    await response;
+    const notice = page.getByRole('dialog', { name: 'Error' });
+    await expect(notice).toContainText("You're trying too quickly. Please wait a moment before trying again.");
+    await expect(notice).not.toContainText('429');
     // Verify raw 429 string is suppressed in UI (Gate 14 & 15)
     const rawError = page.getByText('429 Too Many Requests');
     await expect(rawError).not.toBeVisible();

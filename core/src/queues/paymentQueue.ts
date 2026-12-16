@@ -51,13 +51,18 @@ export async function enqueuePaymentProcessing(job: PaymentQueueJobData) {
         throw new Error('Queue unavailable: payment-events');
     }
 
-    const jobId = job.gatewayPaymentId || job.gatewayOrderId
+    const reservationKey = job.gatewayPaymentId || job.gatewayOrderId
         ? `payment:${job.gatewayPaymentId || job.gatewayOrderId}`
         : buildDeterministicJobId('payment', job);
 
-    const reserved = await reserveQueueIdempotencySlot('payment-events', jobId, 24 * 60 * 60);
+    // Retain the Redis reservation key across upgrades. BullMQ rejects colons in new job IDs.
+    const jobId = encodeURIComponent(reservationKey);
+    const findExisting = async () =>
+        (await paymentQueue.getJob(jobId)) ?? paymentQueue.getJob(reservationKey);
+
+    const reserved = await reserveQueueIdempotencySlot('payment-events', reservationKey, 24 * 60 * 60);
     if (!reserved) {
-        const existingJob = await paymentQueue.getJob(jobId).catch(() => null);
+        const existingJob = await findExisting().catch(() => null);
         logger.info("Duplicate payment webhook enqueue skipped", {
             jobId,
             gatewayPaymentId: job.gatewayPaymentId,
@@ -67,7 +72,7 @@ export async function enqueuePaymentProcessing(job: PaymentQueueJobData) {
     }
 
     try {
-        const existingJob = await paymentQueue.getJob(jobId);
+        const existingJob = await findExisting();
         if (existingJob) {
             logger.info("Duplicate payment webhook enqueue skipped", {
                 jobId,
@@ -77,14 +82,14 @@ export async function enqueuePaymentProcessing(job: PaymentQueueJobData) {
             return existingJob;
         }
 
-        return addJobWithTrace(
+        return await addJobWithTrace(
             paymentQueue,
             "process_payment_capture",
             job,
             { jobId }
         );
     } catch (error) {
-        await releaseQueueIdempotencySlot('payment-events', jobId);
+        await releaseQueueIdempotencySlot('payment-events', reservationKey);
         logger.error("Failed to enqueue payment processing job", {
             jobId,
             gatewayPaymentId: job.gatewayPaymentId,

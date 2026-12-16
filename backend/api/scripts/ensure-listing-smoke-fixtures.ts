@@ -21,54 +21,21 @@
  *     "reveal": { "path": "/ads/<slug>-<id>", "expect": "mobile" }
  *   }
  */
-
 import mongoose from "mongoose";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { LISTING_STATUS, LISTING_TYPE, ListingTypeValue, USER_STATUS, MOBILE_VISIBILITY } from "@esparex/contracts";
+import { LISTING_STATUS, LISTING_TYPE, ListingTypeValue, USER_STATUS } from "@esparex/contracts";
 import { connectDB } from "@esparex/core";
 import { Ad } from "@esparex/core";
 import { User } from "@esparex/core";
 import { Category } from "@esparex/core";
 import { CATALOG_STATUS } from "@esparex/contracts";
 import { MODERATION_STATUS } from "@esparex/contracts";
-/* -------------------------------------------------------------------------- */
-/* Types                                                                       */
-/* -------------------------------------------------------------------------- */
-
-type RevealExpectation = "mobile" | "masked" | "request_only" | "hidden";
+import { type RevealExpectation, resolveRevealExpect, revealExpectToMobileVisibility } from '../script-support/listingFixtureVisibility';
 
 interface FixtureOutput {
     chat: Partial<Record<"ad" | "service" | "spare_part", { path: string }>>;
     reveal: { path: string; expect: RevealExpectation } | null;
-}
-
-/* -------------------------------------------------------------------------- */
-/* Helpers                                                                     */
-/* -------------------------------------------------------------------------- */
-
-function resolveRevealExpect(raw: string | undefined): RevealExpectation {
-    const supported: RevealExpectation[] = ["mobile", "masked", "request_only", "hidden"];
-    const trimmed = (raw ?? "mobile").trim().toLowerCase();
-    // Tolerate the older phone_request_required label used in some CI runs
-    const normalized = trimmed === "phone_request_required" ? "request_only" : trimmed;
-    if (supported.includes(normalized as RevealExpectation)) return normalized as RevealExpectation;
-    console.warn(`[smoke-fixtures] Unknown SMOKE_FIXTURE_REVEAL_EXPECT "${raw}". Defaulting to "mobile".`);
-    return "mobile";
-}
-
-/**
- * Map reveal expectation → User.mobileVisibility value.
- * "masked" uses SHOW but the seller has no phone number, so the API
- * returns a masked placeholder — the test expects the masked UI.
- */
-function revealExpectToMobileVisibility(expect: RevealExpectation): string {
-    switch (expect) {
-        case "mobile":       return MOBILE_VISIBILITY.SHOW;
-        case "masked":       return MOBILE_VISIBILITY.SHOW; // no phone → masked UI
-        case "request_only": return MOBILE_VISIBILITY.ON_REQUEST;
-        case "hidden":       return MOBILE_VISIBILITY.HIDE;
-    }
 }
 
 /** Simple slug from title — matches the frontend generateAdSlug pattern. */
@@ -82,7 +49,6 @@ function toSlug(title: string): string {
 /* -------------------------------------------------------------------------- */
 /* Main                                                                        */
 /* -------------------------------------------------------------------------- */
-
 async function run(): Promise<void> {
     const revealExpect = resolveRevealExpect(process.env.SMOKE_FIXTURE_REVEAL_EXPECT);
     const outputPath   = process.env.SMOKE_FIXTURE_OUTPUT_PATH;
@@ -221,7 +187,7 @@ async function run(): Promise<void> {
     const sparePartPath = `/ads/${sparePartSlug}-${String(smokeSparePart._id)}`;
 
     const fixture: FixtureOutput = {
-        chat: { 
+        chat: {
             ad: { path: adPath },
             service: { path: servicePath },
             spare_part: { path: sparePartPath }

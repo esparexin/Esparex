@@ -23,6 +23,7 @@ export {
     IMarketplaceTrust,
     IMarketplaceTrustBase,
     marketplaceTrustDefinition,
+    catalogIdentityFields,
     marketplaceTrustBaseDefinition,
     applyCatalogLifecycleFields,
     catalogEntityToJsonTransform,

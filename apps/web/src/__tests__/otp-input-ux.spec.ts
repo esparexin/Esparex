@@ -1,3 +1,4 @@
+import { readComponentSource } from './typographySources';
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -55,7 +56,7 @@ describe("OtpInput UX & Mobile WebKit Autofill Contract Verification", () => {
 
   it("enforces aria-live='polite' and role='status' on cooldown timer in LoginOtpStep", () => {
     const loginOtpStepPath = path.resolve(__dirname, "../components/user/auth/LoginOtpStep.tsx");
-    const content = fs.readFileSync(loginOtpStepPath, "utf-8");
+    const content = readComponentSource(loginOtpStepPath);
 
     expect(content).toContain('role="status"');
     expect(content).toContain('aria-live="polite"');

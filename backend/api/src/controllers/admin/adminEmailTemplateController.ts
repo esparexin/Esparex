@@ -1,100 +1,13 @@
 import { Request, Response } from 'express';
-import {
-    EMAIL_TEMPLATE_KEY,
-    sendTestEmailTemplateSchema,
-    updateEmailTemplateSchema,
-    type EmailTemplateCustomization,
-    type EmailTemplateKey,
-} from '@esparex/contracts';
+import { sendTestEmailTemplateSchema, updateEmailTemplateSchema, type EmailTemplateCustomization } from '@esparex/contracts';
 import { emailTemplateCatalogService } from '@esparex/core/domains/notifications';
 import { emailService } from '@esparex/core/domains/notifications';
-import {
-    getSystemConfigForRead,
-    updateSystemConfigSections,
-} from '@esparex/core';
-
+import { getSystemConfigForRead, updateSystemConfigSections } from '@esparex/core';
 import { sendAdminError, sendSuccessResponse } from '../../utils/adminBaseController';
 import { logAdminAction } from '../../utils/adminLogger';
+import { isValidTemplateKey, getAdminIdentifier, getAdminUserId } from './emailTemplateIdentity';
 
-type AuthenticatedAdminUser = {
-    _id?: string;
-    id?: string;
-    email?: string;
-};
-
-const getAdminIdentifier = (req: Request): string => {
-    const user = req.user as AuthenticatedAdminUser | undefined;
-    return user?.email || user?._id || user?.id || 'admin';
-};
-
-const getAdminUserId = (req: Request): string | undefined => {
-    const user = req.user as AuthenticatedAdminUser | undefined;
-    const id = user?._id || user?.id;
-    return id ? String(id) : undefined;
-};
-
-const isValidTemplateKey = (key: unknown): key is EmailTemplateKey => {
-    return typeof key === 'string' && Object.values(EMAIL_TEMPLATE_KEY).includes(key as EmailTemplateKey);
-};
-
-/**
- * Lists all registered canonical email templates with merged system customizations.
- */
-export const listEmailTemplates = async (req: Request, res: Response) => {
-    try {
-        const config = await getSystemConfigForRead();
-        const customizations = (config.emailTemplates || []) as EmailTemplateCustomization[];
-        const templates = emailTemplateCatalogService.getAllTemplates(customizations);
-
-        sendSuccessResponse(res, templates);
-    } catch (error) {
-        return sendAdminError(req, res, error);
-    }
-};
-
-/**
- * Retrieves a single email template by key.
- */
-export const getEmailTemplate = async (req: Request, res: Response) => {
-    try {
-        const { key } = req.params;
-        if (!isValidTemplateKey(key)) {
-            return sendAdminError(req, res, `Invalid email template key: ${String(key)}`, 404);
-        }
-
-        const config = await getSystemConfigForRead();
-        const customizations = (config.emailTemplates || []) as EmailTemplateCustomization[];
-        const template = emailTemplateCatalogService.getTemplateByKey(key, customizations);
-
-        if (!template) {
-            return sendAdminError(req, res, `Email template not found: ${key}`, 404);
-        }
-
-        sendSuccessResponse(res, template);
-    } catch (error) {
-        return sendAdminError(req, res, error);
-    }
-};
-
-/**
- * Generates an HTML live preview for an email template, optionally with live customization overrides.
- */
-export const getEmailTemplatePreview = async (req: Request, res: Response) => {
-    try {
-        const { key } = req.params;
-        if (!isValidTemplateKey(key)) {
-            return sendAdminError(req, res, `Invalid email template key: ${String(key)}`, 404);
-        }
-
-        const overrides = (req.body && typeof req.body === 'object' ? req.body : {}) as Partial<EmailTemplateCustomization>;
-        const preview = emailTemplateCatalogService.generatePreview(key, overrides);
-
-        sendSuccessResponse(res, preview);
-    } catch (error) {
-        return sendAdminError(req, res, error);
-    }
-};
-
+export { listEmailTemplates, getEmailTemplate, getEmailTemplatePreview } from './emailTemplateQueries';
 /**
  * Saves customizations (subject, headline, note) for a canonical email template.
  */

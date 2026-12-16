@@ -1,59 +1,13 @@
 "use client";
+import { AlertCircle, Button, CheckCircle2, Input, Loader2, Send, Textarea } from "@esparex/ui";
+import { renderBroadcastMessage } from './RenderBroadcastMessage';
+import { renderBroadcastTopic } from './RenderBroadcastTopic';
+import { renderBroadcastRecipients } from './RenderBroadcastRecipients';
+import { type BroadcastComposerProps } from './broadcastComposerSupport';
 
-import { AlertCircle, Badge, Button, CheckCircle2, Input, Loader2, Send, Textarea, X } from "@esparex/ui";
-import { ADMIN_NOTIFICATION_TOPIC_OPTIONS } from "@esparex/contracts";
-import type { NotificationRecipient } from "../hooks/useNotifications";
+export function BroadcastComposer(props: BroadcastComposerProps) {
+    const { sending, title, setTitle, body, setBody, targetType, actionUrl, setActionUrl, sendAt, setSendAt, handleSend, error, success } = props;
 
-interface BroadcastComposerProps {
-    sending: boolean;
-    title: string;
-    setTitle: (val: string) => void;
-    body: string;
-    setBody: (val: string) => void;
-    targetType: "all" | "topic" | "users";
-    setTargetType: (val: "all" | "topic" | "users") => void;
-    targetValue: string;
-    setTargetValue: (val: string) => void;
-    actionUrl: string;
-    setActionUrl: (val: string) => void;
-    sendAt: string;
-    setSendAt: (val: string) => void;
-    handleSend: (e: React.FormEvent) => void;
-    error: string;
-    success: string;
-
-    // Recipients
-    recipientQuery: string;
-    setRecipientQuery: (val: string) => void;
-    recipientResults: NotificationRecipient[];
-    recipientSearchLoading: boolean;
-    recipientSearchError: string;
-    selectedUsers: NotificationRecipient[];
-    addRecipient: (user: NotificationRecipient) => void;
-    removeRecipient: (id: string) => void;
-}
-
-const DEFAULT_TOPIC = ADMIN_NOTIFICATION_TOPIC_OPTIONS[0]?.value ?? "";
-
-export function BroadcastComposer({
-    sending,
-    title, setTitle,
-    body, setBody,
-    targetType, setTargetType,
-    targetValue, setTargetValue,
-    actionUrl, setActionUrl,
-    sendAt, setSendAt,
-    handleSend,
-    error,
-    success,
-    recipientQuery, setRecipientQuery,
-    recipientResults,
-    recipientSearchLoading,
-    recipientSearchError,
-    selectedUsers,
-    addRecipient,
-    removeRecipient
-}: BroadcastComposerProps) {
     return (
         <div className="h-fit rounded-xl border border-border bg-card p-6 shadow-sm lg:col-span-1">
             <h2 className="mb-4 flex items-center gap-2 text-body-lg font-bold text-foreground">
@@ -61,147 +15,14 @@ export function BroadcastComposer({
                 Compose Broadcast
             </h2>
             <form onSubmit={handleSend} className="space-y-4">
-                <div>
-                    <label className="mb-1 block text-tiny font-bold uppercase tracking-wider text-foreground-tertiary">
-                        Audience
-                    </label>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                        <button
-                            type="button"
-                            onClick={() => setTargetType("all")}
-                            className={`rounded-lg border px-3 py-2 text-caption font-bold transition-all cursor-pointer ${
-                                targetType === "all"
-                                     ? "border-primary bg-primary text-primary-foreground"
-                                    : "border-border bg-muted/30 text-foreground-tertiary hover:bg-muted"
-                            }`}
-                        >
-                            All Users
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setTargetType("topic");
-                                if (!targetValue) setTargetValue(DEFAULT_TOPIC);
-                            }}
-                            className={`rounded-lg border px-3 py-2 text-caption font-bold transition-all cursor-pointer ${
-                                targetType === "topic"
-                                    ? "border-primary bg-primary text-primary-foreground"
-                                    : "border-border bg-muted/30 text-foreground-tertiary hover:bg-muted"
-                            }`}
-                        >
-                            Device Platform
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setTargetType("users")}
-                            className={`rounded-lg border px-3 py-2 text-caption font-bold transition-all cursor-pointer ${
-                                targetType === "users"
-                                    ? "border-primary bg-primary text-primary-foreground"
-                                    : "border-border bg-muted/30 text-foreground-tertiary hover:bg-muted"
-                            }`}
-                        >
-                            Specific Users
-                        </button>
-                    </div>
-                </div>
+                {renderBroadcastMessage(props)}
 
                 {targetType === "topic" ? (
-                    <div>
-                        <label className="mb-1 block text-tiny font-bold uppercase tracking-wider text-foreground-tertiary">
-                            Platform Audience
-                        </label>
-                        <select
-                            className="w-full rounded-lg border border-input bg-background px-4 py-2 text-body-lg md:text-body text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                            value={targetValue}
-                            onChange={(event) => setTargetValue(event.target.value)}
-                            required
-                        >
-                            {ADMIN_NOTIFICATION_TOPIC_OPTIONS.map((option) => (
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
-                        <p className="mt-1 text-tiny text-foreground-subtle">
-                            Platform audiences are device-platform segments with registered push tokens, not location or seller segments.
-                        </p>
-                    </div>
+                    renderBroadcastTopic(props)
                 ) : null}
 
                 {targetType === "users" ? (
-                    <div className="space-y-3 rounded-lg border border-border bg-muted/20 p-3">
-                        <div>
-                            <label className="mb-1 block text-tiny font-bold uppercase tracking-wider text-foreground-tertiary">
-                                Search Recipients
-                            </label>
-                            <Input
-                                type="text"
-                                placeholder="Search by name, email, or mobile..."
-                                value={recipientQuery}
-                                onChange={(event) => setRecipientQuery(event.target.value)}
-                            />
-                            <p className="mt-1 text-tiny text-foreground-subtle">
-                                Select one or more active users. Search starts after 2 characters.
-                            </p>
-                        </div>
-
-                        {selectedUsers.length > 0 ? (
-                            <div className="flex flex-wrap gap-2">
-                                {selectedUsers.map((user) => (
-                                    <Badge
-                                        key={user.id}
-                                        variant="outline"
-                                        className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-caption font-medium text-primary"
-                                    >
-                                        <span>{user.label}</span>
-                                        <button
-                                            type="button"
-                                            onClick={() => removeRecipient(user.id)}
-                                            className="hover:text-destructive cursor-pointer"
-                                            title="Remove recipient"
-                                            aria-label={`Remove recipient ${user.label}`}
-                                        >
-                                            <X size={12} />
-                                        </button>
-                                    </Badge>
-                                ))}
-                            </div>
-                        ) : null}
-
-                        {recipientSearchError ? (
-                            <div className="text-caption text-destructive">{recipientSearchError}</div>
-                        ) : null}
-
-                        {recipientSearchLoading ? (
-                            <div className="flex items-center gap-2 text-caption text-foreground-tertiary">
-                                <Loader2 size={14} className="animate-spin" />
-                                Searching users...
-                            </div>
-                        ) : null}
-
-                        {!recipientSearchLoading && recipientResults.length > 0 ? (
-                            <div className="max-h-56 overflow-y-auto rounded-lg border border-border bg-card">
-                                {recipientResults.map((user) => (
-                                    <button
-                                        key={user.id}
-                                        type="button"
-                                        onClick={() => addRecipient(user)}
-                                        className="flex w-full items-start justify-between gap-3 border-b border-border/60 px-3 py-2 text-left last:border-b-0 hover:bg-muted/40 cursor-pointer"
-                                    >
-                                        <div className="min-w-0">
-                                            <div className="truncate text-body font-medium text-foreground">{user.label}</div>
-                                            <div className="truncate text-caption text-foreground-tertiary">
-                                                {user.email || user.mobile || user.id}
-                                            </div>
-                                        </div>
-                                        <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-tiny font-semibold uppercase tracking-wide text-foreground-tertiary">
-                                            Add
-                                        </span>
-                                    </button>
-                                ))}
-                            </div>
-                        ) : null}
-                    </div>
+                    renderBroadcastRecipients(props)
                 ) : null}
 
                 <div>

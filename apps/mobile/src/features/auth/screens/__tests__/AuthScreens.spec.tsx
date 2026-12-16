@@ -1,30 +1,11 @@
+import { LoginScreen } from '../__mocks__/authScreenMocks';
 import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
-import { LoginScreen } from '../LoginScreen';
 import { OTPScreen } from '../OTPScreen';
 import { useAuth } from '../../../../providers/AuthProvider';
 import { navigate } from '../../../../navigation/navigationRef';
 import { ROUTES } from '../../../../navigation/routes';
 import { useRoute, useNavigation } from '@react-navigation/native';
-
-jest.mock('lucide-react-native', () => {
-  const { View } = require('react-native');
-  return new Proxy(
-    {},
-    {
-      get: () => View,
-    }
-  );
-});
-
-jest.mock('../../../../providers/AuthProvider');
-jest.mock('../../../../navigation/navigationRef');
-jest.mock('@react-navigation/native', () => ({
-  ...jest.requireActual('@react-navigation/native'),
-  useRoute: jest.fn(),
-  useNavigation: jest.fn(),
-  useNavigationState: jest.fn(),
-}));
 
 describe('Auth Stack Screens Verification', () => {
   const mockSendOtp = jest.fn();

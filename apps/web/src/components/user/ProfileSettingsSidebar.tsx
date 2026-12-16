@@ -1,86 +1,18 @@
 "use client";
-
-import type { User } from "@esparex/contracts";
-import type { ProfileUser } from "@/components/user/profile/types";
 import { Button, UnsavedChangesDialog } from "@esparex/ui";
-import type { UserPage } from "@/lib/routeUtils";
-import type { ListingStatsResponse } from "@/lib/api/user/listings";
-import type { ConversationListView } from "@/lib/api/chatApi";
-import type { IConversationDTO } from "@esparex/contracts";
-
 import { DeleteAccountDialog } from "./profile/dialogs/DeleteAccountDialog";
-import { AccountSidebar } from "./profile/AccountSidebar";
-import { ProfileTabContentRouter } from "./profile/ProfileTabContentRouter";
 import { AccountHeader } from "./AccountHeader";
-import { BusinessStatusBanner } from "@/components/business/BusinessStatusBanner";
-import type { ProfileTabValue } from "@/config/navigation";
 import { AccountTabBar } from "./profile/AccountTabBar";
-import { useProfileSidebarState } from "./profile/useProfileSidebarState";
+import { useProfileSidebar } from './UseProfileSidebar';
+import { renderProfileNavigation } from './RenderProfileNavigation';
+import { type ProfileSettingsProps } from './profileSettingsSidebarTypes';
 
-interface ProfileSettingsProps {
-  navigateTo: (page: UserPage, adId?: string | number, category?: string, businessId?: string, serviceId?: string | number) => void;
-  user: ProfileUser | null;
-  onUpdateUser: (userData: User) => void;
-  onLogout: (options?: { skipServerLogout?: boolean }) => void | Promise<void>;
-  initialTab?: string;
-  initialListingSubTab?: "ads" | "services" | "spare-parts";
-  initialMessagesView?: ConversationListView;
-  initialConversationId?: string;
-  initialConversation?: IConversationDTO | null;
-}
-
-export function ProfileSettingsSidebar({
-  navigateTo,
-  user,
-  onUpdateUser,
-  onLogout,
-  initialTab,
-  initialListingSubTab = "ads",
-  initialMessagesView = "active",
-  initialConversationId,
-  initialConversation,
-}: ProfileSettingsProps) {
-  const {
-    activeTab,
-    isViewingActiveChat,
-    setIsPersonalTabDirty,
-    showUnsavedModal,
-    setShowUnsavedModal,
-    handleTabChange,
-    handleConfirmDiscard,
-    visibleProfileTabItems,
-    isBusinessLive,
-    normalizedBusinessStatus,
-    adCounts,
-    chatUnreadCount,
-    plansState,
-    businessState,
-    smartAlertsState,
-    deleteAccountState,
-  } = useProfileSidebarState({
-    user,
-    initialTab,
-    initialConversationId,
-    onLogout,
-    navigateTo,
-  });
-
-  const renderTabBadge = (value: ProfileTabValue) => {
-    if (value !== "messages" || chatUnreadCount <= 0) return null;
-    return (
-      <span className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-tiny font-bold text-primary-foreground">
-        {chatUnreadCount > 99 ? "99+" : chatUnreadCount}
-      </span>
-    );
-  };
-
-  const isBannerContextual = activeTab === "personal";
-  const businessStatusBanner = isBannerContextual && user?.businessStatus && !isBusinessLive ? (
-    <BusinessStatusBanner
-      status={user.businessStatus}
-      onAction={user.businessStatus === "rejected" ? () => navigateTo("business-register") : () => handleTabChange("business")}
-    />
-  ) : null;
+export function ProfileSettingsSidebar(props: ProfileSettingsProps) {
+    const profileSidebarState = useProfileSidebar(props);
+    const {
+        navigateTo, user, activeTab, isViewingActiveChat, showUnsavedModal, setShowUnsavedModal,
+        handleTabChange, handleConfirmDiscard, chatUnreadCount, deleteAccountState,
+    } = profileSidebarState;
 
   return (
     <div className={`bg-background ${isViewingActiveChat ? "pb-0 overflow-hidden h-[calc(100dvh-6.25rem)]" : "pb-[calc(5.5rem+env(safe-area-inset-bottom))]"} md:pb-0 md:h-auto md:overflow-visible`}>
@@ -108,45 +40,7 @@ export function ProfileSettingsSidebar({
         />
       )}
 
-      <div className={`w-full max-w-7xl mx-auto ${isViewingActiveChat || activeTab === "more" ? "p-0" : "px-4 sm:px-6 lg:px-8 pt-3.5"} ${isViewingActiveChat ? "h-full flex flex-col" : ""} md:py-6 md:h-auto`}>
-        {/* LAYOUT CONTAINER */}
-        <div className="flex flex-col md:grid md:grid-cols-[240px_1fr] md:gap-6 flex-1 min-h-0">
-          {/* LEFT SIDEBAR (Desktop Only) */}
-          <AccountSidebar
-            items={visibleProfileTabItems}
-            activeTab={activeTab}
-            onTabChange={handleTabChange}
-            renderTabBadge={renderTabBadge}
-            onLogout={() => { void onLogout(); }}
-            user={user}
-          />
-
-          {/* MAIN CONTENT AREA */}
-          <section className="min-h-0 bg-transparent flex-1 flex flex-col h-full max-w-4xl">
-            {businessStatusBanner}
-            <ProfileTabContentRouter
-              activeTab={activeTab}
-              user={user}
-              onTabChange={handleTabChange}
-              onLogout={onLogout}
-              renderTabBadge={renderTabBadge}
-              onUpdateUser={onUpdateUser}
-              setIsPersonalTabDirty={setIsPersonalTabDirty}
-              adCounts={adCounts as ListingStatsResponse}
-              navigateTo={navigateTo}
-              normalizedBusinessStatus={normalizedBusinessStatus}
-              initialListingSubTab={initialListingSubTab}
-              initialConversationId={initialConversationId}
-              initialMessagesView={initialMessagesView}
-              initialConversation={initialConversation}
-              plansState={plansState}
-              businessState={businessState}
-              setShowDeleteDialog={deleteAccountState.setShowDeleteDialog}
-              smartAlertsState={smartAlertsState}
-            />
-          </section>
-        </div>
-      </div>
+      {renderProfileNavigation(profileSidebarState)}
 
       {!isViewingActiveChat && (
         <AccountTabBar

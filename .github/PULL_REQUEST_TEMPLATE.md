@@ -38,10 +38,9 @@
 - **Files deleted:** _N_
 
 ### File Size & Modularization Check
-- [ ] **Component Threshold**: All `.tsx` components are ≤250 lines (or oversized legacy files did not grow).
-- [ ] **Hook Threshold**: All custom hooks are ≤200 lines.
-- [ ] **Service Threshold**: All core/domain services are ≤300 lines.
-- [ ] **Utility/Schema Threshold**: All utilities and DTO schemas are ≤150–200 lines.
+- [ ] New and modified files satisfy the AGENTS.md §7 matrix and existing debt did not grow. Attach the PR quality guard result.
+- [ ] Explain shared API compatibility, caller and fixture updates, migrations and rollback. Link test evidence or justify why these checks do not apply.
+- [ ] Document dependency changes, production configuration impact, architecture decisions and regression risks. Link the relevant checks.
 
 ### Type Safety & Security Audit
 - [ ] **Zero Unsafe Type Assertions**: Zero `as unknown as` / chained assertions repository-wide (`npm run guard:type-casts`).

@@ -1,8 +1,8 @@
-import mongoose from 'mongoose';
+import type mongoose from 'mongoose';
 import { getListingRepository } from '../../../../composition/listings';
 import type { ListingFilter } from '../../../../domains/listings/ports/ListingRepositoryPort';
 import AdMetrics, { IAdMetrics } from '../../../../models/AdMetrics';
-import Category from '../../../../models/Category';
+import { getCategoryRepository } from '../../../../composition/catalog';
 import { getCache, setCache } from '../../../../utils/redisCache';
 import { LISTING_STATUS } from '@esparex/contracts';
 import logger from '../../../../utils/logger';
@@ -76,24 +76,6 @@ export const calculateTrendingScore = (
     return Number((baseScore + getRecencyBonus(createdAt)).toFixed(4));
 };
 
-const resolveCategoryId = async (category?: string, categoryId?: string): Promise<mongoose.Types.ObjectId | null> => {
-    const directCategoryId = toObjectId(categoryId || category);
-    if (directCategoryId) return directCategoryId;
-    if (!category || category.trim().length === 0) return null;
-
-    const lookup = category.trim();
-    const found = await Category.findOne({
-        $or: [
-            { slug: lookup.toLowerCase() },
-            { name: { $regex: `^${lookup.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' } }
-        ]
-    })
-        .select('_id')
-        .lean<{ _id: mongoose.Types.ObjectId } | null>();
-
-    return found?._id || null;
-};
-
 const buildDirectAdFilter = async (input: TrendingInput): Promise<ListingFilter> => {
     const filter: ListingFilter = {
         status: LISTING_STATUS.LIVE,
@@ -109,10 +91,11 @@ const buildDirectAdFilter = async (input: TrendingInput): Promise<ListingFilter>
         filter.locationCity = { $regex: `^${safeLocation}$`, $options: 'i' };
     }
 
-    const resolvedCategoryId = await resolveCategoryId(input.category, input.categoryId);
-    if (resolvedCategoryId) {
-        filter.categoryId = resolvedCategoryId.toString();
-    }
+    const directId = toObjectId(input.categoryId || input.category);
+    const categoryId = directId?.toString() ?? (
+        input.category ? await getCategoryRepository().findIdBySlugOrName(input.category) : undefined
+    );
+    if (categoryId) filter.categoryId = categoryId;
 
     return filter;
 };

@@ -1,10 +1,10 @@
 services:
   - type: web
     name: esparex-api
-    env: node
+    runtime: node
     plan: starter
     healthCheckPath: /health
-    buildCommand: HUSKY=0 npm ci --include=dev && npm run build -w @esparex/contracts && npm run build -w @esparex/shared && npm run build -w @esparex/core && npm run build -w @esparex/backend-api && test -f backend/api/dist/index.js
+    buildCommand: &backendBuild HUSKY=0 npm ci --include=dev && npm run build -w @esparex/contracts && npm run build -w @esparex/shared && npm run build -w @esparex/core && npm run build -w @esparex/backend-api && test -f backend/api/dist/index.js
     startCommand: npm start -w @esparex/backend-api
     envVars:
       # ── Runtime ────────────────────────────────────────────────────────────
@@ -30,8 +30,6 @@ services:
         sync: false
       - key: ADMIN_JWT_SECRET
         sync: false
-      - key: OTP_PROVIDER
-        value: msg91
       - key: OTP_HASH_SECRET
         sync: false
       # HMAC_SECRET: used for AI secret encryption. The code has an insecure dev
@@ -129,3 +127,84 @@ services:
         value: "true"
       - key: ENABLE_MAINTENANCE_MODE
         value: "false"
+
+  # Dedicated BullMQ process. Do not enable against an unverified Redis namespace.
+  - type: worker
+    name: esparex-worker
+    runtime: node
+    plan: starter
+    numInstances: 1
+    autoDeployTrigger: "off"
+    previews:
+      generation: "off"
+    buildCommand: *backendBuild
+    # Run Node directly so shutdown signals reach the worker.
+    startCommand: node backend/api/dist/index.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: TZ
+        value: UTC
+      - key: PROCESS_ROLE
+        value: worker
+      - key: ENABLE_SCHEDULER
+        value: "false"
+      - key: RUN_SCHEDULERS
+        value: "false"
+      - key: ENABLE_SWAGGER
+        value: "false"
+      # Set true in the worker environment only after confirming the DB pair,
+      # Redis namespace and pending jobs. Missing/false fails the production boot check.
+      - key: ALLOW_REDIS
+        sync: false
+
+      # Resolve from the API in the same isolated environment at Blueprint sync.
+      - key: MONGODB_URI
+        fromService: { type: web, name: esparex-api, envVarKey: MONGODB_URI }
+      - key: ADMIN_MONGODB_URI
+        fromService: { type: web, name: esparex-api, envVarKey: ADMIN_MONGODB_URI }
+      - key: REDIS_URL
+        fromService: { type: web, name: esparex-api, envVarKey: REDIS_URL }
+      - key: REDIS_USERNAME
+        fromService: { type: web, name: esparex-api, envVarKey: REDIS_USERNAME }
+      - key: REDIS_PASSWORD
+        fromService: { type: web, name: esparex-api, envVarKey: REDIS_PASSWORD }
+      - key: REDIS_MODE
+        fromService: { type: web, name: esparex-api, envVarKey: REDIS_MODE }
+
+      - key: JWT_SECRET
+        fromService: { type: web, name: esparex-api, envVarKey: JWT_SECRET }
+      - key: OTP_HASH_SECRET
+        fromService: { type: web, name: esparex-api, envVarKey: OTP_HASH_SECRET }
+      - key: HMAC_SECRET
+        fromService: { type: web, name: esparex-api, envVarKey: HMAC_SECRET }
+      - key: CORS_ORIGIN
+        fromService: { type: web, name: esparex-api, envVarKey: CORS_ORIGIN }
+      - key: COOKIE_DOMAIN
+        fromService: { type: web, name: esparex-api, envVarKey: COOKIE_DOMAIN }
+      - key: FRONTEND_URL
+        fromService: { type: web, name: esparex-api, envVarKey: FRONTEND_URL }
+      - key: ADMIN_URL
+        fromService: { type: web, name: esparex-api, envVarKey: ADMIN_URL }
+      - key: OTP_PROVIDER
+        fromService: { type: web, name: esparex-api, envVarKey: OTP_PROVIDER }
+
+      - key: AWS_ACCESS_KEY_ID
+        fromService: { type: web, name: esparex-api, envVarKey: AWS_ACCESS_KEY_ID }
+      - key: AWS_SECRET_ACCESS_KEY
+        fromService: { type: web, name: esparex-api, envVarKey: AWS_SECRET_ACCESS_KEY }
+      - key: AWS_REGION
+        fromService: { type: web, name: esparex-api, envVarKey: AWS_REGION }
+      - key: S3_BUCKET_NAME
+        fromService: { type: web, name: esparex-api, envVarKey: S3_BUCKET_NAME }
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        fromService: { type: web, name: esparex-api, envVarKey: FIREBASE_SERVICE_ACCOUNT_JSON }
+
+      - key: RAZORPAY_KEY_ID
+        fromService: { type: web, name: esparex-api, envVarKey: RAZORPAY_KEY_ID }
+      - key: RAZORPAY_KEY_SECRET
+        fromService: { type: web, name: esparex-api, envVarKey: RAZORPAY_KEY_SECRET }
+      - key: RAZORPAY_WEBHOOK_SECRET
+        fromService: { type: web, name: esparex-api, envVarKey: RAZORPAY_WEBHOOK_SECRET }

@@ -1,45 +1,18 @@
-import { useRef } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "@esparex/ui";
-import type { Business } from "@/lib/api/user/businesses";
-import {
-  DEFAULT_IMAGE_PLACEHOLDER,
-  toSafeImageSrc,
-} from "@/lib/image/imageUrl";
+import { DEFAULT_IMAGE_PLACEHOLDER, toSafeImageSrc } from "@/lib/image/imageUrl";
 import { resolveListingLocationLabel } from "@/lib/listings/listingPresentation";
 import { generateAdSlug } from "@/lib/slug";
 import { Button } from "@esparex/ui";
 import { SafeImage } from "@/components/common/SafeImage";
+import { useRelatedBusinessSidebarModel } from './useRelatedBusinessSidebarModel';
 
-interface RelatedBusinessSidebarProps {
-  businesses: Business[];
-  isLoading: boolean;
-  isError: boolean;
-  title: string;
-  description: string;
-  emptyCopy: string;
-  formatDistance: (distanceKm?: number) => string | null;
-}
-
-export function RelatedBusinessSidebar({
-  businesses,
-  isLoading,
-  isError,
-  title,
-  description,
-  emptyCopy,
-  formatDistance,
-}: RelatedBusinessSidebarProps) {
-  const carouselRef = useRef<HTMLDivElement>(null);
-
-  const scrollVertical = (direction: "up" | "down") => {
-    if (!carouselRef.current) return;
-    const scrollAmount = 180;
-    carouselRef.current.scrollBy({
-      top: direction === "up" ? -scrollAmount : scrollAmount,
-      behavior: "smooth",
-    });
-  };
+export function RelatedBusinessSidebar(...args: Parameters<typeof useRelatedBusinessSidebarModel>) {
+    const relatedBusinessSidebarModelState = useRelatedBusinessSidebarModel(...args);
+    const {
+        businesses, isLoading, isError, title, description, emptyCopy, formatDistance, carouselRef,
+        scrollVertical,
+    } = relatedBusinessSidebarModelState;
 
   return (
     <div className="space-y-3 pt-2">
@@ -81,7 +54,7 @@ export function RelatedBusinessSidebar({
       ) : null}
 
       {!isLoading && isError ? (
-        <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 p-2.5 text-caption text-amber-900">
+        <div className="rounded-xl border border-warning/30 bg-warning/10 p-2.5 text-caption text-warning-dark dark:text-warning">
           <span>Unable to load repair shops.</span>
         </div>
       ) : null}
@@ -96,7 +69,6 @@ export function RelatedBusinessSidebar({
         <div
           ref={carouselRef}
           className="flex flex-col gap-2 max-h-[240px] overflow-y-auto scrollbar-hide scroll-smooth"
-          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {businesses.map((business) => {
             const distanceLabel = formatDistance(business.distanceKm);
@@ -130,7 +102,7 @@ export function RelatedBusinessSidebar({
                     {business.name}
                   </h4>
                   <div className="flex items-center gap-1.5 text-caption text-foreground-subtle mt-0.5">
-                    <span className="text-amber-500 font-bold flex items-center">★ 4.5</span>
+                    <span className="text-warning-dark dark:text-warning font-bold flex items-center">★ 4.5</span>
                     <span>·</span>
                     <span className="truncate">{locationLabel}</span>
                     {distanceLabel ? <span>· {distanceLabel}</span> : null}
@@ -148,7 +120,7 @@ export function RelatedBusinessSidebar({
           className="text-caption font-semibold text-primary hover:text-primary/80 transition-colors inline-flex items-center gap-1"
         >
           <span>View more services</span>
-          <ChevronRight className="h-3.5 w-3.5" />
+          <ChevronRight className="size-[theme(spacing[3.5])]" />
         </Link>
       </div>
     </div>

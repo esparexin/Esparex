@@ -96,21 +96,20 @@ export async function tryAtlasCatalogSearch(params: {
 
             if (rawVal && typeof rawVal === 'object' && !Array.isArray(rawVal) && !(rawVal instanceof Date)) {
                 const keys = Object.keys(rawVal);
-                if (keys.length === 1) {
-                    const op = keys[0];
-                    const opVal = (rawVal as Record<string, unknown>)[op];
-                    if (op === '$ne') {
-                        mustNotClauses.push({ equals: { path: targetPath, value: typeof opVal === 'object' && opVal ? String(opVal) : opVal } });
-                    } else if (op === '$in' && Array.isArray(opVal)) {
-                        filterClauses.push({ in: { path: targetPath, value: opVal.map((v) => typeof v === 'object' && v ? String(v) : v) } });
-                    } else if (op === '$nin' && Array.isArray(opVal)) {
-                        mustNotClauses.push({ in: { path: targetPath, value: opVal.map((v) => typeof v === 'object' && v ? String(v) : v) } });
-                    }
+                if (keys.length !== 1) continue;
+                const op = keys[0];
+                const opVal = (rawVal as Record<string, unknown>)[op];
+                if (op === '$ne') {
+                    mustNotClauses.push({ equals: { path: targetPath, value: atlasValue(opVal) } });
+                }
+                if ((op === '$in' || op === '$nin') && Array.isArray(opVal)) {
+                    const destination = op === '$in' ? filterClauses : mustNotClauses;
+                    destination.push({ in: { path: targetPath, value: opVal.map(atlasValue) } });
                 }
             } else if (Array.isArray(rawVal)) {
-                filterClauses.push({ in: { path: targetPath, value: rawVal.map((v) => typeof v === 'object' && v ? String(v) : v) } });
+                filterClauses.push({ in: { path: targetPath, value: rawVal.map(atlasValue) } });
             } else {
-                filterClauses.push({ equals: { path: targetPath, value: typeof rawVal === 'object' && rawVal ? String(rawVal) : rawVal } });
+                filterClauses.push({ equals: { path: targetPath, value: atlasValue(rawVal) } });
             }
         }
 
@@ -184,3 +183,7 @@ const clamp01 = (value: unknown, fallback = 0.5): number => {
 };
 
 export { MAX_SEARCH_VARIANTS, MAX_ATLAS_SHOULD_CLAUSES, MIN_SEO_INDEX_QUALITY, MAX_SEO_CRAWL_DEPTH };
+
+function atlasValue(value: unknown) {
+    return typeof value === 'object' && value ? String(value) : value;
+}

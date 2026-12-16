@@ -5,7 +5,7 @@ import { ListingDetail } from '@/components/user/ListingDetail';
 import type { UserListing as Ad } from '@/lib/api/user/listings';
 import { useLoginCallback } from '@/hooks/useLoginCallback';
 
-import { getPageRoute, type SellerType, type UserPage } from '@/lib/routeUtils';
+import { resolveDetailNavigation, type AdDetailNavigateFn } from '@/lib/routeUtils';
 import { parseListingSlugParam } from '@/lib/slug';
 
 const isValidAdIdentifier = (id: string) => /^[0-9a-fA-F]{24}$/.test(id);
@@ -35,24 +35,8 @@ export function ListingPageClient({ ad, canonicalBasePath }: ListingPageClientPr
 
     // Public listing detail is read-only, so it should not depend on the
     // unsaved-changes navigation context used by form flows.
-    const navigateTo = useCallback((
-        page: UserPage,
-        adId?: string | number,
-        category?: string,
-        businessId?: string,
-        serviceId?: string,
-        sellerId?: string,
-        sellerType?: SellerType
-    ) => {
-        const path = getPageRoute(page, {
-            adId,
-            serviceId,
-            category,
-            businessId,
-            businessSlug: businessId,
-            sellerId,
-            sellerType,
-        });
+    const navigateTo = useCallback<AdDetailNavigateFn>((...args) => {
+        const path = resolveDetailNavigation(args);
 
         void router.push(path);
     }, [router]);

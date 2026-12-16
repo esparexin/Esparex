@@ -99,7 +99,7 @@ export function ListingImageTile({
               setConfirmOpen(true);
             }}
             aria-label={getRemovePhotoAriaLabel(index, totalImages)}
-            className="p-1 bg-black/70 text-white rounded-full hover:bg-red-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white touch-manipulation min-h-[28px] min-w-[28px] flex items-center justify-center cursor-pointer shadow-sm"
+            className="p-1 bg-black/70 text-white rounded-full hover:bg-destructive-dark transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white touch-manipulation min-h-[28px] min-w-[28px] flex items-center justify-center cursor-pointer shadow-sm"
           >
             <X className="w-3 h-3" />
           </button>

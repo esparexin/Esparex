@@ -30,24 +30,16 @@ const stableStringify = (value: unknown): string => {
 const payloadHash = (body: unknown): string =>
     createHash('sha256').update(stableStringify(body || {})).digest('hex');
 
-type IdempotencyErrorOptions = {
+type IdempotencyError = {
+    status: number;
+    code: string;
+    message: string;
     idempotencyKey?: string;
     conflictType?: 'IDEMPOTENCY' | 'DUPLICATE_AD';
 };
 
-const idempotencyError = (
-    req: Request,
-    res: Response,
-    status: number,
-    code: string,
-    message: string,
-    options: IdempotencyErrorOptions = {}
-) => sendErrorResponse(req, res, status, message, {
-    code,
-    message,
-    idempotencyKey: options.idempotencyKey,
-    conflictType: options.conflictType
-});
+const idempotencyError = (req: Request, res: Response, { status, ...error }: IdempotencyError) =>
+    sendErrorResponse(req, res, status, error.message, error);
 
 const buildCreateListingIdempotencyGuard = (scope: string) => async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -57,21 +49,20 @@ const buildCreateListingIdempotencyGuard = (scope: string) => async (req: Reques
 
         const key = rawKey.trim();
         if (!key || key.length > MAX_KEY_LENGTH || !UUID_V4_REGEX.test(key)) {
-            return idempotencyError(
-                req,
-                res,
-                400,
-                'INVALID_IDEMPOTENCY_KEY',
-                'Idempotency key must be a valid UUID v4.',
-                { idempotencyKey: key || undefined }
-            );
+            return idempotencyError(req, res, {
+                status: 400, code: 'INVALID_IDEMPOTENCY_KEY',
+                message: 'Idempotency key must be a valid UUID v4.',
+                idempotencyKey: key || undefined,
+            });
         }
         request.idempotencyKey = key;
 
         const requesterId = (req.user as { _id?: mongoose.Types.ObjectId } | undefined)?._id;
         if (!requesterId) {
-            return idempotencyError(req, res, 401, 'UNAUTHORIZED', 'Unauthorized', {
-                idempotencyKey: key
+            return idempotencyError(req, res, {
+                status: 401, code: 'UNAUTHORIZED',
+                message: 'Unauthorized',
+                idempotencyKey: key,
             });
         }
 
@@ -106,17 +97,11 @@ const buildCreateListingIdempotencyGuard = (scope: string) => async (req: Reques
                     conflictCode: 'IDEMPOTENCY_KEY_REUSED',
                     route: scope,
                 });
-                return idempotencyError(
-                    req,
-                    res,
-                    409,
-                    'IDEMPOTENCY_KEY_REUSED',
-                    'This idempotency key was already used with a different payload.',
-                    {
-                        idempotencyKey: key,
-                        conflictType: 'IDEMPOTENCY',
-                    }
-                );
+                return idempotencyError(req, res, {
+                    status: 409, code: 'IDEMPOTENCY_KEY_REUSED',
+                    message: 'This idempotency key was already used with a different payload.',
+                    idempotencyKey: key, conflictType: 'IDEMPOTENCY',
+                });
             }
 
             if (existing.status === 'completed' && existing.responseBody) {
@@ -131,17 +116,11 @@ const buildCreateListingIdempotencyGuard = (scope: string) => async (req: Reques
                     conflictCode: 'IDEMPOTENCY_IN_PROGRESS',
                     route: scope,
                 });
-                return idempotencyError(
-                    req,
-                    res,
-                    429,
-                    'IDEMPOTENCY_IN_PROGRESS',
-                    'A request with this idempotency key is already being processed. Please retry with exponential backoff.',
-                    {
-                        idempotencyKey: key,
-                        conflictType: 'IDEMPOTENCY',
-                    }
-                );
+                return idempotencyError(req, res, {
+                    status: 429, code: 'IDEMPOTENCY_IN_PROGRESS',
+                    message: 'A request with this idempotency key is already being processed. Please retry with exponential backoff.',
+                    idempotencyKey: key, conflictType: 'IDEMPOTENCY',
+                });
             }
         }
 

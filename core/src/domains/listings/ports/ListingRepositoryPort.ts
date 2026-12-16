@@ -186,13 +186,15 @@ export interface ListingRepositoryPort {
     /**
      * Search listings within a geographic radius (uses $near or equivalent spatial query)
      */
-    findWithinRadius(
-        lng: number,
-        lat: number,
-        radiusKm: number,
-        filter: ListingFilter,
-        sort?: Record<string, 1 | -1>,
-        limit?: number,
-        skip?: number
-    ): Promise<Listing[]>;
+    findWithinRadius(query: ListingRadiusQuery): Promise<Listing[]>;
+}
+
+export interface ListingRadiusQuery {
+    lng: number;
+    lat: number;
+    radiusKm: number;
+    filter: ListingFilter;
+    sort?: Record<string, 1 | -1>;
+    limit?: number;
+    skip?: number;
 }

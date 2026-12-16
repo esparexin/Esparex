@@ -7,16 +7,18 @@
  * level: both APIs, driven by the same wallet state, return the identical
  * balance object. Any future fork of the balance math breaks this test.
  */
-import * as path from 'path';
+
 
 const USER_ID = 'user_balance_1';
 const CYCLE_START = new Date(Date.UTC(2026, 9, 1, 0, 0, 0, 0));
 
 const mockFindOne = jest.fn();
+const mockUpdateOne = jest.fn();
 
 jest.mock('../../../models/UserWallet', () => ({
   __esModule: true,
   default: {
+    updateOne: (...args: unknown[]) => mockUpdateOne(...args),
     findOne: (...args: unknown[]) => mockFindOne(...args),
     schema: { paths: { monthlyFreeAdsUsed: {}, monthlyFreeAlertsUsed: {}, lastMonthlyReset: {} } },
   },
@@ -61,7 +63,10 @@ function mockWalletDoc(overrides: Record<string, unknown> = {}) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.useFakeTimers({ now: CYCLE_START });
 });
+
+afterEach(() => { jest.useRealTimers(); });
 
 describe('ad-slot balance agreement (C-15)', () => {
   it('getPostingBalanceByUserId agrees exactly with getAdPostingBalance', async () => {
@@ -94,9 +99,26 @@ describe('ad-slot balance agreement (C-15)', () => {
   it('reads (not writes) when the cycle marker is current', async () => {
     mockWalletDoc();
     await getPostingBalanceByUserId(USER_ID);
-    // findOne for the balance read (+1 for the plan lookup inside the limit
-    // resolver); no updateOne/updateMany calls happen on a current cycle.
-    const updateOne = (jest.requireMock('../../../models/UserWallet').default as any).updateOne;
-    expect(updateOne).toBeUndefined();
+    expect(mockUpdateOne).not.toHaveBeenCalled();
+  });
+
+  it('resets stale usage at the UTC year boundary and reloads paid credits', async () => {
+    const january = new Date('2027-01-01T00:00:00Z');
+    jest.setSystemTime(january);
+    mockWalletDoc({ lastMonthlyReset: new Date('2026-12-01T00:00:00Z') });
+    mockUpdateOne.mockImplementationOnce(() => {
+      mockWalletDoc({ lastMonthlyReset: january, monthlyFreeAdsUsed: 0 });
+      return Promise.resolve({ modifiedCount: 1 });
+    });
+    const balance = await getPostingBalanceByUserId(USER_ID);
+    expect(mockUpdateOne).toHaveBeenCalledTimes(1);
+    expect(mockUpdateOne).toHaveBeenCalledWith(
+      { userId: USER_ID },
+      expect.objectContaining({
+        $set: expect.objectContaining({ lastMonthlyReset: january, monthlyFreeAdsUsed: 0 }),
+      }),
+      expect.objectContaining({ upsert: true }),
+    );
+    expect(balance).toMatchObject({ freeRemaining: 5, paidCredits: 7, totalRemaining: 12 });
   });
 });

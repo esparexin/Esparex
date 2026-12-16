@@ -12,21 +12,15 @@
 
 import mongoose from 'mongoose';
 import { connectDB, closeDB } from '@esparex/core';
-import { Location } from '@esparex/core';
+import { prepareLocations } from '../script-support/macherlaFixtures';
+import { verifyProximity } from '../script-support/macherlaProximity';
 import { Ad } from '@esparex/core';
 import { User } from '@esparex/core';
 import { Category } from '@esparex/core';
 import { getAds } from '@esparex/core';
 import { buildHomeFeed } from '@esparex/core/domains/discovery';
-import { MODERATION_STATUS, CATALOG_STATUS, USER_STATUS, LOCATION_STATUS } from '@esparex/contracts';
+import { MODERATION_STATUS, CATALOG_STATUS, USER_STATUS } from '@esparex/contracts';
 import type { Role } from '@esparex/contracts';
-
-interface SeededLocation {
-    id: string;
-    name: string;
-    coordinates: [number, number]; // [lng, lat]
-    distanceKmFromMacherla: number;
-}
 
 async function runVerification() {
     console.log('\n======================================================================');
@@ -38,49 +32,7 @@ async function runVerification() {
         await connectDB();
         console.log('✅ Connected to MongoDB successfully.\n');
 
-        // 2. Ensure Locations exist with canonical coordinates
-        console.log('2. Ensuring canonical locations in MongoDB...');
-        const locationDefs = [
-            { name: 'Macherla', coordinates: [79.29, 16.48] as [number, number], distanceEst: 0 },
-            { name: 'Karampudi', coordinates: [79.74, 16.43] as [number, number], distanceEst: 18 },
-            { name: 'Gurazala', coordinates: [79.57, 16.58] as [number, number], distanceEst: 24 },
-            { name: 'Narasaraopet', coordinates: [80.05, 16.23] as [number, number], distanceEst: 48 },
-            { name: 'Vijayawada', coordinates: [80.64, 16.50] as [number, number], distanceEst: 95 },
-        ];
-
-        const locations: Record<string, SeededLocation> = {};
-
-        for (const locDef of locationDefs) {
-            let locDoc = await Location.findOne({ name: locDef.name });
-            if (!locDoc) {
-                locDoc = await Location.create({
-                    name: locDef.name,
-                    normalizedName: locDef.name.toLowerCase().trim(),
-                    level: 'city',
-                    country: 'India',
-                    coordinates: {
-                        type: 'Point',
-                        coordinates: locDef.coordinates,
-                    },
-                    isActive: true,
-                    verificationStatus: LOCATION_STATUS.VERIFIED,
-                });
-                console.log(`   Created location: ${locDef.name} -> ID: ${String(locDoc._id)}`);
-            } else {
-                // Ensure coordinates are exact
-                locDoc.coordinates = { type: 'Point', coordinates: locDef.coordinates };
-                locDoc.isActive = true;
-                await locDoc.save();
-                console.log(`   Found location: ${locDef.name} -> ID: ${String(locDoc._id)}`);
-            }
-
-            locations[locDef.name] = {
-                id: String(locDoc._id),
-                name: locDef.name,
-                coordinates: locDef.coordinates,
-                distanceKmFromMacherla: locDef.distanceEst,
-            };
-        }
+        const locations = await prepareLocations();
 
         // 3. Ensure Category & Seller
         console.log('\n3. Ensuring test category and test seller...');
@@ -189,48 +141,7 @@ async function runVerification() {
         const foundTestAds = await Ad.find({ _id: { $in: createdAdIds } }).lean();
         console.log(`\nDiagnostic: Direct Ad.find() found ${foundTestAds.length} seeded ads in DB.`);
 
-        // =====================================================================
-        // TEST CASE 1: Query GET /listings with locationId = Macherla (0 local ads)
-        // =====================================================================
-        console.log('\n----------------------------------------------------------------------');
-        console.log('🧪 TEST CASE 1: Query GET /listings with locationId = Macherla (0 local ads)');
-        console.log('----------------------------------------------------------------------');
-
-        const listingsResult1 = await getAds(
-            { locationId: macherla.id },
-            { page: 1, limit: 20 },
-            { enforcePublicVisibility: true }
-        );
-
-        console.log(`\nResults returned: ${listingsResult1.data.length}`);
-        console.log(`Effective Radius: ${listingsResult1.meta?.effectiveRadiusKm} km`);
-        console.log(`Location Hierarchy Level: ${listingsResult1.meta?.locationHierarchyLevel || 'L1 (Geo/Proximity)'}`);
-
-        const proximityAds1: Array<Record<string, unknown>> = [];
-        const fallbackAds1: Array<Record<string, unknown>> = [];
-
-        console.log('\nAd Listings received:');
-        listingsResult1.data.forEach((ad, i) => {
-            const distance = (ad as Record<string, unknown>).distanceKm ?? (ad as Record<string, unknown>).distance;
-            const rankScore = (ad as Record<string, unknown>).rankScore;
-            const isProximity = distance !== undefined && distance !== null;
-            if (isProximity) proximityAds1.push(ad as Record<string, unknown>);
-            else fallbackAds1.push(ad as Record<string, unknown>);
-
-            const tierLabel = isProximity ? `[Proximity: ${Number(distance).toFixed(1)} km]` : '[Fallback: State/National]';
-            console.log(`   [${i + 1}] "${ad.title}" | Loc: ${(ad.location as Record<string, unknown>)?.name} | ${tierLabel} | Rank: ${rankScore ?? 'N/A'}`);
-        });
-
-        const proximityTitles1 = proximityAds1.map(d => String(d.title));
-        const hasKarampudiInProximity = proximityTitles1.some(t => t.includes('Karampudi'));
-        const hasGurazalaInProximity = proximityTitles1.some(t => t.includes('Gurazala'));
-        const hasVijayawadaInProximity = proximityTitles1.some(t => t.includes('Vijayawada'));
-
-        console.log('\nAssertions:');
-        console.log(`   - Karampudi (within 50km) returned in $geoNear proximity tier: ${hasKarampudiInProximity ? '✅ PASS' : '❌ FAIL'}`);
-        console.log(`   - Gurazala (within 50km) returned in $geoNear proximity tier: ${hasGurazalaInProximity ? '✅ PASS' : '❌ FAIL'}`);
-        console.log(`   - Vijayawada (95km) EXCLUDED from $geoNear proximity tier: ${!hasVijayawadaInProximity ? '✅ PASS (Correctly excluded from proximity)' : '❌ FAIL'}`);
-        console.log(`   - Fallback tier expanded because total proximity results (${proximityAds1.length}) < 10: ${fallbackAds1.length > 0 ? '✅ PASS' : '❌ FAIL'}`);
+        await verifyProximity(macherla.id);
 
         // =====================================================================
         // TEST CASE 2: Add 1 local Macherla ad and verify Macherla ranks #1

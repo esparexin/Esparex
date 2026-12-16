@@ -143,7 +143,7 @@ export const adminCreateGeofenceSchema = z.object({
     coordinates: geofenceCoordinatesSchema,
     color: z.string().trim().regex(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i).optional(),
     isActive: z.boolean().optional(),
-    metadata: z.record(z.unknown()).optional(),
+    metadata: z.record(z.string(), z.unknown()).optional(),
 }).strict();
 
 export const adminUpdateGeofenceSchema = z.object({
@@ -152,7 +152,7 @@ export const adminUpdateGeofenceSchema = z.object({
     coordinates: geofenceCoordinatesSchema.optional(),
     color: z.string().trim().regex(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i).optional(),
     isActive: z.boolean().optional(),
-    metadata: z.record(z.unknown()).optional(),
+    metadata: z.record(z.string(), z.unknown()).optional(),
 }).strict().refine((value) => Object.keys(value).length > 0, {
     message: 'At least one geofence field must be provided',
 });

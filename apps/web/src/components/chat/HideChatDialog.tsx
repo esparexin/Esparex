@@ -37,7 +37,7 @@ export function HideChatDialog({ open, isSubmitting, onCancel, onConfirm }: Hide
           <AlertDialogAction
             onClick={onConfirm}
             disabled={isSubmitting}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white"
+            className="bg-success-dark hover:brightness-95 text-white"
           >
             {isSubmitting ? 'Hiding…' : 'Archive'}
           </AlertDialogAction>

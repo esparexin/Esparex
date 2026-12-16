@@ -1,76 +1,19 @@
-import { useState, useRef } from "react";
 import Image from "next/image";
 import { FileText, Upload, X } from "@esparex/ui";
 import { Button } from "@esparex/ui";
 import { cn } from "@/lib/utils";
-import { validateBusinessDocumentSelection } from "@/schemas/businessUpload.validators";
 import { UploadSourcePicker } from "@/components/user/shared/UploadSourcePicker";
-import {
-    getBusinessFileMeta,
-    getBusinessFileName,
-    isImageAsset,
-    useFilePreviewUrl,
-} from "./useFilePreviewUrl";
-
+import { getBusinessFileMeta, getBusinessFileName } from "./useFilePreviewUrl";
 import { FormError } from "@esparex/ui";
+import { useFileUploadCardModel } from './useFileUploadCardModel';
 
-interface FileUploadCardProps {
-    title: string;
-    description?: string;
-    file: File | string | null;
-    onUpload: (file: File) => void;
-    onRemove: () => void;
-    accept?: string;
-    helperText?: string;
-    error?: string;
-}
-
-export function FileUploadCard({
-    title,
-    file,
-    onUpload,
-    onRemove,
-    accept,
-    error,
-}: FileUploadCardProps) {
-    const [localError, setLocalError] = useState<string | null>(null);
-    const [pickerOpen, setPickerOpen] = useState(false);
-    const cameraInputRef = useRef<HTMLInputElement>(null);
-    const fileInputRef = useRef<HTMLInputElement>(null);
-
-    const previewUrl = useFilePreviewUrl(file);
-    const showImagePreview = isImageAsset(file) && Boolean(previewUrl);
-    const effectiveError = error || localError || undefined;
-
-    const handleOpenPicker = () => {
-        if (pickerOpen) return;
-        setPickerOpen(true);
-    };
-
-    const handleCamera = () => {
-        if (cameraInputRef.current) {
-            cameraInputRef.current.value = "";
-            cameraInputRef.current.click();
-        }
-    };
-
-    const handleGallery = () => {
-        if (fileInputRef.current) {
-            fileInputRef.current.value = "";
-            fileInputRef.current.click();
-        }
-    };
-
-    const handleFileSelection = (selectedFile: File | undefined) => {
-        if (!selectedFile) return;
-        const validationError = validateBusinessDocumentSelection(selectedFile);
-        if (validationError) {
-            setLocalError(validationError);
-            return;
-        }
-        setLocalError(null);
-        onUpload(selectedFile);
-    };
+export function FileUploadCard(...args: Parameters<typeof useFileUploadCardModel>) {
+    const fileUploadCardModelState = useFileUploadCardModel(...args);
+    const {
+        title, file, onRemove, accept, setLocalError, pickerOpen, setPickerOpen, cameraInputRef,
+        fileInputRef, previewUrl, showImagePreview, effectiveError, handleOpenPicker, handleCamera,
+        handleGallery, handleFileSelection,
+    } = fileUploadCardModelState;
 
     return (
         <div className="space-y-1">
@@ -101,7 +44,7 @@ export function FileUploadCard({
                         </div>
                     )}
                     <div className="absolute inset-0 flex items-start justify-between bg-gradient-to-t from-black/60 via-transparent to-transparent p-2 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
-                        <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-tiny font-bold text-white shadow-sm">
+                        <span className="rounded-full bg-success-dark px-2 py-0.5 text-tiny font-bold text-white shadow-sm">
                             Attached
                         </span>
                         <Button
@@ -115,7 +58,7 @@ export function FileUploadCard({
                             aria-label={`Remove ${title}`}
                             className="h-8 w-8 rounded-full bg-background/90 text-foreground-secondary shadow-sm hover:bg-background focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
                         >
-                            <X className="h-3.5 w-3.5 text-destructive" />
+                            <X className="size-[theme(spacing[3.5])] text-destructive" />
                         </Button>
                     </div>
                 </div>

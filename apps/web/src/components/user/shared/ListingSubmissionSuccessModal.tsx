@@ -27,8 +27,8 @@ export function ListingSubmissionSuccessModal({
                 className="w-[calc(100%-2rem)] max-w-[320px] sm:max-w-sm rounded-2xl bg-card p-4 sm:p-5 text-center shadow-xl border-none"
             >
                 <Stack gap="md">
-                    <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 ring-4 ring-emerald-50">
-                        <Check className="h-5 w-5 text-emerald-600" strokeWidth={2.5} />
+                    <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-success/20 ring-4 ring-success/10">
+                        <Check className="h-5 w-5 text-success-dark dark:text-success" strokeWidth={2.5} />
                     </div>
 
                     <Stack gap="xs">

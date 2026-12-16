@@ -1,18 +1,9 @@
-import {
-    mongoose,
-    Ad,
-    normalizeAdStatus,
-    LISTING_STATUS,
-    FeatureFlag,
-    isEnabled,
-    recordListingTypeCompatMetric,
-    buildListingTypeFilter
-} from './_shared/adServiceBase';
+import { mongoose, Ad, normalizeAdStatus, LISTING_STATUS, FeatureFlag, isEnabled, recordListingTypeCompatMetric, buildListingTypeFilter } from './_shared/adServiceBase';
 import type { AdFilters } from './_shared/adServiceBase';
 import { LISTING_TYPE } from '@esparex/contracts';
+import { type ListingStatusGroup } from './ModerationSummary';
 
-interface ListingStatusGroup { _id: { listingType: string; status: string }; count: number }
-
+export { computeModerationSummaryByType } from './ModerationSummary';
 /**
  * High-level counts for service-specific dashboard.
  */
@@ -31,7 +22,7 @@ export const getAdCounts = async (
 ) => {
     const allowLegacyListingTypeNullCompat = await isEnabled(FeatureFlag.ENABLE_AD_LISTINGTYPE_NULL_COMPAT);
     const query: Record<string, unknown> = { isDeleted: { $ne: true } };
-    
+
     if (filters.sellerId && mongoose.Types.ObjectId.isValid(String(filters.sellerId))) {
         query.sellerId = new mongoose.Types.ObjectId(String(filters.sellerId));
     }
@@ -69,43 +60,6 @@ export const getAdCounts = async (
     };
 };
 
-/**
- * Returns a full breakdown of moderation status counts per listing type.
- * Aggregates in one pass for performance.
- */
-export const computeModerationSummaryByType = async () => {
-    const results = await Ad.aggregate<ListingStatusGroup>([
-        { $match: { isDeleted: { $ne: true } } },
-        {
-            $group: {
-                _id: {
-                    listingType: { $ifNull: ['$listingType', 'ad'] },
-                    status: '$status'
-                },
-                count: { $sum: 1 }
-            }
-        }
-    ]);
-
-    const summary: Record<string, Record<string, number>> = {
-        ad: { total: 0 },
-        service: { total: 0 },
-        spare_part: { total: 0 }
-    };
-
-    results.forEach(res => {
-        const type = res._id.listingType;
-        const status = res._id.status;
-        if (!summary[type]) summary[type] = { total: 0 };
-        const typeSummary = summary[type];
-        typeSummary[status] = res.count;
-        typeSummary.total = (typeSummary.total ?? 0) + res.count;
-
-
-    });
-
-    return summary;
-};
 /**
  * Returns a breakdown of listing stats for a specific seller across all listing types.
  * Used for the 'My Listings' dashboard to show counts on status pills.
@@ -249,12 +203,3 @@ export const getListingStatusCountsForSeller = async (sellerId: string, listingT
         total: live + pending + expired
     };
 };
-
-// ─────────────────────────────────────────────────
-// PUBLIC AD RETRIEVAL (No auth required)
-// ─────────────────────────────────────────────────
-
-
-
-
-

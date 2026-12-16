@@ -17,7 +17,7 @@ export const walletAdjustmentSchema = z.object({
         .max(500, 'Reason must be less than 500 characters'),
 
     type: z.enum(['credit', 'debit', 'refund', 'penalty', 'bonus', 'correction'], {
-        errorMap: () => ({ message: 'Invalid adjustment type' })
+        error: 'Invalid adjustment type'
     }),
 
     reference: z.string()

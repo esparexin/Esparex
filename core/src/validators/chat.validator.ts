@@ -40,7 +40,7 @@ export const sendMessageSchema = z.object({
       z.object({
         url: z.string().url('Attachment URL must be valid'),
         mimeType: z.enum(ALLOWED_CHAT_MIME_TYPES, {
-          errorMap: () => ({ message: 'Unsupported attachment MIME type' }),
+          error: 'Unsupported attachment MIME type',
         }),
         size: z.number().positive().max(8 * 1024 * 1024, 'Attachment too large (max 8 MB)'),
         name: z.string().trim().max(160).optional(),

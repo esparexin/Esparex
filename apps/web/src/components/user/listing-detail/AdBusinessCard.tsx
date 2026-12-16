@@ -83,7 +83,7 @@ export function AdBusinessCard({ ad, navigateTo }: AdBusinessCardProps) {
             {/* Trust Indicators */}
             <div className="flex items-center justify-between px-1">
                 <div className="flex items-center gap-2">
-                    <div className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <div className="size-[theme(spacing[1.5])] rounded-full bg-success animate-pulse" />
                     <span className="text-tiny font-bold text-foreground-subtle uppercase tracking-widest">Active Partner</span>
                 </div>
                 <div className="flex items-center gap-1">

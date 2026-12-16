@@ -70,10 +70,10 @@ export const StepCategory = () => {
       keyboardShouldPersistTaps="handled"
     >
       {/* 1. Category Selection */}
-      <AppText variant="h3" className="text-slate-900 dark:text-white font-bold mb-1">
+      <AppText variant="h3" className="text-foreground font-bold mb-1">
         Select Category
       </AppText>
-      <AppText variant="caption" className="text-slate-500 dark:text-slate-400 mb-4">
+      <AppText variant="caption" className="text-foreground-secondary mb-4">
         Choose the device category you want to post.
       </AppText>
 

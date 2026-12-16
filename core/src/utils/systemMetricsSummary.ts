@@ -1,3 +1,5 @@
+import type { QueueHealth } from '../queues/queueHealth';
+import type { WorkerStatusEntry } from './workerStatus';
 import { getHealthCheckData } from './health';
 import { getSloSnapshot } from './sloMonitor';
 import { getSecurityMonitoringSnapshot } from './securityMonitoring';
@@ -26,21 +28,7 @@ export const getSystemMetricsSummary = async (): Promise<{
             delayedJobs: number;
         };
         failureRate: number;
-        queues: Array<{
-            name: string;
-            status: 'up' | 'degraded' | 'down';
-            counts: {
-                waiting: number;
-                active: number;
-                delayed: number;
-                failed: number;
-                completed: number;
-            };
-            queueDelayMs: number;
-            oldestWaitingAgeMs: number;
-            oldestDelayedAgeMs: number;
-            error?: string;
-        }>;
+        queues: QueueHealth[];
     };
     worker: {
         status: 'up' | 'degraded' | 'down';
@@ -48,12 +36,7 @@ export const getSystemMetricsSummary = async (): Promise<{
         up: number;
         degraded: number;
         down: number;
-        workers: Array<{
-            name: string;
-            status: 'starting' | 'up' | 'degraded' | 'down';
-            lastSeen: string | null;
-            details?: Record<string, unknown>;
-        }>;
+        workers: WorkerStatusEntry[];
     };
     dependency: {
         database: {

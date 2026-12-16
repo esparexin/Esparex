@@ -42,18 +42,17 @@ export function ChatInputAttachmentBanner({
 
       {/* Upload Progress Bar */}
       {uploadProgress !== null && (
-        <div
-          className="w-full bg-muted h-1.5 rounded-full overflow-hidden"
-          role="progressbar"
+        <progress
+          className="block w-full h-[theme(spacing[1.5])] rounded-full overflow-hidden bg-muted accent-primary"
+          value={uploadProgress}
+          max={100}
           aria-valuenow={uploadProgress}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuetext={`${uploadProgress}% uploaded`}
           aria-live="polite"
           aria-label="Attachment upload progress"
-        >
-          <div className="bg-primary h-full transition-all duration-300" style={{ width: `${uploadProgress}%` }} />
-        </div>
+        />
       )}
     </>
   );

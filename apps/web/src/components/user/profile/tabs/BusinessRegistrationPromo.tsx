@@ -25,19 +25,19 @@ export function BusinessRegistrationPromo({ onRegister }: BusinessRegistrationPr
       {/* Clean Highlights */}
       <div className="grid gap-2 pt-4 pb-5">
         <div className="flex items-center gap-3 rounded-xl bg-muted/30 px-3.5 py-2.5 border border-border/40">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-success-dark dark:text-success" />
           <span className="text-body text-foreground-secondary font-normal">
             Get a verified public business profile customers can trust.
           </span>
         </div>
         <div className="flex items-center gap-3 rounded-xl bg-muted/30 px-3.5 py-2.5 border border-border/40">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-success-dark dark:text-success" />
           <span className="text-body text-foreground-secondary font-normal">
             Post services and manage business listings from one workspace.
           </span>
         </div>
         <div className="flex items-center gap-3 rounded-xl bg-muted/30 px-3.5 py-2.5 border border-border/40">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-success-dark dark:text-success" />
           <span className="text-body text-foreground-secondary font-normal">
             Use your real address and review documents once, then keep the profile updated.
           </span>

@@ -96,14 +96,10 @@ export class FeedDecisionEngine {
             
             let results;
             if (isRadius && input.lat !== undefined && input.lng !== undefined) {
-                results = await getListingRepository().findWithinRadius(
-                    input.lng,
-                    input.lat,
-                    radius,
-                    filter,
-                    { createdAt: -1 },
-                    limit
-                );
+                results = await getListingRepository().findWithinRadius({
+                    lng: input.lng, lat: input.lat, radiusKm: radius,
+                    filter, sort: { createdAt: -1 }, limit,
+                });
             } else {
                 results = await getListingRepository().findWithLimit(
                     filter,

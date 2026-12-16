@@ -49,10 +49,10 @@ export function Sidebar({
               <LinkComponent
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors min-h-11",
+                  "flex items-center gap-3 rounded-md px-3 py-2 text-small font-medium transition-colors min-h-11",
                   isActive 
                     ? "bg-primary text-primary-foreground" 
-                    : "text-sidebar-foreground hover:bg-slate-800",
+                    : "text-sidebar-foreground hover:bg-sidebar-border",
                   item.disabled && "pointer-events-none opacity-50",
                   isCollapsed && "justify-center px-0"
                 )}
@@ -75,13 +75,13 @@ export function Sidebar({
       {navigation?.primary && renderNavGroup(navigation.primary)}
       {navigation?.secondary && (
         <>
-          <div className="my-2 h-px bg-slate-800 mx-4" role="separator" />
+          <div className="my-2 h-px bg-sidebar-border mx-4" role="separator" />
           {renderNavGroup(navigation.secondary)}
         </>
       )}
       {navigation?.context && (
         <>
-          <div className="my-2 h-px bg-slate-800 mx-4" role="separator" />
+          <div className="my-2 h-px bg-sidebar-border mx-4" role="separator" />
           {renderNavGroup(navigation.context)}
         </>
       )}
@@ -103,18 +103,18 @@ export function Sidebar({
       <aside
         aria-hidden={!isMobileOpen}
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex w-[var(--sidebar-expanded,260px)] flex-col border-r border-slate-800 bg-sidebar text-sidebar-foreground transition-transform duration-300 ease-in-out lg:hidden",
+          "fixed inset-y-0 left-0 z-40 flex w-[var(--sidebar-expanded,260px)] flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-transform duration-300 ease-in-out lg:hidden",
           isMobileOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
         {header && (
-          <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-800 px-4">
+          <div className="flex h-14 shrink-0 items-center justify-between border-b border-sidebar-border px-4">
             {header}
           </div>
         )}
         {navContent}
         {footer && (
-          <div className="border-t border-slate-800 px-4 py-3">
+          <div className="border-t border-sidebar-border px-4 py-3">
             {footer}
           </div>
         )}
@@ -122,17 +122,18 @@ export function Sidebar({
 
       {/* Desktop Sidebar */}
       <aside
-        className="relative z-20 hidden h-full shrink-0 flex-col border-r border-slate-800 bg-sidebar text-sidebar-foreground transition-[width] duration-300 ease-in-out lg:flex"
-        style={{ width: isCollapsed ? "var(--sidebar-collapsed,64px)" : "var(--sidebar-expanded,260px)" }}
+        className={cn("relative z-20 hidden h-full shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-300 ease-in-out lg:flex",
+          isCollapsed ? "w-[var(--sidebar-collapsed,64px)]" : "w-[var(--sidebar-expanded,260px)]"
+        )}
       >
         {header && (
-          <div className={cn("flex h-14 shrink-0 items-center border-b border-slate-800 px-4", isCollapsed ? "justify-center" : "justify-between")}>
+          <div className={cn("flex h-14 shrink-0 items-center border-b border-sidebar-border px-4", isCollapsed ? "justify-center" : "justify-between")}>
             {header}
           </div>
         )}
         {navContent}
         {footer && (
-          <div className={cn("border-t border-slate-800 px-4 py-3", isCollapsed ? "text-center" : "")}>
+          <div className={cn("border-t border-sidebar-border px-4 py-3", isCollapsed ? "text-center" : "")}>
             {footer}
           </div>
         )}

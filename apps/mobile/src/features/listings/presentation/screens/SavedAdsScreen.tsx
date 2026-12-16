@@ -77,7 +77,7 @@ export function SavedAdsScreen({ onPressListing, onExploreListings, onBack }: Sa
 
   return (
     <Screen edges={['top', 'left', 'right']}>
-      <View className="flex-row items-center px-4 py-3.5 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+      <View className="flex-row items-center px-4 py-3.5 bg-card border-b border-border">
         {onBack && (
           <TouchableOpacity
             onPress={onBack}
@@ -88,12 +88,12 @@ export function SavedAdsScreen({ onPressListing, onExploreListings, onBack }: Sa
             <AppIcon name="ArrowLeft" size={20} color={base.brand[500]} />
           </TouchableOpacity>
         )}
-        <AppText variant="h3" className="font-bold text-slate-900 dark:text-white">
+        <AppText variant="h3" className="font-bold text-foreground">
           Saved Ads & Favorites
         </AppText>
       </View>
 
-      <Container className="flex-1 bg-slate-50 dark:bg-slate-950 p-4">
+      <Container className="flex-1 bg-background p-4">
         {isLoading ? (
           <ActivityIndicator size="large" color={base.brand[500]} className="mt-8" />
         ) : (
@@ -108,11 +108,11 @@ export function SavedAdsScreen({ onPressListing, onExploreListings, onBack }: Sa
             maxToRenderPerBatch={5}
             initialNumToRender={5}
             ListEmptyComponent={
-              <Card className="p-6 rounded-2xl bg-white dark:bg-slate-900 items-center border border-slate-200 dark:border-slate-800">
-                <AppText variant="h3" className="font-bold text-slate-900 dark:text-white mb-1.5">
+              <Card className="p-6 rounded-2xl bg-card items-center border border-border">
+                <AppText variant="h3" className="font-bold text-foreground mb-1.5">
                   No Saved Ads Yet
                 </AppText>
-                <AppText variant="caption" className="text-slate-500 dark:text-slate-400 text-center mb-4 leading-5">
+                <AppText variant="caption" className="text-foreground-secondary text-center mb-4 leading-5">
                   Tap the heart icon on any spare part or vehicle listing to save it here for quick access later.
                 </AppText>
                 {onExploreListings && (

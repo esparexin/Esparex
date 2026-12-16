@@ -1,7 +1,19 @@
+import { BASE_URL } from "@/lib/api/ApiBase";
 import { describe, expect, it } from "vitest";
 import { APIClient, apiClient, isSendOtpRequest, isAuthMutationRequest } from "@/lib/api/client";
 
 describe("APIClient Health Gate Resilience", () => {
+    it("keeps authenticated JSON transport defaults on the canonical client", () => {
+        class InspectClient extends APIClient {
+            get defaults() { return this.client.defaults; }
+        }
+        const { baseURL, timeout, withCredentials, headers } = new InspectClient().defaults;
+        expect(baseURL).toBe(BASE_URL);
+        expect(timeout).toBe(20_000);
+        expect(withCredentials).toBe(true);
+        expect(headers["Content-Type"]).toBe("application/json");
+    });
+
     it("exports APIClient class and singleton apiClient proxy", () => {
         expect(APIClient).toBeDefined();
         expect(apiClient).toBeDefined();

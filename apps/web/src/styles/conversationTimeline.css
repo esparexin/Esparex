@@ -1,0 +1,146 @@
+/* --------------------------------------------------------------------------
+   Conversation View — Full-Screen Layout
+   -------------------------------------------------------------------------- */
+
+.conversation-view {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh; /* dynamic viewport height — keyboard aware */
+  overflow: hidden;
+}
+
+.conversation-view--embedded {
+  height: 100%;
+  background: var(--chat-surface);
+  /* No min-height: the height is provided by the closed ancestor flex chain.
+     Overflow is managed by .conv-messages (overflow-y:auto) inside. */
+}
+
+/* ── Safety Banner ───────────────────────────────────────────────────────── */
+
+.safety-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  margin: 0.25rem 0.625rem 0;
+  border-radius: 6px;
+  background: var(--chat-warning-bg);
+  border: 1px solid var(--chat-warning-border);
+  flex-shrink: 0;
+}
+
+.safety-banner__text {
+  font-size: var(--text-tiny);
+  color: var(--chat-warning-text);
+  line-height: 1.35;
+}
+
+.safety-banner__close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--chat-warning-text);
+  font-size: var(--text-caption);
+  padding: 0 0.25rem;
+  flex-shrink: 0;
+}
+
+.chat-thread-banner {
+  padding: 0.55rem 1rem;
+  background: var(--chat-action-bg);
+  border-bottom: 1px solid var(--chat-border-subtle);
+  color: var(--chat-action);
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ── Message List ────────────────────────────────────────────────────────── */
+
+.conv-messages {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background-color: var(--chat-surface-subtle);
+}
+
+.conv-messages__load-more {
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+
+.conv-messages__load-btn {
+  background: none;
+  border: 1px solid var(--chat-border);
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  font-size: var(--text-small);
+  color: var(--chat-text-muted);
+  cursor: pointer;
+}
+
+.conv-messages__load-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.conv-messages__loading {
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.conv-messages__error {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--chat-danger);
+  font-size: var(--text-body);
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--chat-danger-border);
+  background: var(--chat-danger-bg);
+  border-radius: 999px;
+}
+
+.conv-messages__retry {
+  min-height: 30px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--chat-danger-border);
+  border-radius: 999px;
+  background: var(--chat-surface);
+  color: var(--chat-danger-text);
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+/* ── Date Separator ─────────────────────────────────────────────────────── */
+
+.date-separator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.date-separator::before,
+.date-separator::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--chat-border);
+}
+
+.date-separator span {
+  font-size: var(--text-caption);
+  color: var(--chat-text-subtle);
+  white-space: nowrap;
+}

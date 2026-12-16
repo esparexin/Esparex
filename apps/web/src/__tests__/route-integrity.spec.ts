@@ -1,5 +1,5 @@
+import { readComponentSource } from './typographySources';
 import { describe, expect, it } from "vitest";
-import fs from "fs";
 import path from "path";
 
 describe("Frontend Route Integrity (FIND-001 & FIND-002)", () => {
@@ -7,7 +7,7 @@ describe("Frontend Route Integrity (FIND-001 & FIND-002)", () => {
 
     it("verifies useListingSubmission uses canonical /account/ads route instead of /my-account/listings", () => {
         const filePath = path.join(webSrcDir, "hooks/listings/useListingSubmission.ts");
-        const content = fs.readFileSync(filePath, "utf8");
+        const content = readComponentSource(filePath);
 
         expect(content).not.toContain("/my-account/listings");
         expect(content).toContain('window.location.href = "/account/ads"');
@@ -15,7 +15,7 @@ describe("Frontend Route Integrity (FIND-001 & FIND-002)", () => {
 
     it("verifies BusinessApplicationStatus uses canonical /contact route instead of /support", () => {
         const filePath = path.join(webSrcDir, "components/user/profile/BusinessApplicationStatus.tsx");
-        const content = fs.readFileSync(filePath, "utf8");
+        const content = readComponentSource(filePath);
 
         expect(content).not.toContain("'/support'");
         expect(content).not.toContain('"/support"');
@@ -24,7 +24,7 @@ describe("Frontend Route Integrity (FIND-001 & FIND-002)", () => {
 
     it("verifies PostAdWizard uses SPA navigation for plans and navigates directly on close without popup", () => {
         const filePath = path.join(webSrcDir, "components/user/post-ad/PostAdWizard.tsx");
-        const content = fs.readFileSync(filePath, "utf8");
+        const content = readComponentSource(filePath);
 
         expect(content).not.toContain('window.location.href = "/account/plans"');
         expect(content).toContain('navigateTo("plans-payments")');
@@ -34,7 +34,7 @@ describe("Frontend Route Integrity (FIND-001 & FIND-002)", () => {
 
     it("verifies usePostAdAiGeneration performs inline enhancement without interrupting modal popups", () => {
         const filePath = path.join(webSrcDir, "components/user/post-ad/hooks/usePostAdAiGeneration.ts");
-        const content = fs.readFileSync(filePath, "utf8");
+        const content = readComponentSource(filePath);
 
         expect(content).not.toContain("notify.success");
         expect(content).not.toContain("@/lib/feedback");

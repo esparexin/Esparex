@@ -72,5 +72,5 @@ export {
 } from './catalogReferenceController';
 
 // Export shared utilities
-export { hasAdminAccess, getAdminActorId, sendCatalogError } from './shared';
-export type { CatalogRequest, QueryRecord } from './shared';
+export { sendCatalogError } from './shared';
+export { hasAdminAccess, getAdminActorId, type CatalogRequest, type QueryRecord } from './catalogRequestHelpers';

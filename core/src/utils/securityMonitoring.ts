@@ -1,11 +1,6 @@
-import { env } from '../config/env';
 import { reliabilityAlertsTotal } from './metrics';
 import { emitReliabilityAlert } from './reliabilityAlerts';
-
-type WindowCounter = {
-    count: number;
-    resetAt: number;
-};
+import { incrementWindowCounter, apiUsageCounters, apiUsageWindowMs, apiUsageThreshold, rateLimitCounters, rateLimitAbuseThreshold, otpCounters, otpAbuseWindowMs, otpAbuseThreshold, repeatedFailureCounters, repeatedFailureWindowMs, repeatedFailureThreshold } from './signalCounters';
 
 type SecuritySnapshot = {
     apiSpikeSignals: number;
@@ -15,49 +10,12 @@ type SecuritySnapshot = {
     lastUpdatedAt: string | null;
 };
 
-const apiUsageWindowMs = env.RELIABILITY_API_USAGE_SPIKE_WINDOW_MS ?? 60_000;
-const apiUsageThreshold = env.RELIABILITY_API_USAGE_SPIKE_THRESHOLD ?? 300;
-const rateLimitAbuseThreshold = env.RELIABILITY_RATE_LIMIT_ABUSE_THRESHOLD ?? 25;
-const repeatedFailureThreshold = env.RELIABILITY_REPEATED_FAILURE_THRESHOLD ?? 20;
-const repeatedFailureWindowMs = env.RELIABILITY_REPEATED_FAILURE_WINDOW_MS ?? 300_000;
-const otpAbuseWindowMs = 10 * 60_000;
-const otpAbuseThreshold = 8;
-
-const apiUsageCounters = new Map<string, WindowCounter>();
-const rateLimitCounters = new Map<string, WindowCounter>();
-const otpCounters = new Map<string, WindowCounter>();
-const repeatedFailureCounters = new Map<string, WindowCounter>();
-const MAX_COUNTER_KEYS = 10_000;
-
 const securitySnapshot: SecuritySnapshot = {
     apiSpikeSignals: 0,
     rateLimitAbuseSignals: 0,
     otpAbuseSignals: 0,
     repeatedFailureSignals: 0,
     lastUpdatedAt: null,
-};
-
-const incrementWindowCounter = (
-    map: Map<string, WindowCounter>,
-    key: string,
-    windowMs: number,
-): number => {
-    const now = Date.now();
-    if (map.size > MAX_COUNTER_KEYS) {
-        for (const [entryKey, entry] of map.entries()) {
-            if (now > entry.resetAt) {
-                map.delete(entryKey);
-            }
-        }
-    }
-    const existing = map.get(key);
-    if (!existing || now > existing.resetAt) {
-        map.set(key, { count: 1, resetAt: now + windowMs });
-        return 1;
-    }
-    existing.count += 1;
-    map.set(key, existing);
-    return existing.count;
 };
 
 const touchSnapshot = (): void => {

@@ -1,9 +1,14 @@
-import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import logger from './logger';
-import { env } from '../config/env';
-import { imageDomainRegistry } from "@esparex/contracts";
+import { type PresignedUploadResult } from '@esparex/contracts';
+import { getBucketName, s3Client, getS3BaseUrl } from './storageConfig';
+import { isValidS3PublicImageUrl } from './imageUrlPolicy';
 
+export { s3Client, getBucketName, getMissingS3UploadConfigKeys, isS3UploadConfigured } from './storageConfig';
+export { isValidS3PublicImageUrl, isValidPersistedImageUrl, isPlaceholderImageUrl } from './imageUrlPolicy';
+export { sanitizePersistedImageUrls, sanitizeStoredImageUrls } from './imageSanitizer';
+export { getSignedFileUrl, extractS3KeyFromUrl, deleteFromS3ByKey, deleteFromS3Url } from './storedObjectAccess';
 const ALLOWED_S3_MIME_TYPES = new Set([
     'image/jpeg',
     'image/png',
@@ -17,56 +22,9 @@ const ALLOWED_S3_MIME_TYPES = new Set([
 const normalizeMimeType = (contentType: string): string =>
     contentType.split(';')[0]?.trim().toLowerCase() || '';
 
-const S3_PUBLIC_HOST_REGEX = new RegExp(imageDomainRegistry.s3PublicHostPattern, 'i');
-const S3_PATH_STYLE_HOST_REGEX = new RegExp(imageDomainRegistry.s3PathStyleHostPattern, 'i');
-const IMAGE_PLACEHOLDER_URL = imageDomainRegistry.placeholderImageUrl;
-const PLACEHOLDER_HOSTS = new Set(['placehold.co']);
-
-// ─────────────────────────────────────────────────────────────────────────────
-// CONFIGURATION UNIFICATION
-// ─────────────────────────────────────────────────────────────────────────────
-const getAwsRegion = (): string => (env.AWS_REGION || 'ap-south-1').trim();
-const getS3BaseUrl = (bucket: string): string => {
-    const cloudfrontUrl = env.AWS_CLOUDFRONT_URL;
-    if (cloudfrontUrl) {
-        return cloudfrontUrl.trim().replace(/\/$/, '');
-    }
-    return `https://${bucket}.s3.${getAwsRegion()}.amazonaws.com`;
-};
-
-export const s3Client = new S3Client({
-    region: getAwsRegion(),
-    credentials: {
-        accessKeyId: env.AWS_ACCESS_KEY_ID || '',
-        secretAccessKey: env.AWS_SECRET_ACCESS_KEY || '',
-    },
-});
-
-export function getBucketName(): string {
-    return (env.S3_BUCKET_NAME || env.AWS_S3_BUCKET || '').trim();
-}
-
-export function getMissingS3UploadConfigKeys(): string[] {
-    const requiredConfig = {
-        AWS_ACCESS_KEY_ID: (env.AWS_ACCESS_KEY_ID || '').trim(),
-        AWS_SECRET_ACCESS_KEY: (env.AWS_SECRET_ACCESS_KEY || '').trim(),
-        AWS_REGION: (env.AWS_REGION || '').trim(),
-        S3_BUCKET_NAME: getBucketName(),
-    };
-
-    return Object.entries(requiredConfig)
-        .filter(([, value]) => !value)
-        .map(([key]) => key);
-}
-
-export function isS3UploadConfigured(): boolean {
-    return getMissingS3UploadConfigKeys().length === 0;
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // CORE UTILITIES
 // ─────────────────────────────────────────────────────────────────────────────
-
 export async function uploadToS3(
     fileBuffer: Buffer,
     fileName: string,
@@ -108,13 +66,7 @@ export async function uploadToS3(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// PRE-SIGNED UPLOAD URL GENERATION
-// ─────────────────────────────────────────────────────────────────────────────
-
-import { type PresignedUploadResult } from '@esparex/contracts';
 export type { PresignedUploadResult };
-
 
 /**
  * Generate a pre-signed S3 PUT URL so the browser can upload directly to S3
@@ -151,235 +103,4 @@ export async function generatePresignedUploadUrl(
     logger.info('Generated presigned upload URL', { key, expiresIn });
 
     return { uploadUrl, publicUrl, key };
-}
-
-const isHttpsUrl = (value: string): boolean => {
-    try {
-        const parsed = new URL(value);
-        return parsed.protocol === 'https:';
-    } catch {
-        return false;
-    }
-};
-
-export function isValidS3PublicImageUrl(url: string): boolean {
-    if (!isHttpsUrl(url)) return false;
-
-    try {
-        const parsed = new URL(url);
-        const host = parsed.hostname.toLowerCase();
-        const pathname = decodeURIComponent(parsed.pathname).replace(/^\/+/, '');
-        if (!pathname) return false;
-
-        const cloudfrontStr = env.AWS_CLOUDFRONT_URL;
-        if (cloudfrontStr) {
-            try {
-                const cdnHost = new URL(cloudfrontStr).hostname.toLowerCase();
-                if (host === cdnHost || host.endsWith('.cloudfront.net') || host.endsWith('.esparex.com')) {
-                    return true;
-                }
-            } catch { /* ignore */ }
-        }
-
-        if (S3_PUBLIC_HOST_REGEX.test(host)) {
-            return true;
-        }
-
-        if (!S3_PATH_STYLE_HOST_REGEX.test(host)) {
-            return false;
-        }
-
-        const activeBucket = getBucketName();
-        if (!activeBucket) return true;
-        return pathname.startsWith(`${activeBucket}/`);
-    } catch {
-        return false;
-    }
-}
-
-export function isValidPersistedImageUrl(url: string): boolean {
-    if (!url || typeof url !== 'string') return false;
-    const trimmed = url.trim();
-    if (!trimmed) return false;
-    if (trimmed.startsWith('data:') || trimmed.startsWith('blob:')) return false;
-
-    if (trimmed.startsWith(imageDomainRegistry.placeholderImageUrl)) {
-        return true;
-    }
-
-    // Unify frontend/backend whitelists by allowing explicitly defined remote patterns
-    try {
-        const parsed = new URL(trimmed);
-        const host = parsed.hostname.toLowerCase();
-
-        const isWhitelistedRemotePattern = imageDomainRegistry.nextRemotePatterns.some((pattern: { hostname: string }) => {
-            const patternHost = pattern.hostname.toLowerCase();
-            if (patternHost === host) return true;
-            if (patternHost.startsWith('*.')) {
-                return host.endsWith(patternHost.slice(1)) || host === patternHost.slice(2);
-            }
-            if (patternHost.startsWith('**.')) {
-                return host.endsWith(patternHost.slice(2)) || host === patternHost.slice(3);
-            }
-            return false;
-        });
-
-        if (isWhitelistedRemotePattern) {
-            return true;
-        }
-    } catch {
-        // Ignore parsing errors and fallback to strictly checked S3 regexes below
-    }
-
-    return isValidS3PublicImageUrl(trimmed);
-}
-
-export function isPlaceholderImageUrl(url: string): boolean {
-    if (!url || typeof url !== 'string') return false;
-
-    try {
-        const parsed = new URL(url.trim());
-        return PLACEHOLDER_HOSTS.has(parsed.hostname.toLowerCase());
-    } catch {
-        return false;
-    }
-}
-
-type SanitizePersistedImageOptions = {
-    fallbackToPlaceholder?: boolean;
-    allowPlaceholder?: boolean;
-};
-
-const normalizeSanitizeOptions = (
-    options: boolean | SanitizePersistedImageOptions | undefined
-): Required<SanitizePersistedImageOptions> => {
-    if (typeof options === 'boolean') {
-        return {
-            fallbackToPlaceholder: options,
-            allowPlaceholder: true,
-        };
-    }
-
-    return {
-        fallbackToPlaceholder: options?.fallbackToPlaceholder ?? true,
-        allowPlaceholder: options?.allowPlaceholder ?? true,
-    };
-};
-
-export function sanitizePersistedImageUrls(
-    urls: string[],
-    options: boolean | SanitizePersistedImageOptions = true
-): string[] {
-    const { fallbackToPlaceholder, allowPlaceholder } = normalizeSanitizeOptions(options);
-    const sanitized = urls
-        .filter((url): url is string => typeof url === 'string')
-        .map((url) => url.trim())
-        .filter((url) => {
-            if (!allowPlaceholder && isPlaceholderImageUrl(url)) {
-                logger.warn('Filtered placeholder image URL from persistence payload', { url });
-                return false;
-            }
-            const allowed = isValidPersistedImageUrl(url);
-            if (!allowed) {
-                logger.warn('Filtered invalid image URL from persistence payload', { url });
-            }
-            return allowed;
-        });
-
-    if (sanitized.length > 0) return sanitized;
-    return fallbackToPlaceholder ? [IMAGE_PLACEHOLDER_URL] : [];
-}
-
-export const sanitizeStoredImageUrls = (urls: string[]): string[] => {
-    // We relax placeholder filtering here. 
-    // Even if S3 is configured, we allow placeholders (e.g. from tests or legacy data) 
-    // to prevent stripping the images array entirely if no real S3 images are found.
-    return sanitizePersistedImageUrls(urls, {
-        fallbackToPlaceholder: true,
-        allowPlaceholder: true,
-    });
-};
-
-export async function getSignedFileUrl(key: string, expiresInSeconds: number = 3600): Promise<string> {
-    const activeBucket = getBucketName();
-    if (!activeBucket) return "";
-
-    const command = new GetObjectCommand({
-        Bucket: activeBucket,
-        Key: key
-    });
-
-    try {
-        return await getSignedUrl(s3Client, command, { expiresIn: expiresInSeconds });
-    } catch (error) {
-        logger.error("Error generating signed URL:", error);
-        return "";
-    }
-}
-
-export function extractS3KeyFromUrl(url: string): string | null {
-    if (!url || typeof url !== 'string') return null;
-
-    const activeBucket = getBucketName();
-    if (!activeBucket) return null;
-
-    try {
-        const parsed = new URL(url);
-        const host = parsed.hostname.toLowerCase();
-        const normalizedPath = decodeURIComponent(parsed.pathname).replace(/^\/+/, '');
-        if (!normalizedPath) return null;
-
-        const cloudfrontStr = env.AWS_CLOUDFRONT_URL;
-        if (cloudfrontStr) {
-            try {
-                const cdnHost = new URL(cloudfrontStr).hostname.toLowerCase();
-                if (host === cdnHost || host.endsWith('.cloudfront.net') || host.endsWith('.esparex.com')) {
-                    return normalizedPath;
-                }
-            } catch { /* ignore */ }
-        }
-
-        const bucketLower = activeBucket.toLowerCase();
-
-        // Virtual-hosted style: bucket.s3.region.amazonaws.com/key
-        if (host.startsWith(`${bucketLower}.s3.`) || host === `${bucketLower}.s3.amazonaws.com`) {
-            return normalizedPath;
-        }
-
-        // Path-style: s3.region.amazonaws.com/bucket/key
-        if ((host.startsWith('s3.') || host === 's3.amazonaws.com') && normalizedPath.startsWith(`${activeBucket}/`)) {
-            return normalizedPath.slice(activeBucket.length + 1);
-        }
-
-        return null;
-    } catch {
-        return null;
-    }
-}
-
-export async function deleteFromS3ByKey(key: string): Promise<boolean> {
-    if (!key) return false;
-
-    const activeBucket = getBucketName();
-    if (!activeBucket) {
-        throw new Error('S3_BUCKET_NAME environment variable is not defined');
-    }
-
-    try {
-        const command = new DeleteObjectCommand({
-            Bucket: activeBucket,
-            Key: key
-        });
-        await s3Client.send(command);
-        return true;
-    } catch (error) {
-        logger.error('Error deleting from S3:', error);
-        return false;
-    }
-}
-
-export async function deleteFromS3Url(url: string): Promise<boolean> {
-    const key = extractS3KeyFromUrl(url);
-    if (!key) return false;
-    return deleteFromS3ByKey(key);
 }

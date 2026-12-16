@@ -1,142 +1,16 @@
-import { Schema, Document, Model, Types } from 'mongoose';
-import { hasValidCoordinateArray } from '@esparex/shared';
-import {
-  MOBILE_VISIBILITY,
-} from "@esparex/contracts";
+import { Schema, Model } from 'mongoose';
+import { MOBILE_VISIBILITY } from "@esparex/contracts";
 import { normalizeMobileVisibility } from "@esparex/shared";
 import { getUserConnection } from '../config/db';
-import { USER_STATUS, USER_STATUS_VALUES, type UserStatusValue } from '@esparex/contracts';
-
+import { USER_STATUS, USER_STATUS_VALUES } from '@esparex/contracts';
 import { Role, ROLE_VALUES } from '@esparex/contracts';
 import { normalizeRole } from '../utils/roleNormalization';
+import { type IUser } from '../adapters/outbound/persistence/UserDocument';
+import { normalizeUserLocation, toUserGeoPoint } from '../adapters/outbound/persistence/UserLocation';
 
-export interface GeoJSONPoint {
-  type: 'Point';
-  coordinates: [number, number];
-}
-
-export interface IUser extends Document {
-  mobile: string;
-  name: string;
-  email?: string;
-  gstin?: string;
-  password?: string;
-  avatar?: string;
-
-  isPhoneVerified: boolean;
-  isEmailVerified: boolean;
-  isVerified: boolean;
-
-  userType: 'marketplace' | 'admin';
-  role: Role;
-  status: UserStatusValue;
-  statusChangedAt?: Date;
-  statusReason?: string;
-
-  businessId?: Types.ObjectId;
-
-  location?: {
-    coordinates?: GeoJSONPoint;
-    locationId?: Types.ObjectId;
-    city?: string;
-    state?: string;
-  };
-
-  trustScore: number;
-  adminBadges?: string[];
-  strikeCount: number;
-
-  failedLoginAttempts: number;
-  lockUntil?: Date;
-  tokenVersion: number;
-
-  fcmTokens?: Array<{
-    token: string;
-    platform?: string;
-    lastActive?: Date;
-  }>;
-  notificationSettings?: Record<string, unknown>;
-
-  mobileVisibility: 'show' | 'hide' | 'on-request' | 'public' | 'contacts' | 'private';
-
-  isDeleted: boolean;
-  deletedAt?: Date;
-
-  lastLoginAt?: Date | null;
-
-  createdAt?: Date;
-  updatedAt?: Date;
-
-  createdBy?: Types.ObjectId;
-  approvedBy?: Types.ObjectId;
-  updatedBy?: Types.ObjectId;
-}
-
-const toUserGeoPoint = (value: unknown): GeoJSONPoint | undefined => {
-  if (value === undefined || value === undefined) return undefined;
-
-  if (Array.isArray(value)) {
-    if (value.length !== 2) {
-      return undefined; // Be resilient
-    }
-    if (!hasValidCoordinateArray(value)) {
-      return undefined; // Be resilient
-    }
-    return { type: 'Point', coordinates: [Number(value[0]), Number(value[1])] };
-  }
-
-  if (typeof value === 'object') {
-    const node = value as { type?: unknown; coordinates?: unknown };
-    
-    // Legacy support: if it's an object with coordinates but no type, assume Point
-    const coords = node.coordinates || (Array.isArray(value) ? value : undefined);
-    
-    if (Array.isArray(coords) && coords.length === 2 && hasValidCoordinateArray(coords)) {
-        return {
-            type: 'Point',
-            coordinates: [Number(coords[0]), Number(coords[1])]
-        };
-    }
-    
-    if (node.type !== 'Point') {
-      return undefined; // Be resilient instead of throwing
-    }
-    if (!Array.isArray(node.coordinates) || node.coordinates.length !== 2) {
-      return undefined;
-    }
-    return {
-      type: 'Point',
-      coordinates: [Number(node.coordinates[0]), Number(node.coordinates[1])],
-    };
-  }
-
-  return undefined;
-};
-
-const normalizeUserLocation = (value: unknown): unknown => {
-  if (!value || typeof value !== 'object') return value;
-  const location = value as Record<string, unknown>;
-
-  try {
-    if ('coordinates' in location) {
-      const nextGeo = toUserGeoPoint(location.coordinates);
-      if (!nextGeo) {
-        delete location.coordinates;
-      } else {
-        location.coordinates = nextGeo;
-      }
-    }
-  } catch {
-    // Never crash normalization
-    delete location.coordinates;
-  }
-
-  return location;
-};
-
+export { type GeoJSONPoint, type IUser } from '../adapters/outbound/persistence/UserDocument';
 const normalizeUserMobileVisibility = (value: unknown) =>
   normalizeMobileVisibility(value, MOBILE_VISIBILITY.SHOW);
-
 
 const UserSchema: Schema = new Schema({
   mobile: { type: String, required: true },
@@ -201,7 +75,6 @@ const UserSchema: Schema = new Schema({
   }],
   notificationSettings: { type: Schema.Types.Mixed },
 
-
   mobileVisibility: {
     type: String,
     enum: ['show', 'hide', 'on-request', 'public', 'contacts', 'private'],
@@ -234,11 +107,17 @@ const UserSchema: Schema = new Schema({
 
 // Indexes
 UserSchema.index({ userType: 1, role: 1, isDeleted: 1 }, { name: 'idx_user_type_role_deleted' });
+
 UserSchema.index({ userType: 1, createdAt: -1 }, { name: 'idx_user_type_createdAt' });
+
 UserSchema.index({ mobile: 1 }, { unique: true, name: 'idx_user_mobile_unique_idx' });
+
 UserSchema.index({ email: 1 }, { unique: true, sparse: true, name: 'idx_user_email_unique_idx' });
+
 UserSchema.index({ role: 1, status: 1 }, { name: 'idx_user_role_status_idx' });
+
 UserSchema.index({ isDeleted: 1 }, { name: 'idx_user_deletedAt_idx' });
+
 UserSchema.index({ 'location.coordinates': '2dsphere' }, { sparse: true, name: 'idx_user_location_coordinates_2dsphere' });
 
 UserSchema.pre('save', function (this: IUser) {
@@ -328,4 +207,5 @@ UserSchema.pre(['findOneAndUpdate', 'updateOne', 'updateMany'], function () {
 });
 
 export const User: Model<IUser> = (getUserConnection().models.User as Model<IUser>) || getUserConnection().model<IUser>('User', UserSchema);
+
 export default User;

@@ -29,7 +29,7 @@ graph TD
 ### Flow Execution Steps
 1. **User enters data** in Web or Admin view portals.
 2. **React Hook Form (RHF)** processes inputs using `zodResolver(schema)`.
-3. **Form Schema** derives its Zod constraints (min/max lengths, strings) by picking and composing fields from shared schemas in `@esparex/shared`.
+3. **Form Schema** derives its Zod constraints (min/max lengths, strings) by picking and composing fields from canonical schemas in `@esparex/contracts`.
 4. **Image Uploads** (for ads, service listings, spare parts):
    - Handled via `useListingImages` hook.
    - Files are validated locally, deduplicated using MD5 hashes, and compressed.
@@ -44,4 +44,4 @@ graph TD
 
 ## 2. Global Search Flow
 - **State Management**: Search values and pagination parameter logic must be managed by the canonical `useHeaderSearch` hook.
-- **Header Component Mappings**: Both `UserHeader.tsx` (desktop view) and `MobileHeader.tsx` (mobile view) must consume standard query handlers from `useSharedHeaderLogic.ts`. Do **not** write independent, page-local search input query states.
+- **Responsive header**. Render one responsive header with the canonical search hook. Use CSS breakpoints for layout and keep a single query state.

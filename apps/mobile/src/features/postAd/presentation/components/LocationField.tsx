@@ -43,7 +43,7 @@ export const LocationField = ({
           <AppIcon name="MapPin" size={16} color={base.brand[600]} />
           <AppText
             variant="body"
-            className={`flex-1 ml-2 text-sm ${
+            className={`flex-1 ml-2 text-body ${
               displayLabel === 'Select Location'
                 ? 'text-muted-foreground'
                 : 'text-foreground font-medium'

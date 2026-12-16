@@ -1,167 +1,19 @@
 "use client";
-import { mapErrorToMessage } from '@/lib/mapErrorToMessage';
-
-import { useEffect, useState, useCallback } from "react";
-import { useSearchParams } from "next/navigation";
-import { Transaction, FinanceStats } from "@/types/transaction";
-import { fetchFinanceStats, fetchFinanceTransactions } from "@/lib/api/finance";
-import {
-    DollarSign,
-    CreditCard,
-    TrendingUp,
-    Calendar,
-    DataTable,
-    AlertCircle,
-    type ColumnDef,
-} from "@esparex/ui";
+import { DollarSign, CreditCard, TrendingUp, Calendar, DataTable, AlertCircle } from "@esparex/ui";
 import { DashboardCard } from "@/components/dashboard/DashboardCard";
 import { AdminPageShell } from "@/components/layout/AdminPageShell";
 import { AdminModuleTabs } from "@/components/layout/AdminModuleTabs";
 import { financeTabs } from "@/components/layout/adminModuleTabSets";
 import { AdminFilterToolbar } from "@/components/layout/AdminFilterToolbar";
-import { useAdminQuerySync } from "@/hooks/useAdminQuerySync";
-import { normalizeSearchParamValue, parsePositiveIntParam } from "@/lib/urlSearchParams";
-import { formatAppDate, formatAppTime, formatStableNumber } from "@esparex/shared";
-
-const DEFAULT_STATUS = "all";
-const FINANCE_STATUSES = new Set(["all", "SUCCESS", "FAILED", "INITIATED"]);
+import { formatStableNumber } from "@esparex/shared";
+import { useFinanceLedger } from './useFinanceLedger';
+import { useLedgerColumns } from './UseLedgerColumns';
 
 export default function FinancePage() {
-    const searchParams = useSearchParams();
-    const [transactions, setTransactions] = useState<Transaction[]>([]);
-    const [stats, setStats] = useState<FinanceStats | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-    const [pagination, setPagination] = useState({
-        total: 0,
-        pages: 1,
-        limit: 20,
-    });
-
-    const rawSearch = searchParams.get("q") ?? searchParams.get("search");
-    const rawStatus = searchParams.get("status");
-    const rawPage = searchParams.get("page");
-
-    const search = normalizeSearchParamValue(rawSearch);
-    const statusFilter =
-        rawStatus === "All"
-            ? DEFAULT_STATUS
-            : rawStatus && FINANCE_STATUSES.has(rawStatus)
-                ? rawStatus
-                : DEFAULT_STATUS;
-    const page = parsePositiveIntParam(rawPage, 1);
-
-    const { replaceQueryState } = useAdminQuerySync({
-        loading,
-        initialPage: page,
-        totalPages: pagination.pages,
-    });
-
-    const fetchFinanceData = useCallback(async () => {
-        setLoading(true);
-        setError("");
-        try {
-            const [{ items, pagination: nextPagination }, statsData] = await Promise.all([
-                fetchFinanceTransactions({
-                    q: search,
-                    status: statusFilter,
-                    page,
-                    limit: 20,
-                }),
-                fetchFinanceStats(),
-            ]);
-            setTransactions(items);
-            setPagination({
-                total: nextPagination.total,
-                pages: nextPagination.pages,
-                limit: nextPagination.limit,
-            });
-            setStats(statsData);
-        } catch (err) {
-            setError(mapErrorToMessage(err, "Failed to load finance data"));
-        } finally {
-            setLoading(false);
-        }
-    }, [page, search, statusFilter]);
-
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            void fetchFinanceData();
-        }, 300);
-        return () => clearTimeout(timer);
-    }, [fetchFinanceData]);
-
-    const columns: ColumnDef<Transaction>[] = [
-        {
-            header: "Transaction ID",
-            cell: (t) => {
-                const displayId = t.gatewayPaymentId || (t.id.length > 14 ? `${t.id.slice(0, 8)}...${t.id.slice(-6)}` : t.id);
-                return (
-                    <div 
-                        className="font-mono text-tiny text-foreground-tertiary bg-muted/40 px-2 py-1 rounded border border-border uppercase inline-block"
-                        title={t.gatewayPaymentId || t.id}
-                    >
-                        {displayId}
-                    </div>
-                );
-            }
-        },
-        {
-            header: "User",
-            cell: (t) => {
-                const user = (t.userId && typeof t.userId === 'object') ? t.userId : null;
-                return (
-                    <div>
-                        <div className="font-bold text-foreground leading-none mb-1">
-                            {user?.name || `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Unknown'}
-                        </div>
-                        <div className="text-tiny text-foreground-subtle font-medium">
-                            {user?.email || user?.mobile || 'No contact'}
-                        </div>
-                    </div>
-                );
-            }
-        },
-        {
-            header: "Amount",
-            cell: (t) => (
-                <div className="font-bold text-foreground">
-                    <span className="text-foreground-subtle font-medium mr-1">{t.currency}</span>
-                    {formatStableNumber(t.amount ?? 0)}
-                </div>
-            )
-        },
-        {
-            header: "Status",
-            cell: (t) => (
-                <span className={`px-2 py-1 rounded text-tiny font-bold uppercase tracking-wider ${t.status === 'SUCCESS' ? "bg-success/10 text-success-dark" :
-                        t.status === 'FAILED' ? "bg-destructive/10 text-destructive" :
-                            "bg-warning/10 text-warning-dark"
-                    }`}>
-                    {t.status}
-                </span>
-            )
-        },
-        {
-            header: "Description",
-            cell: (t) => (
-                <div className="text-caption text-foreground-tertiary max-w-[200px] truncate italic">
-                    {t.description || 'System transaction'}
-                </div>
-            )
-        },
-        {
-            header: "Date",
-            cell: (t) => (
-                <div className="text-caption text-foreground-tertiary font-medium">
-                    {formatAppDate(t.createdAt)}
-                    <span className="text-tiny text-foreground-subtle ml-2">
-                        {formatAppTime(t.createdAt, { hour: '2-digit', minute: '2-digit' })}
-                    </span>
-                </div>
-            )
-        }
-    ];
+    const financeLedgerState = useFinanceLedger();
+    const ledgerColumnsState = useLedgerColumns();
+    const { transactions, stats, loading, error, pagination, search, statusFilter, page, replaceQueryState } = financeLedgerState;
+    const { columns } = ledgerColumnsState;
 
     return (
         <AdminPageShell

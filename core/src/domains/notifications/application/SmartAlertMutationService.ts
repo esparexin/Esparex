@@ -4,24 +4,11 @@ import { UserPlanModel, PlanModel } from '../../payments';
 import { consumeCredit } from '../../payments';
 import { SmartAlertModel, type SmartAlertDocument } from './SmartAlertService';
 import { fetchSmartAlertSlotState } from './smartAlertSlotState';
-// P0-6: all UserWallet writes funnel through the entitlements-owned write API.
-import {
-    resetMonthlyCycleForUser,
-    incrementMonthlyUsage,
-} from '../../entitlements/application/EntitlementWalletWriter';
-import { resolveMasterDataIds } from '../../../utils/masterDataResolver';
+import { resetMonthlyCycleForUser, incrementMonthlyUsage } from '../../entitlements/application/EntitlementWalletWriter';
 import { AppError } from '../../../shared-kernel/errors/AppError';
-import { GOVERNANCE, MS_IN_DAY } from '../../../config/constants';
-import { sanitizeMongoObjectId } from '@esparex/shared';
-import {
-    normalizeCoordinates,
-    normalizeLocation,
-} from "../../../services/location/LocationNormalizer";
 import { UnifiedMutationEngine } from '../../../services/mutations/UnifiedMutationEngine';
-import type {
-    SmartAlertCriteriaPayload,
-    SmartAlertPayload,
-} from '@esparex/contracts';
+import type { SmartAlertPayload } from '@esparex/contracts';
+import { pickMutableFields, normalizeSmartAlertLocationPayload, resolveSmartAlertCriteriaIds, buildAlertExpiry, SMART_ALERT_MUTABLE_FIELDS } from './SmartAlertInput';
 
 /**
  * Phase 3a (§5): the local `SmartAlertCriteriaPayload` / `SmartAlertPayload`
@@ -29,90 +16,7 @@ import type {
  * DECISION-GATE §3) and imported here. Deletion of the local names (unused
  * beyond this file) is Phase 4 (§10).
  */
-
 type AdminContext = { id?: string; _id?: string } | undefined;
-
-const SMART_ALERT_MUTABLE_FIELDS = [
-    'criteria',
-    'frequency',
-    'name',
-    'coordinates',
-    'radiusKm',
-    'notificationChannels',
-] as const;
-
-const buildAlertExpiry = () =>
-    new Date(Date.now() + GOVERNANCE.SMART_ALERT.EXPIRY_DAYS * MS_IN_DAY);
-
-const pickMutableFields = (body: Record<string, unknown>): SmartAlertPayload => {
-    const safeBody: SmartAlertPayload = {};
-    const mutableSafeBody = safeBody as Record<string, unknown>;
-
-    SMART_ALERT_MUTABLE_FIELDS.forEach((field) => {
-        if (body[field] !== undefined) {
-            mutableSafeBody[field] = body[field];
-        }
-    });
-
-    return safeBody;
-};
-
-const normalizeSmartAlertLocationPayload = async (
-    payload: SmartAlertPayload
-) => {
-    const criteria = payload.criteria && typeof payload.criteria === 'object'
-        ? { ...payload.criteria }
-        : {};
-
-    const rawLocId = (criteria as Record<string, unknown>).locationId;
-    const sanitizedLocId = sanitizeMongoObjectId(rawLocId);
-
-    const normalized = await normalizeLocation({
-        locationId: sanitizedLocId,
-        city: (criteria as Record<string, unknown>).location,
-        state: (criteria as Record<string, unknown>).state,
-        display: (criteria as Record<string, unknown>).location,
-        coordinates: payload.coordinates,
-    });
-
-    const explicitCoords = normalizeCoordinates(payload.coordinates);
-    const effectiveCoords = explicitCoords || normalized?.coordinates;
-
-    if (!effectiveCoords || (effectiveCoords.coordinates[0] === 0 && effectiveCoords.coordinates[1] === 0)) {
-        throw new AppError('Valid map coordinates are required for Smart Alerts.', 400, 'INVALID_COORDINATES');
-    }
-
-    payload.coordinates = effectiveCoords;
-    (criteria as Record<string, unknown>).coordinates = payload.coordinates;
-
-    if (normalized?.locationId) {
-        (criteria as Record<string, unknown>).locationId = normalized.locationId;
-    } else if (sanitizedLocId) {
-        (criteria as Record<string, unknown>).locationId = sanitizedLocId;
-    } else {
-        delete (criteria as Record<string, unknown>).locationId;
-    }
-
-    if (normalized?.display && normalized.display !== 'Unknown Location') {
-        (criteria as Record<string, unknown>).location = normalized.display;
-    }
-
-    payload.criteria = criteria;
-};
-
-const resolveSmartAlertCriteriaIds = async (criteria?: SmartAlertCriteriaPayload) => {
-    if (!criteria) return;
-
-    const resIds = await resolveMasterDataIds({
-        category: criteria.category,
-        brand: criteria.brand,
-        model: criteria.model,
-    });
-
-    if (resIds.categoryId) criteria.categoryId = resIds.categoryId;
-    if (resIds.brandId) criteria.brandId = resIds.brandId;
-    if (resIds.modelId) criteria.modelId = resIds.modelId;
-};
 
 const getRequestUserId = (user: { id?: string; _id?: string | { toString(): string } } | undefined) =>
     user ? (user.id || user._id)?.toString() : undefined;
@@ -224,7 +128,6 @@ export const createSmartAlertMutation = async ({
         expiresAt: buildAlertExpiry(),
     });
 };
-
 
 export const updateSmartAlertMutation = async ({
     alertId,

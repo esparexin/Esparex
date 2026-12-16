@@ -1,0 +1,130 @@
+[
+  {
+    "overflow": 0,
+    "targets": [
+      [
+        "Clear Filters",
+        95,
+        44
+      ],
+      [
+        "Notify Me",
+        105,
+        44
+      ],
+      [
+        "Open search",
+        70,
+        22
+      ]
+    ],
+    "width": 320,
+    "axe": [],
+    "firstTab": "Clear Filters",
+    "initialFocus": "q",
+    "font": "16px",
+    "dialogAxe": [],
+    "trap": [
+      true,
+      true,
+      true
+    ],
+    "restored": true
+  },
+  {
+    "overflow": 0,
+    "targets": [
+      [
+        "Clear Filters",
+        95,
+        44
+      ],
+      [
+        "Notify Me",
+        105,
+        44
+      ],
+      [
+        "Open search",
+        70,
+        22
+      ]
+    ],
+    "width": 390,
+    "axe": [],
+    "firstTab": "Clear Filters",
+    "initialFocus": "q",
+    "font": "16px",
+    "dialogAxe": [],
+    "trap": [
+      true,
+      true,
+      true
+    ],
+    "restored": true
+  },
+  {
+    "overflow": 0,
+    "targets": [
+      [
+        "Clear Filters",
+        95,
+        36
+      ],
+      [
+        "Notify Me",
+        105,
+        36
+      ],
+      [
+        "Open search",
+        70,
+        22
+      ]
+    ],
+    "width": 768,
+    "axe": [],
+    "firstTab": "Clear Filters",
+    "initialFocus": "q",
+    "font": "14px",
+    "dialogAxe": [],
+    "trap": [
+      true,
+      true,
+      true
+    ],
+    "restored": true
+  },
+  {
+    "overflow": 0,
+    "targets": [
+      [
+        "Clear Filters",
+        95,
+        36
+      ],
+      [
+        "Notify Me",
+        105,
+        36
+      ],
+      [
+        "Open search",
+        70,
+        22
+      ]
+    ],
+    "width": 1366,
+    "axe": [],
+    "firstTab": "Clear Filters",
+    "initialFocus": "q",
+    "font": "14px",
+    "dialogAxe": [],
+    "trap": [
+      true,
+      true,
+      true
+    ],
+    "restored": true
+  }
+]

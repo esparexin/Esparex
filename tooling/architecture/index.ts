@@ -14,6 +14,7 @@
  * All generated artifacts are written under .tooling/ (git-ignored).
  */
 
+import { SEVERITY_ORDER } from './types';
 import { runVerification } from './verify-architecture';
 import { buildRegistry } from './registry';
 import { collectMetrics, appendHistory, loadHistory } from './metrics';
@@ -96,8 +97,7 @@ async function main(): Promise<void> {
     const allViolations = checkResults
         .flatMap((r) => r.violations)
         .sort((a, b) => {
-            const order = { critical: 0, high: 1, medium: 2, low: 3 };
-            return order[a.severity] - order[b.severity];
+            return SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity];
         });
 
     if (allViolations.length > 0) {
