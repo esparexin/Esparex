@@ -64,7 +64,7 @@ export class MongoChatRepositoryAdapter implements ChatRepositoryPort {
             sellerId: new Types.ObjectId(data.sellerId),
             isAdClosed: data.isAdClosed,
         });
-        return created.toObject() as ChatConversationEntity;
+        return created.toObject({ transform: false, virtuals: false }) as ChatConversationEntity;
     }
 
     public async listConversations(userId: string, before?: string, view: 'active' | 'archived' = 'active'): Promise<PopulatedConv[]> {

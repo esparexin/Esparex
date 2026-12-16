@@ -1,6 +1,7 @@
 import { env } from '../config/env';
 import { imageDomainRegistry } from "@esparex/contracts";
-import { getBucketName } from './storageConfig';
+import { STAGE_PHOTO_PREFIX, isStagePhotoName } from '@esparex/shared';
+import { getBucketName, getStagePhotoDir } from './storageConfig';
 
 const S3_PUBLIC_HOST_REGEX = new RegExp(imageDomainRegistry.s3PublicHostPattern, 'i');
 
@@ -58,6 +59,9 @@ export function isValidPersistedImageUrl(url: string): boolean {
     if (!url || typeof url !== 'string') return false;
     const trimmed = url.trim();
     if (!trimmed) return false;
+    if (trimmed.startsWith(STAGE_PHOTO_PREFIX)) {
+        return Boolean(getStagePhotoDir()) && isStagePhotoName(trimmed.slice(STAGE_PHOTO_PREFIX.length));
+    }
     if (trimmed.startsWith('data:') || trimmed.startsWith('blob:')) return false;
 
     if (trimmed.startsWith(imageDomainRegistry.placeholderImageUrl)) {

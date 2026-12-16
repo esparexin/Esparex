@@ -64,6 +64,7 @@ export interface ActiveListingCountFilter {
 }
 
 export interface ListingFilter {
+    seoSlug?: string;
     session?: unknown;
     _id?: string | { $ne: string } | unknown;
     sellerId?: string | { $ne: string };

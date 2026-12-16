@@ -1,7 +1,7 @@
 "use client";
 import { Pencil } from "@esparex/ui";
 import { formatSeconds } from "@/lib/otpHelpers";
-import { FieldRoot, FieldControl, FieldLabel, FieldMessage, Input, ControlledOtp, FormError as UiFormError } from "@esparex/ui";
+import { FieldRoot, FormItem, FieldControl, FieldDescription, FieldLabel, FieldMessage, Input, ControlledOtp, FormError as UiFormError } from "@esparex/ui";
 import type { LoginFormValues } from "@esparex/contracts";
 import { useOtpEntryView } from './useOtpEntryView';
 
@@ -62,7 +62,7 @@ export function renderOtpForm(otpEntryViewState: NonNullable<ReturnType<typeof u
             <FieldRoot<LoginFormValues, "name">
               name="name"
               render={({ field }) => (
-                <div className="space-y-2 text-left">
+                <FormItem className="gap-0 space-y-2 text-left">
                   <FieldLabel className="text-body sm:text-body-lg font-medium text-foreground">
                     Your Full Name <span className="text-destructive">*</span>
                   </FieldLabel>
@@ -86,8 +86,9 @@ export function renderOtpForm(otpEntryViewState: NonNullable<ReturnType<typeof u
                       }}
                     />
                   </FieldControl>
+                  <FieldDescription className="sr-only">Enter your name before entering the verification code.</FieldDescription>
                   <FieldMessage className="text-caption mt-1" />
-                </div>
+                </FormItem>
               )}
             />
           )}

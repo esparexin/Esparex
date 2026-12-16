@@ -1,8 +1,9 @@
+import { STAGE_PHOTO_PREFIX } from '@esparex/shared';
 import { logger } from '@esparex/core';
 import { env } from '@esparex/core';
 import { Request, Response, NextFunction } from 'express';
 import mongoose from 'mongoose';
-import { getMissingS3UploadConfigKeys, isPlaceholderImageUrl, isS3UploadConfigured } from '@esparex/core';
+import { getStagePhotoDir, getMissingS3UploadConfigKeys, isPlaceholderImageUrl, isS3UploadConfigured } from '@esparex/core';
 import { processSingleImage } from '@esparex/core';
 import { sendSuccessResponse } from "../../utils/respond";
 import { sendErrorResponse } from "../../utils/errorResponse";
@@ -29,7 +30,8 @@ export const uploadFile = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    if (!isS3UploadConfigured()) {
+    const localPhotos = getStagePhotoDir();
+    if (!localPhotos && !isS3UploadConfigured()) {
       logger.error('[Upload] Missing S3 upload configuration', {
         missingConfig: getMissingS3UploadConfigKeys(),
         url: req.originalUrl,
@@ -100,23 +102,15 @@ export const uploadFile = async (
     }
     const { url: s3Url, key, hash: imageHash } = await (async () => {
       const safeFilePath = validateUploadPath(file.path);
-      const diskBuffer = await fs.readFile(safeFilePath);
-      const result = await processSingleImage(
-        diskBuffer,
-        keyFolder,
-        file.mimetype
-      );
-      if (file.path) {
-        const safeUnlinkPath = validateUploadPath(file.path);
-        await fs.unlink(safeUnlinkPath).catch(err => logger.error("Disk cleanup error", err));
-      }
+      const result = await fs.readFile(safeFilePath)
+        .then(buffer => processSingleImage(buffer, keyFolder, file.mimetype))
+        .finally(() => fs.unlink(safeFilePath).catch(err => logger.error("Disk cleanup error", err)));
       if (!result.url || isPlaceholderImageUrl(result.url)) {
-        if (env.NODE_ENV !== 'development') {
+        if (localPhotos || env.NODE_ENV !== 'development') {
             throw new Error('UPLOAD_PLACEHOLDER_RESULT');
         }
       }
-      const urlParts = result.url.split('/');
-      const fileName = urlParts[urlParts.length - 1];
+      const fileName = localPhotos ? result.url.slice(STAGE_PHOTO_PREFIX.length) : result.url.split('/').pop();
       return { ...result, key: `${keyFolder}/${fileName}` };
     })();
 

@@ -5,7 +5,7 @@ import { type PresignedUploadResult } from '@esparex/contracts';
 import { getBucketName, s3Client, getS3BaseUrl } from './storageConfig';
 import { isValidS3PublicImageUrl } from './imageUrlPolicy';
 
-export { s3Client, getBucketName, getMissingS3UploadConfigKeys, isS3UploadConfigured } from './storageConfig';
+export { s3Client, getBucketName, getStagePhotoDir, getMissingS3UploadConfigKeys, isS3UploadConfigured } from './storageConfig';
 export { isValidS3PublicImageUrl, isValidPersistedImageUrl, isPlaceholderImageUrl } from './imageUrlPolicy';
 export { sanitizePersistedImageUrls, sanitizeStoredImageUrls } from './imageSanitizer';
 export { getSignedFileUrl, extractS3KeyFromUrl, deleteFromS3ByKey, deleteFromS3Url } from './storedObjectAccess';

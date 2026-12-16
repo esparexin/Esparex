@@ -63,6 +63,7 @@ export const envSchema = z.object({
     ADMIN_FRONTEND_URL: z.string().optional(),
 
     // 8. Upload Storage (S3)
+    STAGE_PHOTO_DIR: z.string().optional(),
     AWS_ACCESS_KEY_ID: z.string().optional(),
     AWS_SECRET_ACCESS_KEY: z.string().optional(),
     AWS_REGION: z.string().optional(),

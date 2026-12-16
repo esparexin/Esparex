@@ -1,3 +1,4 @@
+import type { ListingFilter } from '../../ports/ListingRepositoryPort';
 import { LISTING_STATUS } from './_shared/adServiceBase';
 import type { PaginationOptions } from './_shared/adServiceBase';
 import { getListingRepository } from '../../../../composition/listings';
@@ -55,10 +56,10 @@ export const getAdsByStatus = async (
  */
 export const getAdIdBySlug = async (
     slug: string,
-    visibilityFilter: Record<string, unknown> = {}
+    visibilityFilter: Pick<ListingFilter, 'isDeleted'> = {}
 ): Promise<string | null> => {
     // 1. Direct match (canonical behavior)
-    const slugQuery: Record<string, unknown> = { seoSlug: slug, ...visibilityFilter };
+    const slugQuery: ListingFilter = { ...visibilityFilter, seoSlug: slug };
     const found = await getListingRepository().findOne(slugQuery);
     if (found) return found.id;
 

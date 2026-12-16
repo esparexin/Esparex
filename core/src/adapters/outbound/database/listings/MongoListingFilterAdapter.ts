@@ -36,6 +36,7 @@ export function buildMongoFilter(filter: ListingFilter): Record<string, unknown>
     } else if (filter.status) {
         mongoFilter.status = Array.isArray(filter.status) ? { $in: filter.status } : filter.status;
     }
+    if (filter.seoSlug !== undefined) mongoFilter.seoSlug = filter.seoSlug;
     if (filter.listingType) mongoFilter.listingType = filter.listingType;
     if (filter.excludeSellerId) {
         mongoFilter.sellerId = { ...(mongoFilter.sellerId as Record<string, unknown> || {}), $ne: toMongoId(filter.excludeSellerId) };

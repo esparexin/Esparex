@@ -127,7 +127,7 @@ export async function bootstrap(): Promise<{ shouldRunSchedulers: boolean }> {
  * No production-only signal wiring is performed here, so callers (production
  * `startServer()` or the CI smoke test) decide when/how the process shuts down.
  */
-export async function startListener(): Promise<Server> {
+export async function startListener(host?: '127.0.0.1'): Promise<Server> {
     const { default: app } = await import('./app');
 
     // 3️⃣ CREATE HTTP SERVER
@@ -150,7 +150,7 @@ export async function startListener(): Promise<Server> {
         };
 
         server.once('error', onError);
-        server.listen(PORT, () => {
+        server.listen({ port: PORT, host }, () => {
             server.off('error', onError);
             logger.info(`Server running on http://localhost:${PORT}`, {
                 port: PORT,

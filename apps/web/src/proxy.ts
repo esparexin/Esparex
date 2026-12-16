@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { CANONICAL_SLUG_MAPPING } from "@/lib/seo/canonicalSlugs";
 import { isProtectedPath } from "@/config/protectedRoutes";
 import { ADMIN_API_V1_BASE_PATH } from "@/lib/api/routes";
+import { isStagingApiSafe } from "@/lib/api/validateApiEnv";
 import logger from "@/lib/logger";
 import { buildAuthCallbackUrl, buildLoginUrl } from "@/lib/authHelpers";
 
@@ -19,6 +20,13 @@ function isIpAllowed(ip: string, allowedIps?: string): boolean {
 
 
 export function proxy(request: NextRequest) {
+    const host = request.headers.get("host") || request.nextUrl.hostname;
+    if (!isStagingApiSafe(host, process.env.BACKEND_INTERNAL_URL)) {
+        return new NextResponse("Staging temporarily unavailable", {
+            status: 503,
+            headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
+        });
+    }
     const { pathname } = request.nextUrl;
     const token = request.cookies.get("esparex_auth")?.value;
 

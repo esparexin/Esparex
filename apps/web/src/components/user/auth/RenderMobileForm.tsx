@@ -1,6 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
-import { FieldRoot, FieldControl, FieldLabel, FieldMessage, Input, FormError as UiFormError, Loader2 } from "@esparex/ui";
+import { FieldRoot, FormItem, FieldControl, FieldDescription, FieldLabel, FieldMessage, Input, FormError as UiFormError, Loader2 } from "@esparex/ui";
 import { normalizeIndianMobileInput, type LoginFormValues } from "@esparex/contracts";
 import { type LoginMobileStepProps } from './loginMobileStepTypes';
 
@@ -12,24 +12,24 @@ export function renderMobileForm(props: LoginMobileStepProps) {
           <FieldRoot<LoginFormValues, "mobile">
             name="mobile"
             render={({ field }) => (
-              <div className="space-y-2 text-left">
+              <FormItem className="gap-0 space-y-2 text-left">
                 <FieldLabel className="text-body font-medium text-foreground">
                   Mobile Number
                 </FieldLabel>
-                <FieldControl>
-                  <div
-                    className={cn(
-                      "flex items-center h-12 rounded-xl border border-border/80 bg-background transition-colors shadow-sm overflow-hidden",
-                      "focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20",
-                      isValidMobile && "border-primary/80 ring-2 ring-primary/10"
-                    )}
+                <div
+                  className={cn(
+                    "flex items-center h-12 rounded-xl border border-border/80 bg-background transition-colors shadow-sm overflow-hidden",
+                    "focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20",
+                    isValidMobile && "border-primary/80 ring-2 ring-primary/10"
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="flex items-center justify-center h-full px-3.5 bg-muted/30 border-r border-border/70 text-muted-foreground font-medium text-body shrink-0 select-none"
                   >
-                    <span
-                      aria-hidden="true"
-                      className="flex items-center justify-center h-full px-3.5 bg-muted/30 border-r border-border/70 text-muted-foreground font-medium text-body shrink-0 select-none"
-                    >
-                      +91
-                    </span>
+                    +91
+                  </span>
+                  <FieldControl>
                     <Input
                       type="tel"
                       enterKeyHint="send"
@@ -62,15 +62,15 @@ export function renderMobileForm(props: LoginMobileStepProps) {
                         }
                       }}
                     />
-                  </div>
-                </FieldControl>
+                  </FieldControl>
+                </div>
                 <FieldMessage className="text-caption mt-1">
                   {isSendRateLimited ? sendRateLimitMessage : undefined}
                 </FieldMessage>
-                <p className="text-tiny text-muted-foreground mt-1">
+                <FieldDescription className="text-tiny text-muted-foreground mt-1">
                   A 6-digit verification code will be sent to your WhatsApp
-                </p>
-              </div>
+                </FieldDescription>
+              </FormItem>
             )}
           />
 

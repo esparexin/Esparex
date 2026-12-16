@@ -49,7 +49,7 @@ export function DesktopDropdownPortal<T>({
       id={listboxId}
       role="listbox"
       style={position}
-      className="fixed max-h-60 bg-popover border border-border rounded-xl shadow-xl overflow-y-auto p-1.5 overscroll-contain touch-pan-y"
+      className="fixed pointer-events-auto max-h-60 bg-popover border border-border rounded-xl shadow-xl overflow-y-auto p-1.5 overscroll-contain touch-pan-y"
     >
       <EntitySearchOptionsList
         items={items}

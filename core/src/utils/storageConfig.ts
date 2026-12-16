@@ -26,6 +26,9 @@ export function getBucketName(): string {
     return (env.S3_BUCKET_NAME || env.AWS_S3_BUCKET || '').trim();
 }
 
+export const getStagePhotoDir = () =>
+    env.NODE_ENV === 'development' && !getBucketName() ? env.STAGE_PHOTO_DIR : undefined;
+
 export function getMissingS3UploadConfigKeys(): string[] {
     const requiredConfig = {
         AWS_ACCESS_KEY_ID: (env.AWS_ACCESS_KEY_ID || '').trim(),

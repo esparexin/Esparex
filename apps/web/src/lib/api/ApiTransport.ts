@@ -79,7 +79,9 @@ export class ApiTransport {
     }
 
     protected triggerBackendHealthProbe(): void {
-        if (this.healthCheckPromise) {
+        // Do not fan out another probe for each request rejected by the same outage.
+        const recentlyFailed = !this.isBackendHealthy && Date.now() - this.healthCheckTimestamp < this.healthCacheMs;
+        if (this.healthCheckPromise || recentlyFailed) {
             return;
         }
 

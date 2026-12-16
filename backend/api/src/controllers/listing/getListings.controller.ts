@@ -7,7 +7,7 @@ import { AdAggregationService } from '@esparex/core';
 import { AdDetailService } from '@esparex/core';
 import { getAdsQuerySchema } from '@esparex/core';
 import { respond } from "../../utils/respond";
-import { PaginatedResponse } from "@esparex/contracts";
+import { LISTING_STATUS, PaginatedResponse } from "@esparex/contracts";
 import { normalizeRole, isAdminRole } from '@esparex/core';
 import { Ad } from "@esparex/contracts";
 import type { AuthUser } from '../../types/auth.types';
@@ -60,9 +60,8 @@ export const getListingDetail = async (req: Request, res: Response, next: NextFu
             : '';
         const isModerationBlocked = moderationStatus === 'rejected' || moderationStatus === 'suspended' || moderationStatus === 'removed';
 
-        // Only deleted ads (checked above) and moderation-blocked ads (for non-owners) return 404.
-        // Expired and sold listings remain accessible so users and owners can view expired ad details.
-        if (!isAdmin && !isOwner && isModerationBlocked) {
+        // Pending details are private even before the moderation status is populated.
+        if (!isAdmin && !isOwner && (ad.status === LISTING_STATUS.PENDING || isModerationBlocked)) {
             return sendErrorResponse(req, res, 404, 'Listing not found');
         }
 

@@ -3,7 +3,7 @@ import {
   installAuthenticatedUserApiMocks,
   seedAuthenticatedUserSession,
 } from './fixtures/authenticatedUserSession';
-import { expectNoAxeViolations, runAxeScan } from './helpers/axeHelper';
+import { expectNoAxeViolations } from './helpers/axeHelper';
 
 test.describe('WCAG 2.2 AA Runtime Accessibility Suite', () => {
   test.beforeEach(async ({ page, context }) => {
@@ -177,3 +177,26 @@ test.describe('WCAG 2.2 AA Runtime Accessibility Suite', () => {
     });
   });
 });
+
+for (const isNewUser of [false, true]) {
+  test(`Authentication follows the dialog heading hierarchy through OTP entry (new user ${isNewUser})`, async ({ page }) => {
+    await page.route('**/api/v1/auth/send-otp', route => route.fulfill({
+      json: { success: true, isNewUser },
+    }));
+    await page.goto('/?login=true');
+    const dialog = page.getByRole('dialog', { name: 'Authentication' });
+    await expect(dialog.getByRole('heading', { level: 2, name: 'Authentication' })).toBeAttached();
+    await expect(dialog.getByRole('heading', { level: 3, name: 'Welcome to Esparex' })).toBeVisible();
+    await dialog.getByRole('textbox', { name: 'Mobile Number' }).fill('9000000001');
+    await dialog.getByRole('button', { name: 'WhatsApp OTP' }).click();
+    await expect(dialog.getByRole('heading', { level: 3, name: 'Verify OTP' })).toBeVisible();
+    if (isNewUser) {
+      const name = dialog.getByRole('textbox', { name: 'Your Full Name' });
+      await expect(name).toHaveAccessibleDescription(/before entering the verification code/);
+      await name.fill('Test User');
+    }
+    await expectNoAxeViolations(page, { include: ['[role="dialog"]'] });
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  });
+}

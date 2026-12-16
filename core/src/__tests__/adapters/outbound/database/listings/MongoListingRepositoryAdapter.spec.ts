@@ -25,6 +25,7 @@ describe('MongoListingRepositoryAdapter', () => {
             const filter: ListingFilter = {
                 sellerId: mockId,
                 listingType: 'ad',
+                seoSlug: 'stage-mobile-Ab12',
                 status: 'live',
                 categoryId: mockId,
                 brandId: mockId,
@@ -47,6 +48,7 @@ describe('MongoListingRepositoryAdapter', () => {
             const expectedCall = expect.objectContaining({
                 sellerId: new mongoose.Types.ObjectId(mockId),
                 listingType: 'ad',
+                seoSlug: 'stage-mobile-Ab12',
                 status: 'live',
                 categoryId: new mongoose.Types.ObjectId(mockId),
                 brandId: new mongoose.Types.ObjectId(mockId),

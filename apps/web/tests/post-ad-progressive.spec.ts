@@ -21,28 +21,32 @@ async function installPostAdSmokeMocks(
 async function openPostAd(page: Page) {
   await page.goto("/post-ad", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "Post Ad" })).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole("radio", { name: smokeCategory.name })).toBeVisible();
+  await expect(page.getByRole("button", { name: smokeCategory.name, pressed: false })).toBeVisible();
 }
 
 async function selectCategory(page: Page) {
-  await page.getByRole("radio", { name: smokeCategory.name }).click();
+  await page.getByRole("button", { name: smokeCategory.name, pressed: false }).click();
 }
 
 async function selectApprovedBrandAndModel(page: Page) {
   await page.getByPlaceholder(/Search or select brand/i).fill("Apple");
   await page.getByRole("option", { name: "Apple" }).click();
-  await expect(page.getByRole("textbox", { name: "Brand*" })).toHaveValue("Apple");
+  await expect(page.getByRole("combobox", { name: /Search or select brand/i })).toHaveValue("Apple");
 
   await page.getByPlaceholder(/Search model/i).fill("iPhone");
   await page.getByRole("option", { name: "iPhone 14" }).click();
-  await expect(page.getByRole("textbox", { name: "Model" })).toHaveValue("iPhone 14");
+  await expect(page.getByRole("combobox", { name: /Search model/i })).toHaveValue("iPhone 14");
 }
 
 async function completeIdentitySteps(page: Page) {
   await selectCategory(page);
   await selectApprovedBrandAndModel(page);
 
-  await page.getByRole("checkbox", { name: "Battery" }).click();
+  const parts = page.getByRole("button", { name: "Working Spare Parts" });
+  await parts.click();
+  await page.getByRole("option", { name: "Battery" }).click();
+  await expect(page.getByRole("button", { name: "Remove Battery" })).toBeVisible();
+  await parts.click();
   await page.getByRole("radio", { name: "Power On" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
 
@@ -86,13 +90,13 @@ test.describe("Post Ad authenticated smoke", () => {
         mimeType: "image/png",
         buffer: imageBytes,
       });
-      await expect(page.getByAltText("Listing").first()).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByAltText("Photo 1", { exact: true })).toBeVisible({ timeout: 10_000 });
 
       await expect(page.getByLabel(/Selected location Hyderabad/i)).toBeVisible({ timeout: 10_000 });
-      await page.getByPlaceholder("Enter Amount").fill("50000");
+      await page.getByPlaceholder("Enter amount").fill("50000");
 
       await attachSmokeScreenshot(page, testInfo, "post-ad-authenticated-ready-to-submit");
-      await page.getByRole("button", { name: "Confirm & Post Ad" }).click();
+      await page.getByRole("dialog").getByRole("button", { name: "Post Ad", exact: true }).click();
 
       // 10. Verify Success Screen
       await expect(page.getByText("Device Submitted", { exact: true })).toBeVisible({ timeout: 20_000 });

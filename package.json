@@ -14,6 +14,8 @@
     "shared"
   ],
   "scripts": {
+    "stage:web": "node scripts/ops/public-web-stage.cjs",
+    "stage:api": "node scripts/ops/public-web-stage.cjs --api-only",
     "verify:worker:local": "node scripts/ops/payment-worker-stage.cjs",
     "docs:inventory": "node scripts/generate-source-inventory.cjs",
     "prepare": "node -e \"const e=process.env,fs=require('fs');if(!e.CI&&!e.VERCEL&&!e.RENDER&&fs.existsSync('.git')){require('child_process').execSync('husky',{stdio:'inherit'})}\"",
@@ -189,7 +191,10 @@
     "postcss-selector-parser": ">=7.1.6",
     "glob": "^14.0.6",
     "minimatch@>=7 <11.0.8": "^11.0.13",
-    "css-what": "^8.1.0"
+    "css-what": "^8.1.0",
+    "semver@<6": "5.7.3",
+    "semver@>=6 <7": "6.3.2",
+    "semver@>=7 <7.8.6": "7.8.6"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.1",

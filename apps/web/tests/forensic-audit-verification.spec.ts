@@ -1,6 +1,13 @@
 import { test, expect } from '@playwright/test';
 import { installForensicRoutes } from './forensicRoutes';
 
+function recordEvidence(label: string, value?: unknown) {
+    test.info().annotations.push({
+        type: 'Runtime evidence',
+        description: value === undefined ? label : [label, JSON.stringify(value)].join(' '),
+    });
+}
+
 test.describe('Forensic User Frontend Runtime Verification', () => {
     test.beforeEach(installForensicRoutes);
 
@@ -36,8 +43,8 @@ test.describe('Forensic User Frontend Runtime Verification', () => {
 
         // Record finding: URL and API call do NOT update with price filters
         const currentUrl = page.url();
-        console.log('[FIND-005 RUNTIME EVIDENCE] URL after Apply Price:', currentUrl);
-        console.log('[FIND-005 RUNTIME EVIDENCE] Last API request after Apply Price:', lastListingRequestUrl);
+        recordEvidence('[FIND-005 RUNTIME EVIDENCE] URL after Apply Price:', currentUrl);
+        recordEvidence('[FIND-005 RUNTIME EVIDENCE] Last API request after Apply Price:', lastListingRequestUrl);
 
         expect(currentUrl).not.toContain('minPrice=5000');
         expect(lastListingRequestUrl).not.toContain('minPrice');
@@ -65,7 +72,7 @@ test.describe('Forensic User Frontend Runtime Verification', () => {
         await expect(dropdown).toContainText('MacBook Pro');
         await expect(dropdown).toContainText('iPad Air');
 
-        console.log('[FIND-004 RUNTIME EVIDENCE] Verified Recent dropdown contains 4 hardcoded items.');
+        recordEvidence('[FIND-004 RUNTIME EVIDENCE] Verified Recent dropdown contains 4 hardcoded items.');
     });
 
     test('PRIORITY 4 (FIND-006) — Post Ad header presence, backdrop inert and focus isolation', async ({ page, context }) => {
@@ -82,14 +89,13 @@ test.describe('Forensic User Frontend Runtime Verification', () => {
         await page.waitForLoadState('networkidle');
 
         // Check if header exists in DOM
-        const header = page.locator('header').first();
         const headerCount = await page.locator('header').count();
-        console.log('[FIND-006 RUNTIME EVIDENCE] Header element count in DOM:', headerCount);
+        recordEvidence('[FIND-006 RUNTIME EVIDENCE] Header element count in DOM:', headerCount);
 
         // Check backdrop with inert
         const backdrop = page.locator('div[inert]');
         const backdropExists = (await backdrop.count()) > 0;
-        console.log('[FIND-006 RUNTIME EVIDENCE] PostAdPageBackdrop has inert attribute:', backdropExists);
+        recordEvidence('[FIND-006 RUNTIME EVIDENCE] PostAdPageBackdrop has inert attribute:', backdropExists);
 
         // Verify Dialog overlay covers viewport
         const dialog = page.getByRole('dialog');
@@ -102,7 +108,7 @@ test.describe('Forensic User Frontend Runtime Verification', () => {
             return el?.closest('[role="dialog"]') !== null || el?.closest('button') !== null;
         });
 
-        console.log('[FIND-006 RUNTIME EVIDENCE] Focused element inside dialog:', isInsideDialog);
+        recordEvidence('[FIND-006 RUNTIME EVIDENCE] Focused element inside dialog:', isInsideDialog);
         expect(isInsideDialog).toBe(true);
     });
 
@@ -122,7 +128,7 @@ test.describe('Forensic User Frontend Runtime Verification', () => {
         const sellerAriaExpanded = await sellerToggle.getAttribute('aria-expanded');
         const condAriaExpanded = await conditionToggle.getAttribute('aria-expanded');
 
-        console.log('[FIND-008 RUNTIME EVIDENCE] aria-expanded on accordion buttons:', {
+        recordEvidence('[FIND-008 RUNTIME EVIDENCE] aria-expanded on accordion buttons:', {
             category: catAriaExpanded,
             price: priceAriaExpanded,
             seller: sellerAriaExpanded,
@@ -138,7 +144,7 @@ test.describe('Forensic User Frontend Runtime Verification', () => {
         const desktopSearch = page.locator('header').locator('#header-global-search').first();
         const ariaLabel = await desktopSearch.getAttribute('aria-label');
         const ariaLabelledBy = await desktopSearch.getAttribute('aria-labelledby');
-        console.log('[FIND-009 RUNTIME EVIDENCE] Desktop search accessible name attributes:', {
+        recordEvidence('[FIND-009 RUNTIME EVIDENCE] Desktop search accessible name attributes:', {
             ariaLabel,
             ariaLabelledBy,
         });
@@ -160,23 +166,32 @@ test.describe('Forensic User Frontend Runtime Verification', () => {
         // FIND-001: /my-account/listings vs /account/ads
         const legacyMyAccountResp = await page.goto('/my-account/listings');
         const legacyStatus = legacyMyAccountResp?.status();
-        console.log('[FIND-001 RUNTIME EVIDENCE] /my-account/listings HTTP Status:', legacyStatus);
+        recordEvidence('[FIND-001 RUNTIME EVIDENCE] /my-account/listings HTTP Status:', legacyStatus);
         expect(legacyStatus).toBe(404);
 
         const canonicalAdsResp = await page.goto('/account/ads');
         const canonicalAdsStatus = canonicalAdsResp?.status();
-        console.log('[FIND-001 RUNTIME EVIDENCE] /account/ads HTTP Status:', canonicalAdsStatus);
+        recordEvidence('[FIND-001 RUNTIME EVIDENCE] /account/ads HTTP Status:', canonicalAdsStatus);
         expect(canonicalAdsStatus).toBe(200);
 
         // FIND-002: /support vs /contact
         const supportResp = await page.goto('/support');
         const supportStatus = supportResp?.status();
-        console.log('[FIND-002 RUNTIME EVIDENCE] /support HTTP Status:', supportStatus);
+        recordEvidence('[FIND-002 RUNTIME EVIDENCE] /support HTTP Status:', supportStatus);
         expect(supportStatus).toBe(404);
 
         const contactResp = await page.goto('/contact');
         const contactStatus = contactResp?.status();
-        console.log('[FIND-002 RUNTIME EVIDENCE] /contact HTTP Status:', contactStatus);
+        recordEvidence('[FIND-002 RUNTIME EVIDENCE] /contact HTTP Status:', contactStatus);
         expect(contactStatus).toBe(200);
     });
+});
+
+test('Missing listing documents return HTTP 404 before streaming', async ({ request }) => {
+    for (const segment of ['ads', 'services', 'spare-part-listings']) {
+        const response = await request.get('/' + segment + '/undefined', {
+            headers: { Accept: 'text/html' }, maxRedirects: 0,
+        });
+        expect(response.status()).toBe(404);
+    }
 });
