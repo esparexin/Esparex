@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
-import { AppText, Card, Badge, AppIcon } from '@esparex/mobile-ui';
+import { AppText, Card, AppIcon } from '@esparex/mobile-ui';
 import { base, semantic } from '@esparex/design-tokens';
 import { type ListingCardProps, styles } from './listingCardStyles';
 
@@ -41,10 +41,6 @@ export const ListingCard = React.memo<ListingCardProps>(({ listing, onPress, isS
               <AppText variant="tiny" className="text-white font-bold ml-1 uppercase tracking-wider">
                 Spotlight
               </AppText>
-            </View>
-          ) : listing.isFeatured ? (
-            <View className="absolute top-2 left-2 z-10">
-              <Badge label="Featured" variant="warning" size="sm" />
             </View>
           ) : null}
 

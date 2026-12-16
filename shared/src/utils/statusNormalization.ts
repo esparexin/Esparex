@@ -138,3 +138,12 @@ export function normalizeTransactionStatus(
 }
 
 
+
+/** Explicit expiry takes precedence over legacy listing flags. */
+export function isListingPromotionActive({ expiresAt, enabled, now = Date.now() }: {
+    expiresAt: unknown; enabled: boolean; now?: number;
+}): boolean {
+    if (expiresAt == null || expiresAt === '') return enabled;
+    const until = expiresAt instanceof Date ? expiresAt.getTime() : Date.parse(String(expiresAt));
+    return until > now;
+}

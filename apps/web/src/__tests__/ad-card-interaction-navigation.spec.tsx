@@ -1,19 +1,8 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
-import { useAdCardNavigation, type AdCardClickEvent, type AdCardKeyboardEvent } from "@/components/user/ad-card/shared";
+import { registerMarkupTests } from './adCardMarkupCases';
+import { describe, expect, it, vi } from "vitest";
 import { buildPublicListingDetailRoute } from "@/lib/publicListingRoutes";
 import { parseListingSlugParam, parseSlugIdParam } from "@/lib/slug";
-import { registerMarkupTests } from './adCardMarkupCases';
 
-const pushMock = vi.fn();
-
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({
-    push: pushMock,
-    replace: vi.fn(),
-    prefetch: vi.fn(),
-    back: vi.fn(),
-  }),
-}));
 
 vi.mock("@/hooks/listings/useFavoriteAd", () => ({
   useFavoriteAd: (_adId: string | number, isSaved = false) => ({
@@ -24,10 +13,6 @@ vi.mock("@/hooks/listings/useFavoriteAd", () => ({
 }));
 
 describe("Ad Card & Listing Click Interaction & Navigation Architecture", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   describe("1. Canonical Route Generation SSOT", () => {
     it("generates correct public routes for device ads, services, and spare parts", () => {
       const hexId = "507f1f77bcf86cd799439011";
@@ -92,113 +77,6 @@ describe("Ad Card & Listing Click Interaction & Navigation Architecture", () => 
       expect(parsed.id).toBe("");
       expect(parsed.slug).toBe("smart-phones");
       expect(parsed.identifier).toBe("smart-phones");
-    });
-  });
-
-  describe("3. useAdCardNavigation Event Propagation & Target Guarding", () => {
-    class MockElement extends EventTarget {
-      tagName: string;
-      parent: MockElement | null;
-
-      constructor(tagName = "DIV", parent: MockElement | null = null) {
-        super();
-        this.tagName = tagName;
-        this.parent = parent;
-      }
-
-      closest(selector: string): MockElement | null {
-        if (selector.toLowerCase().split(",").map((s) => s.trim()).includes(this.tagName.toLowerCase())) {
-          return this;
-        }
-        return this.parent ? this.parent.closest(selector) : null;
-      }
-    }
-
-    const createMouseEvent = (target: MockElement, currentTarget: MockElement = target): AdCardClickEvent => {
-      return {
-        target,
-        currentTarget,
-      };
-    };
-
-    const createKeyboardEvent = (key: string, target: MockElement, preventDefault = vi.fn()): AdCardKeyboardEvent => {
-      return {
-        key,
-        target,
-        currentTarget: target,
-        preventDefault,
-      };
-    };
-
-    it("triggers router.push when card body surface is clicked", () => {
-      const { handleCardClick } = useAdCardNavigation({
-        href: "/ads/iphone-13-507f1f77bcf86cd799439011",
-      });
-
-      const cardContainer = new MockElement("ARTICLE");
-      const cardSurfaceElement = new MockElement("DIV", cardContainer);
-
-      const mockEvent = createMouseEvent(cardSurfaceElement, cardContainer);
-
-      handleCardClick(mockEvent);
-      expect(pushMock).toHaveBeenCalledWith("/ads/iphone-13-507f1f77bcf86cd799439011");
-    });
-
-    it("does NOT navigate when an interactive child button is clicked (e.g. Favorite button)", () => {
-      const { handleCardClick } = useAdCardNavigation({
-        href: "/ads/iphone-13-507f1f77bcf86cd799439011",
-      });
-
-      const cardContainer = new MockElement("ARTICLE");
-      const buttonElement = new MockElement("BUTTON", cardContainer);
-
-      const mockEvent = createMouseEvent(buttonElement, cardContainer);
-
-      handleCardClick(mockEvent);
-      expect(pushMock).not.toHaveBeenCalled();
-    });
-
-    it("does NOT navigate again if the stretched link <a> itself is clicked", () => {
-      const { handleCardClick } = useAdCardNavigation({
-        href: "/ads/iphone-13-507f1f77bcf86cd799439011",
-      });
-
-      const cardContainer = new MockElement("ARTICLE");
-      const anchorElement = new MockElement("A", cardContainer);
-
-      const mockEvent = createMouseEvent(anchorElement, cardContainer);
-
-      handleCardClick(mockEvent);
-      expect(pushMock).not.toHaveBeenCalled();
-    });
-
-    it("executes custom onClick callback when provided instead of router.push", () => {
-      const customOnClick = vi.fn();
-      const { handleCardClick } = useAdCardNavigation({
-        href: "/ads/test",
-        onClick: customOnClick,
-      });
-
-      const cardContainer = new MockElement("ARTICLE");
-      const cardSurfaceElement = new MockElement("DIV", cardContainer);
-
-      handleCardClick(createMouseEvent(cardSurfaceElement, cardContainer));
-      expect(customOnClick).toHaveBeenCalledTimes(1);
-      expect(pushMock).not.toHaveBeenCalled();
-    });
-
-    it("supports keyboard Enter and Space navigation on card container", () => {
-      const { handleKeyDown } = useAdCardNavigation({
-        href: "/ads/iphone-13-507f1f77bcf86cd799439011",
-      });
-
-      const preventDefault = vi.fn();
-      const cardContainer = new MockElement("ARTICLE");
-
-      handleKeyDown(createKeyboardEvent("Enter", cardContainer, preventDefault));
-
-      expect(preventDefault).toHaveBeenCalled();
-      expect(pushMock).toHaveBeenCalledWith("/ads/iphone-13-507f1f77bcf86cd799439011");
     });
   });
 

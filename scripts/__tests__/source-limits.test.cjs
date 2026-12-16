@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { allowedLines, classify, physicalLines, maintained, excluded } = require('../policy/source-limits.cjs');
-const { readBaseline, verifyCaps } = require('../guard-pr-quality.js');
+const { readBaseline, verifyCaps, verifyStagedPolicy } = require('../guard-pr-quality.js');
 const baseline = require('../policy/oversized-baseline.json');
 
 test('all maintained categories have a limit, including pages and unknown owners', () => {
@@ -44,6 +44,39 @@ test('a PR cannot raise historical ceilings or reported debt', () => {
     assert.throws(() => verifyCaps(changed, baseline, empty), /ceiling/);
   }
   assert.throws(() => verifyCaps(baseline, baseline, { ...empty, Hook: baseline.caps.Hook + 1 }), /ceiling/);
+});
+
+test('staged census accepts only a shared upstream tightening and prevents rollback', () => {
+  const prior = structuredClone(baseline);
+  prior.caps.Service++;
+  prior.counts.Service++;
+  const old = JSON.stringify(prior);
+  const next = JSON.stringify(baseline);
+  const check = (candidate, head = old, main = next, develop = next) =>
+    verifyStagedPolicy(candidate, old, head, ref => ({ 'refs/remotes/origin/main': main, 'refs/remotes/origin/develop': develop })[ref]);
+
+  assert.doesNotThrow(() => check(old));
+  assert.doesNotThrow(() => check(next));
+  assert.doesNotThrow(() => check(next, next));
+  assert.throws(() => check(old, next), /policy review/);
+  assert.throws(() => check(next, old, old), /policy review/);
+  assert.throws(() => check(next, old, next, old), /policy review/);
+  assert.throws(() => check(next, old, next, ''), /policy review/);
+  assert.throws(() => check(next + ' '), /policy review/);
+  assert.throws(() => check('{}'));
+  for (const field of ['caps', 'counts']) {
+    const relaxed = structuredClone(baseline);
+    relaxed[field].Controller++;
+    const text = JSON.stringify(relaxed);
+    assert.throws(() => check(text, old, text, text), /ceiling/);
+  }
+  const stricter = structuredClone(baseline);
+  stricter.caps.Service--;
+  assert.throws(() => check(next, JSON.stringify(stricter)), /ceiling/);
+  const unexpected = JSON.stringify({ ...baseline, waiver: true });
+  assert.throws(() => check(unexpected, old, unexpected, unexpected), /policy review/);
+  const metadata = JSON.stringify({ ...prior, updatedAt: 'changed' });
+  assert.throws(() => check(metadata, old, metadata, metadata), /policy review/);
 });
 
 test('an unresolved integration base blocks the check', () => {

@@ -41,6 +41,7 @@ export interface Listing {
     readonly isSpotlight?: boolean;
 
     readonly spotlightExpiresAt?: Date;
+    readonly boostExpiresAt?: Date;
     readonly expiresAt?: Date;
     readonly views?: {
         readonly total?: number;
@@ -48,6 +49,14 @@ export interface Listing {
         readonly favorites?: number;
         readonly lastViewedAt?: Date;
     };
+    readonly categoryName?: string;
+    readonly brandName?: string;
+    readonly modelName?: string;
+    readonly isBusiness?: boolean;
+    readonly verified?: boolean;
+    readonly businessName?: string;
+    readonly sellerName?: string;
+    readonly isBoosted?: boolean;
     readonly reviewVersion?: number;
     readonly createdAt: Date;
     readonly updatedAt: Date;

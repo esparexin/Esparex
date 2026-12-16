@@ -1,3 +1,4 @@
+import { shouldDisplayCategoryBadge, isSpotlightAd } from "@/components/user/ad-card/shared";
 import { Badge } from "@esparex/ui";
 import { formatPrice } from "@/lib/formatters";
 import { resolveListingLocationLabel } from "@/lib/listings/listingPresentation";
@@ -18,13 +19,13 @@ export function AdTitlePriceCard({
     const locationLabel = resolveListingLocationLabel(ad.location, "full");
     const isService = ad.listingType === "service";
     const isSparePart = ad.listingType === "spare_part";
-    const isActiveSpotlight = Boolean(ad.isSpotlight);
+    const isActiveSpotlight = isSpotlightAd(ad);
 
     return (
         <div className="space-y-3 pb-4 border-b border-border">
             <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
                 {/* Category Badge */}
-                {categoryLabel && categoryLabel !== "Category" && (
+                {shouldDisplayCategoryBadge(categoryLabel, ad) && (
                     <Badge variant="outline" className="flex-shrink-0 font-medium border-border text-foreground-subtle rounded-lg bg-muted px-2.5 py-0.5 text-tiny">
                         {categoryLabel}
                     </Badge>
@@ -35,11 +36,7 @@ export function AdTitlePriceCard({
                         Spotlight
                     </Badge>
                 )}
-                {ad.isFeatured && !ad.isSpotlight && !ad.isBoosted && (
-                    <Badge className="bg-warning-dark flex-shrink-0 text-caption text-white rounded-lg border-none">
-                        Featured
-                    </Badge>
-                )}
+
             </div>
 
             <div className="flex flex-wrap items-baseline justify-between gap-2">

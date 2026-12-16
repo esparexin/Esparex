@@ -1,7 +1,7 @@
 import type { UiAd } from "@/lib/mappers";
 import { describe, expect, it } from "vitest";
 import { resolveListingTypeBadge, resolveListingTypeValue } from "@/lib/listings/listingPresentation";
-import { ListingTypeBadge, shouldDisplayCategoryBadge } from "@/components/user/ad-card/shared";
+import { ListingTypeBadge, shouldDisplayCategoryBadge, isSpotlightAd, resolveDeviceCondition } from "@/components/user/ad-card/shared";
 import { AdCardGrid } from "@/components/user/ad-card/AdCardGrid";
 import { AdCardList } from "@/components/user/ad-card/AdCardList";
 
@@ -92,5 +92,24 @@ describe("ListingTypeBadge & Listing Type SSOT Resolution", () => {
       const deviceAd: UiAd = { ...cardDefaults, id: "5", title: "Pixel 7 Pro", listingType: "ad" };
       expect(shouldDisplayCategoryBadge("Smartphones", deviceAd)).toBe(true);
     });
+  });
+
+  const listing = { id: "a1", title: "Phone", price: 100, currency: "INR", location: "Hyderabad" };
+  it.each([
+    ["2000-01-01T00:00:00Z", true, false],
+    ["2999-01-01T00:00:00Z", false, true],
+    ["invalid", true, false],
+    [undefined, true, true],
+  ] as const)("prioritizes spotlight expiry %s over a legacy flag", (spotlightExpiresAt, isSpotlight, expected) => {
+    const ad = { ...listing, spotlightExpiresAt, isSpotlight };
+    expect(isSpotlightAd(ad)).toBe(expected);
+    expect(isSpotlightAd({ ...ad, status: "sold" })).toBe(false);
+  });
+
+  it("resolves untyped devices without adding condition labels to services", () => {
+    const device: UiAd = { ...listing, deviceCondition: "power_on" };
+    expect(resolveDeviceCondition(device)).toBe("power_on");
+    expect(resolveDeviceCondition({ ...listing, title: "Tablet (Power On)" })).toBe("power_on");
+    expect(resolveDeviceCondition({ ...listing, listingType: "service" })).toBeUndefined();
   });
 });

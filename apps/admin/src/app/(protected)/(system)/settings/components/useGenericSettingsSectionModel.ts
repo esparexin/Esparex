@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import type { SectionProps } from "./types";
+import type { AdminSettingsSectionProps } from "./types";
 import type { SystemConfigPatch } from "@/types/systemConfig";
 
 type SettingsPrimitive = string | number | boolean | null | undefined;
@@ -31,7 +31,7 @@ export type SettingsFieldSchema = {
   preserveMasked?: boolean;
 };
 
-interface GenericSettingsSectionProps extends SectionProps {
+interface GenericSettingsSectionProps extends AdminSettingsSectionProps {
   title: string;
   description: string;
   configPath: string; // The top-level key in config (e.g. 'location', 'security')

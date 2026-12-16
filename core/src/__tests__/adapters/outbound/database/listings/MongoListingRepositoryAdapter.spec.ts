@@ -19,6 +19,14 @@ describe('MongoListingRepositoryAdapter', () => {
     });
 
     describe('ListingFilter to MongoFilter mapping', () => {
+        it('restricts spotlight cleanup to expired, non-deleted records', async () => {
+            const cutoff = new Date('2026-10-09T12:00:00Z');
+            await adapter.count({ isSpotlight: true, spotlightExpiredBefore: cutoff, isDeleted: false });
+            expect(AdModel.countDocuments).toHaveBeenCalledWith(expect.objectContaining({
+                isSpotlight: true, spotlightExpiresAt: { $lte: cutoff }, isDeleted: false,
+            }));
+        });
+
         it('should map all standard ListingFilter properties to mongo filter correctly', async () => {
             const mockId = new mongoose.Types.ObjectId().toString();
             

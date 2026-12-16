@@ -62,11 +62,13 @@ function mockWalletDoc(overrides: Record<string, unknown> = {}) {
 }
 
 beforeEach(() => {
-  jest.clearAllMocks();
   jest.useFakeTimers({ now: CYCLE_START });
+  jest.clearAllMocks();
 });
 
-afterEach(() => { jest.useRealTimers(); });
+afterEach(() => {
+  jest.useRealTimers();
+});
 
 describe('ad-slot balance agreement (C-15)', () => {
   it('getPostingBalanceByUserId agrees exactly with getAdPostingBalance', async () => {

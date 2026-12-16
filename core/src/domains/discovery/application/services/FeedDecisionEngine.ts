@@ -1,3 +1,4 @@
+import { isListingPromotionActive } from '@esparex/shared';
 import mongoose from 'mongoose';
 import { env } from '../../../../config/env';
 import { getListingRepository } from '../../../../composition/listings';
@@ -112,7 +113,12 @@ export class FeedDecisionEngine {
                 const idStr = String(ad.id);
                 if (!seenIds.has(idStr)) {
                     seenIds.add(idStr);
-                    mergedAds.push({ ...ad, _id: ad.id });
+                    const now = Date.now();
+                    mergedAds.push({
+                        ...ad, _id: ad.id,
+                        isSpotlight: isListingPromotionActive({ expiresAt: ad.spotlightExpiresAt, enabled: !!ad.isSpotlight, now }),
+                        isBoosted: isListingPromotionActive({ expiresAt: ad.boostExpiresAt, enabled: !!ad.isBoosted, now }),
+                    });
                 }
             }
 

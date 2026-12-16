@@ -1,7 +1,7 @@
 "use client";
 
 import { GenericSettingsSection, type SettingsFieldSchema } from "./GenericSettingsSection";
-import type { SectionProps } from "./types";
+import type { AdminSettingsSectionProps } from "./types";
 
 const FIELDS: SettingsFieldSchema[] = [
   {
@@ -27,7 +27,7 @@ const FIELDS: SettingsFieldSchema[] = [
   },
 ];
 
-export function PaymentSettings(props: SectionProps) {
+export function PaymentSettings(props: AdminSettingsSectionProps) {
   return (
     <GenericSettingsSection
       {...props}

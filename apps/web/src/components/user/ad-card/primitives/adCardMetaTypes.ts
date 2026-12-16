@@ -7,6 +7,7 @@ import { type AdCardData } from "../shared";
 export interface AdCardMetaProps {
   ad: AdCardData;
   href?: string;
+  onClick?: () => void;
   className?: string;
   variant?: "default" | "dashboard" | "list";
 }

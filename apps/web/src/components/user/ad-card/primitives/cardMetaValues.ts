@@ -1,7 +1,7 @@
 "use client";
 import { formatPrice, formatShortRelativeTime } from "@/lib/formatters";
 import { resolveListingLocationLabel } from "@/lib/listings/listingPresentation";
-import { type AdCardData, getConditionBadge } from "../shared";
+import { type AdCardData, getConditionBadge, resolveDeviceCondition } from "../shared";
 import { type AdCardMetaProps } from './adCardMetaTypes';
 
 export function resolveCardMeta(ad: AdCardData, variant: AdCardMetaProps["variant"]) {
@@ -21,7 +21,7 @@ export function resolveCardMeta(ad: AdCardData, variant: AdCardMetaProps["varian
 
   /* ── Price display & Type guards ───────────────────────────────── */
   const isService = typeof adRecord.listingType === "string" && adRecord.listingType === "service";
-  const isDevice = adRecord.listingType === "ad";
+  const isDevice = adRecord.listingType === "ad" || (!adRecord.listingType && Boolean(resolveDeviceCondition(ad)));
   const conditionBadge = isDevice ? getConditionBadge(ad) : null;
 
   const priceDisplay = (() => {

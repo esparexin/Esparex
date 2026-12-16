@@ -151,6 +151,32 @@ function verifyCaps(baseline, previous, counts) {
   }
 }
 
+// A diverged branch may inherit a stricter census already present on both integration
+// branches. Keep the merge base for source comparisons and reject local policy edits.
+function verifyStagedPolicy(text, baseText, headText, upstream) {
+  const current = readBaseline(text);
+  const prior = readBaseline(baseText);
+  const head = readBaseline(headText);
+  if (text === baseText && text === headText) return;
+
+  const error = 'Census changes require a separate policy review';
+  if (text !== upstream('refs/remotes/origin/main') || text !== upstream('refs/remotes/origin/develop')) throw new Error(error);
+  for (const previous of [prior, head]) {
+    const expected = structuredClone(previous);
+    expected.updatedAt = current.updatedAt;
+    for (const { type } of FILE_LIMITS) {
+      for (const field of ['caps', 'counts']) {
+        if (current[field][type] > previous[field][type]) throw new Error(type + ' ceiling relaxed');
+        expected[field][type] = current[field][type];
+      }
+    }
+    if (JSON.stringify(expected) !== JSON.stringify(current)) throw new Error(error);
+  }
+  const tightened = FILE_LIMITS.some(({ type }) =>
+    current.caps[type] < prior.caps[type] || current.counts[type] < prior.counts[type]);
+  if (!tightened) throw new Error(error);
+}
+
 function run() {
   const staged = process.argv.includes('--staged');
   const absolute = process.argv.includes('--absolute');
@@ -160,9 +186,8 @@ function run() {
   const read = staged ? file => git('show', ':' + file) : file => fs.readFileSync(path.join(ROOT, file), 'utf8');
   // Validate the staged baseline as well. Full census runs in CI and absolute mode.
   if (staged) {
-    const prior = readBaseline(git('show', base + ':' + baselinePath));
-    const current = readBaseline(read(baselinePath));
-    if (JSON.stringify(current) !== JSON.stringify(prior)) throw new Error('Census changes require a separate policy review');
+    const policyAt = ref => git('show', ref + ':' + baselinePath);
+    verifyStagedPolicy(read(baselinePath), policyAt(base), policyAt('HEAD'), policyAt);
   } else {
     verifyCensus(files, read, base);
   }
@@ -189,4 +214,4 @@ function run() {
 }
 
 if (require.main === module) run();
-module.exports = { readBaseline, verifyCaps };
+module.exports = { readBaseline, verifyCaps, verifyStagedPolicy };

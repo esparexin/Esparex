@@ -1,6 +1,7 @@
 "use client";
 
 import { memo } from "react";
+import { Badge, Image as ImageIcon } from "@esparex/ui";
 import { SafeImage } from "@/components/common/SafeImage";
 import { cn } from "@/lib/utils";
 import { getPlanBadge, ListingTypeBadge, type AdCardData } from "../shared";
@@ -20,7 +21,7 @@ export const AdCardCover = memo(function AdCardCover({
   imageUrl,
   priority = false,
   className,
-  showBusinessBadge: _showBusinessBadge = true,
+  showBusinessBadge = true,
   customStatus,
   children,
 }: AdCardCoverProps) {
@@ -57,22 +58,7 @@ export const AdCardCover = memo(function AdCardCover({
           aria-hidden="true"
         >
           <div className="flex flex-col items-center gap-1.5 text-foreground-subtle/40">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="28"
-              height="28"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <circle cx="8.5" cy="8.5" r="1.5" />
-              <path d="M21 15l-5-5L5 21" />
-            </svg>
+            <ImageIcon className="size-7" strokeWidth={1.5} aria-hidden="true" />
           </div>
         </div>
       )}
@@ -86,8 +72,14 @@ export const AdCardCover = memo(function AdCardCover({
       )}
 
       {/* Bottom-Left Overlay Badge (Listing Type: Ad / Service / Parts) */}
-      <div className="absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 z-10 flex items-center pointer-events-none">
+      <div className="absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 z-10 flex items-center gap-1 pointer-events-none">
         <ListingTypeBadge ad={ad} />
+        {showBusinessBadge && (adRecord.isBusiness === true || adRecord.verified === true) && (
+          <Badge
+            className="border text-tiny font-bold px-1.5 h-[18px] rounded-md uppercase tracking-wide flex items-center shadow-sm select-none backdrop-blur-xs bg-primary/90 text-primary-foreground border-primary/20"
+            aria-label={adRecord.isBusiness ? "Business Seller" : "Verified Seller"}
+          >{adRecord.isBusiness ? "Business" : "Verified"}</Badge>
+        )}
       </div>
 
       {children}

@@ -21,6 +21,8 @@ interface CommonLayoutProps {
     currentYear?: number;
 }
 
+const MAIN_CONTENT_ID = 'main-content';
+
 /**
  * CommonLayout unified structure for both public and private pages.
  * Handles providers, header/footer, and basic page shell.
@@ -36,12 +38,6 @@ export function CommonLayout({
     const isWizardRoute = isWizardPathname(pathname);
     const chromePolicy = getMobileChromePolicy(pathname);
 
-    // Chat & regular routes: keep the default layout & site header and footer intact.
-    // Wizard routes: retain fullscreen + no-header immersive behavior.
-    const hideHeader = isWizardRoute;
-    const hideFooter = isWizardRoute;
-    const useFullscreen = isWizardRoute;
-
     const header = suspenseHeader ? (
         <Suspense fallback={null}>
             <HeaderWrapper />
@@ -54,8 +50,10 @@ export function CommonLayout({
         <UserAppProviders initialHasAuthCookie={initialHasAuthCookie}>
             <BottomBarProvider>
                 <PageLayout
-                    variant={useFullscreen ? "fullscreen" : "default"}
-                    header={!hideHeader ? header : undefined}
+                    variant={isWizardRoute ? "fullscreen" : "default"}
+                    header={isWizardRoute ? undefined : header}
+                    footer={isWizardRoute ? undefined : <Footer currentYear={activeYear} />}
+                    mainId={MAIN_CONTENT_ID}
                     hasCompactHeader={!chromePolicy.showMobileSearch}
                 >
                     <ClientChromeLoader apiUnavailable={false} />
@@ -65,8 +63,7 @@ export function CommonLayout({
 
                     {children}
 
-                    {!hideFooter && <BusinessPostFAB />}
-                    {!hideFooter && <Footer currentYear={activeYear} />}
+                    {!isWizardRoute && <BusinessPostFAB />}
                 </PageLayout>
             </BottomBarProvider>
         </UserAppProviders>

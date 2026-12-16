@@ -6,7 +6,7 @@ import { AdCardCover, AdCardMeta, AdCardActions, AdCardShell } from "./primitive
 import { cn } from "@/lib/utils";
 import {
   type AdCardData,
-  useAdCardBase,
+  getAdCardBase,
   isSpotlightAd,
 } from "./shared";
 
@@ -25,27 +25,6 @@ interface AdCardGridProps {
   responsiveCompactList?: boolean;
 }
 
-function areAdCardGridPropsEqual(
-  prevProps: AdCardGridProps,
-  nextProps: AdCardGridProps
-): boolean {
-  const prevImg = (prevProps.ad as { image?: string }).image ?? (prevProps.ad as { images?: string[] }).images?.[0];
-  const nextImg = (nextProps.ad as { image?: string }).image ?? (nextProps.ad as { images?: string[] }).images?.[0];
-
-  return (
-    prevProps.ad.id === nextProps.ad.id &&
-    prevProps.isSaved === nextProps.isSaved &&
-    isSpotlightAd(prevProps.ad) === isSpotlightAd(nextProps.ad) &&
-    prevProps.ad.title === nextProps.ad.title &&
-    prevProps.ad.price === nextProps.ad.price &&
-    prevImg === nextImg &&
-    prevProps.responsiveCompactList === nextProps.responsiveCompactList &&
-    (prevProps.ad as Record<string, unknown>).listingType === (nextProps.ad as Record<string, unknown>).listingType &&
-    (prevProps.ad as Record<string, unknown>).deviceCondition === (nextProps.ad as Record<string, unknown>).deviceCondition &&
-    (prevProps.ad as Record<string, unknown>).condition === (nextProps.ad as Record<string, unknown>).condition
-  );
-}
-
 export const AdCardGrid = memo(function AdCardGrid({
   ad,
   isSaved = false,
@@ -57,16 +36,11 @@ export const AdCardGrid = memo(function AdCardGrid({
   className,
   responsiveCompactList = false,
 }: AdCardGridProps) {
-  const { adRecord, href: resolvedHref, imageUrl, adId, handleCardClick, handleKeyDown } =
-    useAdCardBase({ ad, href, onClick });
-
-  const isBusiness = Boolean(adRecord.isBusiness);
+  const { href: resolvedHref, imageUrl, adId } = getAdCardBase(ad, href);
 
   return (
     <AdCardShell
       ad={ad}
-      handleCardClick={handleCardClick}
-      handleKeyDown={handleKeyDown}
       className={cn(
         "duration-200 border border-border bg-card text-card-foreground shadow-sm transition-all hover:shadow-sm hover:border-border-hover",
         responsiveCompactList
@@ -82,46 +56,32 @@ export const AdCardGrid = memo(function AdCardGrid({
         ad={ad}
         imageUrl={imageUrl}
         priority={priority}
-        showBusinessBadge={showBusinessBadge && isBusiness}
+        showBusinessBadge={showBusinessBadge}
         className={cn(
           responsiveCompactList
             ? "w-24 h-24 sm:w-full sm:aspect-[4/3] shrink-0 rounded-l-xl sm:rounded-t-2xl sm:rounded-l-none"
             : "aspect-[4/3] w-full"
         )}
-      >
-        {/* Favorite button — default overlay when not in responsive compact list mode */}
-        {!responsiveCompactList && (
-          <AdCardActions
-            adId={adId}
-            isSaved={isSaved}
-            onToggleSave={onToggleSave}
-            className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-20"
-          />
-        )}
-      </AdCardCover>
-
-      {/* Favorite button — placed at top-right of shell for responsive compact list mode */}
-      {responsiveCompactList && (
-        <AdCardActions
-          adId={adId}
-          isSaved={isSaved}
-          onToggleSave={onToggleSave}
-          className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-20"
-        />
-      )}
+      />
 
       {/* Content section */}
       <CardContent
         className={cn(
           responsiveCompactList
-            ? "flex-1 min-w-0 p-2.5 sm:p-3.5 pr-8 sm:pr-3.5 flex flex-col justify-between"
+            ? "flex-1 min-w-0 p-2.5 sm:p-3.5 pr-14 sm:pr-3.5 flex flex-col justify-between"
             : "p-3 pt-2 sm:p-3.5 sm:pt-2.5"
         )}
       >
-        <AdCardMeta ad={ad} href={resolvedHref} variant="default" />
+        <AdCardMeta ad={ad} href={resolvedHref} onClick={onClick} variant="default" />
       </CardContent>
+      <AdCardActions
+        adId={adId}
+        isSaved={isSaved}
+        onToggleSave={onToggleSave}
+        className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2"
+      />
     </AdCardShell>
   );
-}, areAdCardGridPropsEqual);
+});
 
 AdCardGrid.displayName = "AdCardGrid";

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { MapPin, ChevronDown, Menu } from "@esparex/ui";
+import { Button, MapPin, ChevronDown, Menu } from "@esparex/ui";
 import { DEFAULT_APP_LOCATION } from "@/types/location";
 
 export interface HeaderTopBarProps {
@@ -37,18 +37,19 @@ export function HeaderTopBar({
     <div className="flex items-center px-3.5 h-12 bg-muted/40 border-b border-border/50 text-caption text-foreground-secondary gap-2">
       {/* Left Navigation Group: Hamburger Menu + Full Esparex Logo */}
       <div className="flex items-center gap-2 shrink-0">
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={onOpenMobileDrawer}
-          className="h-9 w-9 rounded-xl hover:bg-muted active:bg-muted/80 text-foreground-secondary flex items-center justify-center cursor-pointer transition-colors"
           aria-label="Open navigation drawer"
         >
-          <Menu className="h-5 w-5" />
-        </button>
+          <Menu className="size-5" aria-hidden="true" />
+        </Button>
         <button
           type="button"
           onClick={onNavigateHome}
-          className="flex items-center shrink-0 hover:opacity-80 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md py-0.5"
+          className="flex min-h-11 items-center shrink-0 hover:opacity-80 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md"
           aria-label="Go to Esparex Home"
         >
           <Image
@@ -67,7 +68,7 @@ export function HeaderTopBar({
         <button
           type="button"
           onClick={onOpenLocationSelector}
-          className="ml-auto flex items-center justify-end gap-1.5 flex-1 min-w-0 max-w-[180px] max-w-[220px] sm:max-w-[260px] h-full text-right hover:text-primary transition-colors cursor-pointer group"
+          className="ml-auto flex items-center justify-end gap-1.5 flex-1 min-w-0 max-w-[220px] sm:max-w-[260px] h-full text-right hover:text-primary transition-colors cursor-pointer group rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={`Current location: ${displayLocation}. Tap to change location.`}
         >
           <MapPin className="h-4 w-4 text-primary shrink-0 group-hover:scale-105 transition-transform" />

@@ -1,5 +1,5 @@
 "use client";
-import { memo } from "react";
+import { memo, type ReactNode } from "react";
 import Link from "next/link";
 import { MapPin, Clock } from "@esparex/ui";
 import { formatStableDate } from "@/lib/formatters";
@@ -8,13 +8,25 @@ import { cn } from "@/lib/utils";
 import { resolveCardMeta } from './cardMetaValues';
 import { type AdCardMetaProps } from './adCardMetaTypes';
 
+const TITLE_ACTION_CLASS =
+  "cursor-pointer text-left after:absolute after:inset-0 after:z-10 after:content-[''] focus-visible:outline-none focus-visible:underline focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring";
+
 export const AdCardMeta = memo(function AdCardMeta({
   ad,
   href,
+  onClick,
   className,
   variant = "default",
 }: AdCardMetaProps) {
   const { dashboardViews, isDashboard, isList, locationLabel, conditionBadge, priceDisplay, postedDate } = resolveCardMeta(ad, variant);
+  const title = sanitizeListingTitle(ad.title, ad);
+  let titleContent: ReactNode = title;
+  if (onClick) {
+    titleContent = <button type="button" className={TITLE_ACTION_CLASS} onClick={onClick}>{title}</button>;
+  } else if (href) {
+    titleContent = <Link href={href} className={TITLE_ACTION_CLASS}>{title}</Link>;
+  }
+
   return (
     <div className={cn("flex flex-col justify-between gap-1.5", className)}>
       {/* Price + Condition Badge Row */}
@@ -41,18 +53,7 @@ export const AdCardMeta = memo(function AdCardMeta({
             isList ? "text-small" : "text-body"
           )}
         >
-          {href ? (
-            <Link
-              href={href}
-              className="after:absolute after:inset-0 after:z-10 after:content-[''] focus-visible:outline-none hover:no-underline"
-              tabIndex={-1}
-              aria-hidden="true"
-            >
-              {sanitizeListingTitle(ad.title, ad)}
-            </Link>
-          ) : (
-            sanitizeListingTitle(ad.title, ad)
-          )}
+          {titleContent}
         </h3>
       </div>
 

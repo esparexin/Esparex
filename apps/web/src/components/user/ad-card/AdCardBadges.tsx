@@ -1,8 +1,9 @@
 "use client";
+import { isListingPromotionActive } from "@esparex/shared";
 import type { ReactNode } from "react";
 import { Zap, Power } from "@esparex/ui";
 import { cn } from "@/lib/utils";
-import { type AdCardData, toAdRecord } from './useAdCardBase';
+import { type AdCardData, toAdRecord } from './adCardBase';
 
 /* -------------------------------------------------------------------------- */
 /* Condition resolution (robust multi-source resolution)                     */
@@ -50,12 +51,11 @@ export function isSpotlightAd(ad: AdCardData): boolean {
   if (status && status !== "live" && status !== "active") {
     return false;
   }
-  const exp = r.spotlightExpiresAt ? new Date(String(r.spotlightExpiresAt)).getTime() : 0;
-  return Boolean(
-    ad.isSpotlight || r.isSpotlight || r.spotlight ||
-    r.planType === 'SPOTLIGHT' || r.promotionType === 'SPOTLIGHT' || r.promotionType === 'SPOTLIGHT_CAT' ||
-    (exp > 0 && exp > Date.now())
-  );
+  return isListingPromotionActive({
+    expiresAt: r.spotlightExpiresAt,
+    enabled: Boolean(ad.isSpotlight || r.spotlight || r.planType === 'SPOTLIGHT' ||
+      r.promotionType === 'SPOTLIGHT' || r.promotionType === 'SPOTLIGHT_CAT'),
+  });
 }
 
 /* -------------------------------------------------------------------------- */

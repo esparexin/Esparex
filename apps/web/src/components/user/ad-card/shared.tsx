@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 import { Zap, Badge } from "@esparex/ui";
 import { cn } from "@/lib/utils";
 import { resolveListingTypeBadge } from "@/lib/listings/listingPresentation";
-import { type AdCardData, toAdRecord } from './useAdCardBase';
+import { type AdCardData, toAdRecord } from './adCardBase';
 import { isSpotlightAd, BADGE_BASE } from './AdCardBadges';
 
-export { type AdCardData, type UseAdCardNavigationOptions, type UseAdCardBaseOptions, type AdCardClickEvent, type AdCardKeyboardEvent, useAdCardNavigation, resolveAdId, useAdCardBase } from './useAdCardBase';
+export { type AdCardData, resolveAdId, getAdCardBase } from './adCardBase';
 export { resolveDeviceCondition, isSpotlightAd, getConditionBadge } from './AdCardBadges';
 /* -------------------------------------------------------------------------- */
 /* Listing type badge (Ad, Service, Parts)                                   */

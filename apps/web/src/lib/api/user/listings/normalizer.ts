@@ -1,3 +1,4 @@
+import { isListingPromotionActive } from '@esparex/shared';
 import { AdSchema, type ListingContactNumberResponse } from "@esparex/contracts";
 import { normalizeAdStatus } from '@/lib/status/statusNormalization';
 import { toSafeImageArray, toSafeImageSrc } from '@/lib/image/imageUrl';
@@ -98,22 +99,18 @@ export function normalizeListing(data: unknown): UserListing {
     const rawRecord = compatible as Record<string, unknown>;
     const spotlightExpiresAt = rawRecord?.spotlightExpiresAt ?? (validated as Record<string, unknown>)?.spotlightExpiresAt;
     const nowMs = Date.now();
-    const spotlightExpMs = spotlightExpiresAt ? new Date(String(spotlightExpiresAt)).getTime() : 0;
-    const isSpotlight = Boolean(
-        rawRecord?.isSpotlight === true ||
-        rawRecord?.spotlight === true ||
-        (validated as Record<string, unknown>)?.isSpotlight === true ||
-        (spotlightExpMs > 0 && spotlightExpMs > nowMs)
-    );
+    const isSpotlight = isListingPromotionActive({
+        expiresAt: spotlightExpiresAt,
+        enabled: rawRecord.isSpotlight === true || rawRecord.spotlight === true || validated.isSpotlight === true,
+        now: nowMs,
+    });
 
     const boostExpiresAt = rawRecord?.boostExpiresAt ?? (validated as Record<string, unknown>)?.boostExpiresAt;
-    const boostExpMs = boostExpiresAt ? new Date(String(boostExpiresAt)).getTime() : 0;
-    const isBoosted = Boolean(
-        rawRecord?.isBoosted === true ||
-        rawRecord?.boosted === true ||
-        (validated as Record<string, unknown>)?.isBoosted === true ||
-        (boostExpMs > 0 && boostExpMs > nowMs)
-    );
+    const isBoosted = isListingPromotionActive({
+        expiresAt: boostExpiresAt,
+        enabled: rawRecord.isBoosted === true || rawRecord.boosted === true || validated.isBoosted === true,
+        now: nowMs,
+    });
 
     return {
         ...validated,

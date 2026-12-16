@@ -3,6 +3,16 @@ import { describe, expect, it } from "vitest";
 import { normalizeListing, normalizeListingContactNumberResponse } from "@/lib/api/user/listings/normalizer";
 
 describe("normalizeListing", () => {
+    it("does not revive expired spotlight or boost flags on reload", () => {
+        const expired = "2001-01-01T00:00:00Z";
+        const listing = normalizeListing({
+            id: "507f1f77bcf86cd799439011", title: "Test listing", price: 1000,
+            isSpotlight: true, spotlightExpiresAt: expired,
+            isBoosted: true, boostExpiresAt: expired,
+        });
+        expect(listing).toMatchObject({ isSpotlight: false, isBoosted: false });
+    });
+
     it("keeps canonical hydrated catalog names and business metadata on detail payloads", () => {
         const listing = normalizeListing({
             id: "507f1f77bcf86cd799439011",
