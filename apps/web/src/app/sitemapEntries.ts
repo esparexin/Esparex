@@ -7,6 +7,7 @@ const API_URL = process.env.BACKEND_INTERNAL_URL || process.env.NEXT_PUBLIC_API_
 export type SitemapItem = {
     id: string | number;
     slug?: string;
+    title?: string;
     status?: string;
     isActive?: boolean;
     isDeleted?: boolean;
@@ -45,7 +46,9 @@ export function buildSitemapApiUrl(
     endpoint: string,
     params: Record<string, string> = {}
 ): string {
-    const base = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+    const base = new URL(baseUrl);
+    if (base.pathname === '/') base.pathname = API_V1_BASE_PATH;
+    if (!base.pathname.endsWith('/')) base.pathname += '/';
     const cleanEndpoint = endpoint.startsWith('/') ? endpoint.slice(1) : endpoint;
     const urlObj = new URL(cleanEndpoint, base);
 
@@ -138,6 +141,13 @@ export async function fetchDynamicIds(
 
                 // Validate and sanitize slug
                 const rawSlug = slugKey && typeof item[slugKey] === 'string' ? item[slugKey] : undefined;
+                if (params.listingType && !rawSlug) {
+                    return {
+                        id: idStr,
+                        slug: typeof item.seoSlug === 'string' ? sanitiseSlug(item.seoSlug) : undefined,
+                        title: typeof item.title === 'string' ? item.title : undefined,
+                    };
+                }
                 const cleanSlug = sanitiseSlug(rawSlug || idStr);
                 if (!cleanSlug || !/^[a-z0-9-]+$/.test(cleanSlug)) {
                     return null;

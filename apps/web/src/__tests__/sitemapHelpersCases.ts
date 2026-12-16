@@ -16,6 +16,11 @@ export function registerSitemapHelpers() {
     });
 
     describe("2. buildSitemapApiUrl & Query Parameter Safety (BUG-1)", () => {
+        it.each(["", "/", "/api/v1", "/api/v1/"])("uses one API prefix for internal origin suffix '%s'", suffix => {
+            const url = buildSitemapApiUrl("http://127.0.0.1:5001" + suffix, "/listings");
+            expect(new URL(url).pathname).toBe("/api/v1/listings");
+        });
+
         it("constructs API URLs with proper query params and never produces double '?'", () => {
             const url = buildSitemapApiUrl("https://api.esparex.in/api/v1", "listings", {
                 listingType: "ad",

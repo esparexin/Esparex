@@ -10,24 +10,13 @@ const photoDir = home => path.join(home, 'photos');
 
 async function seedFixtures() {
     const fixture = require.resolve('../../backend/api/scripts/ensure-listing-smoke-fixtures.ts');
-    await promisify(execFile)(process.execPath, ['-r', require.resolve('tsx/cjs'), fixture], { timeout: 25000 });
-    const { Ad, Location, Category, Model } = require('../../core/dist');
-    const { Brand } = require('../../core/dist/models/Brand');
-    const { LOCATION_STATUS, LISTING_TYPE } = require('@esparex/contracts');
-    const listings = await Ad.find().select('location categoryId').lean();
-    assert.equal(listings.length, 3);
-    const { location, categoryId } = listings[0];
-    const category = await Category.findById(categoryId).orFail();
-    category.listingType = [LISTING_TYPE.AD, LISTING_TYPE.SERVICE, LISTING_TYPE.SPARE_PART];
-    await category.save();
-    const categoryIds = [categoryId];
-    const brand = await Brand.create({ name: 'Stage Mobile', slug: 'stage-mobile', categoryIds });
-    await Model.create({ name: 'Stage One', slug: 'stage-one', brandId: brand._id, categoryIds });
-    const city = await Location.create({
-        name: location.city, country: location.country, level: 'city', coordinates: location.coordinates,
-        verificationStatus: LOCATION_STATUS.VERIFIED,
-    });
-    await Ad.updateMany({ _id: { $in: listings.map(item => item._id) } }, { $set: { 'location.locationId': city._id } });
+    await promisify(execFile)(process.execPath, ['-r', require.resolve('tsx/cjs'), fixture, '--local-stage'], { timeout: 25000 });
+    const { Ad, Category, BrandModel, Model, Location } = require('../../core/dist');
+    const city = await Location.findOne({ name: 'Hyderabad', level: 'city' }).orFail();
+    assert.equal(await Ad.countDocuments({ 'location.locationId': city._id }), 3);
+    const category = await Category.findOne({ slug: 'smoke-fixture-category' }).orFail();
+    const brand = await BrandModel.findOne({ slug: 'stage-mobile', categoryIds: category._id }).orFail();
+    await Model.findOne({ slug: 'stage-one', brandId: brand._id, categoryIds: category._id }).orFail();
     process.send('seeded');
 }
 

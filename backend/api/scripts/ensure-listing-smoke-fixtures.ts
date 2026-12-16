@@ -25,11 +25,11 @@ import mongoose from "mongoose";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { LISTING_STATUS, LISTING_TYPE, ListingTypeValue, USER_STATUS } from "@esparex/contracts";
-import { connectDB } from "@esparex/core";
+import { BrandModel, Location, Model, connectDB } from "@esparex/core";
 import { Ad } from "@esparex/core";
 import { User } from "@esparex/core";
 import { Category } from "@esparex/core";
-import { CATALOG_STATUS } from "@esparex/contracts";
+import { CATALOG_STATUS, LOCATION_STATUS } from "@esparex/contracts";
 import { MODERATION_STATUS } from "@esparex/contracts";
 import { type RevealExpectation, resolveRevealExpect, revealExpectToMobileVisibility } from '../script-support/listingFixtureVisibility';
 
@@ -56,7 +56,17 @@ async function run(): Promise<void> {
     const sellerMobile = "9000000001";
 
     console.info("[smoke-fixtures] Connecting to MongoDB…");
+    const localStage = process.argv.includes("--local-stage");
+    if (localStage) {
+        const uri = new URL(process.env.MONGODB_URI ?? "");
+        if (!process.env.STAGE_MONGO_PID || uri.hostname !== "127.0.0.1" || uri.pathname !== "/stage_user") {
+            throw new Error("Local fixtures require isolated staging MongoDB");
+        }
+    }
     await connectDB();
+    if (localStage && (Ad.db.name !== "stage_user" || Ad.db.host !== "127.0.0.1" || await Ad.exists({}))) {
+        throw new Error("Expected an empty local stage_user listing collection");
+    }
     console.info("[smoke-fixtures] Connected.");
 
     /* ── 1. Find-or-create smoke seller ─────────────────────────────────── */
@@ -84,6 +94,7 @@ async function run(): Promise<void> {
             name: "Smoke Fixture Category",
             slug: "smoke-fixture-category",
             type: "ad",
+            ...(localStage && { listingType: [LISTING_TYPE.AD, LISTING_TYPE.SERVICE, LISTING_TYPE.SPARE_PART] }),
             isActive: true,
             status: CATALOG_STATUS.ACTIVE
         });
@@ -124,6 +135,16 @@ async function run(): Promise<void> {
             coordinates: [78.4867, 17.3850] as [number, number],
         },
     };
+    if (localStage) {
+        const categoryIds = [category._id];
+        const brand = await BrandModel.create({ name: "Stage Mobile", slug: "stage-mobile", categoryIds });
+        await Model.create({ name: "Stage One", slug: "stage-one", brandId: brand._id, categoryIds });
+        const { city, country, coordinates } = smokeAd.location;
+        const location = await Location.create({
+            name: city, country, coordinates, level: "city", verificationStatus: LOCATION_STATUS.VERIFIED,
+        });
+        smokeAd.location.locationId = location._id;
+    }
     await smokeAd.save();
     console.info(`[smoke-fixtures] Smoke ad ready: ${String(smokeAd._id)}`);
 

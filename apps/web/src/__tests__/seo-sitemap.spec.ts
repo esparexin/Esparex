@@ -107,6 +107,18 @@ describe("SEO & Sitemap Hardening Regression Suite", () => {
             }
         });
 
+        it("uses listing titles for public routes when the feed omits slugs", async () => {
+            global.fetch = vi.fn().mockImplementation(async (url: string) => ({
+                ok: true,
+                json: async () => ({ data: { items: url.includes("listingType=")
+                    ? [{ id: "abc123", title: "Phone Battery", status: "live" }] : [] } }),
+            }));
+            const urls = (await sitemap()).map(entry => new URL(entry.url).pathname);
+            for (const path of ["ads", "services", "spare-part-listings"]) {
+                expect(urls).toContain(`/${path}/phone-battery-abc123`);
+            }
+        });
+
         it("includes spare-part listings with canonical slug-id format (BUG-2, BUG-6, BUG-8)", async () => {
             const entries = await sitemap();
             const urls = entries.map((e) => e.url);

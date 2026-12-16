@@ -3,6 +3,7 @@ import logger from "@/lib/logger";
 import { API_ROUTES } from "@/lib/api/routes";
 import { CANONICAL_ORIGIN, toCanonicalUrl } from "@/lib/seo/canonicalHost";
 import { getCanonicalCategorySlug } from "@/lib/seo/canonicalSlugs";
+import { buildPublicListingDetailRoute } from '@/lib/publicListingRoutes';
 import { fetchDynamicIds } from './sitemapEntries';
 
 export { type SitemapItem, sanitiseSlug, formatSitemapDate, buildSitemapApiUrl, fetchDynamicIds } from './sitemapEntries';
@@ -140,7 +141,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     // 3. Dynamic Live Ads
     const adRoutes: MetadataRoute.Sitemap = ads.map((ad) => ({
-        url: toCanonicalUrl(`/ads/${ad.slug}-${ad.id}`),
+        url: toCanonicalUrl(buildPublicListingDetailRoute({ ...ad, listingType: 'ad' })),
     }));
 
     // 4. Dynamic Live Businesses
@@ -150,7 +151,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     // 5. Dynamic Live Services
     const serviceRoutes: MetadataRoute.Sitemap = services.map((service) => ({
-        url: toCanonicalUrl(`/services/${service.slug}-${service.id}`),
+        url: toCanonicalUrl(buildPublicListingDetailRoute({ ...service, listingType: 'service' })),
     }));
 
     // 6. Canonical Categories (Always map to canonical slug to prevent 301 redirects)
@@ -161,7 +162,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     // 7. Individual Spare Part Listing Pages (canonical slug-id format)
     const sparePartRoutes: MetadataRoute.Sitemap = spareParts.map((part) => ({
-        url: toCanonicalUrl(`/spare-part-listings/${part.slug}-${part.id}`),
+        url: toCanonicalUrl(buildPublicListingDetailRoute({ ...part, listingType: 'spare_part' })),
     }));
 
     // 8. Deduplicate and strictly validate all candidate routes

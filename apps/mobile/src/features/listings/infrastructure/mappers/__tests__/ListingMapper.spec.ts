@@ -105,7 +105,7 @@ describe('ListingMapper', () => {
     ['2000-01-01T00:00:00Z', true, false],
     ['invalid', true, false],
     ['2099-01-01T00:00:00Z', false, true],
-  ] as const)('resolves Spotlight expiry %s before legacy flags', (spotlightExpiresAt, isSpotlight, expected) => {
+  ] as const)('resolves Spotlight expiry %s before isSpotlight and plan flags', (spotlightExpiresAt, isSpotlight, expected) => {
     const ad = createMockAd({ spotlightExpiresAt, isSpotlight });
     expect(ListingMapper.mapAdToListing(ad).isSpotlight).toBe(expected);
   });

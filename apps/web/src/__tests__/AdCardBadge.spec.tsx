@@ -100,7 +100,7 @@ describe("ListingTypeBadge & Listing Type SSOT Resolution", () => {
     ["2999-01-01T00:00:00Z", false, true],
     ["invalid", true, false],
     [undefined, true, true],
-  ] as const)("prioritizes spotlight expiry %s over a legacy flag", (spotlightExpiresAt, isSpotlight, expected) => {
+  ] as const)("prioritizes spotlight expiry %s over isSpotlight", (spotlightExpiresAt, isSpotlight, expected) => {
     const ad = { ...listing, spotlightExpiresAt, isSpotlight };
     expect(isSpotlightAd(ad)).toBe(expected);
     expect(isSpotlightAd({ ...ad, status: "sold" })).toBe(false);
