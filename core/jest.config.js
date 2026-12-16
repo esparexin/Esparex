@@ -18,7 +18,7 @@ module.exports = {
     '^@esparex/contracts/(.*)$': '<rootDir>/../packages/contracts/src/$1'
   },
   transform: {
-    '^.+\\.(ts|tsx|js|jsx)$': ['ts-jest', {
+    '^.+\\.tsx?$|/node_modules/.+\\.jsx?$': ['ts-jest', {
       tsconfig: 'tsconfig.test.json'
     }]
   },

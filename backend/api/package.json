@@ -24,7 +24,7 @@
     "smoke:fixtures": "ts-node -r tsconfig-paths/register scripts/ensure-listing-smoke-fixtures.ts",
     "backup": "npm run backup -w @esparex/core",
     "verify-backup": "npm run verify-backup -w @esparex/core",
-    "test": "cross-env NODE_NO_WARNINGS=1 jest --runInBand",
+    "test": "cross-env NODE_NO_WARNINGS=1 jest --maxWorkers=1",
     "test:unit": "cross-env NODE_NO_WARNINGS=1 jest --testPathIgnorePatterns=src/__tests__/integration",
     "test:integration": "cross-env NODE_NO_WARNINGS=1 jest --testPathPatterns=integration",
     "test:integration:db": "cross-env NODE_NO_WARNINGS=1 ALLOW_DB_CONNECT=true jest --testPathPatterns=integration --runInBand --passWithNoTests --forceExit",

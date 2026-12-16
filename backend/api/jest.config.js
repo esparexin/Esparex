@@ -1,5 +1,7 @@
 module.exports = {
     maxWorkers: 1,
+    // Recycle the single worker between suites when loaded module graphs accumulate.
+    workerIdleMemoryLimit: '768MB',
     preset: 'ts-jest',
     testEnvironment: 'node',
     testMatch: ['**/__tests__/**/*.spec.ts', '**/tests/**/*.spec.ts', '**/__tests__/**/*.test.ts'],
@@ -9,7 +11,7 @@ module.exports = {
     verbose: true,
     roots: ['<rootDir>'],
     transform: {
-        '^.+\\.(ts|tsx|js|jsx)$': ['ts-jest', {
+        '^.+\\.tsx?$|/node_modules/.+\\.jsx?$': ['ts-jest', {
             diagnostics: false,
             tsconfig: '<rootDir>/tsconfig.test.json'
         }]
