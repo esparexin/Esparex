@@ -3549,3 +3549,19 @@ The marketplace executor reports authentication and missing business registratio
 
 - ప్రారంభ commit `63034d30c`. `codex/p0-2-token-ratchet`లో nextImages.mjs, imageOptimizationConfig.spec.ts, ఈ లెడ్జర్ మాత్రమే పెండింగ్. మూడు మార్పుల స్థానిక patch భద్రపరిచి తిరిగి వర్తించేలా ఉందని తనిఖీ చేశాం. రెండు Web ఫైళ్ల మార్పులు P1.0లో పరీక్షించిన వాటితో సరిపోయాయి. ఆ దశలో 5/5 పరీక్షలు, Web type-check, ESLint పాస్. పూర్తి ఆడిట్లు మళ్లీ ప్రారంభించలేదు.
 - స్థానిక stagingలో ఫోటో వల్ల హోమ్ 500 వచ్చిన సమస్యకు సవరణ, regression పరీక్షలు, గత దశల ఆధారాలు ఈ checkpointలో ఉన్నాయి. Production చిత్రం నియమాలు మారలేదు. తదుపరి సాధారణ Git hooks, ప్రస్తుత శాఖ push, కొత్త commitపై PR #740 Hosted CI ధృవీకరణ.
+
+#### P1.2 · స్థానిక ధృవీకరణ, push
+
+- [eedc8ef13](https://github.com/esparexin/Esparex/commit/eedc8ef13050c5cb2489d6675533ded545a53203)లో మూడు ఫైళ్లు మాత్రమే. Commitకు ముందు తీసిన patchతో తేడా లేదు. Pre-commitలో 1,320 ఫైళ్లకు ఉల్లంఘనలు 0. Pre-push repo:gate 100%, type-check పాస్. RenderMobileForm, Sheetపై పాత SCOPE-001 సూచనలు రెండు అలాగే ఉన్నాయి. ఆ ఫైళ్లు ఈ దశలో మారలేదు.
+- API 445, Core 589, Web 563, Admin 112, Mobile 310 కలిపి 2,019/2,019 పాస్. `codex/p0-2-token-ratchet` మాత్రమే push చేశాం. [Draft PR #740](https://github.com/esparexin/Esparex/pull/740)లో లక్ష్యం develop, head సరిపోయింది. Default branchపై GitHub మళ్లీ 135 Dependabot హెచ్చరికలు చూపింది. ఈ commitలో dependencies మారలేదు.
+
+#### P1.2 · Hosted CI పూర్తయింది
+
+- [PR #740 checks](https://github.com/esparexin/Esparex/pull/740/checks)లో `eedc8ef13`కు 8/8 పాస్. [Monorepo, Listing Edit](https://github.com/esparexin/Esparex/actions/runs/50029132267), [Playwright](https://github.com/esparexin/Esparex/actions/runs/50029132376), [Analyze](https://github.com/esparexin/Esparex/actions/runs/50029132450), [CodeQL](https://github.com/esparexin/Esparex/runs/154223159899), Vercel Web, Admin preview builds, Preview Comments విజయవంతం. Expo Doctor, native bundles, backend startup పాస్. ఈ PR runలో Android APK దశలు skip అయ్యాయి.
+- ఈ commitకు కొత్త CI అడ్డంకి లేదు. అదనపు కోడ్ సవరణలు అవసరం రాలేదు. PR Draftగానే ఉంది. Payments మార్చలేదు. Merge, మాన్యువల్ deploy చేయలేదు. Push తర్వాతి ధృవీకరణ ఫలితాలు మాత్రమే స్థానికంగా నమోదయ్యాయి. P1.1.1లోని production ఆధారాల స్థితి మారలేదు.
+
+### 20261217 · PR #740 విలీనం, Production విడుదల సిద్ధత
+
+- [PR #740](https://github.com/esparexin/Esparex/pull/740)లో head eedc8ef13, base develop 4d5bd7571, 8/8 checks, GitHub CLEAN స్థితి నిర్ధారించి Draft నుంచి తీసి సాధారణ merge చేశాం. [77daef783](https://github.com/esparexin/Esparex/commit/77daef783e1a59b0d11cb1d6702724b5dc17cdba) merge commitలో ఆ రెండు parent commits సరిపోయాయి. పరీక్షించిన head, develop ఫైళ్ల Git tree ఒకటే. GitHub default developలో open Dependabot హెచ్చరికల సంఖ్య 135 నుంచి 0 అయింది. మళ్లీ audit నడపలేదు.
+- main 9d2e6b0a2తో ఉమ్మడి commit 2b0c65c4d తర్వాత mainలో ప్రత్యేకంగా 20, developలో 46 commits. ముందస్తు పోలికలో 12 conflicts. mainకు రాయకుండా స్థానిక codex/public-launch-releaseలో develop నుంచి మొదలుపెట్టి main చరిత్రను కలిపాం. పాత లెడ్జర్ మార్పుల కాపీ భద్రపరిచాం.
+- P0.2లో సమన్వయం చేసిన Admin settings, ప్రకటన కార్డులు, cookie banner, listing actions, navigation పరీక్షలు, Java 17తో పాటు native bundle CI తనిఖీ ఉంచాం. AdCardMetaలో రెండోసారి చేరే title కోడ్ తొలగించాం. డిసెంబరు 1, 4 నిర్ణయాలు రెండూ నిలిపాం. మిగిలిన conflict entries 0. developతో పోల్చితే ఈ లెడ్జర్, నిర్ణయాల చరిత్ర మాత్రమే మారాయి. Payments, ఉత్పత్తి కోడ్, CI, baselines మారలేదు.
