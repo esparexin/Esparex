@@ -3365,3 +3365,17 @@ The marketplace executor reports authentication and missing business registratio
 ### 20261217 · Hosted CI కోసం draft PR దశ
 
 - 9a0bfcfcb తర్వాత లెడ్జర్ మాత్రమే మారింది. GitHubలో develop 4d5bd7571, codex/p0-2-token-ratchet ఇంకా లేదు. యజమాని అనుమతి ఈ ఒక్క శాఖ push, developకు draft PR, CI తనిఖీలకు మాత్రమే. పూర్తి శాఖలో కోడ్ మార్పులు ఉండటం వల్ల తప్పనిసరి pre-push క్రమం వర్తిస్తుంది. స్థానిక gate PASS ఆధారం పైన ఉంది. GitHub ఫలితాలు PRలో వేరుగా నిర్ధారించాలి. Merge, deploy అనుమతి లేదు.
+
+### 20261217 · [Draft PR #740](https://github.com/esparexin/Esparex/pull/740) ఫలితాలు
+
+- లెడ్జర్ commit `aba99c431`తో `codex/p0-2-token-ratchet` శాఖ ఒక్కటే push చేశాం. స్థానిక HEAD, remote శాఖ, PR head ఒకటే. లక్ష్యం `develop` (`4d5bd7571`).
+- తప్పనిసరి hooks పాస్ అయ్యాయి. pre-push gateలో AUDIT-001 ఇప్పటికే ఉన్న తాజా నివేదికను తిరిగి ఉపయోగించింది. Type-check, 357 సూట్లలో 2,002 పరీక్షలు పాస్ అయ్యాయి. విడిగా audits నడపలేదు.
+- GitHubలో PR draftగా ఉంది. CONFLICTING స్థితిలో పరీక్షించడానికి కలిపిన commit ఏర్పడలేదు. Hosted pull_request runs 0. స్థానిక పోలికలో 16 ఫైళ్లలో వేర్వేరు మార్పులు కనిపించాయి. వీటిలో CI, వెబ్ ప్రకటన కార్డులు, API, migration, core mapper, పరీక్షలు, guards ఉన్నాయి. మరో ఫైల్ listingQueryProjection.spec.ts ఒక శాఖలో మారింది, మన శాఖలో తొలగించారు. పరిష్కారంలో core పరీక్షల కవరేజ్ నిలబెట్టాలి. design-token baseline మన శాఖలో 0, developలో 545. సున్నా పరిమితిని పెంచకూడదు.
+- Vercel స్వయంగా ప్రారంభించిన Admin, Web previews విఫలమయ్యాయి. అందుబాటులోని ఖాతాతో build logs చూడలేకపోయాం. కారణం ఇంకా నిర్ధారణ కాలేదు. GitHub default శాఖపై 135 Dependabot హెచ్చరికలు చూపింది. ఈ PRకి ఎన్ని వర్తిస్తాయో ఇంకా తెలియదు.
+- తదుపరి పని యజమాని అనుమతితో develop మార్పులను పని శాఖలో మాత్రమే కలిపి conflicts పరిష్కరించడం, సంబంధిత పరీక్షలు చేసి Hosted CI నిర్ధారించడం. చెల్లింపులు మార్చలేదు. Merge, manual deploy, preview retry చేయలేదు.
+
+### 20261217 · P0.4 · develop సమన్వయం
+
+- యజమాని అనుమతితో పని శాఖ codex/p0-2-token-ratchetలో మాత్రమే develop 4d5bd7571 కలిపాం. పాత ఉమ్మడి మూలం నుంచి రెండు శాఖలు ఒకే సమస్యలను వేర్వేరు పద్ధతుల్లో పరిష్కరించడంతో 16 content/add conflicts, ఒక modify/delete వచ్చాయి. 17 పరిష్కరించాం. కొత్త సోర్స్ ఫైళ్లు 0.
+- P0.2లోనే సమన్వయం చేసిన badge, mapper, feed, email, migration, CI తనిఖీలు నిలిపాం. నకిలీ projectionకు బదులు నిజమైన mapper పరీక్షలు, గడువు పొడిగింపును కాపాడే ఒకే atomic update కొనసాగుతాయి. isFeatured, isPremium పాత optional fields ఒప్పందంలో అందుబాటులో ఉంటాయి. కార్డులు వాటిపై ఆధారపడవు.
+- develop నుంచి యాజమాన్య, డాక్యుమెంటేషన్ సవరణలు స్వీకరించాం. అదనపు నాలుగు మినహాయింపులు, test మినహాయింపు, 545 token పరిమితి తీసుకోలేదు. aba99c431తో apps, core, backend, packages, scripts, CI workflows, JSCPD మార్పులు 0. Token, JSCPD baselineలు 0. Unmerged paths 0, whitespace పాస్, source-limits 7/7 పాస్. చెల్లింపులు యథాతథం. తదుపరి తప్పనిసరి hooks, push, Hosted CI.

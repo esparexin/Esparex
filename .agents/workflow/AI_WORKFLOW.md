@@ -108,17 +108,27 @@ Phase 18   — Completion Report                        [Execution Phase]
 Phase 19   — Post-Merge Monitoring                    [Execution Phase]
 Global rules that apply across every phase: Scope Ceiling, Iteration Limit (max 3 retries per gate), Dependency Policy, Feature Flag Policy, Decision Log.
 
-Phase 0 — Context Loading
+## Phase 0 — Context Loading
+
 Classification: Execution Phase
 Process
 
-Verify that `.agents/logs/DECISION_LOG.md` contains a valid `AGENTS-BOOTSTRAP` entry for the active session, and inspect the filesystem to re-verify that the exact 4 core files recorded in the entry (`AGENTS.md`, `governance/GOVERNANCE.md`, `workflow/AI_WORKFLOW.md`, `project/PROJECT_CONTEXT.json`) are present, readable, and non-empty on disk right now.
+Verify the active session's `AGENTS-BOOTSTRAP` entry in
+[the Decision Log](../logs/DECISION_LOG.md). It must record these four
+repo-relative paths. Re-check that each file is present, readable, and non-empty
+on disk.
+
+- [`AGENTS.md`](../../AGENTS.md)
+- [`docs/governance/REPOSITORY-GOVERNANCE.md`](../../docs/governance/REPOSITORY-GOVERNANCE.md)
+- [`.agents/workflow/AI_WORKFLOW.md`](AI_WORKFLOW.md)
+- [`.agents/project/PROJECT_CONTEXT.json`](../project/PROJECT_CONTEXT.json)
 
 Exit Criteria
 | PASS | `AGENTS-BOOTSTRAP` log entry exists with all 4 core bootstrap files, and all 4 files are verified present and readable on disk |
 | FAIL | Log entry is missing, file list does not match the 4 core files, or any recorded file is missing, unreadable, or empty on disk |
 
-Workflow Gate 0 — Repository Discovery & Reuse
+## Workflow Gate 0 — Repository Discovery & Reuse
+
 Classification: Execution Gate
 Process
 
@@ -398,10 +408,15 @@ Exit Criteria
 | PASS | Every required artifact resolved to Reuse/Extend, or new creation is justified with evidence that no existing artifact fits |
 | FAIL | A duplicate would be created without evidence-backed justification |
 
-Phase 10 — Architecture Validation
+## Phase 10 — Architecture Validation
+
 Classification: Execution Gate
 Process
 Validate against invariants: dependency direction (Apps → API → Core → Shared, no upstream imports), no circular dependencies, Core is framework-independent (no Express/HTTP in core/src/), controllers stay thin (no DB queries/business logic), no direct model access from apps/*, transactions live only in core/src/services/, UI components are presentational (no direct fetch calls), correct layer ownership, backward compatibility (breaking changes need an ADR), new packages need an ADR. Preserve existing provider hierarchy and behavior ownership (scroll, keyboard, viewport, retry, badge/status domains, navigation); do not introduce a competing owner.
+For changes to system structure, record reviewer verification of dependency
+direction, new packages or workspace roots, Core public exports, ADR needs,
+runtime connection ownership, and deployment or environment impact.
+
 Exit Criteria
 | PASS | All invariants confirmed unviolated |
 | FAIL | Any invariant violated — list each, do not implement until corrected |
@@ -429,14 +444,22 @@ Applies to every task and prompt execution in this workspace.
 * **Ownership Invariants**: Ensure loaded skills have clear, non-overlapping responsibilities. Resolve conflicts using documented ownership boundaries.
 * **Traceable Reporting**: The active skill configuration (skills evaluated, loaded, applied, and skipped with justification) must be documented in the implementation plan and completion reports.
 
-Phase 11 — Pre-Implementation Quality Validation
+## Phase 11 — Pre-Implementation Quality Validation
+
 Classification: Execution Gate
 Process
 
-Execute .agents/verification/pre_implementation.md.
-Confirm draft PR open, branch on remote, reuse map from Phase 9 applied.
-Apply domain-specific rules from Phase 8.
-Confirm duplicate, dead-code, and orphan audits (Phase 9) are documented or resolved.
+Before implementation, confirm that Phases 3–10 passed where applicable,
+including the dedicated remote branch and issue-linked open draft PR from Phase
+6. Confirm the requirement, review live source and its consumers, and apply the
+Phase 9 reuse map and Phase 8 domain rules. Verify the design conforms to Phase
+10, introduces neither duplicate systems nor unnecessary files, and records or
+resolves duplicate, dead-code, and orphan findings.
+
+Record the pre-implementation evidence required by
+[`scope_contract`](../policy_engine/POLICY_ENGINE.json), including the declared
+files, ownership, blast radius, and affected verification rows. Missing
+ownership or blast-radius evidence for high-risk shared files fails this gate.
 
 Exit Criteria
 | PASS | Checklist complete, all gates passed |
@@ -511,19 +534,24 @@ Exit Criteria
 | FAIL | Any check fails — fix, re-validate |
 | SKIP | UI-modified = No |
 
-Phase 15 — Repository Hygiene Validation
+## Phase 15 — Repository Hygiene Validation
+
 Classification: Execution Gate
 Process
 
-Execute .agents/verification/repository_cleanup.md.
-Verify no temp files (*.tmp, *.bak, _wip, scratch-), debug output, or orphan files remain.
-If new documentation is created, apply .agents/verification/documentation_gate.md — must not be duplicative, must provide long-term value.
+Run `npm run guard:hygiene`. Inspect the task diff and remove task-created temp
+files, debug output, screenshots, exports, and empty directories. Verify that
+the task introduces no orphan files. Record duplicates using the Phase 9
+Evidence Standard.
 
-
-Any duplicate found here follows the Phase 9 Evidence Standard — same format, no separate rule.
+Before creating documentation, apply the documentation hygiene rule in
+[`AGENTS.md`](../../AGENTS.md). Verify existing docs do not cover the subject,
+the document remains necessary after the task and useful to developers,
+tooling/CI/onboarding/governance references it, and the owner approved its
+creation. All conditions must pass.
 
 Exit Criteria
-| PASS | Working tree contains only intended files |
+| PASS | Hygiene checks pass and the diff contains only intended files |
 | FAIL | Disallowed files found — remove, re-validate |
 
 Phase 16 — Change-Aware Verification Pipeline
@@ -542,8 +570,18 @@ Phase 17 — PR Finalization
 Classification: Execution Phase
 Process
 Commits: every commit follows the Naming Policy commit convention (enforced by commitlint.config.js).
-PR body:
-FieldRequirementTitleNaming Policy PR title formatIssue referenceCloses #<issue-number>DescriptionWhat changed and why — not a copy of the commit logTesting evidencePhase 16 pipeline outputRollback strategySteps to revertKnown risksLimitations, deferred workArchitecture checklistREPOSITORY_GOVERNANCE_STANDARD.md §10
+Include the following in the PR body.
+
+| Field | Requirement |
+| --- | --- |
+| Title | Naming Policy PR title format |
+| Issue reference | Closes #<issue-number> |
+| Description | What changed and why |
+| Testing evidence | Phase 16 pipeline output |
+| Rollback strategy | Steps to revert |
+| Known risks | Limitations and deferred work |
+| Architecture checklist | [Phase 10](#phase-10--architecture-validation) review evidence |
+
 Finalize: mark draft → Ready for review, confirm CI passes on remote. Never merge automatically, self-approve, or bypass CI.
 Exit Criteria
 | PASS | Commits conventional, PR ready, fields complete, CI passing remotely |

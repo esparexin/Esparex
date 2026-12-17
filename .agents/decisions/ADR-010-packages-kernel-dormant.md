@@ -71,4 +71,4 @@ Only consider adopting `packages/kernel` if a planned domain-layer redesign demo
 ## Related Documents
 
 - [DELETION_GATE.md](../../docs/governance/DELETION_GATE.md) — Repository deletion governance
-- [PROJECT_SPECIFICATION.md](../../docs/development/PROJECT_SPECIFICATION.md) — Monorepo specification and context boundaries
+- [Architecture guide](../../ARCHITECTURE.md) for package structure and bounded contexts.

@@ -20,8 +20,8 @@
 - [ ] `apps/mobile`
 
 
-## 1. Repository Discovery & SSOT Audit (Clean Code Skill)
-<!-- Required per clean-code skill. Must prove search before implementation. Tier B (manually audited): reviewer verifies; not merge-blocking automation. -->
+## 1. Repository Discovery & SSOT Audit
+<!-- Required by Workflow Gate 0 (.agents/workflow/AI_WORKFLOW.md). Must prove search before implementation. Tier B (manually audited): reviewer verifies; not merge-blocking automation. -->
 
 - [ ] **Phase 0 Search Executed**: Searched existing repository before creating code.
   - *Search Command / Query Used*: `git grep ...` or `grep -rn ...`

@@ -13,7 +13,6 @@ Welcome to the Esparex Platform documentation hub. This directory contains techn
   - [ENGINEERING-HANDBOOK.md](governance/ENGINEERING-HANDBOOK.md) — Tier B entry router (no new rules).
   - [DELETION_GATE.md](governance/DELETION_GATE.md) — 10 mandatory criteria for file deletions.
   - Discipline manuals: `API-GOVERNANCE.md`, `DATABASE-GOVERNANCE.md`, `SECURITY-GOVERNANCE.md`, `DEVOPS-GOVERNANCE.md`, `TESTING-GOVERNANCE.md`, `RELEASE-GOVERNANCE.md`.
-  - Superseded pointers (not active guidance): `DOCUMENTATION-GOVERNANCE.md`, `ENFORCEMENT_HIERARCHY.md`, `ARCHITECTURE-GOVERNANCE.md`, `PROJECT_PRINCIPLES.md`, `quality-gates.md`, `sprint-execution-prompt.md` → see canonical owners in each file.
 
 ### 🏛️ [Architecture](architecture/) & [ADRs](architecture/adr/)
 - **Owner**: Platform Architecture Team
@@ -35,7 +34,7 @@ Welcome to the Esparex Platform documentation hub. This directory contains techn
 ### 🛠️ [Development & Product Specs](development/)
 - **Owner**: Product Management Team
 - **Key Specifications**:
-  - [PROJECT_SPECIFICATION.md](development/PROJECT_SPECIFICATION.md) — Monorepo layout, context boundaries, and data flows.
+  - [Architecture guide](../ARCHITECTURE.md) for monorepo layout and context boundaries.
   - [SELLER_EXPERIENCE_BRD.md](development/SELLER_EXPERIENCE_BRD.md) — Business Requirements Document for Post Ad 2.0.
   - [MASTER_ROADMAP.md](development/MASTER_ROADMAP.md) — Strategic priority work streams.
   - [PROJECT_STATUS.md](development/PROJECT_STATUS.md) — 2026-07-22 snapshot (FROZEN; superseded by roadmap + EA register).
