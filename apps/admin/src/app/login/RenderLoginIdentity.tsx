@@ -1,5 +1,5 @@
 "use client";
-import { Mail, FieldRoot, FieldControl, FieldLabel, FieldMessage, InputGroup, InputPrefix, Input } from "@esparex/ui";
+import { Mail, FieldRoot, FormItem, FieldControl, FieldLabel, FieldMessage, InputGroup, InputPrefix, Input } from "@esparex/ui";
 import { useAdminLogin, type LoginFormValues } from './useAdminLogin';
 
 export function renderLoginIdentity(adminLoginState: ReturnType<typeof useAdminLogin>) {
@@ -8,15 +8,15 @@ export function renderLoginIdentity(adminLoginState: ReturnType<typeof useAdminL
         <FieldRoot<LoginFormValues, "email">
           name="email"
           render={({ field }) => (
-            <div className="space-y-1.5">
+            <FormItem className="gap-0 space-y-1.5">
               <FieldLabel className="text-caption font-semibold text-foreground-secondary ml-0.5">
                 Email Address
               </FieldLabel>
-              <FieldControl animateOnError>
-                <InputGroup>
-                  <InputPrefix>
-                    <Mail size={18} className="text-foreground-subtle" />
-                  </InputPrefix>
+              <InputGroup>
+                <InputPrefix>
+                  <Mail size={18} className="text-foreground-subtle" />
+                </InputPrefix>
+                <FieldControl animateOnError>
                   <Input
                     placeholder="Your admin email address"
                     type="email"
@@ -25,10 +25,10 @@ export function renderLoginIdentity(adminLoginState: ReturnType<typeof useAdminL
                     disabled={submitting}
                     {...field}
                   />
-                </InputGroup>
-              </FieldControl>
+                </FieldControl>
+              </InputGroup>
               <FieldMessage className="ml-0.5 text-caption" />
-            </div>
+            </FormItem>
           )}
         />
     );

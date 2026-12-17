@@ -31,6 +31,7 @@ export function AuthModal({ open, onOpenChange, callbackUrl }: AuthModalProps) {
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent
+        aria-modal="true"
         side="none"
         hideClose
         onOpenAutoFocus={(e) => {

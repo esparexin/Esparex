@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Lock, Eye, EyeOff, FieldRoot, FieldControl, FieldLabel, FieldMessage, InputGroup, InputPrefix, InputSuffix, Input } from "@esparex/ui";
+import { Lock, Eye, EyeOff, FieldRoot, FormItem, FieldControl, FieldLabel, FieldMessage, InputGroup, InputPrefix, InputSuffix, Input } from "@esparex/ui";
 import { useAdminLogin, type LoginFormValues } from './useAdminLogin';
 
 export function renderLoginPassword(adminLoginState: ReturnType<typeof useAdminLogin>) {
@@ -9,7 +9,7 @@ export function renderLoginPassword(adminLoginState: ReturnType<typeof useAdminL
         <FieldRoot<LoginFormValues, "password">
           name="password"
           render={({ field }) => (
-            <div className="space-y-1.5">
+            <FormItem className="gap-0 space-y-1.5">
               <div className="flex items-center justify-between">
                 <FieldLabel className="text-caption font-semibold text-foreground-secondary ml-0.5">
                   Password
@@ -21,11 +21,11 @@ export function renderLoginPassword(adminLoginState: ReturnType<typeof useAdminL
                   Forgot password?
                 </Link>
               </div>
-              <FieldControl animateOnError>
-                <InputGroup>
-                  <InputPrefix>
-                    <Lock size={18} className="text-foreground-subtle" />
-                  </InputPrefix>
+              <InputGroup>
+                <InputPrefix>
+                  <Lock size={18} className="text-foreground-subtle" />
+                </InputPrefix>
+                <FieldControl animateOnError>
                   <Input
                     placeholder="••••••••••••"
                     type={showPassword ? "text" : "password"}
@@ -34,20 +34,20 @@ export function renderLoginPassword(adminLoginState: ReturnType<typeof useAdminL
                     disabled={submitting}
                     {...field}
                   />
-                  <InputSuffix>
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="flex items-center justify-center h-full w-full rounded-sm text-foreground-subtle hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
-                      aria-label={showPassword ? "Hide password" : "Show password"}
-                    >
-                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                  </InputSuffix>
-                </InputGroup>
-              </FieldControl>
+                </FieldControl>
+                <InputSuffix>
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="flex items-center justify-center h-full w-full rounded-sm text-foreground-subtle hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </InputSuffix>
+              </InputGroup>
               <FieldMessage className="ml-0.5 text-caption" />
-            </div>
+            </FormItem>
           )}
         />
     );

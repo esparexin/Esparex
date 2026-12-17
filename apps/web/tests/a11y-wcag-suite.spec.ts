@@ -191,6 +191,14 @@ test('Login restores header focus when pointer activation does not focus the tri
   await login.evaluate(button => button.addEventListener('mousedown', event => event.preventDefault(), { once: true }));
   await login.click();
   await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute('aria-modal', 'true');
+  await expect(dialog.getByRole('textbox', { name: 'Mobile Number' })).toBeFocused();
+  // Measure contrast after the sheet and its contents finish fading in.
+  await dialog.evaluate(async element => {
+    const transitions = element.getAnimations({ subtree: true })
+      .filter(animation => animation.effect?.getComputedTiming().endTime !== Infinity);
+    await Promise.allSettled(transitions.map(animation => animation.finished));
+  });
   await expectNoAxeViolations(page, { include: ['[role="dialog"]'] });
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(dialog).toBeHidden();

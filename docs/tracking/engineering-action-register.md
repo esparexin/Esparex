@@ -3446,3 +3446,36 @@ The marketplace executor reports authentication and missing business registratio
 
 - ఏడు ఫైళ్ల checkpoint `f49baa232`లో pre-commit పాస్. మొదటి pushకు ముందు Webలో 559/560 పాస్. Homepage title పరీక్షలో Next page లోడ్ అవుతుండగా 5 సెకన్ల గడువు దాటింది. విడిగా నడిపితే 12/12 పాస్, page మరియు layoutకు వరుసగా 2849 ms, 2961 ms పట్టాయి.
 - అదే public page, layout exportsని test file మొదట్లో import చేశాం. Assertions, timeout, app code మారలేదు. సవరణ తర్వాత 12/12 పాస్, రెండు title పరీక్షలు ఒక్కొక్కటి 1 ms లోపు ముగిశాయి. ESLint హెచ్చరికలు 0. తదుపరి సాధారణ hooks, push, Hosted CI మరియు previews.
+
+#### P0.6 · శాఖ push పూర్తయింది
+
+- `a70d6127c` వరకు `codex/p0-2-token-ratchet` మాత్రమే push అయింది. Draft PR [#740](https://github.com/esparexin/Esparex/pull/740) head సరిపోయింది. తప్పనిసరి repo:gate 100%, type-check పాస్. API 445, Core 583, Web 560, Admin 112, Mobile 310 కలిపి 2010/2010 పాస్.
+- SCOPE-001లో RenderMobileForm, Sheet పలుమార్లు మారినట్టు రెండు సూచనలు ఉన్నాయి. ఈ checkpointలో మొదటి ఫైల్‌లో +91 contrast మాత్రమే మారింది. Sheet మారలేదు. GitHub default branchపై 135 Dependabot హెచ్చరికలు మళ్లీ చూపింది. పాత సమీక్షను తిరిగి నడపలేదు.
+
+#### P0.6 · Hosted CI మరియు Vercel ధృవీకరణ
+
+- [PR #740 checks](https://github.com/esparexin/Esparex/pull/740/checks)లో `a70d6127c`కు 8/8 పాస్. [Monorepo మరియు Listing Edit](https://github.com/esparexin/Esparex/actions/runs/49980873156), [Playwright](https://github.com/esparexin/Esparex/actions/runs/49980873097), Analyze, CodeQL, రెండు preview builds, Preview Comments విజయవంతం. Listing Editలో 7 పరీక్షలు పాస్. actions/checkout@v4కి Node 20 నుంచి 24 మార్పుపై హెచ్చరిక ఉంది. Workflow మార్చలేదు.
+- [Web preview](https://esparex-userfrontend-8ygcp5rv0-esparexins-projects.vercel.app)లో desktop Chromium, iPhone 13 అనుకరణతో WebKit రెండింటిలో హోమ్ HTTP 200. Enter/Escape, టచ్/Close ద్వారా Login తెరిచి మూసిన తర్వాత రెండింటిలో ఫోకస్ తిరిగి Login బటన్‌కి వచ్చింది. డైలాగ్‌కు పరిమితమైన axe పరీక్షలో రెండింటిలో 0 violations.
+- [Admin preview](https://esparex-admin-frontend-ns2lkvcym-esparexins-projects.vercel.app)లో సెషన్ లేకుండా /dashboard తర్వాత /api/v1/admin/meకి 401, ఆపై /login 200, రెండు ఇన్‌పుట్లు కనిపించాయి. డేటా రాసే requests అనుమతించలేదు. OTP పంపలేదు. భౌతిక ఫోన్లు, స్క్రీన్ రీడర్లు, లాగిన్ తర్వాతి ప్రవాహాలు ఈ పరీక్ష పరిధిలో ధృవీకరించలేదు.
+- PR draftగానే ఉంది. Payments మారలేదు. Merge లేదా మాన్యువల్ deploy చేయలేదు. ఈ ఫలితాలు push తర్వాత స్థానికంగా నమోదు చేశాం.
+
+### 20261217 · P0.7 · భద్రత, పరికరాలు, స్క్రీన్ రీడర్ ధృవీకరణ
+
+- ప్రస్తుత శాఖ `codex/p0-2-token-ratchet`, HEAD `a70d6127c`. develop `4d5bd7571` మారలేదు. P0.6లో పరిశీలించిన `0c2d804f2` నుంచి dependencies, lockfiles మారలేదు. చివరిగా నవీకరించిన open Dependabot alert #399 కూడా ఆ పరిశీలనకు ముందుదే. ఆ 135లో ఈ శాఖకు సరిపోలినవి 0 అనే ఆధారం కొనసాగుతుంది. GitHubలో open secret-scanning alerts 0. ఆడిట్లు మళ్లీ నడపలేదు.
+- [CodeQL check](https://github.com/esparexin/Esparex/runs/154062252481)లో కొత్త alerts 0. అయితే GitHub తయారుచేసిన PR పరీక్ష commit `9440d7329`లో పాత High alerts నాలుగు ఉన్నాయి. #218–219 GoogleAdsServiceలో placementKey ఆధారంగా వెతకడం, #220–221 MonetizationServiceలో campaign, config updates. Controllerలో shared validation ఉంది. Core నేరుగా ఇచ్చిన విలువల్ని నమ్మేది. దుర్వినియోగం జరిగినట్టు ఆధారం లేదు.
+- స్థానిక సవరణలో placementKeyని ప్రస్తుత contractతో పరిశీలించి $eq వాడాం. Campaign, configలో అదే shared schemasతో తనిఖీ చేసి అందించిన ఫీల్డులు మాత్రమే $setలోకి పంపుతున్నాం. false మారదు. అదనపు defaults చేరవు. రెండు servicesకు సరిపడే ప్రత్యేక పరీక్షలు లేక ఒక AdminAdQueryIntegrity.spec.ts జోడించాం. కొత్త DTOలు, payments లేదా DB మార్పులు లేవు.
+- ముందుగా mocksతో 4లో 3 విఫలం. సవరణ తర్వాత 4/4 పాస్. Rename, తప్పు flag పరీక్షలను విడిగా చేర్చి తుది 6/6 పాస్. Core type-check, మూడు ఫైళ్ల strict ESLint, git diff --check పాస్. పూర్తి gate పునరావృతం చేయలేదు. స్థానిక CodeQL CLI లేదు. ఈ మార్పులు push కాలేదు. తదుపరి Hosted CodeQLలో #218–221 స్థితి నిర్ధారణ పెండింగ్. Alerts మూసివేయలేదు.
+
+#### P0.7 · పరికరాలు, అందుబాటు పరిమితులు
+
+- USBలో ఫోన్లు గుర్తించలేదు. adb, devicectl లేవు. Macలో VoiceOver ఆఫ్, AX అనుమతి లేదు. సిస్టమ్ సెట్టింగులు మార్చలేదు. భౌతిక iPhone, Android, VoiceOver, TalkBackతో వినిపించే ప్రకటనలు ఇంకా నిర్ధారించాలి.
+- P0.6లోని అదే previewsలో డేటా రాయకుండా accessibility tree చూశాం. Chromium, iPhone అనుకరణ WebKit రెండింటిలో Authentication dialog, Mobile Number, Back, Close, disabled WhatsApp OTP పేర్లు, తెరిచినప్పుడు లోపల ఫోకస్, మూసినప్పుడు Loginకు ఫోకస్ నిర్ధారించాం. Dialogపై aria-modal attribute లేదు. AuthModalలో modal స్థితి, నేపథ్య నియంత్రణలను తదుపరి UI సవరణలో పరీక్షించాలి.
+- Admin Loginలో Email Address, Password labels బదులు placeholder, చుక్కలు అందుతున్నాయి. RenderLoginIdentity, RenderLoginPasswordలో FormItem లేక FieldControl నేరుగా InputGroupను చుట్టింది. ప్రతి ఫీల్డ్‌కు FormItem ఇచ్చి FieldControlని అసలు Inputకి అనుసంధానించి పేరు, validation సందేశాలు, కీబోర్డ్, స్క్రీన్ రీడర్ మళ్లీ పరీక్షించాలి. ఈ దశలో UI ధృవీకరణ మాత్రమే చేశాం.
+- స్థానిక మార్పులు మాత్రమే. Commit, push, merge, deploy చేయలేదు. విడుదలకు పూర్తి అనుమతిగా పరిగణించరాదు.
+
+### 20261217 · P0.8 · Login accessibility మరియు భద్రతా checkpoint
+
+- Adminలో FieldControl గ్రూప్‌కి ID ఇచ్చేది. ప్రతి ఫీల్డ్‌కు FormItem ఉంచి FieldControlను నేరుగా Inputకి కలిపాం. Email Address, Password పేర్లు, label నొక్కినప్పుడు ఫోకస్, password visibility మార్చినా పేరు, ఖాళీ ఫారమ్‌లో మొదటి తప్పుకు ఫోకస్, రెండు validation సందేశాలు Chromiumలో పాస్. అదే suiteలో పాత browser console ముద్రణలు రెండు తొలగించాం.
+- Webలో AuthModalకే aria-modal="true" జోడించాం. Shared Sheet బాధ్యతలు మారలేదు. తెరిచినప్పుడు Mobile Numberకు ఫోకస్, Tab/Shift+Tab డైలాగ్ లోపల, Escape లేదా టచ్‌తో మూసినప్పుడు Loginకు ఫోకస్ నిర్ధారించాం.
+- మొదట స్థానిక డమ్మీ API అందుబాటులో లేక error popup వచ్చింది. డమ్మీ APIతో mobileలో fade సమయంలో contrast 4.48:1గా వచ్చింది. Opacity 0.113 నుంచి 0.925, ఆపై 1కి మారడం కొలిచాం. పరిమిత animationలు ముగిశాక అదే axe నిబంధనలతో పరీక్షించాం. డెస్క్‌టాప్, mobile Chromiumలో 2/2 పాస్. Admin 1/1 పాస్. WebKit iPhone అనుకరణలో రెండు Admin పేర్లు, టచ్ ఫోకస్, 16px, అడ్డంగా overflow లేకపోవడం పాస్. భౌతిక పరికరం, VoiceOver, TalkBack ధృవీకరణ పెండింగ్.
+- సవరించిన UI, పరీక్ష ఫైళ్ల strict ESLint, git diff --check పాస్. P0.7 Core 6/6 ఆధారాలు కొనసాగుతాయి. స్థానిక సర్వర్లు ఆపాం. Next సృష్టించిన రెండు తాత్కాలిక ఫైళ్లు చేర్చలేదు. P0.7తో కలిపి తొమ్మిది ఫైళ్లు మాత్రమే. తదుపరి సాధారణ hooks, ఈ శాఖ push, PR #740 CI మరియు #218–221 స్థితులు.

@@ -2,6 +2,7 @@ import GoogleAdPlacement, { type IGoogleAdPlacement } from "../models/GoogleAdPl
 import { getAdvertisementCampaignModel } from "../models/AdvertisementCampaign";
 import {
     GOOGLE_AD_STATUS,
+    createGoogleAdPlacementSchema,
     type GoogleAdPlacementDTO,
     type InContentPlacementId,
     type GoogleAdStatusValue,
@@ -167,13 +168,15 @@ export const getPublicActiveGoogleAdPlacements = async () => {
 };
 
 export const createGoogleAdPlacement = async (data: Partial<GoogleAdPlacementDTO>) => {
-    const existing = await GoogleAdPlacement.findOne({ placementKey: data.placementKey, isDeleted: { $ne: true } });
+    const placementKey = createGoogleAdPlacementSchema.shape.placementKey.parse(data.placementKey);
+    const existing = await GoogleAdPlacement.findOne({ placementKey: { $eq: placementKey }, isDeleted: { $ne: true } });
     if (existing) {
         throw new AppError(`Placement with key '${data.placementKey}' already exists`, 400);
     }
 
     const placement = new GoogleAdPlacement({
         ...data,
+        placementKey,
         isDeleted: false,
     });
 
@@ -189,9 +192,10 @@ export const updateGoogleAdPlacement = async (id: string, data: Partial<GoogleAd
         throw new AppError("Ad placement not found", 404);
     }
 
-    if (data.placementKey && data.placementKey !== placement.placementKey) {
+    if (data.placementKey !== undefined && data.placementKey !== placement.placementKey) {
+        const placementKey = createGoogleAdPlacementSchema.shape.placementKey.parse(data.placementKey);
         const duplicate = await GoogleAdPlacement.findOne({
-            placementKey: data.placementKey,
+            placementKey: { $eq: placementKey },
             _id: { $ne: id },
             isDeleted: { $ne: true },
         });
