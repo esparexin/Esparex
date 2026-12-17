@@ -1,19 +1,9 @@
 import { mapErrorToMessage } from '@/lib/mapErrorToMessage';
-import { useCallback, useState } from "react";
-import { getCategories, toggleCategoryStatus, deleteCategory, createCategory, updateCategory } from "@/lib/api/categories";
-import type { Category } from "@esparex/contracts";
+import { toggleCategoryStatus, deleteCategory, createCategory, updateCategory } from "@/lib/api/categories";
 import type { UpdateCategoryDTO } from "@esparex/contracts";
 import { showAdminPopup } from "@/lib/popup/popupEvents";
-import { parseAdminResponse } from "@/lib/api/parseAdminResponse";
-import { useAdminCrudList, AdminListPagination } from "@/hooks/useAdminCrudList";
+import { useCategoryList } from './useCategoryList';
 
-interface UseAdminCategoriesOptions {
-    initialPagination?: Partial<AdminListPagination>;
-    initialFilters?: {
-        search: string;
-        status: string;
-    };
-}
 /**
  * Phase 3a (§5): the local `CategoryMutationPayload` shadow type is deleted.
  * The mutation payload is derived from the canonical `UpdateCategoryDTO`
@@ -24,60 +14,12 @@ type CategoryMutationPayload = UpdateCategoryDTO & {
     name: string;
 };
 
-export function useAdminCategories(options: UseAdminCategoriesOptions = {}) {
-    const fetchCategoriesPage = useCallback(
-        async ({
-            filters,
-            pagination,
-        }: {
-            filters: { search: string; status: string };
-            pagination: { page: number; limit: number };
-        }) => {
-            const query: Record<string, string | number | boolean> = {
-                page: pagination.page,
-                limit: pagination.limit
-            };
-            if (filters.search) query.search = filters.search;
-            if (filters.status !== 'all') query.isActive = (filters.status === 'active' || filters.status === 'live');
-
-            const response = await getCategories(query);
-            if (response.success) {
-                const parsed = parseAdminResponse<Category>(response);
-                const items = parsed.items;
-
-                return {
-                    items,
-                    pagination: parsed.pagination || { page: 1, total: items.length, totalPages: 1 },
-                };
-            }
-            return {
-                items: [],
-                error: response.message || "Failed to fetch categories",
-            };
-        },
-        []
-    );
-
+export function useAdminCategories(...args: Parameters<typeof useCategoryList>) {
+    const categoryListState = useCategoryList(...args);
     const {
-        items: categories,
-        setItems: setCategories,
-        loading,
-        error,
-        pagination,
-        filters,
-        setFilters,
-        setPage,
-        refresh: fetchCategories,
-    } = useAdminCrudList<Category, { search: string; status: string }>({
-        initialFilters: options.initialFilters ?? {
-            search: "",
-            status: "all",
-        },
-        fetchPage: fetchCategoriesPage,
-        initialPagination: options.initialPagination
-    });
-
-    const [isTogglingId, setIsTogglingId] = useState<string | null>(null);
+        categories, setCategories, loading, error, pagination, filters, setFilters, setPage,
+        fetchCategories, isTogglingId, setIsTogglingId,
+    } = categoryListState;
 
     const handleToggleStatus = async (id: string) => {
         if (isTogglingId) return; // prevent double-click
@@ -104,10 +46,10 @@ export function useAdminCategories(options: UseAdminCategoriesOptions = {}) {
             const response = await deleteCategory(id);
             if (response.success) {
                 setCategories(prev => prev.filter(cat => cat.id !== id));
-                showAdminPopup({ 
-                    type: "success", 
-                    title: "Success", 
-                    message: response.message || "Category deleted successfully" 
+                showAdminPopup({
+                    type: "success",
+                    title: "Success",
+                    message: response.message || "Category deleted successfully"
                 });
                 void fetchCategories();
             } else {

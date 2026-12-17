@@ -115,15 +115,15 @@ export const updateAiConfig = async (req: Request, res: Response) => {
         await updateSystemConfigSections({ ai: aiPatch }, req.user?.id);
 
         if (req.user?.id) {
-            await logAdminActionDirect(
-                req.user.id,
-                "update_ai_config",
-                "Config",
-                "global_ai_config",
-                { updatedCapabilities: Boolean(capabilities), updatedProviders: Boolean(providers) },
-                req.ip || "",
-                req.get("user-agent") || ""
-            );
+            await logAdminActionDirect({
+                actorId: req.user.id,
+                action: "update_ai_config",
+                targetType: "Config",
+                targetId: "global_ai_config",
+                metadata: { updatedCapabilities: Boolean(capabilities), updatedProviders: Boolean(providers) },
+                ip: req.ip || "",
+                userAgent: req.get("user-agent") || "",
+            });
         }
 
         res.json({ success: true, message: "AI Configuration updated successfully" });

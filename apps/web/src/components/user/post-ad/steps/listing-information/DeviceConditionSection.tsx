@@ -1,7 +1,4 @@
 "use client";
-
-import { useCallback, useEffect } from "react";
-import { usePostAdCatalog, usePostAdAction, usePostAdFlow } from "../../context";
 import { Button, FieldRoot, FieldLabel, FieldControl, FormItem, FieldMessage } from "@esparex/ui";
 import { CatalogSelectDropdown } from "@/components/user/shared/CatalogSelectDropdown";
 import type { FieldValues } from "react-hook-form";
@@ -9,39 +6,15 @@ import { cn } from "@/lib/utils";
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
 import { Leaf, Zap } from "@esparex/ui";
 import { clearStep2GeneratedDetails } from "../../hooks/useCategoryDependents";
+import { useDeviceConditionSectionModel } from './useDeviceConditionSectionModel';
 
 export function DeviceConditionSection() {
-    const { availableSpareParts, isLoadingSpareParts, sparePartsError, sparePartActiveCategoryId } = usePostAdCatalog();
-    const { watch, loadSparePartsForCategory } = usePostAdAction();
-    const { form, errors } = usePostAdFlow();
-
-    const categoryId = String(watch("categoryId") || watch("category") || "");
-    const spareParts = (watch("spareParts") || []) as string[];
-    const sparePartsErrorMsg = errors.spareParts?.message as string | undefined;
-
-    const handleSparePartsChange = useCallback((selectedIds: string | string[]) => {
-        const ids = Array.isArray(selectedIds) ? selectedIds : [selectedIds];
-        form.setValue("spareParts", ids, {
-            shouldValidate: true,
-            shouldDirty: true,
-            shouldTouch: true,
-        });
-        if (ids.length > 0) {
-            form.clearErrors("spareParts");
-        }
-        clearStep2GeneratedDetails(form);
-    }, [form]);
-
-    // Ensure spare parts catalog is loaded for the active category (e.g. on restored draft)
-    useEffect(() => {
-        if (categoryId && sparePartActiveCategoryId !== categoryId) {
-            void loadSparePartsForCategory(categoryId);
-        }
-    }, [categoryId, sparePartActiveCategoryId, loadSparePartsForCategory]);
-
-    const isSparePartsPending = Boolean(categoryId) && (isLoadingSpareParts || sparePartActiveCategoryId !== categoryId);
-    const hasSpareParts = availableSpareParts.length > 0;
-    const shouldRenderSparePartsSection = Boolean(categoryId) && (isSparePartsPending || Boolean(sparePartsError) || hasSpareParts);
+    const deviceConditionSectionModelState = useDeviceConditionSectionModel();
+    const {
+        availableSpareParts, sparePartsError, loadSparePartsForCategory, form, categoryId, spareParts,
+        sparePartsErrorMsg, handleSparePartsChange, isSparePartsPending, hasSpareParts,
+        shouldRenderSparePartsSection,
+    } = deviceConditionSectionModelState;
 
     return (
         <div className="space-y-4">
@@ -68,22 +41,22 @@ export function DeviceConditionSection() {
                                     orientation="horizontal"
                                 >
                                     <div className="w-fit inline-flex items-center p-1 rounded-xl border border-border bg-muted/40 shadow-sm gap-1.5">
-                                        <RadioGroupPrimitive.Item 
+                                        <RadioGroupPrimitive.Item
                                             value="power_off"
                                             title="Power Off"
                                             aria-label="Power Off"
                                             className={cn(
-                                                "group flex items-center justify-center gap-1.5 px-3.5 h-8 sm:h-9 rounded-lg border transition-all duration-200 cursor-pointer select-none", 
+                                                "group flex items-center justify-center gap-1.5 px-3.5 h-8 sm:h-9 rounded-lg border transition-all duration-200 cursor-pointer select-none",
                                                 "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:ring-offset-1",
                                                 "border-transparent bg-transparent text-foreground-secondary hover:text-foreground hover:bg-card/60",
                                                 "data-[state=checked]:bg-card data-[state=checked]:border-border data-[state=checked]:text-foreground data-[state=checked]:shadow-sm"
                                             )}
                                         >
-                                            <Leaf 
+                                            <Leaf
                                                 className={cn(
-                                                    "w-4 h-4 transition-all duration-200 text-foreground-subtle shrink-0", 
-                                                    "group-data-[state=checked]:scale-105 group-data-[state=checked]:text-emerald-600"
-                                                )} 
+                                                    "w-4 h-4 transition-all duration-200 text-foreground-subtle shrink-0",
+                                                    "group-data-[state=checked]:scale-105 group-data-[state=checked]:text-success-dark dark:text-success"
+                                                )}
                                                 strokeWidth={2}
                                             />
                                             <span className="text-caption font-medium text-foreground-secondary group-data-[state=checked]:text-foreground group-data-[state=checked]:font-semibold transition-colors duration-200 whitespace-nowrap">
@@ -91,22 +64,22 @@ export function DeviceConditionSection() {
                                             </span>
                                         </RadioGroupPrimitive.Item>
 
-                                        <RadioGroupPrimitive.Item 
+                                        <RadioGroupPrimitive.Item
                                             value="power_on"
                                             title="Power On"
                                             aria-label="Power On"
                                             className={cn(
-                                                "group flex items-center justify-center gap-1.5 px-3.5 h-8 sm:h-9 rounded-lg border transition-all duration-200 cursor-pointer select-none", 
+                                                "group flex items-center justify-center gap-1.5 px-3.5 h-8 sm:h-9 rounded-lg border transition-all duration-200 cursor-pointer select-none",
                                                 "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:ring-offset-1",
                                                 "border-transparent bg-transparent text-foreground-secondary hover:text-foreground hover:bg-card/60",
                                                 "data-[state=checked]:bg-card data-[state=checked]:border-border data-[state=checked]:text-destructive data-[state=checked]:shadow-sm"
                                             )}
                                         >
-                                            <Zap 
+                                            <Zap
                                                 className={cn(
-                                                    "w-4 h-4 transition-all duration-200 text-destructive/80 shrink-0", 
+                                                    "w-4 h-4 transition-all duration-200 text-destructive/80 shrink-0",
                                                     "group-data-[state=checked]:scale-105 group-data-[state=checked]:text-destructive"
-                                                )} 
+                                                )}
                                                 strokeWidth={2}
                                             />
                                             <span className="text-caption font-medium text-foreground-secondary group-data-[state=checked]:text-destructive group-data-[state=checked]:font-semibold transition-colors duration-200 whitespace-nowrap">
@@ -124,8 +97,8 @@ export function DeviceConditionSection() {
 
             {shouldRenderSparePartsSection && (
                 <section className="space-y-2" data-field="spareParts">
-                    <label 
-                        htmlFor="working-spare-parts-select" 
+                    <label
+                        htmlFor="working-spare-parts-select"
                         className="text-caption sm:text-small font-medium text-foreground-secondary leading-snug block mb-1.5"
                     >
                         Working Spare Parts <span className="text-destructive ml-1" aria-hidden="true">*</span>
@@ -135,11 +108,11 @@ export function DeviceConditionSection() {
                     ) : sparePartsError ? (
                         <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-xl">
                             <p className="text-caption text-destructive text-center mb-2">{sparePartsError}</p>
-                            <Button 
-                                type="button" 
-                                variant="outline" 
-                                size="sm" 
-                                onClick={() => loadSparePartsForCategory(categoryId)} 
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => loadSparePartsForCategory(categoryId)}
                                 className="w-full text-caption font-semibold text-destructive border-destructive/30 hover:bg-destructive/10"
                             >
                                 Try Again

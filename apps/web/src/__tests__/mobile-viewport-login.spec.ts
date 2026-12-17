@@ -1,3 +1,4 @@
+import { readComponentSource } from './typographySources';
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -63,7 +64,7 @@ describe("Mobile Viewport Login & Keyboard Integration Regression Suite", () => 
 
     describe("LoginMobileStep Input Accessibility & Zoom Prevention", () => {
         it("configures phone input with numeric keyboard and zoom prevention tokens", () => {
-            const fileContent = fs.readFileSync(loginMobileStepPath, "utf-8");
+            const fileContent = readComponentSource(loginMobileStepPath);
 
             expect(fileContent).toContain('type="tel"');
             expect(fileContent).toContain('inputMode="numeric"');
@@ -75,7 +76,7 @@ describe("Mobile Viewport Login & Keyboard Integration Regression Suite", () => 
         });
 
         it("renders full-width WhatsApp OTP CTA button with accessible label and state", () => {
-            const fileContent = fs.readFileSync(loginMobileStepPath, "utf-8");
+            const fileContent = readComponentSource(loginMobileStepPath);
 
             expect(fileContent).toContain("WhatsApp OTP");
             expect(fileContent).toContain('type="submit"');

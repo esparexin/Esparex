@@ -1,11 +1,7 @@
-import React, { forwardRef, useRef, useImperativeHandle, useState } from 'react';
-import {
-  View,
-  TextInput,
-  Pressable,
-  StyleSheet,
-} from 'react-native';
+import { forwardRef, useRef, useImperativeHandle, useState } from 'react';
+import { View, TextInput, Pressable } from 'react-native';
 import { AppText } from './AppText';
+import { styles } from './segmentedOtpStyles';
 
 export interface SegmentedOtpInputProps {
   length?: number;
@@ -149,15 +145,3 @@ export const SegmentedOtpInput = forwardRef<SegmentedOtpInputRef, SegmentedOtpIn
 );
 
 SegmentedOtpInput.displayName = 'SegmentedOtpInput';
-
-const styles = StyleSheet.create({
-  hiddenInput: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: '100%',
-    height: '100%',
-    opacity: 0,
-    fontSize: 16,
-  },
-});

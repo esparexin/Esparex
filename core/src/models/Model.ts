@@ -6,7 +6,7 @@ import {
     CatalogApprovalStatusValue,
 } from '@esparex/contracts';
 import { applyCatalogGovernanceDefaults } from '../utils/catalogGovernance';
-import { IMarketplaceTrust, marketplaceTrustDefinition } from '../domains/catalog';
+import { IMarketplaceTrust, catalogIdentityFields } from '../domains/catalog';
 
 export interface IModel extends Document {
     name: string;
@@ -36,13 +36,7 @@ export interface IModel extends Document {
 }
 
 const ModelSchema: Schema = new Schema({
-    name: { type: String, required: true, trim: true },
-    displayName: { type: String, required: true, trim: true },
-    canonicalName: { type: String, required: true, trim: true },
-    slug: { type: String, required: true, trim: true, lowercase: true },
-    aliases: { type: [String], default: [] },
-    synonyms: { type: [String], default: [] },
-    marketplaceTrust: marketplaceTrustDefinition,
+    ...catalogIdentityFields(),
     brandId: { type: Schema.Types.ObjectId, ref: 'Brand', required: true },
     categoryIds: [{ type: Schema.Types.ObjectId, ref: 'Category' }],
     parentModelId: { type: Schema.Types.ObjectId, ref: 'Model', default: null },

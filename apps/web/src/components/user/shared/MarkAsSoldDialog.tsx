@@ -1,28 +1,8 @@
 "use client";
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, FormError, Label, RadioGroup, RadioGroupItem, CheckCircle, Store, ExternalLink, MoreHorizontal } from "@esparex/ui";
+import { type SoldReason, useMarkAsSoldDialogModel } from './useMarkAsSoldDialogModel';
 
-import { useState, useCallback } from "react";
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  FormError,
-  Label,
-  RadioGroup,
-  RadioGroupItem,
-  CheckCircle,
-  Store,
-  ExternalLink,
-  MoreHorizontal,
-} from "@esparex/ui";
-import { notify } from "@/lib/feedback";
-import logger from "@/lib/logger";
-
-export type SoldReason = "sold_on_platform" | "sold_outside" | "no_longer_available";
-
+export { type SoldReason, type MarkAsSoldDialogProps } from './useMarkAsSoldDialogModel';
 export const SOLD_REASON_OPTIONS: Array<{
   value: SoldReason;
   label: string;
@@ -49,84 +29,12 @@ export const SOLD_REASON_OPTIONS: Array<{
   },
 ];
 
-export interface MarkAsSoldDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  adTitle?: string;
-  description?: string;
-  inputName?: string;
-  selectedReason?: SoldReason | null;
-  onReasonChange?: (reason: SoldReason) => void;
-  onConfirm?: () => void | Promise<void>;
-  onSoldConfirm?: (platform: string) => Promise<boolean>;
-  isSubmitting?: boolean;
-}
-
-export function MarkAsSoldDialog({
-  open,
-  onOpenChange,
-  adTitle,
-  description = "Congratulations on your sale! Please let us know where you sold this item.",
-  selectedReason: controlledReason,
-  onReasonChange: setControlledReason,
-  onConfirm,
-  onSoldConfirm,
-  isSubmitting: controlledSubmitting = false,
-}: MarkAsSoldDialogProps) {
-  const [internalReason, setInternalReason] = useState<SoldReason | "">("");
-  const [internalSubmitting, setInternalSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const activeReason = controlledReason !== undefined ? controlledReason : internalReason;
-  const isSubmitting = controlledSubmitting || internalSubmitting;
-
-  const handleReasonChange = useCallback(
-    (val: string) => {
-      setError(null);
-      const reason = val as SoldReason;
-      if (setControlledReason) {
-        setControlledReason(reason);
-      } else {
-        setInternalReason(reason);
-      }
-    },
-    [setControlledReason]
-  );
-
-  const handleSubmit = async () => {
-    if (!activeReason) {
-      setError("Please select where the item was sold");
-      return;
-    }
-
-    setError(null);
-    setInternalSubmitting(true);
-    try {
-      if (onSoldConfirm) {
-        const success = await onSoldConfirm(activeReason);
-        if (success) {
-          onOpenChange(false);
-          const platformText =
-            activeReason === "sold_on_platform"
-              ? "Esparex"
-              : activeReason === "sold_outside"
-                ? "another platform"
-                : "offline";
-          notify.success(`Ad marked as sold on ${platformText}!`, {
-            description: "Your ad has been marked as sold and is now inactive.",
-          });
-        }
-      } else if (onConfirm) {
-        await onConfirm();
-        onOpenChange(false);
-      }
-    } catch (err) {
-      logger.error("Sold confirmation error:", err);
-      setError("Failed to mark ad as sold. Please try again.");
-    } finally {
-      setInternalSubmitting(false);
-    }
-  };
+export function MarkAsSoldDialog(...args: Parameters<typeof useMarkAsSoldDialogModel>) {
+    const markAsSoldDialogModelState = useMarkAsSoldDialogModel(...args);
+    const {
+        open, onOpenChange, adTitle, description, error, activeReason, isSubmitting, handleReasonChange,
+        handleSubmit,
+    } = markAsSoldDialogModelState;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -174,7 +82,7 @@ export function MarkAsSoldDialog({
                     <RadioGroupItem value={opt.value} id={`sold-opt-${opt.value}`} className="mt-0.5" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5 font-semibold text-caption text-foreground">
-                        <Icon className="h-3.5 w-3.5 text-primary shrink-0" />
+                        <Icon className="size-[theme(spacing[3.5])] text-primary shrink-0" />
                         {opt.label}
                       </div>
                       <p className="text-tiny text-foreground-subtle mt-0.5">{opt.description}</p>
@@ -186,8 +94,8 @@ export function MarkAsSoldDialog({
             <FormError message={error} />
           </div>
 
-          <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5">
-            <p className="text-tiny text-amber-800 dark:text-amber-200">
+          <div className="bg-warning/10 border border-warning/30 rounded-xl p-2.5">
+            <p className="text-tiny text-warning-dark dark:text-warning">
               <strong>Note:</strong> Once marked as sold, this listing will be marked inactive and removed from public search feeds.
             </p>
           </div>

@@ -1,126 +1,21 @@
 import { useCallback } from "react";
-import { useQueryClient, useQuery, useMutation } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { notify } from "@/lib/feedback";
-import type { User } from "@esparex/contracts";
 import logger from "@/lib/logger";
 import { queryKeys } from "@/hooks/queries/queryKeys";
-
 import { type ListingStatus } from "@esparex/contracts";
+import { useListingQuery } from './useListingQuery';
+import { type ListingSoldReason } from './listingManagementTypes';
 
+export { type ListingType, type ListingSoldReason, type ListingActionApis } from './listingManagementTypes';
 export type { ListingStatus };
-export type ListingType = "ads" | "spare-parts" | "services";
-export type ListingSoldReason = "sold_on_platform" | "sold_outside" | "no_longer_available";
 
-interface UserListingPagination {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-    hasMore: boolean;
-}
-
-interface ListingQueryResult<T> {
-    items: T[];
-    pagination: UserListingPagination;
-}
-
-export interface ListingActionApis<T = unknown> {
-    fetchApi: () => Promise<T[] | { data: T[]; pagination?: { total?: number; page?: number; limit?: number; hasMore?: boolean; totalPages?: number } }>;
-    deleteApi: (id: string) => Promise<unknown>;
-    markSoldApi: (id: string, reason?: ListingSoldReason) => Promise<unknown>;
-    deactivateApi: (id: string) => Promise<unknown>;
-    activateApi?: (id: string) => Promise<unknown>;
-    repostApi: (id: string) => Promise<unknown>;
-    queryKey: readonly unknown[];
-}
-
-interface ListingOptions<T> extends ListingActionApis<T> {
-    type: ListingType;
-    activeTab: string;
-    user: User | null;
-    statusFilter: ListingStatus;
-    page?: number;
-    limit?: number;
-}
-
-export function useUserListingManagement<T extends { id: string; status: string }>({
-    type,
-    activeTab,
-    user,
-    statusFilter,
-    page = 1,
-    limit = 10,
-    fetchApi,
-    deleteApi,
-    markSoldApi,
-    deactivateApi,
-    activateApi,
-    repostApi,
-    queryKey
-}: ListingOptions<T>) {
-    const queryClient = useQueryClient();
-    const isEnabled = activeTab === type && !!user;
-    const entityLabel = {
-        "ads": "Device",
-        "spare-parts": "Spare part listing",
-        "services": "Service"
-    }[type];
-
+export function useUserListingManagement<T extends { id: string; status: string }>(...args: Parameters<typeof useListingQuery<T>>) {
+    const listingQueryState = useListingQuery<T>(...args);
     const {
-        data: queryResult,
-        isLoading: loading,
-        refetch,
-        error,
-    } = useQuery<ListingQueryResult<T>>({
-        queryKey: [...queryKey, statusFilter, page, limit],
-        queryFn: async () => {
-            const res = await fetchApi();
-            const rawItems: T[] = Array.isArray(res) ? res : (res?.data || []);
-            const paginationRaw = Array.isArray(res) ? null : res?.pagination;
-
-            const nowMs = Date.now();
-            const filtered = rawItems.filter((l) => {
-                const expiresAtVal = (l as Record<string, unknown>).expiresAt;
-                const expiresAtMs = expiresAtVal ? new Date(String(expiresAtVal)).getTime() : null;
-                const isPastExpiry = Boolean(expiresAtMs && expiresAtMs <= nowMs);
-
-                if (statusFilter === "live") {
-                    if (isPastExpiry) return false;
-                    return ["active", "live", "deactivated"].includes(l.status);
-                }
-                if (statusFilter === "expired") {
-                    return ["expired", "sold"].includes(l.status) || isPastExpiry;
-                }
-                return l.status === statusFilter;
-            });
-
-            const effectiveLimit = limit || paginationRaw?.limit || 10;
-            const effectivePage = page || paginationRaw?.page || 1;
-            const effectiveTotal =
-                typeof paginationRaw?.total === "number" && paginationRaw.total > 0
-                    ? paginationRaw.total
-                    : (paginationRaw?.total === 0 && filtered.length === 0
-                        ? 0
-                        : filtered.length);
-            const totalPages =
-                paginationRaw?.totalPages && paginationRaw.totalPages > 0
-                    ? paginationRaw.totalPages
-                    : (Math.ceil(effectiveTotal / effectiveLimit) || 1);
-
-            return {
-                items: filtered,
-                pagination: {
-                    total: effectiveTotal,
-                    page: effectivePage,
-                    limit: effectiveLimit,
-                    totalPages,
-                    hasMore: Boolean(paginationRaw?.hasMore ?? effectivePage < totalPages),
-                }
-            };
-        },
-        enabled: isEnabled,
-        staleTime: 30_000,
-    });
+        type, deleteApi, markSoldApi, deactivateApi, activateApi, repostApi, queryKey, queryClient,
+        entityLabel, queryResult, loading, refetch, error,
+    } = listingQueryState;
 
     const invalidateAll = useCallback(() => {
         queryClient.invalidateQueries({ queryKey });

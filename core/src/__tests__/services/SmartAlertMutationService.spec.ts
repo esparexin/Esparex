@@ -88,6 +88,11 @@ const makeUser = () => ({
     _id: new mongoose.Types.ObjectId(),
 });
 
+const phoneAlert = (name: string) => ({
+    user: makeUser(),
+    body: { name, criteria: { category: 'phones' }, radiusKm: 10 },
+});
+
 const makeAlert = (overrides: Record<string, unknown> = {}) => ({
     _id: new mongoose.Types.ObjectId(),
     userId: new mongoose.Types.ObjectId(),
@@ -138,16 +143,7 @@ describe('SmartAlertMutationService', () => {
             ]),
         });
 
-        const alert = await createSmartAlertMutation({
-            user: makeUser(),
-            body: {
-                name: 'Repair alerts',
-                criteria: {
-                    category: 'phones',
-                },
-                radiusKm: 10,
-            },
-        });
+        const alert = await createSmartAlertMutation(phoneAlert('Repair alerts'));
 
         expect(mockedConsumeCredit).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -171,14 +167,7 @@ describe('SmartAlertMutationService', () => {
         });
 
         await expect(
-            createSmartAlertMutation({
-                user: makeUser(),
-                body: {
-                    name: 'Exceeded alert',
-                    criteria: { category: 'phones' },
-                    radiusKm: 10,
-                },
-            })
+            createSmartAlertMutation(phoneAlert('Exceeded alert'))
         ).rejects.toThrow(/Smart Alert monthly limit reached/);
     });
 
@@ -227,16 +216,7 @@ describe('SmartAlertMutationService', () => {
             lean: jest.fn().mockResolvedValue({ monthlyFreeAlertsUsed: 0 }),
         });
 
-        const alert = await createSmartAlertMutation({
-            user: makeUser(),
-            body: {
-                name: 'Free alert',
-                criteria: {
-                    category: 'phones',
-                },
-                radiusKm: 10,
-            },
-        });
+        const alert = await createSmartAlertMutation(phoneAlert('Free alert'));
 
         expect(mockedConsumeCredit).not.toHaveBeenCalled();
         // P0-6: monthly usage increments funnel through the entitlements-owned

@@ -57,6 +57,7 @@ const config = {
 				},
 				destructive: {
 					DEFAULT: 'hsl(var(--destructive))',
+					dark: 'hsl(var(--destructive-dark))',
 					foreground: 'hsl(var(--destructive-foreground))'
 				},
 				muted: {
@@ -82,7 +83,7 @@ const config = {
 					'primary-foreground': 'var(--sidebar-primary-foreground)',
 					accent: 'var(--sidebar-accent)',
 					'accent-foreground': 'var(--sidebar-accent-foreground)',
-					border: 'var(--sidebar-border)',
+					border: 'hsl(var(--sidebar-border))',
 					ring: 'var(--sidebar-ring)'
 				},
 				chart: {
@@ -94,6 +95,7 @@ const config = {
 				},
 				success: {
 					DEFAULT: 'hsl(var(--success))',
+					dark: 'hsl(var(--success-dark))',
 					foreground: 'hsl(var(--success-foreground))'
 				},
 				warning: {

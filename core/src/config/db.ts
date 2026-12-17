@@ -16,7 +16,8 @@ import { env } from './env';
 import { sleep, withTimeout } from '../utils/resilience';
 import { validateDatabaseUris } from './db/validation';
 import { attachUserDBLogs, attachAdminDBLogs } from './db/listeners';
-import { getDatabaseHealthProbeImpl, DatabaseHealthProbe, DbConnectionHealth } from './db/health';
+import { userCache, adminCache, resetConnectionCaches } from './db/cache';
+import { pingConnection, getDatabaseHealthProbeImpl, DatabaseHealthProbe, DbConnectionHealth } from './db/health';
 
 export type { DatabaseHealthProbe, DbConnectionHealth };
 
@@ -42,38 +43,13 @@ mongoose.set('bufferCommands', false);
 
 const { userDbUri: USER_DB_URI, adminDbUri: ADMIN_DB_URI } = validateDatabaseUris();
 
-/* ======================================================
-   GLOBAL CACHE (HMR / NODEMON SAFE)
-====================================================== */
-
-interface ConnectionCache {
-    conn: Connection | null;
-    isReady: boolean;
-}
-
-const globalWithMongoose = global as typeof globalThis & {
-    mongooseUserCache?: ConnectionCache;
-    mongooseAdminCache?: ConnectionCache;
-};
-
-if (!globalWithMongoose.mongooseUserCache) {
-    globalWithMongoose.mongooseUserCache = { conn: null, isReady: false };
-}
-
-if (!globalWithMongoose.mongooseAdminCache) {
-    globalWithMongoose.mongooseAdminCache = { conn: null, isReady: false };
-}
-
-const userCache = globalWithMongoose.mongooseUserCache;
-const adminCache = globalWithMongoose.mongooseAdminCache;
-
 const isUnified = USER_DB_URI === ADMIN_DB_URI;
 const skipDbConnect = env.NODE_ENV === 'test' && !env.ALLOW_DB_CONNECT;
 const DB_CONNECT_MAX_ATTEMPTS = env.NODE_ENV === 'production' ? 5 : 3;
 const DB_CONNECT_BASE_BACKOFF_MS = 1_000;
 const DB_CONNECT_TIMEOUT_MS = 15_000;
-const DB_OPERATION_TIMEOUT_MS = 2_500;
 const DB_CONNECTION_OPTIONS = {
+    ignoreUndefined: true,
     bufferCommands: false,
     serverSelectionTimeoutMS: 10_000,
     connectTimeoutMS: 10_000,
@@ -153,41 +129,8 @@ export function getAdminConnection(): Connection {
     return adminCache.conn;
 }
 
-const closeConnectionForRetry = async (conn: Connection | null): Promise<void> => {
-    if (!conn) return;
-    try {
-        await conn.close(true);
-    } catch (error) {
-        logger.warn('Failed closing Mongo connection during retry reset', {
-            error: error instanceof Error ? error.message : String(error),
-        });
-    }
-};
-
-const resetConnectionCaches = async (): Promise<void> => {
-    await Promise.all([
-        closeConnectionForRetry(userCache.conn),
-        isUnified ? Promise.resolve() : closeConnectionForRetry(adminCache.conn),
-    ]);
-    userCache.conn = null;
-    adminCache.conn = null;
-    userCache.isReady = false;
-    adminCache.isReady = false;
-};
-
 const computeBackoffMs = (attempt: number): number =>
     Math.min(DB_CONNECT_BASE_BACKOFF_MS * Math.pow(2, Math.max(0, attempt - 1)), 15_000);
-
-const pingConnection = async (conn: Connection, label: 'user' | 'admin'): Promise<void> => {
-    if (!conn.db) {
-        throw new Error(`${label} connection has no database handle`);
-    }
-    await withTimeout(
-        conn.db.admin().ping().then(() => undefined),
-        DB_OPERATION_TIMEOUT_MS,
-        `Mongo ${label} ping`
-    );
-};
 
 /* ======================================================
    INITIALIZE DATABASES (FAIL FAST)
@@ -230,7 +173,7 @@ export async function connectDB() {
                 stack: err instanceof Error ? err.stack : undefined,
             });
 
-            await resetConnectionCaches();
+            await resetConnectionCaches(isUnified);
 
             if (attempt >= DB_CONNECT_MAX_ATTEMPTS) {
                 throw err;
@@ -277,8 +220,11 @@ async function shutdown(signal: string) {
     process.exit(0);
 }
 
-process.on('SIGINT', () => void shutdown('SIGINT'));
-process.on('SIGTERM', () => void shutdown('SIGTERM'));
+// The worker shutdown handler drains BullMQ before closing both DB connections.
+if (env.PROCESS_ROLE !== 'worker') {
+    process.on('SIGINT', () => void shutdown('SIGINT'));
+    process.on('SIGTERM', () => void shutdown('SIGTERM'));
+}
 
 process.on('uncaughtException', (err) => {
     logger.error('UNCAUGHT EXCEPTION', {

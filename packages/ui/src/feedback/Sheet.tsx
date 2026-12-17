@@ -5,9 +5,11 @@ import * as SheetPrimitive from "@radix-ui/react-dialog";
 import { XIcon } from "lucide-react";
 
 import { cn } from "../utils";
-import { Z_INDEX } from "../tokens/zIndex";
+import { zIndexStyle } from "../tokens/zIndex";
 import { OVERLAY_STYLES } from "../styles/overlay";
 import { useDialogFocusRestore } from "./useDialogFocusRestore";
+
+export const sheetKeyboardOffset = "bottom-[var(--keyboard-height,0px)]";
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
@@ -39,7 +41,7 @@ const SheetOverlay = React.forwardRef<
     <SheetPrimitive.Overlay
       ref={ref}
       data-slot="sheet-overlay"
-      style={{ zIndex: Z_INDEX.sheetOverlay }}
+      style={zIndexStyle("sheetOverlay")}
       className={cn(
         "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 bg-black/50 touch-none overscroll-contain",
         className,
@@ -54,25 +56,30 @@ function SheetContent({
   className,
   children,
   side = "right",
+  layer = "sheet",
   onOpenAutoFocus,
   onCloseAutoFocus,
   hideClose = false,
   style,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
+  layer?: "sheet" | "selection";
   side?: "top" | "right" | "bottom" | "left" | "none";
   onOpenAutoFocus?: (e: Event) => void;
   onCloseAutoFocus?: (e: Event) => void;
   hideClose?: boolean;
 }) {
   const { handleOpenAutoFocus, handleCloseAutoFocus } = useDialogFocusRestore();
+  const contentStyle = { ...zIndexStyle(layer === "selection" ? "selectContent" : "sheetContent"), ...style };
   return (
     <SheetPortal>
-      <SheetOverlay className={side === "none" ? "bg-card sm:bg-black/50" : undefined} />
+      <SheetOverlay
+        style={zIndexStyle(layer === "selection" ? "brandSearchBackdrop" : "sheetOverlay")}
+        className={side === "none" ? "bg-card sm:bg-black/50" : undefined}
+      />
       <SheetPrimitive.Content
         data-slot="sheet-content"
-        /* design-token-ignore: dynamic z-index layering */
-        style={{ zIndex: Z_INDEX.sheetContent, ...style }}
+        style={contentStyle}
         className={cn(
           "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed flex flex-col gap-4 shadow-2xl",
           side !== "none" &&
@@ -83,8 +90,9 @@ function SheetContent({
           "data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left inset-y-0 left-0 h-full w-[85vw] sm:w-3/4 border-r sm:max-w-sm",
           side === "top" &&
           "data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b",
+          side === "bottom" && sheetKeyboardOffset,
           side === "bottom" &&
-          "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-[var(--keyboard-height,0px)] transition-[bottom,transform] duration-[var(--duration-keyboard)] ease-out h-auto max-h-[var(--visual-viewport-height,100dvh)] border-t",
+          "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 transition-[bottom,transform] duration-[var(--duration-keyboard)] ease-out h-auto max-h-[var(--visual-viewport-height,100dvh)] border-t",
           side === "none" &&
           "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 duration-200",
           className,

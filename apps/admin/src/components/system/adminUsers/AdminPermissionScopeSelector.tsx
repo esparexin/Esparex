@@ -1,55 +1,14 @@
 "use client";
-
-import { useMemo, useState } from "react";
 import { Check, Plus, X, Shield, Sparkles, RotateCcw } from "@esparex/ui";
 import { CANONICAL_PERMISSION_GROUPS, PERMISSION_PRESETS } from "./permissionGroups";
+import { useAdminPermissionScopeSelectorModel } from './useAdminPermissionScopeSelectorModel';
 
-interface AdminPermissionScopeSelectorProps {
-    value: string;
-    onChange: (value: string) => void;
-    error?: string;
-}
-
-export function AdminPermissionScopeSelector({
-    value,
-    onChange,
-    error,
-}: AdminPermissionScopeSelectorProps) {
-    const [customScope, setCustomScope] = useState("");
-
-    const selectedScopes = useMemo(() => {
-        return value.split(",").map((item) => item.trim()).filter(Boolean);
-    }, [value]);
-
-    const selectedSet = useMemo(() => new Set(selectedScopes), [selectedScopes]);
-
-    const toggleScope = (scope: string) => {
-        const updated = selectedSet.has(scope)
-            ? selectedScopes.filter((s) => s !== scope)
-            : Array.from(new Set([...selectedScopes, scope]));
-        onChange(updated.join(", "));
-    };
-
-    const addCustomScope = () => {
-        const trimmed = customScope.trim().toLowerCase();
-        if (!trimmed || selectedSet.has(trimmed)) {
-            setCustomScope("");
-            return;
-        }
-        onChange(Array.from(new Set([...selectedScopes, trimmed])).join(", "));
-        setCustomScope("");
-    };
-
-    const handleCustomKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === "Enter" || e.key === ",") {
-            e.preventDefault();
-            addCustomScope();
-        }
-    };
-
-    const removeScope = (scopeToRemove: string) => {
-        onChange(selectedScopes.filter((s) => s !== scopeToRemove).join(", "));
-    };
+export function AdminPermissionScopeSelector(...args: Parameters<typeof useAdminPermissionScopeSelectorModel>) {
+    const adminPermissionScopeSelectorModelState = useAdminPermissionScopeSelectorModel(...args);
+    const {
+        onChange, error, customScope, setCustomScope, selectedScopes, selectedSet, toggleScope,
+        addCustomScope, handleCustomKeyDown, removeScope,
+    } = adminPermissionScopeSelectorModelState;
 
     return (
         <div className="space-y-4 rounded-xl border border-border/80 bg-surface/50 p-4">
@@ -83,7 +42,7 @@ export function AdminPermissionScopeSelector({
                         onClick={() => onChange(PERMISSION_PRESETS.super.join(", "))}
                         className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-tiny font-medium text-foreground-secondary hover:bg-muted hover:text-foreground transition-all cursor-pointer"
                     >
-                        <Sparkles size={11} className="text-purple-500" /> Super (all)
+                        <Sparkles size={11} className="text-primary" /> Super (all)
                     </button>
                     {selectedScopes.length > 0 && (
                         <button

@@ -19,8 +19,8 @@ import { getModelDeletionImpact } from './CatalogHierarchyService';
 import { normalizeSlug } from '../../../../utils/stringUtils';
 
 // Re-export model instances for generic handler calls in the controller layer
-export const BrandModel = BrandModelImport;
-export const CatalogModel = CatalogModelImport;
+export const BrandModel: typeof BrandModelImport = BrandModelImport;
+export const CatalogModel: typeof CatalogModelImport = CatalogModelImport;
 
 // ─── Category helpers (needed by brand/model context) ─────────────────────────
 

@@ -1,12 +1,11 @@
 "use client";
-
 import { memo, useState } from "react";
 import { SlidersHorizontal } from "@esparex/ui";
 import type { Category } from "@/lib/api/user/categories";
 import { Button, Sheet, SheetTrigger, SheetContent, SheetTitle } from "@esparex/ui";
-import { cn } from "@/lib/utils";
 import type { PublicBrowseType } from "@/lib/publicBrowseRoutes";
 import { BrowseFiltersDrawerPanels, type FilterTab } from "./BrowseFiltersDrawerPanels";
+import { renderFilterTabs } from './FilterTabs';
 
 export interface BrowseFiltersHeaderTriggerProps {
   inputId?: string;
@@ -98,61 +97,7 @@ export const BrowseFiltersHeaderTrigger = memo(function BrowseFiltersHeaderTrigg
           {/* 2-Panel Layout: Left Tabs + Right Options */}
           <div className="flex flex-1 min-h-0 overflow-hidden">
           {/* Left Vertical Navigation Tabs */}
-          <div className="w-[115px] shrink-0 bg-muted/50 border-r border-border overflow-y-auto">
-            {onTypeChange && (
-              <button
-                type="button"
-                onClick={() => setActiveTab("type")}
-                className={cn(
-                  "w-full text-left px-3 py-2.5 text-caption font-semibold border-l-4 transition-colors min-h-[40px] cursor-pointer",
-                  activeTab === "type"
-                    ? "bg-card text-foreground border-primary font-bold shadow-sm"
-                    : "text-foreground-secondary border-transparent hover:text-primary hover:bg-card/50"
-                )}
-              >
-                Listing Type
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("category")}
-              className={cn(
-                "w-full text-left px-3 py-2.5 text-caption font-semibold border-l-4 transition-colors min-h-[40px] cursor-pointer",
-                activeTab === "category"
-                  ? "bg-card text-foreground border-primary font-bold shadow-sm"
-                  : "text-foreground-secondary border-transparent hover:text-primary hover:bg-card/50"
-              )}
-            >
-              Category
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("budget")}
-              className={cn(
-                "w-full text-left px-3 py-2.5 text-caption font-semibold border-l-4 transition-colors min-h-[40px] cursor-pointer",
-                activeTab === "budget"
-                  ? "bg-card text-foreground border-primary font-bold shadow-sm"
-                  : "text-foreground-secondary border-transparent hover:text-primary hover:bg-card/50"
-              )}
-            >
-              Budget
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("condition")}
-              className={cn(
-                "w-full text-left px-3 py-2.5 text-caption font-semibold border-l-4 transition-colors min-h-[40px] cursor-pointer",
-                activeTab === "condition"
-                  ? "bg-card text-foreground border-primary font-bold shadow-sm"
-                  : "text-foreground-secondary border-transparent hover:text-primary hover:bg-card/50"
-              )}
-            >
-              Condition
-            </button>
-          </div>
+          {renderFilterTabs(activeTab, setActiveTab, Boolean(onTypeChange))}
 
           {/* Right Content Panel */}
           <BrowseFiltersDrawerPanels

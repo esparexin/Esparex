@@ -1,8 +1,7 @@
 "use client";
 
 import { memo } from "react";
-import { Button } from "@esparex/ui";
-import { Heart } from "@esparex/ui";
+import { Button, Heart } from "@esparex/ui";
 import { haptics } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { useFavoriteAd } from "@/hooks/listings/useFavoriteAd";
@@ -27,10 +26,11 @@ export const AdCardActions = memo(function AdCardActions({
 
   return (
     <Button
+      type="button"
       size="icon"
       variant="secondary"
       className={cn(
-        "relative touch-manipulation h-[30px] w-[30px] sm:h-8 sm:w-8 rounded-full shadow-sm z-20 transition-colors bg-background/80 hover:bg-background backdrop-blur-sm before:absolute before:-inset-2 sm:before:-inset-1.5 before:content-['']",
+        "touch-manipulation rounded-full shadow-sm z-20 bg-background/80 hover:bg-background backdrop-blur-sm before:pointer-events-none",
         className
       )}
       onClick={(e) => {
@@ -41,7 +41,7 @@ export const AdCardActions = memo(function AdCardActions({
       }}
       aria-label={isSaved ? "Remove from favorites" : "Add to favorites"}
     >
-      <Heart className={cn("h-3.5 w-3.5 sm:h-4 sm:w-4 transition-colors", isSaved ? "fill-destructive text-destructive" : "text-muted-foreground")} />
+      <Heart className={cn("size-[theme(spacing[3.5])] sm:h-4 sm:w-4 transition-colors", isSaved ? "fill-destructive text-destructive" : "text-muted-foreground")} />
     </Button>
   );
 });

@@ -1,105 +1,22 @@
-import React, { useState, useCallback } from 'react';
 import { FlatList, RefreshControl, View, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
-import { Screen, Container, AppText, AppIcon, AppButton, Card } from '@esparex/mobile-ui';
+import { Screen, Container, AppText, AppIcon } from '@esparex/mobile-ui';
 import { base } from '@esparex/design-tokens';
-import { useAuth } from '../../../../providers/AuthProvider';
-import { useMyListings } from '../hooks/useMyListings';
-import { ListingCard } from '../components/ListingCard';
 import { ListingSkeleton } from '../components/ListingSkeleton';
 import { EmptyState } from '../../../common/components/EmptyState';
 import { ErrorState } from '../../../common/components/ErrorState';
-import { navigate } from '../../../../navigation/navigationRef';
-import { ROUTES } from '../../../../navigation/routes';
-import { Listing } from '../../domain/Listing';
+import { useMyListingsScreen, STATUS_TABS } from '../components/UseMyListingsScreen';
+import { renderListingsSignIn } from '../components/RenderListingsSignIn';
 
-const STATUS_TABS = [
-  { label: 'All', value: undefined },
-  { label: 'Live', value: 'live' },
-  { label: 'Pending', value: 'pending' },
-  { label: 'Sold', value: 'sold' },
-  { label: 'Expired', value: 'expired' },
-  { label: 'Draft', value: 'draft' },
-];
-
-interface MyListingsScreenProps {
-  onBack?: () => void;
-}
-
-export const MyListingsScreen = ({ onBack }: MyListingsScreenProps = {}) => {
-  const { status: authStatus } = useAuth();
-  const [selectedStatus, setSelectedStatus] = useState<string | undefined>(undefined);
-
-  const {
-    data,
-    isLoading,
-    isError,
-    refetch,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = useMyListings(selectedStatus ? { status: selectedStatus } : undefined);
-
-  const handlePress = useCallback((id: string) => {
-    navigate(ROUTES.MAIN_STACK, {
-      screen: ROUTES.LISTING_DETAILS,
-      params: { id },
-    });
-  }, []);
-
-  const renderItem = useCallback(
-    ({ item }: { item: Listing }) => <ListingCard listing={item} onPress={handlePress} />,
-    [handlePress]
-  );
-
-  const keyExtractor = useCallback((item: Listing) => item.id, []);
-
-  const getItemLayout = useCallback(
-    (_: ArrayLike<Listing> | null | undefined, index: number) => ({
-      length: 300,
-      offset: 300 * index,
-      index,
-    }),
-    []
-  );
+export const MyListingsScreen = (...args: Parameters<typeof useMyListingsScreen>) => {
+    const myListingsScreenState = useMyListingsScreen(...args);
+    const {
+        onBack, authStatus, selectedStatus, setSelectedStatus, data, isLoading, isError, refetch,
+        fetchNextPage, hasNextPage, isFetchingNextPage, renderItem, keyExtractor, getItemLayout,
+    } = myListingsScreenState;
 
   if (authStatus === 'anonymous') {
     return (
-      <Screen edges={['top', 'left', 'right']}>
-        <View className="flex-row items-center px-4 py-3 bg-card border-b border-border">
-          {onBack && (
-            <TouchableOpacity
-              onPress={onBack}
-              accessibilityLabel="Back to profile"
-              accessibilityRole="button"
-              className="mr-3 p-1"
-            >
-              <AppIcon name="ArrowLeft" size={20} color={base.brand[500]} />
-            </TouchableOpacity>
-          )}
-          <AppText variant="h3" className="font-bold text-foreground">
-            My Ads &amp; Listings
-          </AppText>
-        </View>
-        <Container className="flex-1 bg-muted p-4">
-          <Card className="p-6 items-center mt-4">
-            <View className="w-16 h-16 rounded-full bg-muted items-center justify-center mb-4">
-              <AppIcon name="Package" size={28} color={base.slate[500]} />
-            </View>
-            <AppText variant="h3" className="font-bold text-foreground text-center mb-1">
-              Sign in to view your listings
-            </AppText>
-            <AppText variant="body" className="text-foreground-subtle text-center mb-5">
-              Manage your active, pending, sold, and draft ads in one place.
-            </AppText>
-            <AppButton
-              label="Sign In / Register"
-              onPress={() => navigate(ROUTES.AUTH_STACK)}
-              className="w-full"
-              accessibilityLabel="Sign in to view your listings"
-            />
-          </Card>
-        </Container>
-      </Screen>
+      renderListingsSignIn(myListingsScreenState)
     );
   }
 
@@ -215,10 +132,9 @@ export const MyListingsScreen = ({ onBack }: MyListingsScreenProps = {}) => {
       </Container>
     </Screen>
   );
-};
+}
 
 const styles = StyleSheet.create({
   tabsContent: { gap: 8 },
   listContent: { padding: 16, paddingBottom: 100 },
 });
-

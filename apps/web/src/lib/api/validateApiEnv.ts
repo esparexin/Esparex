@@ -21,7 +21,37 @@ function inferExpectedProductionApiHost(rawAppUrl: string): string | null {
     }
 }
 
+const stagingHost = "test.esparex.in";
+const productionHosts = new Set(["esparex.in", "www.esparex.in", "api.esparex.in",
+    "esparex-backend.onrender.com", "esparex-api.onrender.com"]);
+
+function isNonProductionTarget(value: string | undefined): boolean {
+    if (!value) return false;
+    try {
+        const target = new URL(value);
+        return target.protocol === "https:" && !target.username && !target.password &&
+            !productionHosts.has(target.hostname.replace(/\.+$/, ""));
+    } catch {
+        return false;
+    }
+}
+
+export function isStagingApiSafe(host: string, internalUrl?: string): boolean {
+    const hostname = host.toLowerCase().replace(/:\d+$/, "").replace(/\.+$/, "");
+    const env = process.env.NEXT_PUBLIC_APP_ENV;
+    const onTestHost = hostname === stagingHost;
+    if (!onTestHost && env !== "staging") return true;
+    if (onTestHost && env !== "staging" && env !== "test") return false;
+
+    const api = process.env.NEXT_PUBLIC_API_URL;
+    return isNonProductionTarget(api) &&
+        (internalUrl === undefined || isNonProductionTarget(internalUrl));
+}
+
 export function validateApiEnv() {
+    if (typeof window !== "undefined" && !isStagingApiSafe(window.location.hostname)) {
+        throw new Error("[ESPAREX CONFIG ERROR] Invalid staging API configuration");
+    }
     // Prevent multiple executions (HMR / re-imports)
     if (validated) return;
     validated = true;

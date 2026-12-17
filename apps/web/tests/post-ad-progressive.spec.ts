@@ -1,211 +1,9 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
-import {
-  envelope,
-  fulfillJson,
-  installAuthenticatedUserApiMocks,
-  seedAuthenticatedUserSession,
-  smokeLocation,
-  smokeUser,
-} from "./fixtures/authenticatedUserSession";
-
-const CATEGORY_ID = "64b000000000000000000001";
-const BRAND_ID = "64b000000000000000000002";
-const MODEL_ID = "64b000000000000000000003";
-const SPARE_PART_ID = "64b000000000000000000004";
-const CREATED_LISTING_ID = "64b000000000000000000005";
+import { installAuthenticatedUserApiMocks, seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
+import { installPostAdCatalogMocks, installPostAdMutationMocks, smokeCategory, CATEGORY_ID, BRAND_ID, MODEL_ID } from './postAdCatalogFixtures';
+import { withRuntimeEvidence } from './postAdRuntimeEvidence';
 
 test.use({ video: "on", trace: "retain-on-failure", screenshot: "only-on-failure" });
-
-const smokeCategory = {
-  id: CATEGORY_ID,
-  _id: CATEGORY_ID,
-  name: "Smartphones",
-  slug: "smartphones",
-  icon: "smartphone",
-  listingType: ["ad", "spare_part"],
-  hasScreenSizes: false,
-  status: "live",
-};
-
-const smokeBrand = {
-  id: BRAND_ID,
-  _id: BRAND_ID,
-  name: "Apple",
-  slug: "apple",
-  categoryIds: [CATEGORY_ID],
-  status: "live",
-};
-
-const smokeModel = {
-  id: MODEL_ID,
-  _id: MODEL_ID,
-  name: "iPhone 14",
-  brandId: BRAND_ID,
-  categoryId: CATEGORY_ID,
-  status: "live",
-};
-
-const smokeSparePart = {
-  id: SPARE_PART_ID,
-  _id: SPARE_PART_ID,
-  name: "Battery",
-  slug: "battery",
-  categories: [CATEGORY_ID],
-  categoryIds: [CATEGORY_ID],
-  status: "live",
-};
-
-type RuntimeIssue = {
-  type: "console" | "pageerror" | "requestfailed";
-  text: string;
-  url?: string;
-};
-
-function collectRuntimeEvidence(page: Page) {
-  const issues: RuntimeIssue[] = [];
-
-  page.on("console", (message) => {
-    if (!["warning", "error"].includes(message.type())) return;
-    issues.push({
-      type: "console",
-      text: `[${message.type()}] ${message.text()}`,
-      url: message.location().url,
-    });
-  });
-
-  page.on("pageerror", (error) => {
-    issues.push({ type: "pageerror", text: error.message });
-  });
-
-  page.on("requestfailed", (request) => {
-    issues.push({
-      type: "requestfailed",
-      text: request.failure()?.errorText || "request failed",
-      url: request.url(),
-    });
-  });
-
-  return issues;
-}
-
-function criticalRuntimeIssues(issues: RuntimeIssue[]) {
-  return issues.filter((issue) => {
-    if (issue.type === "pageerror") return true;
-    if (issue.type === "requestfailed" && /\/api(\/|$)/.test(issue.url || "")) {
-      return true;
-    }
-    if (issue.type === "console" && /hydration|uncaught|runtime error/i.test(issue.text)) {
-      return true;
-    }
-    return false;
-  });
-}
-
-async function attachRuntimeEvidence(testInfo: TestInfo, issues: RuntimeIssue[]) {
-  await testInfo.attach("post-ad-runtime-evidence.json", {
-    contentType: "application/json",
-    body: Buffer.from(JSON.stringify({ issues }, null, 2)),
-  });
-}
-
-async function withRuntimeEvidence(
-  page: Page,
-  testInfo: TestInfo,
-  run: () => Promise<void>
-) {
-  const issues = collectRuntimeEvidence(page);
-  try {
-    await run();
-  } finally {
-    await attachRuntimeEvidence(testInfo, issues);
-  }
-  expect(criticalRuntimeIssues(issues)).toEqual([]);
-}
-
-async function installPostAdCatalogMocks(page: Page) {
-  await page.route("**/**/api/v1/catalog/categories/*/schema**", (route) =>
-    fulfillJson(route, envelope({
-      categoryId: CATEGORY_ID,
-      categoryName: smokeCategory.name,
-      filters: [],
-    }))
-  );
-
-  await page.route("**/**/api/v1/catalog/categories**", (route) =>
-    fulfillJson(route, envelope([smokeCategory]))
-  );
-
-  await page.route("**/**/api/v1/catalog/brands**", (route) =>
-    fulfillJson(route, envelope([smokeBrand]))
-  );
-
-  await page.route("**/**/api/v1/catalog/models**", (route) =>
-    fulfillJson(route, envelope([smokeModel]))
-  );
-
-  await page.route("**/**/api/v1/catalog/spare-parts**", (route) =>
-    fulfillJson(route, envelope([smokeSparePart]))
-  );
-
-  await page.route("**/**/api/v1/locations/log-event**", (route) =>
-    fulfillJson(route, { success: true })
-  );
-}
-
-async function installPostAdMutationMocks(
-  page: Page,
-  captures: {
-    listings: Record<string, unknown>[];
-  }
-) {
-
-  await page.route(/\/api\/upload\/ad-image\/?$/, (route) =>
-    fulfillJson(route, {
-      success: true,
-      url: "https://esparex.example.test/uploads/post-ad-smoke.png",
-    })
-  );
-
-  await page.route(/\/api\/v1\/listings\/?$/, async (route) => {
-    if (route.request().method() !== "POST") {
-      await route.fallback();
-      return;
-    }
-
-    const payload = JSON.parse(route.request().postData() || "{}") as Record<string, unknown>;
-    captures.listings.push(payload);
-
-    await fulfillJson(route, envelope({
-      _id: CREATED_LISTING_ID,
-      id: CREATED_LISTING_ID,
-      sellerId: smokeUser.id,
-      categoryId: CATEGORY_ID,
-      categoryName: smokeCategory.name,
-      brandId: BRAND_ID,
-      brandName: smokeBrand.name,
-      modelId: MODEL_ID,
-      modelName: smokeModel.name,
-      title: payload.title || "iPhone 14 Pro Max with display issue",
-      description: payload.description || "Smoke test listing description with enough detail.",
-      price: Number(payload.price || 50000),
-      status: "pending",
-      listingType: "ad",
-      images: ["https://esparex.example.test/uploads/post-ad-smoke.png"],
-      location: payload.location || {
-        city: smokeLocation.city,
-        state: smokeLocation.state,
-        display: smokeLocation.display,
-        locationId: smokeLocation.locationId,
-        coordinates: smokeLocation.coordinates,
-      },
-      spareParts: [SPARE_PART_ID],
-      deviceCondition: "power_on",
-      views: 0,
-      createdAt: "2024-01-01T00:00:00.000Z",
-      updatedAt: "2024-01-01T00:00:00.000Z",
-    }));
-  });
-}
 
 async function installPostAdSmokeMocks(
   page: Page,
@@ -223,28 +21,32 @@ async function installPostAdSmokeMocks(
 async function openPostAd(page: Page) {
   await page.goto("/post-ad", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: "Post Ad" })).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole("radio", { name: smokeCategory.name })).toBeVisible();
+  await expect(page.getByRole("button", { name: smokeCategory.name, pressed: false })).toBeVisible();
 }
 
 async function selectCategory(page: Page) {
-  await page.getByRole("radio", { name: smokeCategory.name }).click();
+  await page.getByRole("button", { name: smokeCategory.name, pressed: false }).click();
 }
 
 async function selectApprovedBrandAndModel(page: Page) {
   await page.getByPlaceholder(/Search or select brand/i).fill("Apple");
   await page.getByRole("option", { name: "Apple" }).click();
-  await expect(page.getByRole("textbox", { name: "Brand*" })).toHaveValue("Apple");
+  await expect(page.getByRole("combobox", { name: /Search or select brand/i })).toHaveValue("Apple");
 
   await page.getByPlaceholder(/Search model/i).fill("iPhone");
   await page.getByRole("option", { name: "iPhone 14" }).click();
-  await expect(page.getByRole("textbox", { name: "Model" })).toHaveValue("iPhone 14");
+  await expect(page.getByRole("combobox", { name: /Search model/i })).toHaveValue("iPhone 14");
 }
 
 async function completeIdentitySteps(page: Page) {
   await selectCategory(page);
   await selectApprovedBrandAndModel(page);
 
-  await page.getByRole("checkbox", { name: "Battery" }).click();
+  const parts = page.getByRole("button", { name: "Working Spare Parts" });
+  await parts.click();
+  await page.getByRole("option", { name: "Battery" }).click();
+  await expect(page.getByRole("button", { name: "Remove Battery" })).toBeVisible();
+  await parts.click();
   await page.getByRole("radio", { name: "Power On" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
 
@@ -288,13 +90,13 @@ test.describe("Post Ad authenticated smoke", () => {
         mimeType: "image/png",
         buffer: imageBytes,
       });
-      await expect(page.getByAltText("Listing").first()).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByAltText("Photo 1", { exact: true })).toBeVisible({ timeout: 10_000 });
 
       await expect(page.getByLabel(/Selected location Hyderabad/i)).toBeVisible({ timeout: 10_000 });
-      await page.getByPlaceholder("Enter Amount").fill("50000");
+      await page.getByPlaceholder("Enter amount").fill("50000");
 
       await attachSmokeScreenshot(page, testInfo, "post-ad-authenticated-ready-to-submit");
-      await page.getByRole("button", { name: "Confirm & Post Ad" }).click();
+      await page.getByRole("dialog").getByRole("button", { name: "Post Ad", exact: true }).click();
 
       // 10. Verify Success Screen
       await expect(page.getByText("Device Submitted", { exact: true })).toBeVisible({ timeout: 20_000 });

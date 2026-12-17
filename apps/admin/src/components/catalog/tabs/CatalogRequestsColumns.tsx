@@ -1,41 +1,13 @@
-import React from "react";
 import type { CatalogRequestItem } from "@/lib/api/catalogRequests";
-import {
-  ClipboardList,
-  CheckCircle,
-  XCircle,
-  Clock,
-  AlertCircle,
-  ExternalLink,
-  Checkbox,
-  Trash2,
-  type ColumnDef,
-} from "@esparex/ui";
-import {
-  CatalogActionsRow,
-  CatalogActionIconButton,
-  CatalogEntityCell,
-} from "@/components/catalog/primitives";
+import { Checkbox, type ColumnDef } from "@esparex/ui";
+import { renderRequestEntity } from './RenderRequestEntity';
+import { renderRequestStatus } from './RenderRequestStatus';
+import { renderRequestActions } from './RenderRequestActions';
+import { type GenerateCatalogRequestsColumnsParams } from './catalogRequestsColumnsTypes';
 
-interface GenerateCatalogRequestsColumnsParams {
-  headerCheckedState: boolean | "indeterminate";
-  onToggleSelectAll: (checked: boolean) => void;
-  selectedIds: string[];
-  onToggleSelect: (id: string, checked: boolean) => void;
-  handleApprove: (id: string) => Promise<void>;
-  onOpenRejectModal: (req: CatalogRequestItem) => void;
-  onOpenDeleteModal: (req: CatalogRequestItem) => void;
-}
+export function generateCatalogRequestsColumns(props: GenerateCatalogRequestsColumnsParams): ColumnDef<CatalogRequestItem>[] {
+    const { headerCheckedState, onToggleSelectAll, selectedIds, onToggleSelect } = props;
 
-export function generateCatalogRequestsColumns({
-  headerCheckedState,
-  onToggleSelectAll,
-  selectedIds,
-  onToggleSelect,
-  handleApprove,
-  onOpenRejectModal,
-  onOpenDeleteModal,
-}: GenerateCatalogRequestsColumnsParams): ColumnDef<CatalogRequestItem>[] {
   return [
     {
       header: (
@@ -81,7 +53,7 @@ export function generateCatalogRequestsColumns({
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-tiny font-bold uppercase tracking-wider ${
               isBrandAndModel
                 ? "bg-success/10 text-success-dark border border-success/20"
-                : "bg-indigo-50 text-indigo-700 border border-indigo-200"
+                : "bg-primary/10 text-foreground border border-primary/20"
             }`}
           >
             {isBrandAndModel ? "Brand + Model" : "Model Only"}
@@ -102,62 +74,8 @@ export function generateCatalogRequestsColumns({
         );
       },
     },
-    {
-      header: "Requested Entity",
-      cell: (req) => {
-        const parentBrandObj = typeof req.parentBrandId === "object" && req.parentBrandId ? req.parentBrandId : null;
-        const parentBrandName = parentBrandObj?.name || (typeof req.parentBrandId === "string" ? req.parentBrandId : null);
-
-        return (
-          <div className="flex flex-col gap-1 min-w-[160px] max-w-[240px]">
-            <CatalogEntityCell
-              icon={<ClipboardList size={18} />}
-              iconClassName="bg-warning/10 text-warning"
-              title={req.requestedName}
-              subtitle={parentBrandName ? `Brand: ${parentBrandName}` : (req.requestType === "brand" ? "New Brand & Model" : undefined)}
-            />
-            {req.listingId && (
-              <a
-                href={`/listing/${req.listingId}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 ml-9 text-tiny font-semibold text-primary hover:underline"
-              >
-                <ExternalLink size={10} />
-                View Listing
-              </a>
-            )}
-          </div>
-        );
-      },
-    },
-    {
-      header: "Status",
-      cell: (req) => (
-        <span
-          className={`inline-flex items-center gap-1.5 px-2 py-1 rounded text-tiny font-bold uppercase tracking-wider ${
-            req.status === "approved" || req.status === "resolved"
-              ? "bg-success/10 text-success-dark"
-              : req.status === "rejected"
-              ? "bg-destructive/10 text-destructive"
-              : req.status === "duplicate" || req.status === "merged"
-              ? "bg-primary/10 text-primary"
-              : "bg-warning/10 text-warning-dark"
-          }`}
-        >
-          {req.status === "pending" ? (
-            <Clock size={10} />
-          ) : req.status === "approved" || req.status === "resolved" ? (
-            <CheckCircle size={10} />
-          ) : req.status === "duplicate" || req.status === "merged" ? (
-            <CheckCircle size={10} />
-          ) : (
-            <AlertCircle size={10} />
-          )}
-          {req.status}
-        </span>
-      ),
-    },
+    renderRequestEntity(),
+    renderRequestStatus(),
     {
       header: "Demand",
       cell: (req) => {
@@ -178,35 +96,6 @@ export function generateCatalogRequestsColumns({
         );
       },
     },
-    {
-      header: "Actions",
-      className: "text-right",
-      cell: (req) => (
-        <CatalogActionsRow>
-          {req.status === "pending" && (
-            <>
-              <CatalogActionIconButton
-                onClick={() => void handleApprove(req.id)}
-                className="p-1.5 text-success hover:bg-success/10 rounded-lg transition-all"
-                title="Approve"
-                icon={<CheckCircle size={18} />}
-              />
-              <CatalogActionIconButton
-                onClick={() => onOpenRejectModal(req)}
-                className="p-1.5 text-warning hover:bg-warning/10 rounded-lg transition-all"
-                title="Reject"
-                icon={<XCircle size={18} />}
-              />
-            </>
-          )}
-          <CatalogActionIconButton
-            onClick={() => onOpenDeleteModal(req)}
-            className="p-1.5 text-foreground-subtle hover:text-destructive hover:bg-destructive/10 rounded-lg transition-all"
-            title="Delete Request"
-            icon={<Trash2 size={18} />}
-          />
-        </CatalogActionsRow>
-      ),
-    },
+    renderRequestActions(props),
   ];
 }

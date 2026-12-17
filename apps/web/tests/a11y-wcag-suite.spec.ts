@@ -3,7 +3,7 @@ import {
   installAuthenticatedUserApiMocks,
   seedAuthenticatedUserSession,
 } from './fixtures/authenticatedUserSession';
-import { expectNoAxeViolations, runAxeScan } from './helpers/axeHelper';
+import { expectNoAxeViolations } from './helpers/axeHelper';
 
 test.describe('WCAG 2.2 AA Runtime Accessibility Suite', () => {
   test.beforeEach(async ({ page, context }) => {
@@ -177,3 +177,53 @@ test.describe('WCAG 2.2 AA Runtime Accessibility Suite', () => {
     });
   });
 });
+
+test('Login restores header focus when pointer activation does not focus the trigger', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('esparex_location_prompt_dismissed', 'true');
+    localStorage.setItem('esparex_cookie_consent', 'declined');
+  });
+  await page.goto('/');
+  const login = page.getByRole('button', { name: /^(Login|Log in to Esparex)$/ });
+  const dialog = page.getByRole('dialog', { name: 'Authentication' });
+  await expect(login).toBeVisible();
+  // Match WebKit tap behavior even in browsers that focus buttons on mouse down.
+  await login.evaluate(button => button.addEventListener('mousedown', event => event.preventDefault(), { once: true }));
+  await login.click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute('aria-modal', 'true');
+  await expect(dialog.getByRole('textbox', { name: 'Mobile Number' })).toBeFocused();
+  // Measure contrast after the sheet and its contents finish fading in.
+  await dialog.evaluate(async element => {
+    const transitions = element.getAnimations({ subtree: true })
+      .filter(animation => animation.effect?.getComputedTiming().endTime !== Infinity);
+    await Promise.allSettled(transitions.map(animation => animation.finished));
+  });
+  await expectNoAxeViolations(page, { include: ['[role="dialog"]'] });
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(login).toBeFocused();
+});
+
+for (const isNewUser of [false, true]) {
+  test(`Authentication follows the dialog heading hierarchy through OTP entry (new user ${isNewUser})`, async ({ page }) => {
+    await page.route('**/api/v1/auth/send-otp', route => route.fulfill({
+      json: { success: true, isNewUser },
+    }));
+    await page.goto('/?login=true');
+    const dialog = page.getByRole('dialog', { name: 'Authentication' });
+    await expect(dialog.getByRole('heading', { level: 2, name: 'Authentication' })).toBeAttached();
+    await expect(dialog.getByRole('heading', { level: 3, name: 'Welcome to Esparex' })).toBeVisible();
+    await dialog.getByRole('textbox', { name: 'Mobile Number' }).fill('9000000001');
+    await dialog.getByRole('button', { name: 'WhatsApp OTP' }).click();
+    await expect(dialog.getByRole('heading', { level: 3, name: 'Verify OTP' })).toBeVisible();
+    if (isNewUser) {
+      const name = dialog.getByRole('textbox', { name: 'Your Full Name' });
+      await expect(name).toHaveAccessibleDescription(/before entering the verification code/);
+      await name.fill('Test User');
+    }
+    await expectNoAxeViolations(page, { include: ['[role="dialog"]'] });
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  });
+}

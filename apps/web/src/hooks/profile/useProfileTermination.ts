@@ -23,7 +23,7 @@ interface UseProfileTerminationProps {
   onLogout: (options?: { skipServerLogout?: boolean }) => void | Promise<void>;
 }
 
-type ZodIssueList = { path: (string | number)[]; message: string }[];
+type ZodIssueList = { path: PropertyKey[]; message: string }[];
 
 function mapZodIssuesToDeleteErrors(
   issues: ZodIssueList,

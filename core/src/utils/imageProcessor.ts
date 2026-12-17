@@ -1,82 +1,16 @@
 import { getBucketName, uploadToS3 } from './s3';
+import { access, writeFile, unlink } from 'node:fs/promises';
+import { join } from 'node:path';
+import { isStagePhotoName, STAGE_PHOTO_PREFIX } from '@esparex/shared';
+import { AppError } from '../shared-kernel/errors/AppError';
+import { getStagePhotoDir } from './storageConfig';
 import crypto from 'crypto';
 import logger from './logger';
 import { env } from '../config/env';
 import { imageDomainRegistry } from "@esparex/contracts";
-
-import type { SharpConstructor } from 'sharp';
-
-let cached: SharpConstructor | undefined;
-
-async function getSharp(): Promise<SharpConstructor> {
-    if (!cached) {
-        cached = (await import('sharp')).default;
-    }
-    return cached;
-}
+import { optimizeWithSharp } from './imageOptimization';
 
 let hasWarnedMissingS3InTest = false;
-const MAX_IMAGE_DIMENSION = 1600;
-
-const extensionFromMime = (mimeType: string): string => {
-    if (!mimeType || typeof mimeType !== 'string') return 'jpg';
-    const normalized = mimeType.toLowerCase();
-    if (normalized.includes('mp4')) return 'mp4';
-    if (normalized.includes('pdf')) return 'pdf';
-    if (normalized.includes('png')) return 'png';
-    if (normalized.includes('webp')) return 'webp';
-    if (normalized.includes('gif')) return 'gif';
-    if (normalized.includes('bmp')) return 'bmp';
-    return 'jpg';
-};
-
-const optimizeWithSharp = async (
-    fileBuffer: Buffer,
-    mimeType: string
-): Promise<{ buffer: Buffer; thumbnailBuffer: Buffer; mimeType: string; extension: string }> => {
-    try {
-        const image = (await getSharp())(fileBuffer);
-        const metadata = await image.metadata();
-
-        let pipeline = image;
-        if ((metadata.width || 0) > MAX_IMAGE_DIMENSION || (metadata.height || 0) > MAX_IMAGE_DIMENSION) {
-            pipeline = pipeline.resize({
-                width: MAX_IMAGE_DIMENSION,
-                height: MAX_IMAGE_DIMENSION,
-                fit: 'inside',
-                withoutEnlargement: true
-            });
-        }
-
-        const optimizedBuffer = await pipeline
-            .webp({ quality: 80, effort: 4 })
-            .toBuffer();
-
-        const thumbnailBuffer = await (await getSharp())(fileBuffer)
-            .resize({
-                width: 300,
-                height: 300,
-                fit: 'cover'
-            })
-            .webp({ quality: 60, effort: 4 })
-            .toBuffer();
-
-        return {
-            buffer: optimizedBuffer,
-            thumbnailBuffer: thumbnailBuffer,
-            mimeType: 'image/webp',
-            extension: 'webp'
-        };
-    } catch (error) {
-        logger.warn('Sharp optimization skipped; uploading original image buffer.', error);
-        return {
-            buffer: fileBuffer,
-            thumbnailBuffer: fileBuffer,
-            mimeType,
-            extension: extensionFromMime(mimeType)
-        };
-    }
-};
 
 const warnMissingS3BucketOncePerTestRun = (folder: string) => {
     const message = `⚠️ S3_BUCKET_NAME missing. Using placeholder images for '${folder}' to prevent DB BSON crash.`;
@@ -106,7 +40,8 @@ export const processSingleImage = async (
     inputMimeType: string = 'image/jpeg'
 ): Promise<{ url: string; thumbnailUrl: string; hash: string }> => {
     // SECURITY: Prevent MongoDB BSON Size Limit (16MB) Crash
-    if (!getBucketName()) {
+    const stageDir = getStagePhotoDir();
+    if (!stageDir && !getBucketName()) {
         warnMissingS3BucketOncePerTestRun(folder);
         return {
             url: imageDomainRegistry.placeholderImageUrl,
@@ -120,6 +55,12 @@ export const processSingleImage = async (
 
         let buffer: Buffer;
         let mimeType = inputMimeType;
+        if (stageDir && typeof image === 'string' && image.startsWith(STAGE_PHOTO_PREFIX)) {
+            const name = image.slice(STAGE_PHOTO_PREFIX.length);
+            if (!isStagePhotoName(name) || name.startsWith('thumb-')) throw new AppError('Invalid photo reference', 400);
+            await Promise.all([access(join(stageDir, name)), access(join(stageDir, 'thumb-' + name))]);
+            return { url: image, thumbnailUrl: STAGE_PHOTO_PREFIX + 'thumb-' + name, hash: 'existing-url' };
+        }
         if (Buffer.isBuffer(image)) {
             buffer = image;
         } else if (image.startsWith('http')) {
@@ -134,10 +75,10 @@ export const processSingleImage = async (
                     buffer = Buffer.from(image.replace(/^data:image\/\w+;base64,/, ""), 'base64');
                 } catch (e) {
                     logger.error("Invalid base64 string", e);
-                    return { 
-                        url: "https://placehold.co/600x400/png?text=Invalid+Image", 
-                        thumbnailUrl: "https://placehold.co/600x400/png?text=Invalid+Image", 
-                        hash: "invalid" 
+                    return {
+                        url: "https://placehold.co/600x400/png?text=Invalid+Image",
+                        thumbnailUrl: "https://placehold.co/600x400/png?text=Invalid+Image",
+                        hash: "invalid"
                     };
                 }
             }
@@ -151,6 +92,23 @@ export const processSingleImage = async (
         const finalMimeType = optimized.mimeType;
         const finalExtension = optimized.extension;
 
+        if (stageDir) {
+            // Sharp falls back to the original buffer for unsupported or invalid uploads.
+            if (finalMimeType !== 'image/webp' || finalBuffer === buffer) {
+                throw new AppError('Please upload a valid image.', 400);
+            }
+            const name = crypto.randomUUID() + '.webp';
+            const options = { flag: 'wx', mode: 0o600 };
+            await writeFile(join(stageDir, name), finalBuffer, options);
+            try {
+                await writeFile(join(stageDir, 'thumb-' + name), optimized.thumbnailBuffer, options);
+            } catch (error) {
+                await unlink(join(stageDir, name));
+                throw error;
+            }
+            return { url: STAGE_PHOTO_PREFIX + name, thumbnailUrl: STAGE_PHOTO_PREFIX + 'thumb-' + name, hash };
+        }
+
         // Ensure folder doesn't have trailing slash before appending
         const basePath = folder.endsWith('/') ? folder.slice(0, -1) : folder;
         const fileName = `${basePath}/${Date.now()}-${crypto.randomUUID()}.${finalExtension}`;
@@ -161,6 +119,8 @@ export const processSingleImage = async (
 
         return { url, thumbnailUrl, hash };
     } catch (error) {
+        if (stageDir && error instanceof AppError) throw error;
+        if (stageDir) throw new Error('Stage photo processing failed');
         logger.error("Image Processing Error:", error);
         return {
             url: imageDomainRegistry.placeholderImageUrl,
@@ -180,6 +140,7 @@ export const processImages = async (
     try {
         return await Promise.all(images.map(img => processSingleImage(img, folder)));
     } catch (error) {
+        if (getStagePhotoDir()) throw error;
         logger.error("Multiple Image Processing Error:", error);
         return images.map(() => ({
             url: `https://placehold.co/600x400/png?text=Upload+Failed`,

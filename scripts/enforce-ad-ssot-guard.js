@@ -72,8 +72,14 @@ function checkModerationNormalizer() {
 }
 
 function checkAdSchemaGuard() {
-  const source = readFile(adModelFile);
-  if (!source) return;
+  const model = readFile(adModelFile);
+  const persistence = path.join(repoRoot, 'core/src/adapters/outbound/persistence');
+  const fields = readFile(path.join(persistence, 'AdFields.ts'));
+  const indexes = readFile(path.join(persistence, 'AdIndexes.ts'));
+  if (!model.includes('registerAdIndexes(AdSchema)') || !model.includes('/AdFields') || !model.includes('/AdIndexes')) {
+    failures.push('Ad model must wire its persisted schema and indexes.');
+  }
+  const source = [fields, indexes].join('\n');
 
   const schemaStart = source.indexOf("const AdSchema");
   const schemaSlice = schemaStart >= 0 ? source.slice(schemaStart) : source;

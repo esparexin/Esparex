@@ -13,8 +13,8 @@ import { CATALOG_APPROVAL_STATUS, LISTING_STATUS, type AdStatusValue } from '@es
 import { ACTIVE_CATEGORY_QUERY } from './CatalogValidationService';
 import { normalizeSlug } from '../../../../utils/stringUtils';
 // Re-export model instances for generic handler calls in the controller layer
-export const ServiceTypeModel = ServiceTypeModelImport;
-export const ScreenSizeModel = ScreenSizeModelImport;
+export const ServiceTypeModel: typeof ServiceTypeModelImport = ServiceTypeModelImport;
+export const ScreenSizeModel: typeof ScreenSizeModelImport = ScreenSizeModelImport;
 
 // ─── Category slug resolution ─────────────────────────────────────────────────
 

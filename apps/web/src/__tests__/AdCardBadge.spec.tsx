@@ -1,11 +1,7 @@
+import type { UiAd } from "@/lib/mappers";
 import { describe, expect, it } from "vitest";
 import { resolveListingTypeBadge, resolveListingTypeValue } from "@/lib/listings/listingPresentation";
-import {
-  ListingTypeBadge,
-  shouldDisplayCategoryBadge,
-  isSpotlightAd,
-  resolveDeviceCondition,
-} from "@/components/user/ad-card/shared";
+import { ListingTypeBadge, shouldDisplayCategoryBadge, isSpotlightAd, resolveDeviceCondition } from "@/components/user/ad-card/shared";
 import { AdCardGrid } from "@/components/user/ad-card/AdCardGrid";
 import { AdCardList } from "@/components/user/ad-card/AdCardList";
 
@@ -42,7 +38,7 @@ describe("ListingTypeBadge & Listing Type SSOT Resolution", () => {
       type: "spare_part",
       label: "Parts",
       icon: "cpu",
-      className: "bg-purple-50 text-purple-700 border-purple-200",
+      className: "bg-primary/10 text-foreground border-primary/30",
     });
   });
 
@@ -58,8 +54,10 @@ describe("ListingTypeBadge & Listing Type SSOT Resolution", () => {
   });
 
   describe("shouldDisplayCategoryBadge (Duplicate Badge Prevention)", () => {
+    const cardDefaults = { price: 0, currency: "INR", location: "Hyderabad" } satisfies Pick<UiAd, "price" | "currency" | "location">;
+
     it("suppresses duplicate category badge when label matches service listing type", () => {
-      const serviceAd = { id: "1", title: "Glass Repair", listingType: "service" } as any;
+      const serviceAd: UiAd = { ...cardDefaults, id: "1", title: "Glass Repair", listingType: "service" };
       expect(shouldDisplayCategoryBadge("Service", serviceAd)).toBe(false);
       expect(shouldDisplayCategoryBadge("Services", serviceAd)).toBe(false);
       expect(shouldDisplayCategoryBadge("service", serviceAd)).toBe(false);
@@ -67,7 +65,7 @@ describe("ListingTypeBadge & Listing Type SSOT Resolution", () => {
     });
 
     it("suppresses duplicate category badge when label matches spare parts listing type", () => {
-      const partAd = { id: "2", title: "Display Panel", listingType: "spare_part" } as any;
+      const partAd: UiAd = { ...cardDefaults, id: "2", title: "Display Panel", listingType: "spare_part" };
       expect(shouldDisplayCategoryBadge("Parts", partAd)).toBe(false);
       expect(shouldDisplayCategoryBadge("Spare Part", partAd)).toBe(false);
       expect(shouldDisplayCategoryBadge("Spare Parts", partAd)).toBe(false);
@@ -75,7 +73,7 @@ describe("ListingTypeBadge & Listing Type SSOT Resolution", () => {
     });
 
     it("suppresses generic fallbacks and empty category labels", () => {
-      const adItem = { id: "3", title: "iPhone 13", listingType: "ad" } as any;
+      const adItem: UiAd = { ...cardDefaults, id: "3", title: "iPhone 13", listingType: "ad" };
       expect(shouldDisplayCategoryBadge("General", adItem)).toBe(false);
       expect(shouldDisplayCategoryBadge("Category", adItem)).toBe(false);
       expect(shouldDisplayCategoryBadge("Device", adItem)).toBe(false);
@@ -88,66 +86,30 @@ describe("ListingTypeBadge & Listing Type SSOT Resolution", () => {
     });
 
     it("preserves distinct, non-duplicate subcategories", () => {
-      const serviceAd = { id: "4", title: "Glass Repair", listingType: "service" } as any;
+      const serviceAd: UiAd = { ...cardDefaults, id: "4", title: "Glass Repair", listingType: "service" };
       expect(shouldDisplayCategoryBadge("Screen Replacement", serviceAd)).toBe(true);
 
-      const deviceAd = { id: "5", title: "Pixel 7 Pro", listingType: "ad" } as any;
+      const deviceAd: UiAd = { ...cardDefaults, id: "5", title: "Pixel 7 Pro", listingType: "ad" };
       expect(shouldDisplayCategoryBadge("Smartphones", deviceAd)).toBe(true);
     });
   });
 
-  describe("isSpotlightAd (Spotlight Expiration SSOT)", () => {
-    it("strictly evaluates to false when spotlightExpiresAt is in the past", () => {
-      const expiredAd = {
-        id: "exp-1",
-        title: "iPhone 12",
-        status: "live",
-        isSpotlight: true,
-        spotlightExpiresAt: new Date(Date.now() - 3600000).toISOString(),
-      } as any;
-
-      expect(isSpotlightAd(expiredAd)).toBe(false);
-    });
-
-    it("evaluates to true when spotlightExpiresAt is in the future", () => {
-      const activeAd = {
-        id: "act-1",
-        title: "iPhone 13",
-        status: "live",
-        isSpotlight: true,
-        spotlightExpiresAt: new Date(Date.now() + 3600000).toISOString(),
-      } as any;
-
-      expect(isSpotlightAd(activeAd)).toBe(true);
-    });
-
-    it("returns false for non-live listings even if spotlight is active", () => {
-      const soldAd = {
-        id: "sold-1",
-        title: "Galaxy S22",
-        status: "sold",
-        isSpotlight: true,
-        spotlightExpiresAt: new Date(Date.now() + 3600000).toISOString(),
-      } as any;
-
-      expect(isSpotlightAd(soldAd)).toBe(false);
-    });
+  const listing = { id: "a1", title: "Phone", price: 100, currency: "INR", location: "Hyderabad" };
+  it.each([
+    ["2000-01-01T00:00:00Z", true, false],
+    ["2999-01-01T00:00:00Z", false, true],
+    ["invalid", true, false],
+    [undefined, true, true],
+  ] as const)("prioritizes spotlight expiry %s over isSpotlight", (spotlightExpiresAt, isSpotlight, expected) => {
+    const ad = { ...listing, spotlightExpiresAt, isSpotlight };
+    expect(isSpotlightAd(ad)).toBe(expected);
+    expect(isSpotlightAd({ ...ad, status: "sold" })).toBe(false);
   });
 
-  describe("resolveDeviceCondition (Condition Gating SSOT)", () => {
-    it("resolves device condition on untyped ads from deviceCondition", () => {
-      const untypedAd = { id: "u-1", title: "iPhone 11", deviceCondition: "power_on" } as any;
-      expect(resolveDeviceCondition(untypedAd)).toBe("power_on");
-    });
-
-    it("resolves device condition from title when explicit field is missing", () => {
-      const untypedAd = { id: "u-2", title: "MacBook Air (Power On)" } as any;
-      expect(resolveDeviceCondition(untypedAd)).toBe("power_on");
-    });
-
-    it("returns undefined for listings without condition indicators", () => {
-      const serviceAd = { id: "s-1", title: "Screen Replacement Service", listingType: "service" } as any;
-      expect(resolveDeviceCondition(serviceAd)).toBeUndefined();
-    });
+  it("resolves untyped devices without adding condition labels to services", () => {
+    const device: UiAd = { ...listing, deviceCondition: "power_on" };
+    expect(resolveDeviceCondition(device)).toBe("power_on");
+    expect(resolveDeviceCondition({ ...listing, title: "Tablet (Power On)" })).toBe("power_on");
+    expect(resolveDeviceCondition({ ...listing, listingType: "service" })).toBeUndefined();
   });
 });

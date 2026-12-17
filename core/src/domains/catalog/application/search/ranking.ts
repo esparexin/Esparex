@@ -3,32 +3,24 @@ import type {
     RankingReplayInput,
     RankingReplayResult,
     RankingExperimentDecision,
-    ModerationIntelligenceHint,
-    DuplicateCandidate,
     MarketplaceIntentScore,
 } from './types';
 import {
     normalizeCatalogSearchText,
     compact,
     getTransliterationConfidence,
-    isSuspiciousQueryPattern,
 } from './transliteration';
 import { telemetry } from './telemetry';
 import {
+    fieldWeights,
     scoreCatalogSearchQuality,
     scoreFairnessAwareRanking,
     classifyMarketplaceIntent,
     clamp01,
 } from './scoring';
 
-const getDocValue = (item: Record<string, unknown>, field: string): string => {
-    const value = field.split('.').reduce<unknown>((current, key) => {
-        if (!current || typeof current !== 'object') return undefined;
-        return (current as Record<string, unknown>)[key];
-    }, item);
-    if (Array.isArray(value)) return value.map(String).join(' ');
-    return value == null ? '' : String(value);
-};
+import { getDocValue } from './moderation';
+export { buildModerationIntelligenceHints, detectDuplicateCandidates } from './moderation';
 
 const toPlainRecord = (item: unknown): Record<string, unknown> =>
     typeof (item as { toObject?: () => unknown })?.toObject === 'function'
@@ -52,11 +44,6 @@ const isLongTailCatalogItem = (item: Record<string, unknown>, query: string): bo
 
 const MAX_POPULARITY_RANKING_CONTRIBUTION = 12;
 const MAX_NON_CANONICAL_POPULARITY_CONTRIBUTION = 4;
-
-const fieldWeights: Record<string, number> = {
-    canonicalName: 1000, slug: 900, hierarchyPath: 850,
-    displayName: 760, name: 740, aliases: 520, synonyms: 420,
-};
 
 export function explainRankingDecision(item: Record<string, unknown>, query: string, searchFields: string[], options: { duplicateSuppressed?: boolean; variantGrouped?: boolean } = {}): RankingExplanation {
     const quality = scoreCatalogSearchQuality(item, query, searchFields);
@@ -92,12 +79,18 @@ export function rankCatalogSearchResults<T>(items: T[], search: string, searchFi
             const transliterationConfidence = getTransliterationConfidence(search, normalizedValue);
             const trustAdjustedWeight = field === 'aliases' ? Math.floor(weight * Math.max(0.2, quality.aliasTrust))
                 : field === 'synonyms' ? Math.floor(weight * Math.max(0.2, quality.synonymTrust)) : weight;
-            if (normalizedValue === normalizedQuery) score += 100 + weight;
-            else if (field === 'slug' && valueCompact === queryCompact) score += 96 + trustAdjustedWeight;
-            else if (normalizedValue.startsWith(normalizedQuery)) score += 55 + Math.floor(trustAdjustedWeight / 2);
-            else if (normalizedValue.includes(normalizedQuery)) score += 28 + Math.floor(trustAdjustedWeight / 4);
-            else if (transliterationConfidence >= 0.78) score += Math.floor(35 * transliterationConfidence) + Math.floor(trustAdjustedWeight / 6);
-            else if (transliterationConfidence > 0 && transliterationConfidence < 0.62) telemetry.transliterationLowConfidenceMatches++;
+            const relevance = (): number => {
+                if (normalizedValue === normalizedQuery) return 100 + weight;
+                if (field === 'slug' && valueCompact === queryCompact) return 96 + trustAdjustedWeight;
+                if (normalizedValue.startsWith(normalizedQuery)) return 55 + Math.floor(trustAdjustedWeight / 2);
+                if (normalizedValue.includes(normalizedQuery)) return 28 + Math.floor(trustAdjustedWeight / 4);
+                if (transliterationConfidence >= 0.78) {
+                    return Math.floor(35 * transliterationConfidence) + Math.floor(trustAdjustedWeight / 6);
+                }
+                if (transliterationConfidence > 0 && transliterationConfidence < 0.62) telemetry.transliterationLowConfidenceMatches++;
+                return 0;
+            };
+            score += relevance();
             if (queryCompact && valueCompact.includes(queryCompact)) score += 12;
         });
         const isVariant = Boolean((plain as { variantOfModelId?: unknown }).variantOfModelId || (plain as { parentModelId?: unknown }).parentModelId);
@@ -220,49 +213,6 @@ export function buildRankingExperimentDecision(params: { experimentKey: string; 
     const enabled = params.enabled === true && confidence >= 0.52;
     if (enabled) telemetry.experimentAssignments++;
     return { experimentKey: params.experimentKey, enabled, bucket: enabled && (hash % 10_000) / 10_000 < treatmentWeight ? 'treatment' : 'control', weight: treatmentWeight, guardrails: ['canonical_lineage_authority_required', 'moderator_trust_must_not_be_overridden', 'popularity_influence_bounded', 'fairness_regression_blocking', 'replay_validation_required', ...(params.guardrails ?? [])] };
-}
-
-export function buildModerationIntelligenceHints(params: { input: string; candidates: Array<Record<string, unknown>>; proposedAliases?: string[]; proposedSynonyms?: string[] }): ModerationIntelligenceHint[] {
-    const hints: ModerationIntelligenceHint[] = [];
-    const normalizedInput = normalizeCatalogSearchText(params.input);
-    for (const duplicate of detectDuplicateCandidates(params.input, params.candidates).filter((d) => d.confidence >= 0.55).slice(0, 3)) {
-        hints.push({ type: duplicate.confidence > 0.8 ? 'canonical_merge_suggestion' : 'duplicate_suggestion', severity: duplicate.confidence > 0.8 ? 'critical' : 'warning', confidence: duplicate.confidence, message: `Potential canonical overlap with ${duplicate.label}`, targetId: duplicate.id });
-    }
-    for (const alias of params.proposedAliases ?? []) {
-        const aliasConfidence = getTransliterationConfidence(alias, normalizedInput);
-        if (isSuspiciousQueryPattern(alias) || alias.length > 80 || aliasConfidence < 0.2) {
-            telemetry.aliasPollutionSignals++;
-            hints.push({ type: 'suspicious_alias', severity: 'warning', confidence: clamp01(1 - aliasConfidence, 0.7), message: `Alias requires moderator review before it can influence search: ${alias}` });
-        }
-    }
-    for (const synonym of params.proposedSynonyms ?? []) {
-        const synonymConfidence = getTransliterationConfidence(synonym, normalizedInput);
-        if (synonymConfidence > 0 && synonymConfidence < 0.62) {
-            hints.push({ type: 'transliteration_conflict', severity: 'warning', confidence: clamp01(1 - synonymConfidence, 0.6), message: `Synonym may conflict with canonical transliteration: ${synonym}` });
-        }
-    }
-    if (detectDuplicateCandidates.length === 0 && normalizedInput.split(' ').length <= 1) {
-        hints.push({ type: 'low_confidence_lineage', severity: 'info', confidence: 0.52, message: 'Canonical lineage has limited context; verify category and parent before approval.' });
-    }
-    return hints;
-}
-
-export function detectDuplicateCandidates(input: string, items: Array<Record<string, unknown>>, fields: string[] = ['name', 'displayName', 'canonicalName', 'slug', 'aliases', 'synonyms']): DuplicateCandidate[] {
-    const normalizedInput = normalizeCatalogSearchText(input);
-    const inputCompact = compact(normalizedInput);
-    if (inputCompact.length < 3) return [];
-    return items.flatMap((item) => {
-        let score = 0; const reasons: string[] = [];
-        for (const field of fields) {
-            const normalizedValue = normalizeCatalogSearchText(getDocValue(item, field));
-            const valueCompact = compact(normalizedValue);
-            if (!valueCompact) continue;
-            if (valueCompact === inputCompact) { score += 100; reasons.push(`${field}:exact-normalized`); }
-            else if (valueCompact.includes(inputCompact) || inputCompact.includes(valueCompact)) { score += 45; reasons.push(`${field}:contains-normalized`); }
-        }
-        if (score < 45) return [];
-        return [{ id: String(item._id ?? item.id ?? ''), label: String(item.displayName ?? item.name ?? item.canonicalName ?? ''), score, confidence: clamp01(score / 145, 0.45), reasons }];
-    }).sort((a, b) => b.score - a.score).slice(0, 5);
 }
 
 export { getDocValue, toPlainRecord, lineageKeyFor, isLongTailCatalogItem };

@@ -8,7 +8,7 @@ import { AdCardShell, AdCardMeta, AdCardActions } from "./primitives";
 import { cn } from "@/lib/utils";
 import {
   type AdCardData,
-  useAdCardBase,
+  getAdCardBase,
   getPlanBadge,
   getConditionBadge,
   isSpotlightAd,
@@ -29,24 +29,6 @@ export interface AdCardListProps {
   className?: string;
 }
 
-function areAdCardListPropsEqual(
-  prevProps: AdCardListProps,
-  nextProps: AdCardListProps
-): boolean {
-  return (
-    prevProps.ad.id === nextProps.ad.id &&
-    prevProps.ad.price === nextProps.ad.price &&
-    prevProps.ad.title === nextProps.ad.title &&
-    isSpotlightAd(prevProps.ad) === isSpotlightAd(nextProps.ad) &&
-    (prevProps.ad as Record<string, unknown>).isBoosted === (nextProps.ad as Record<string, unknown>).isBoosted &&
-    prevProps.isSaved === nextProps.isSaved &&
-    prevProps.priority === nextProps.priority &&
-    prevProps.href === nextProps.href &&
-    prevProps.className === nextProps.className &&
-    (prevProps.ad as Record<string, unknown>).listingType === (nextProps.ad as Record<string, unknown>).listingType
-  );
-}
-
 export const AdCardList = memo(function AdCardList({
   ad,
   isSaved = false,
@@ -56,12 +38,7 @@ export const AdCardList = memo(function AdCardList({
   priority = false,
   className,
 }: AdCardListProps) {
-  const { href: resolvedHref, imageUrl, adId, handleCardClick, handleKeyDown } =
-    useAdCardBase({
-      ad,
-      href,
-      onClick,
-    });
+  const { href: resolvedHref, imageUrl, adId } = getAdCardBase(ad, href);
 
   const categoryLabel = resolveListingCategoryLabel(ad, "General");
   const planBadge = getPlanBadge(ad);
@@ -71,11 +48,9 @@ export const AdCardList = memo(function AdCardList({
   return (
     <AdCardShell
       ad={ad}
-      handleCardClick={handleCardClick}
-      handleKeyDown={handleKeyDown}
       className={cn(
         "hover:shadow-md hover:-translate-y-0.5 border border-border rounded-xl bg-card text-card-foreground",
-        isSpotlightAd(ad) ? "ring-2 ring-amber-400/50 shadow-[0_8px_30px_rgba(245,158,11,0.2)]" : "",
+        isSpotlightAd(ad) ? "ring-2 ring-warning/50 shadow-sm" : "",
         className
       )}
     >
@@ -114,7 +89,7 @@ export const AdCardList = memo(function AdCardList({
           <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5 min-h-[5.5rem] sm:min-h-[6.5rem]">
             <div className="flex min-w-0 items-start justify-between gap-2">
               <div className="flex-1 min-w-0">
-                <AdCardMeta ad={ad} href={resolvedHref} variant="list" />
+                <AdCardMeta ad={ad} href={resolvedHref} onClick={onClick} variant="list" />
               </div>
               <div className="relative z-20 shrink-0">
                 <AdCardActions
@@ -141,6 +116,6 @@ export const AdCardList = memo(function AdCardList({
       </CardContent>
     </AdCardShell>
   );
-}, areAdCardListPropsEqual);
+});
 
 AdCardList.displayName = "AdCardList";

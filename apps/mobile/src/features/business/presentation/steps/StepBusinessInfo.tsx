@@ -82,7 +82,7 @@ export function StepBusinessInfo({ formState, onChange }: StepBusinessInfoProps)
           </AppText>
           <TextInput
             className="border border-border rounded-xl px-3 py-2.5 text-body-lg text-foreground bg-background h-20"
-            style={{ textAlignVertical: 'top' }}
+            textAlignVertical="top"
             placeholder="Describe your services, working hours, or specialized spare parts..."
             placeholderTextColor={base.slate[500]}
             multiline

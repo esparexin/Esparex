@@ -21,7 +21,7 @@ export const Card: React.FC<CardProps> = ({
     switch (elevation) {
       case 'lg': return 'shadow-lg';
       case 'md': return 'shadow-md';
-      case 'sm': return 'shadow-2xs';
+      case 'sm': return 'shadow-sm';
       case 'none':
       default: return '';
     }

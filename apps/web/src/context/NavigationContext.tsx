@@ -10,7 +10,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Z_INDEX,
+  zIndexStyle,
   AlertTriangle,
 } from "@esparex/ui";
 
@@ -65,11 +65,11 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
 
             <Dialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
                 <DialogContent
-                    style={{ zIndex: Z_INDEX.debugLayer }}
+                    style={zIndexStyle("debugLayer")}
                     className="rounded-xl sm:max-w-[440px]"
                 >
                     <div className="flex items-start gap-3">
-                        <AlertTriangle className="h-5 w-5 shrink-0 text-amber-500 mt-0.5" />
+                        <AlertTriangle className="h-5 w-5 shrink-0 text-warning-dark dark:text-warning mt-0.5" />
                         <div className="min-w-0 flex-1">
                             <DialogHeader className="mb-0">
                                 <DialogTitle className="text-h4 font-semibold">

@@ -1,60 +1,10 @@
 "use client";
+import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Badge, Spinner, Monitor, Smartphone } from "@esparex/ui";
+import { useEmailTemplatePreviewModalModel } from './useEmailTemplatePreviewModalModel';
 
-import { useEffect, useState } from "react";
-import { type EmailTemplateDTO, type EmailTemplatePreviewDTO } from "@esparex/contracts";
-import {
-    Button,
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    Badge,
-    Spinner,
-    Monitor,
-    Smartphone,
-} from "@esparex/ui";
-
-interface EmailTemplatePreviewModalProps {
-    template: EmailTemplateDTO | null;
-    isOpen: boolean;
-    onClose: () => void;
-    onGetPreview: (key: EmailTemplateDTO["key"]) => Promise<EmailTemplatePreviewDTO | null>;
-}
-
-export function EmailTemplatePreviewModal({
-    template,
-    isOpen,
-    onClose,
-    onGetPreview,
-}: EmailTemplatePreviewModalProps) {
-    const [preview, setPreview] = useState<EmailTemplatePreviewDTO | null>(null);
-    const [loading, setLoading] = useState(false);
-    const [previewMode, setPreviewMode] = useState<"desktop" | "mobile">("desktop");
-    const [prevKey, setPrevKey] = useState<string | null>(null);
-
-    const currentKey = isOpen && template ? template.key : null;
-    if (currentKey !== prevKey) {
-        setPrevKey(currentKey);
-        setPreview(null);
-        setLoading(Boolean(currentKey));
-    }
-
-    useEffect(() => {
-        if (!isOpen || !template) return;
-        let isMounted = true;
-
-        void onGetPreview(template.key).then((res) => {
-            if (isMounted) {
-                setPreview(res);
-                setLoading(false);
-            }
-        });
-
-        return () => {
-            isMounted = false;
-        };
-    }, [isOpen, template, onGetPreview]);
+export function EmailTemplatePreviewModal(...args: Parameters<typeof useEmailTemplatePreviewModalModel>) {
+    const emailTemplatePreviewModalModelState = useEmailTemplatePreviewModalModel(...args);
+    const { template, isOpen, onClose, preview, loading, previewMode, setPreviewMode } = emailTemplatePreviewModalModelState;
 
     if (!template) return null;
 
@@ -92,7 +42,7 @@ export function EmailTemplatePreviewModal({
                                 onClick={() => setPreviewMode("desktop")}
                                 aria-label="Desktop viewport preview"
                             >
-                                <Monitor className="w-3.5 h-3.5" />
+                                <Monitor className="size-[theme(spacing[3.5])]" />
                                 <span className="hidden sm:inline">Desktop</span>
                             </Button>
                             <Button
@@ -103,7 +53,7 @@ export function EmailTemplatePreviewModal({
                                 onClick={() => setPreviewMode("mobile")}
                                 aria-label="Mobile viewport preview"
                             >
-                                <Smartphone className="w-3.5 h-3.5" />
+                                <Smartphone className="size-[theme(spacing[3.5])]" />
                                 <span className="hidden sm:inline">Mobile</span>
                             </Button>
                         </div>

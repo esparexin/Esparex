@@ -3,7 +3,7 @@ import { API_ROUTES, sanitizeMongoObjectId } from '@esparex/shared';
 import {  toPaginatedApiResult, unwrapApiPayload } from '@/lib/api/result';
 import logger from "@/lib/logger";
 import { fetchUserApiJson, type ServerFetchOptions } from '../server';
-import { createEmptyPageResult } from '../listingsShared';
+import { createEmptyPageResult, listingSearchParams } from '../listingsShared';
 import { normalizeListing, type ListingFilters, type ListingPageResult, type UserListing } from './normalizer';
 import type { LocationLevel } from '@/types/location';
 
@@ -56,7 +56,7 @@ const withQueryParams = (url: string, params: URLSearchParams): string => {
     return url.includes('?') ? `${url}&${query}` : `${url}?${query}`;
 };
 
-interface RawListingPayload {
+interface RawListingPayload extends Pick<HomeAdsPayload, 'isFallback'> {
     ads?: unknown[];
     nextCursor?: string | { createdAt: string; id?: string };
     hasMore?: boolean;
@@ -79,36 +79,8 @@ export const getAdsPage = async (
     options?: { endpoint?: string; fetchOptions?: ServerFetchOptions }
 ): Promise<ListingPageResult> => {
     try {
-        const params = new URLSearchParams();
+        const params = listingSearchParams(filters);
         const baseEndpoint = options?.endpoint || API_ROUTES.USER.LISTINGS;
-
-        if (filters) {
-            Object.entries(filters).forEach(([key, value]) => {
-                if (value !== undefined) {
-                    if (key === 'search') {
-                        params.append('q', String(value));
-                    } else if (key === 'location') {
-                        return;
-                    } else if (key === 'category') {
-                        if (!filters.categoryId && value) {
-                            params.append('category', String(value));
-                        }
-                    } else if (key === 'type') {
-                        if (value && value !== 'all') {
-                            params.append('listingType', String(value));
-                        }
-                    } else {
-                        params.append(key, String(value));
-                    }
-
-                }
-            });
-        }
-
-        if (!params.has('status')) {
-            params.append('status', 'live');
-        }
-
         const endpoint = `${baseEndpoint}?${params.toString()}`;
         const { data: result } =
             typeof window === 'undefined'
@@ -211,6 +183,7 @@ export const getHomeAds = async (
         if (!result) return { ads: [], nextCursor: fallbackCursor, hasMore: false };
 
         return {
+            ...(typeof result.isFallback === 'boolean' ? { isFallback: result.isFallback } : {}),
             ads: (result.ads || []).map((ad: unknown) => normalizeListing(ad as Record<string, unknown>)),
             nextCursor: (result.nextCursor && typeof result.nextCursor === 'object' && typeof (result.nextCursor as Record<string, unknown>).createdAt === 'string')
                 ? {

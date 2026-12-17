@@ -1,46 +1,5 @@
 import { Button, Pagination, Skeleton } from "@esparex/ui";
-
-interface UserListingsTemplateProps<TStatus extends string, TItem> {
-    title?: string;
-    icon?: React.ReactNode;
-    // Sub-tabs (Ads, Services, etc)
-    subTabs?: {
-        value: string;
-        label: string;
-        icon: React.ReactNode;
-        color: string;
-    }[];
-    activeSubTab?: string;
-    onSubTabChange?: (value: string) => void;
-    // Status filters (Live, Pending, etc)
-    statusTabs: readonly TStatus[];
-    selectedStatus: TStatus;
-    onStatusChange: (status: TStatus) => void;
-    getStatusCount?: (status: TStatus) => number;
-    // Actions
-    onPost?: () => void;
-    postLabel?: string;
-    // Content
-    items: TItem[];
-    loading: boolean;
-    error?: unknown;
-    errorMessage?: string;
-    onRetry?: () => void;
-    getItemKey: (item: TItem) => string | number;
-    renderItem: (item: TItem) => React.ReactNode;
-    emptyState: {
-        icon: React.ReactNode;
-        title: string;
-        description: string;
-        cta?: React.ReactNode;
-    };
-    pagination?: {
-        page: number;
-        limit: number;
-        total: number;
-        onPageChange: (page: number) => void;
-    };
-}
+import { type UserListingsTemplateProps } from './userListingsProps';
 
 export function UserListingsTemplate<TStatus extends string, TItem>({
     title: _title, icon: _icon, subTabs, activeSubTab, onSubTabChange,
@@ -49,10 +8,8 @@ export function UserListingsTemplate<TStatus extends string, TItem>({
     items, loading, error, errorMessage = "Failed to load listings.", onRetry,
     getItemKey, renderItem, emptyState, pagination
 }: UserListingsTemplateProps<TStatus, TItem>) {
-    
-    const activeTabClass = "border-primary text-primary";
 
-    const colCount = statusTabs.length > 0 ? statusTabs.length : 3;
+    const activeTabClass = "border-primary text-primary";
 
     return (
         <div className="w-full">
@@ -83,10 +40,9 @@ export function UserListingsTemplate<TStatus extends string, TItem>({
 
                 {/* Segmented Control Status Tabs */}
                 <div
-                    className="grid gap-0.5 bg-muted p-0.5 rounded-lg h-8 max-w-xs"
+                    className="grid grid-flow-col auto-cols-fr gap-0.5 bg-muted p-0.5 rounded-lg h-8 max-w-xs"
                     role="tablist"
                     aria-label="Filter listings by status"
-                    style={{ gridTemplateColumns: `repeat(${colCount}, minmax(0, 1fr))` }}
                 >
                     {statusTabs.map((status) => (
                         <button

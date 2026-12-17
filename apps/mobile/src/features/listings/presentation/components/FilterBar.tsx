@@ -26,7 +26,7 @@ export const FilterBar = React.memo<FilterBarProps>(({
   onRemoveVerifiedOnly,
 }) => {
   return (
-    <View className="py-2.5 px-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+    <View className="py-2.5 px-4 border-b border-border bg-card">
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -36,12 +36,12 @@ export const FilterBar = React.memo<FilterBarProps>(({
         {/* Main Filter Action Button */}
         <TouchableOpacity
           onPress={onOpenFilterModal}
-          className="flex-row items-center bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full border border-slate-300 dark:border-slate-700"
+          className="flex-row items-center bg-muted px-3 py-1.5 rounded-full border border-border"
           accessibilityLabel="Open filter sheet"
           accessibilityRole="button"
         >
           <AppIcon name="SlidersHorizontal" size={14} color={base.brand[500]} />
-          <AppText variant="caption" className="font-semibold text-slate-800 dark:text-slate-200 ml-1.5">
+          <AppText variant="caption" className="font-semibold text-foreground ml-1.5">
             Filters
           </AppText>
           {activeFilterCount > 0 && (
@@ -128,7 +128,7 @@ export const FilterBar = React.memo<FilterBarProps>(({
             accessibilityRole="button"
             accessibilityLabel="Clear all filters"
           >
-            <AppText variant="caption" className="text-red-500 font-semibold">
+            <AppText variant="caption" className="text-destructive-dark font-semibold">
               Clear All
             </AppText>
           </TouchableOpacity>

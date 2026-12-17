@@ -35,15 +35,15 @@ const getUserAgent = (req: Request): string =>
 
 export const buildLogFn = (req: AdminRequest): AdminLogFn =>
     (action, targetType, targetId, metadata) =>
-        logAdminActionDirect(
-            getActorId(req),
+        logAdminActionDirect({
+            actorId: getActorId(req),
             action,
             targetType,
             targetId,
             metadata,
-            getIp(req),
-            getUserAgent(req)
-        );
+            ip: getIp(req),
+            userAgent: getUserAgent(req),
+        });
 
 
 export const getPaginationParams = (req: Request) => {

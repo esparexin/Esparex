@@ -2,6 +2,19 @@ import { toDomain, PUBLIC_LISTING_PROJECTION, DbListing } from '../../domains/li
 
 describe('MongoListingMapper', () => {
     describe('PUBLIC_LISTING_PROJECTION', () => {
+        it('includes required public fields and both promotion deadlines', () => {
+            expect(PUBLIC_LISTING_PROJECTION).toMatchObject({
+                title: 1, price: 1, images: 1, location: 1, sellerId: 1, status: 1,
+                isBoosted: 1, spotlightExpiresAt: 1, boostExpiresAt: 1,
+            });
+        });
+
+        it('does not expose internal notes or moderation history', () => {
+            for (const field of ['internalNotes', 'auditHistory', 'moderationLogs']) {
+                expect(PUBLIC_LISTING_PROJECTION).not.toHaveProperty(field);
+            }
+        });
+
         it('includes presentation, category, and seller verification fields in projection', () => {
             expect(PUBLIC_LISTING_PROJECTION.categoryName).toBe(1);
             expect(PUBLIC_LISTING_PROJECTION.brandName).toBe(1);

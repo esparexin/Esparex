@@ -13,6 +13,19 @@ export type ListingExpirySweepResult = {
 };
 
 export class ListingExpiryService {
+    static async sweepExpiredSpotlights(now: Date = new Date()): Promise<number> {
+        // Match expiry at write time so a concurrent renewal cannot be cleared.
+        const count = await getListingRepository().updateMany(
+            { isSpotlight: true, spotlightExpiredBefore: now, isDeleted: false },
+            { isSpotlight: false }
+        );
+        if (count > 0) {
+            const { getListingsCache } = await import('../../../../composition/listings');
+            await getListingsCache().invalidateAdFeedCaches();
+        }
+        return count;
+    }
+
     static async runSweep(now: Date = new Date()): Promise<ListingExpirySweepResult> {
         const liveCriteria = getStatusMatchCriteria(LISTING_STATUS.LIVE);
         const expiringListings = await getListingRepository().find({
@@ -68,9 +81,5 @@ export class ListingExpiryService {
             touchedCount: listingIds.length,
             listingIds,
         };
-    }
-    static async sweepExpiredSpotlights(now: Date = new Date()): Promise<number> {
-        const { SpotlightExpiryService } = await import('./SpotlightExpiryService');
-        return SpotlightExpiryService.sweep(now);
     }
 }

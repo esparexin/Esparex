@@ -1,92 +1,11 @@
 "use client";
-
-import { useCallback, useRef } from "react";
-import { Sparkles, Smartphone, Wrench, Cpu } from "@esparex/ui";
 import { cn } from "@/lib/utils";
-import type { PublicBrowseType } from "@/lib/publicBrowseRoutes";
+import { useListingTypeTabsModel, LISTING_TYPE_TABS } from './useListingTypeTabsModel';
 
-export interface ListingTypeTabItem {
-  id: PublicBrowseType;
-  label: string;
-  icon: typeof Sparkles;
-  ariaLabel: string;
-}
-
-export const LISTING_TYPE_TABS: readonly ListingTypeTabItem[] = [
-  {
-    id: "all",
-    label: "All Listings",
-    icon: Sparkles,
-    ariaLabel: "Filter by all listings",
-  },
-  {
-    id: "ad",
-    label: "Devices",
-    icon: Smartphone,
-    ariaLabel: "Filter by devices",
-  },
-  {
-    id: "service",
-    label: "Services",
-    icon: Wrench,
-    ariaLabel: "Filter by repair services",
-  },
-  {
-    id: "spare_part",
-    label: "Spare Parts",
-    icon: Cpu,
-    ariaLabel: "Filter by spare parts",
-  },
-] as const;
-
-export interface ListingTypeTabsProps {
-  activeType: PublicBrowseType;
-  onTypeChange: (type: PublicBrowseType) => void;
-  counts?: Partial<Record<PublicBrowseType, number>>;
-  className?: string;
-  compact?: boolean;
-  showIcons?: boolean;
-}
-
-export function ListingTypeTabs({
-  activeType,
-  onTypeChange,
-  counts,
-  className,
-  compact = false,
-  showIcons = false,
-}: ListingTypeTabsProps) {
-  const tabRefs = useRef<Map<PublicBrowseType, HTMLButtonElement>>(new Map());
-
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
-      let targetIndex = -1;
-
-      if (e.key === "ArrowRight") {
-        e.preventDefault();
-        targetIndex = (currentIndex + 1) % LISTING_TYPE_TABS.length;
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        targetIndex = (currentIndex - 1 + LISTING_TYPE_TABS.length) % LISTING_TYPE_TABS.length;
-      } else if (e.key === "Home") {
-        e.preventDefault();
-        targetIndex = 0;
-      } else if (e.key === "End") {
-        e.preventDefault();
-        targetIndex = LISTING_TYPE_TABS.length - 1;
-      }
-
-      if (targetIndex >= 0 && targetIndex < LISTING_TYPE_TABS.length) {
-        const targetTab = LISTING_TYPE_TABS[targetIndex];
-        if (targetTab) {
-          onTypeChange(targetTab.id);
-          const button = tabRefs.current.get(targetTab.id);
-          button?.focus();
-        }
-      }
-    },
-    [onTypeChange]
-  );
+export { type ListingTypeTabItem, LISTING_TYPE_TABS, type ListingTypeTabsProps } from './useListingTypeTabsModel';
+export function ListingTypeTabs(...args: Parameters<typeof useListingTypeTabsModel>) {
+    const listingTypeTabsModelState = useListingTypeTabsModel(...args);
+    const { activeType, onTypeChange, counts, className, compact, showIcons, tabRefs, handleKeyDown } = listingTypeTabsModelState;
 
   return (
     <div
@@ -132,7 +51,7 @@ export function ListingTypeTabs({
               <Icon
                 className={cn(
                   "shrink-0 transition-transform mr-1.5",
-                  compact ? "size-3" : "size-3.5",
+                  compact ? "size-3" : "size-[theme(spacing[3.5])]",
                   isActive ? "text-primary-foreground" : "text-foreground-subtle"
                 )}
                 aria-hidden="true"

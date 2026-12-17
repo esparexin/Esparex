@@ -133,7 +133,7 @@ describe("listingPresentation", () => {
             type: "spare_part",
             label: "Parts",
             icon: "cpu",
-            className: "bg-purple-50 text-purple-700 border-purple-200",
+            className: "bg-primary/10 text-foreground border-primary/30",
         });
 
         expect(

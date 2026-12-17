@@ -1,156 +1,23 @@
 "use client";
-
-import { useState, useRef, useEffect, useMemo, type ReactNode } from "react";
-import { Search, Loader2, X, Plus, ChevronDown } from "@esparex/ui";
+import { Loader2, X, Plus, ChevronDown } from "@esparex/ui";
 import { cn } from "@/lib/utils";
 import { Input } from "@esparex/ui";
-import { Sheet, SheetContent, SheetTitle } from "@esparex/ui";
-import { useIsMobile } from "@/hooks/useMobile";
-import { useListKeyboardNavigation } from "@/hooks/useListKeyboardNavigation";
-import { useDropdownPosition } from "@/hooks/useDropdownPosition";
-import { DesktopDropdownPortal } from "./DesktopDropdownPortal";
-import { EntitySearchOptionsList } from "./EntitySearchOptionsList";
+import { type EntitySearchComboboxProps } from './entitySearchProps';
+import { useEntitySelection } from './useEntitySelection';
+import { useEntityKeyboard } from './UseEntityKeyboard';
+import { renderEntityOptions } from './RenderEntityOptions';
 
-export interface EntitySearchComboboxProps<T> {
-    items: T[];
-    loading?: boolean;
-    value: string;
-    displayValue?: string;
-    placeholder?: string;
-    title?: string;
-    emptyMessage?: string;
-    disabled?: boolean;
-    isCustom?: boolean;
-    className?: string;
-    id?: string;
-    onSelect: (item: T) => void;
-    onClear?: () => void;
-    onSearchChange?: (search: string) => void;
-    onProposeCustom?: (customName: string) => void;
-    proposeType?: 'brand' | 'model';
-    autoFocus?: boolean;
-    getLabel: (item: T) => string;
-    getId: (item: T) => string;
-    renderItem?: (item: T, isSelected: boolean) => ReactNode;
-}
-
-export function EntitySearchCombobox<T>({
-    items,
-    loading = false,
-    value,
-    displayValue,
-    placeholder = "Search...",
-    title = "Select Option",
-    emptyMessage = "No items found",
-    disabled = false,
-    isCustom = false,
-    className,
-    id,
-    autoFocus = false,
-    onSelect,
-    onClear,
-    onSearchChange,
-    onProposeCustom,
-    proposeType = 'brand',
-    getLabel,
-    getId,
-    renderItem,
-}: EntitySearchComboboxProps<T>) {
-    const [search, setSearch] = useState("");
-    const [isEditing, setIsEditing] = useState(false);
-    const containerRef = useRef<HTMLDivElement>(null);
-    const mobileInputRef = useRef<HTMLInputElement>(null);
-    // responsive-exception: dynamic sheet-vs-dropdown routing (layout itself is single-instance CSS).
-    const isMobile = useIsMobile();
-
-    const selectedName = displayValue || value || "";
-
-    const sanitizedTitle = useMemo(
-        () => title.toLowerCase().replace(/[^a-z0-9]/g, "-").replace(/(^-|-$)/g, "") || "options",
-        [title]
-    );
-    const listboxId = `select-options-list-${sanitizedTitle}`;
-
-    const filteredItems = useMemo(() => {
-        if (!search) return items;
-        const query = search.toLowerCase().trim();
-        return items.filter((item) => getLabel(item).toLowerCase().includes(query));
-    }, [items, search, getLabel]);
-
-    const isListOpen = Boolean((isEditing || search) && !disabled);
-
-    // F-Z7: portalled dropdown position (fixed, viewport-relative).
-    const dropdownRect = useDropdownPosition(containerRef, isListOpen && !isMobile);
-
-    const handleItemSelect = (item: T) => { onSelect(item); setSearch(""); setIsEditing(false); };
-    const handleProposeCustom = (customName: string) => {
-        if (!onProposeCustom || !customName.trim()) return;
-        onProposeCustom(customName.trim());
-        setSearch("");
-        setIsEditing(false);
-    };
-    const handleClose = () => { setIsEditing(false); setSearch(""); };
-
-    const { activeIndex, setActiveIndex, handleKeyDown } = useListKeyboardNavigation({
-        items: filteredItems,
-        isOpen: isListOpen,
-        onSelect: handleItemSelect,
-        onClose: handleClose,
-    });
-
-    const activeOptionId = activeIndex >= 0 ? `select-option-${sanitizedTitle}-${activeIndex}` : undefined;
-
-    // Pre-focus matching item on opening when a value is pre-selected
-    useEffect(() => {
-        if (!isListOpen || !value) return;
-        const idx = filteredItems.findIndex((item) => getId(item) === value || getLabel(item) === value);
-        if (idx >= 0) setActiveIndex(idx);
-    }, [isListOpen, value, filteredItems, getId, getLabel, setActiveIndex]);
-
-    // Synchronize keyboard focus / activeIndex with auto-scrolling
-    useEffect(() => {
-        if (activeIndex < 0 || !isListOpen) return;
-        document.getElementById(`select-option-${sanitizedTitle}-${activeIndex}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    }, [activeIndex, isListOpen, sanitizedTitle]);
-
-    // Safely focus mobile drawer search input after slide animation with preventScroll
-    useEffect(() => {
-        if (!isListOpen || !isMobile) return;
-        const timer = setTimeout(() => {
-            mobileInputRef.current?.focus({ preventScroll: true });
-        }, 150);
-        return () => clearTimeout(timer);
-    }, [isListOpen, isMobile]);
-
-    // Close dropdown on click outside for desktop listbox
-    useEffect(() => {
-        if (!isListOpen || isMobile) return;
-        const handleClickOutside = (event: MouseEvent | TouchEvent) => {
-            const container = containerRef.current;
-            const dropdownEl = document.getElementById(listboxId);
-            const target = event.target as Node;
-            if (container && !container.contains(target) && dropdownEl && !dropdownEl.contains(target)) handleClose();
-        };
-        const evts: Array<"mousedown" | "touchstart"> = ["mousedown", "touchstart"];
-        evts.forEach((e) => document.addEventListener(e, handleClickOutside));
-        return () => evts.forEach((e) => document.removeEventListener(e, handleClickOutside));
-    }, [isListOpen, isMobile, listboxId]);
-
-    const desktopDropdownContent = dropdownRect ? (
-        <DesktopDropdownPortal
-            listboxId={listboxId}
-            dropdownRect={dropdownRect}
-            items={filteredItems}
-            loading={loading}
-            activeIndex={activeIndex}
-            emptyMessage={emptyMessage}
-            sanitizedTitle={sanitizedTitle}
-            getLabel={getLabel}
-            getId={getId}
-            renderItem={renderItem}
-            onSelect={handleItemSelect}
-        />
-    ) : null;
+export { type EntitySearchComboboxProps } from './entitySearchProps';
+export function EntitySearchCombobox<T>(props: EntitySearchComboboxProps<T>) {
+    const entitySelectionState = useEntitySelection<T>(props);
+    const entityKeyboardState = useEntityKeyboard<T>(entitySelectionState);
+    const {
+        loading, placeholder, disabled, isCustom, className, id, autoFocus, onClear, onSearchChange,
+        onProposeCustom, proposeType, search, setSearch, isEditing, setIsEditing, containerRef,
+        isMobile, selectedName, listboxId, isListOpen, handleProposeCustom, handleKeyDown,
+        activeOptionId,
+    } = entitySelectionState;
+    const { desktopDropdownContent } = entityKeyboardState;
 
     return (
         <div
@@ -178,7 +45,14 @@ export function EntitySearchCombobox<T>({
                     onFocus={() => {
                         if (!isMobile && !disabled) setIsEditing(true);
                     }}
-                    onKeyDown={handleKeyDown}
+                    onKeyDown={(event) => {
+                        if (isMobile && !isListOpen && (event.key === "Enter" || event.key === "ArrowDown")) {
+                            event.preventDefault();
+                            setIsEditing(true);
+                            return;
+                        }
+                        handleKeyDown(event);
+                    }}
                     placeholder={loading ? "Loading options..." : placeholder}
                     disabled={disabled}
                     className={cn(
@@ -231,58 +105,7 @@ export function EntitySearchCombobox<T>({
             {/* Listbox overlay */}
             {isListOpen && (
                 isMobile ? (
-                    <Sheet open={true} onOpenChange={(open) => { if (!open) handleClose(); }}>
-                        <SheetContent
-                            side="bottom"
-                            className="max-h-[min(65vh,calc(var(--visual-viewport-height,100dvh)-6rem))] px-2 pb-2"
-                        >
-                            <SheetTitle className="sr-only">{title}</SheetTitle>
-                            <div className="flex flex-col">
-                                <div className="sticky top-0 bg-surface pt-1 pb-3 px-1 z-10 border-b border-border mb-2">
-                                <div className="relative">
-                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground-subtle" />
-                                    <Input
-                                        ref={mobileInputRef}
-                                        id={`drawer-search-input-${sanitizedTitle}`}
-                                        value={search}
-                                        onChange={(e) => {
-                                             const val = e.target.value;
-                                             setSearch(val);
-                                             onSearchChange?.(val);
-                                        }}
-                                        placeholder={placeholder}
-                                        className="pl-9 pr-10 h-10 text-body-lg md:text-body font-normal text-foreground border-border rounded-xl shadow-sm placeholder:font-normal placeholder:text-foreground-subtle"
-                                    />
-                                    {search.trim() && onProposeCustom && (
-                                        <button
-                                             type="button"
-                                             onClick={() => handleProposeCustom(search)}
-                                             title={`Add "${search.trim()}" as custom ${proposeType}`}
-                                             aria-label={`Add "${search.trim()}" as custom ${proposeType}`}
-                                             className="absolute right-2.5 top-1/2 -translate-y-1/2 min-h-8 min-w-8 p-1.5 rounded-md text-primary hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                                        >
-                                             <Plus className="w-5 h-5 font-bold stroke-[2.5]" />
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
-                            <div id={listboxId} role="listbox" className="flex flex-col gap-1 overflow-y-auto flex-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-                                <EntitySearchOptionsList
-                                    items={filteredItems}
-                                    loading={loading}
-                                    activeIndex={activeIndex}
-                                    isMobileView
-                                    emptyMessage={emptyMessage}
-                                    sanitizedTitle={sanitizedTitle}
-                                    getLabel={getLabel}
-                                    getId={getId}
-                                    renderItem={renderItem}
-                                    onSelect={handleItemSelect}
-                                />
-                            </div>
-                        </div>
-                        </SheetContent>
-                    </Sheet>
+                    renderEntityOptions<T>(entitySelectionState)
                 ) : (
                     desktopDropdownContent
                 )

@@ -1,62 +1,5 @@
 import { expect, test } from '@playwright/test';
-
-const AUTH_COOKIE = 'admin_token=e2e-admin-token; Path=/; HttpOnly; SameSite=Lax';
-const CLEAR_AUTH_COOKIE = 'admin_token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0';
-
-const buildAdminPayload = () => ({
-  success: true,
-  data: {
-    admin: {
-      id: 'admin-1',
-      email: 'admin@example.com',
-      role: 'super_admin',
-      name: 'Test Admin',
-      permissions: ['*'],
-    },
-  },
-});
-
-const catalogRequestItems = [
-  {
-    id: '65fa29c9d2c1f2e165fa29c1',
-    requestType: 'brand',
-    categoryId: '65fa29c9d2c1f2e165fa29d1',
-    requestedName: 'Acme',
-    canonicalName: 'acme',
-    slug: 'acme',
-    requestedBy: { id: 'u1', firstName: 'A', lastName: 'User', email: 'a@example.com' },
-    status: 'pending',
-    createdAt: '2026-05-10T00:00:00.000Z',
-    updatedAt: '2026-05-10T00:00:00.000Z',
-  },
-  {
-    id: '65fa29c9d2c1f2e165fa29c2',
-    requestType: 'model',
-    categoryId: '65fa29c9d2c1f2e165fa29d1',
-    parentBrandId: '65fa29c9d2c1f2e165fa29e1',
-    requestedName: 'Acme One',
-    canonicalName: 'acme one',
-    slug: 'acme-one',
-    requestedBy: { id: 'u2', firstName: 'B', lastName: 'User', email: 'b@example.com' },
-    status: 'pending',
-    createdAt: '2026-05-10T00:00:00.000Z',
-    updatedAt: '2026-05-10T00:00:00.000Z',
-  },
-];
-
-const paginated = (items: unknown[]) => ({
-  success: true,
-  data: { items },
-  meta: {
-    pagination: {
-      page: 1,
-      limit: 20,
-      total: items.length,
-      pages: 1,
-      totalPages: 1,
-    },
-  },
-});
+import { AUTH_COOKIE, buildAdminPayload, CLEAR_AUTH_COOKIE, paginated, catalogRequestItems } from './catalogRequestFixtures';
 
 test('bulk reject modal submits mandatory reason', async ({ page }) => {
   let rejectPayload: Record<string, unknown> | null = null;
@@ -156,9 +99,9 @@ test('bulk reject modal submits mandatory reason', async ({ page }) => {
   await page.locator('#admin-login-password').fill('Admin@123456');
   await page.getByRole('button', { name: /Sign In/i }).click();
   await expect(page).toHaveURL(/\/categories\?tab=catalog-requests/);
-  await expect(page.getByRole('main').getByRole('heading', { name: 'Catalog Requests' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('tab', { name: 'Catalog Requests', selected: true })).toBeVisible();
 
-  await page.locator('tbody input[type="checkbox"]').first().check({ force: true });
+  await page.getByRole('checkbox', { name: 'Select request for Acme', exact: true }).check();
   const quickRejectButton = page.getByRole('button', { name: 'Quick Reject' });
   await expect(quickRejectButton).toBeEnabled();
   await quickRejectButton.click();
@@ -274,9 +217,9 @@ test('bulk duplicate modal submits selected canonical target', async ({ page }) 
   await page.locator('#admin-login-password').fill('Admin@123456');
   await page.getByRole('button', { name: /Sign In/i }).click();
   await expect(page).toHaveURL(/\/categories\?tab=catalog-requests/);
-  await expect(page.getByRole('main').getByRole('heading', { name: 'Catalog Requests' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('tab', { name: 'Catalog Requests', selected: true })).toBeVisible();
 
-  await page.locator('tbody input[type="checkbox"]').first().check({ force: true });
+  await page.getByRole('checkbox', { name: 'Select request for Acme', exact: true }).check();
   const quickDuplicateButton = page.getByRole('button', { name: 'Quick Duplicate' });
   await expect(quickDuplicateButton).toBeEnabled();
   await quickDuplicateButton.click();

@@ -32,13 +32,13 @@ export function AdOwnerActions({
             <h3 className="font-bold text-caption uppercase text-muted-foreground tracking-wider mb-2">Quick Actions</h3>
 
                 {isPending && (
-                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
-                        <div className="flex items-center gap-2 text-amber-800">
+                    <div className="rounded-xl border border-warning/30 bg-warning/10 p-3">
+                        <div className="flex items-center gap-2 text-warning-dark dark:text-warning">
                             <AlertCircle className="h-4 w-4" />
                             <span className="text-body font-semibold">Status: Pending</span>
                         </div>
-                        <p className="mt-1 text-caption text-amber-700">Waiting for admin approval</p>
-                        <p className="mt-1 text-caption text-amber-700/80">Your listing will become visible after admin approval.</p>
+                        <p className="mt-1 text-caption text-warning-dark dark:text-warning">Waiting for admin approval</p>
+                        <p className="mt-1 text-caption text-warning-dark dark:text-warning">Your listing will become visible after admin approval.</p>
                     </div>
                 )}
 
@@ -98,8 +98,8 @@ export function AdOwnerActions({
                 )}
 
                 {isActive && isSpotlight ? (
-                    <div className="w-full gap-2 px-3 py-2.5 rounded-xl text-body font-bold bg-amber-50 border border-amber-200 text-amber-900 flex items-center justify-start select-none">
-                        <Zap className="h-4 w-4 text-amber-600 fill-amber-500 shrink-0" />
+                    <div className="w-full gap-2 px-3 py-2.5 rounded-xl text-body font-bold bg-warning/10 border border-warning/30 text-warning-dark dark:text-warning flex items-center justify-start select-none">
+                        <Zap className="h-4 w-4 text-warning-dark dark:text-warning fill-current shrink-0" />
                         Spotlight Applied
                     </div>
                 ) : isActive ? (

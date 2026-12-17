@@ -46,3 +46,13 @@
 ## Engineering & Reliability Notes
 
 - **CI lifecycle fix — recurring 45-minute workflow cancellation eliminated**: The `Esparex CI / Lint, Test, and Build Monorepo` smoke step booted the full backend and never exited, so GitHub killed runs at the job timeout. The backend lifecycle is now explicit (`bootstrap()` → `startListener()` → `shutdownServer()`) with a dedicated bounded smoke entrypoint (`backend/api/src/smoke.ts`) that verifies the real `/health` endpoint and shuts down cleanly in ~1s. Reference `EA-034`.
+
+## Unreleased · 14 December 2026
+
+Wallet loading failures now surface a retry action. Checkout rate limits now tell the user when to try again. Dashboard snapshots retain zero-value transactions, pack names and posting dates. Mobile search actions have larger touch targets. Browse and admin messages use higher contrast colors. Deployment awaits the [regression review](../../audits/REGRESSION_REPORT.md).
+
+Post Ad and business listing dialogs now use the same decorative background. The background stays outside keyboard navigation and the accessibility tree while users interact with the foreground.
+
+### 15 December 2026 · Unreleased catalog validation
+
+Catalog operations using the shared ID validator now return HTTP 400 for a malformed ID before calling the catalog service. Valid IDs keep the existing route and response shape.

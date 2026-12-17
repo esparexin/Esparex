@@ -1,105 +1,16 @@
 "use client";
-
-import { useState, useRef, useEffect, useCallback } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
-import {
-    Dialog,
-    DialogPortal,
-    DialogTitle,
-    Z_INDEX,
-} from "@esparex/ui";
+import { Dialog, DialogPortal, DialogTitle, zIndexStyle } from "@esparex/ui";
 import { ChevronLeft, ChevronRight, X, Maximize } from "@esparex/ui";
+import { useAdImageLightboxModel } from './useAdImageLightboxModel';
 
-interface AdImageLightboxProps {
-    isOpen: boolean;
-    images: string[];
-    currentIndex: number;
-    title: string;
-    onClose: () => void;
-    onNext: () => void;
-    onPrev: () => void;
-}
-
-const SWIPE_THRESHOLD = 50; // px
-
-export function AdImageLightbox({
-    isOpen,
-    images,
-    currentIndex,
-    title,
-    onClose,
-    onNext,
-    onPrev,
-}: AdImageLightboxProps) {
-    const [isZoomed, setIsZoomed] = useState(false);
-    const touchStartX = useRef<number | null>(null);
-    const lastTapTimeRef = useRef<number>(0);
-
-    const toggleZoom = useCallback(() => {
-        setIsZoomed((prev) => !prev);
-    }, []);
-
-    const handleNext = useCallback(() => {
-        setIsZoomed(false);
-        onNext();
-    }, [onNext]);
-
-    const handlePrev = useCallback(() => {
-        setIsZoomed(false);
-        onPrev();
-    }, [onPrev]);
-
-    const handleClose = useCallback(() => {
-        setIsZoomed(false);
-        onClose();
-    }, [onClose]);
-
-    // Keyboard arrow navigation (Escape and Tab focus trapping are handled automatically by Radix Dialog)
-    useEffect(() => {
-        if (!isOpen) return;
-
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "ArrowLeft") {
-                e.preventDefault();
-                handlePrev();
-            } else if (e.key === "ArrowRight") {
-                e.preventDefault();
-                handleNext();
-            }
-        };
-
-        window.addEventListener("keydown", handleKeyDown);
-        return () => {
-            window.removeEventListener("keydown", handleKeyDown);
-        };
-    }, [isOpen, handleNext, handlePrev]);
-
-    const handleTouchStart = (e: React.TouchEvent) => {
-        if (isZoomed) return;
-        touchStartX.current = e.touches[0]?.clientX ?? null;
-    };
-
-    const handleTouchEnd = (e: React.TouchEvent) => {
-        // Double-tap zoom detection for mobile
-        const now = Date.now();
-        if (now - lastTapTimeRef.current < 300) {
-            toggleZoom();
-            lastTapTimeRef.current = 0;
-            return;
-        }
-        lastTapTimeRef.current = now;
-
-        if (isZoomed || touchStartX.current === null) return;
-        const diff = touchStartX.current - (e.changedTouches[0]?.clientX ?? 0);
-        if (Math.abs(diff) >= SWIPE_THRESHOLD) {
-            if (diff > 0) {
-                onNext();
-            } else {
-                onPrev();
-            }
-        }
-        touchStartX.current = null;
-    };
+// px
+export function AdImageLightbox(...args: Parameters<typeof useAdImageLightboxModel>) {
+    const adImageLightboxModelState = useAdImageLightboxModel(...args);
+    const {
+        isOpen, images, currentIndex, title, isZoomed, toggleZoom, handleNext, handlePrev, handleClose,
+        handleTouchStart, handleTouchEnd,
+    } = adImageLightboxModelState;
 
     if (!isOpen) return null;
 
@@ -111,17 +22,17 @@ export function AdImageLightbox({
                 {/* Full-bleed Backdrop Overlay */}
                 <RadixDialog.Overlay
                     className="fixed inset-0 bg-black/95 backdrop-blur-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 duration-200"
-                    // design-token-ignore: z-index must use Z_INDEX token via inline style per zIndex.ts governance
+
                     // F-Z3: dialog tokens (was sheetOverlay/sheetContent — the
                     // lightbox sat below AlertDialog/popup layers).
-                    style={{ zIndex: Z_INDEX.dialogOverlay }}
+                    style={zIndexStyle("dialogOverlay")}
                 />
 
                 {/* Dialog Content Frame */}
                 <RadixDialog.Content
                     className="fixed inset-0 flex items-center justify-center overscroll-contain select-none touch-pan-y outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 duration-200"
-                    // design-token-ignore: z-index must use Z_INDEX token via inline style per zIndex.ts governance
-                    style={{ zIndex: Z_INDEX.dialogContent }}
+
+                    style={zIndexStyle("dialogContent")}
                     onClick={handleClose}
                     onTouchStart={handleTouchStart}
                     onTouchEnd={handleTouchEnd}

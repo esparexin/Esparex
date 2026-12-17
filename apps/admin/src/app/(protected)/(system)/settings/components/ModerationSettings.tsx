@@ -1,7 +1,7 @@
 "use client";
 
 import { GenericSettingsSection, type SettingsFieldSchema } from "./GenericSettingsSection";
-import type { SectionProps } from "./types";
+import type { AdminSettingsSectionProps } from "./types";
 
 const FIELDS: SettingsFieldSchema[] = [
   {
@@ -67,7 +67,7 @@ const FIELDS: SettingsFieldSchema[] = [
   },
 ];
 
-export function ModerationSettings(props: SectionProps) {
+export function ModerationSettings(props: AdminSettingsSectionProps) {
   return (
     <GenericSettingsSection
       {...props}

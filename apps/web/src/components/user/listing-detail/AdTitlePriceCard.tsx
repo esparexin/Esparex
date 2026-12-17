@@ -1,9 +1,9 @@
+import { shouldDisplayCategoryBadge, isSpotlightAd } from "@/components/user/ad-card/shared";
 import { Badge } from "@esparex/ui";
 import { formatPrice } from "@/lib/formatters";
 import { resolveListingLocationLabel } from "@/lib/listings/listingPresentation";
 import { type Ad } from "@/schemas/ad.schema";
 import { MapPin, Clock } from "@esparex/ui";
-import { shouldDisplayCategoryBadge, isSpotlightAd } from "@/components/user/ad-card/shared";
 
 interface AdTitlePriceCardProps {
     ad: Ad;
@@ -20,23 +20,23 @@ export function AdTitlePriceCard({
     const isService = ad.listingType === "service";
     const isSparePart = ad.listingType === "spare_part";
     const isActiveSpotlight = isSpotlightAd(ad);
-    const showCategoryBadge = shouldDisplayCategoryBadge(categoryLabel, ad);
 
     return (
         <div className="space-y-3 pb-4 border-b border-border">
             <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
                 {/* Category Badge */}
-                {showCategoryBadge && (
+                {shouldDisplayCategoryBadge(categoryLabel, ad) && (
                     <Badge variant="outline" className="flex-shrink-0 font-medium border-border text-foreground-subtle rounded-lg bg-muted px-2.5 py-0.5 text-tiny">
                         {categoryLabel}
                     </Badge>
                 )}
 
                 {isActiveSpotlight && (
-                    <Badge className="flex-shrink-0 text-caption md:text-tiny font-bold px-2.5 py-0.5 bg-amber-500 text-white rounded-lg md:rounded-full border-none shadow-sm flex items-center gap-1">
+                    <Badge className="flex-shrink-0 text-caption md:text-tiny font-bold px-2.5 py-0.5 bg-warning-dark text-white rounded-lg md:rounded-full border-none shadow-sm flex items-center gap-1">
                         Spotlight
                     </Badge>
                 )}
+
             </div>
 
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -89,12 +89,12 @@ export function AdTitlePriceCard({
 
                 <div className="flex items-center gap-3 text-caption text-foreground-subtle">
                     <div className="flex items-center gap-1 text-foreground-secondary font-medium">
-                        <MapPin className="h-3.5 w-3.5 text-foreground-subtle flex-shrink-0" />
+                        <MapPin className="size-[theme(spacing[3.5])] text-foreground-subtle flex-shrink-0" />
                         <span className="truncate max-w-[140px] sm:max-w-[180px]">{locationLabel}</span>
                     </div>
                     <span>•</span>
                     <div className="flex items-center gap-1 text-foreground-secondary font-medium">
-                        <Clock className="h-3.5 w-3.5 text-foreground-subtle flex-shrink-0" />
+                        <Clock className="size-[theme(spacing[3.5])] text-foreground-subtle flex-shrink-0" />
                         <span className="truncate">{ad.time}</span>
                     </div>
                 </div>

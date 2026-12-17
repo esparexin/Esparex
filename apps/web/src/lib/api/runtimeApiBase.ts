@@ -23,8 +23,9 @@ export function resolveRuntimeApiBaseUrl(): string {
 }
 
 export function resolveRuntimeApiOrigin(): string {
+    const base = resolveRuntimeApiBaseUrl();
     try {
-        return new URL(resolveRuntimeApiBaseUrl()).origin;
+        return new URL(base).origin;
     } catch {
         return DEFAULT_LOCAL_API_ORIGIN;
     }

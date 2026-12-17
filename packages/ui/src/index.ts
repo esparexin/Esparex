@@ -26,7 +26,7 @@ export * from "./forms/Input";
 export * from "./forms/Label";
 export * from "./forms/RadioGroup";
 export * from "./forms/Select";
-export * from "./feedback/Sheet";
+export { Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription } from "./feedback/Sheet";
 export * from "./forms/Slider";
 export * from "./feedback/StatusChip";
 export * from "./atoms/Spinner";

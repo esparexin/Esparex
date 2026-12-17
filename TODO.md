@@ -1,10 +1,12 @@
 # Esparex Android (Mobile) UI & UX Master Checklist
 
+> **14 December 2026** · Checked items record prior work. Device, accessibility and release certification remain open. See the [phase audit](docs/audits/PHASE_AUDIT_REPORT.md).
+
 > **Purpose**: Single dedicated task list for tracking implementation, UI refinement, and UX verification across all Android / React Native screens in `apps/mobile`.
 
 ---
 
-## 🔐 1. Authentication Stack (`AuthNavigator`) — ✅ **COMPLETED**
+## 🔐 1. Authentication Stack (`AuthNavigator`) — **Historical implementation checklist**
 
 - [x] **Login Screen** (`apps/mobile/src/features/auth/screens/LoginScreen.tsx`)
   - [x] Brand Header & Logo layout alignment
@@ -25,7 +27,7 @@
 
 ---
 
-## 🏠 2. Home & Marketplace (`MarketplaceScreen`) — ✅ **COMPLETED**
+## 🏠 2. Home & Marketplace (`MarketplaceScreen`) — **Historical implementation checklist**
 
 - [x] **Marketplace Feed & Layout** (`apps/mobile/src/features/listings/presentation/screens/MarketplaceScreen.tsx`)
   - [x] Header with Location selector trigger & Notification bell with unread badge
@@ -46,7 +48,7 @@
 
 ---
 
-## 🔍 3. Search & Discovery (`SearchScreen`) — ✅ **COMPLETED**
+## 🔍 3. Search & Discovery (`SearchScreen`) — **Historical implementation checklist**
 
 - [x] **Search Screen** (`apps/mobile/src/features/listings/presentation/screens/SearchScreen.tsx`)
   - [x] Instant search query input with clear (`X`) button
@@ -65,7 +67,7 @@
 
 ---
 
-## 📝 4. Post Ad 3-Step Wizard (`PostAdScreen`) — ✅ **COMPLETED**
+## 📝 4. Post Ad 3-Step Wizard (`PostAdScreen`) — **Historical implementation checklist**
 
 - [x] **Step 1: Category Selection** (`apps/mobile/src/features/postAd/presentation/steps/StepCategory.tsx`)
   - [x] Visual category cards grid (`CategoryCard`)
@@ -93,7 +95,7 @@
 
 ---
 
-## 💬 5. Chat & Real-Time Messaging (`ChatNavigator`) — ✅ **COMPLETED**
+## 💬 5. Chat & Real-Time Messaging (`ChatNavigator`) — **Historical implementation checklist**
 
 - [x] **Conversation List Screen** (`apps/mobile/src/features/chat/presentation/screens/ConversationListScreen.tsx`)
   - [x] Search conversations bar with real-time text filter
@@ -111,7 +113,7 @@
 
 ---
 
-## 👤 6. Profile, Business & Settings (`ProfileNavigator`) — ✅ **COMPLETED**
+## 👤 6. Profile, Business & Settings (`ProfileNavigator`) — **Historical implementation checklist**
 
 - [x] **Profile Overview Screen** (`apps/mobile/src/features/user/presentation/screens/ProfileScreen.tsx`)
   - [x] Header with user avatar, name, verification badge, and contact details
@@ -172,7 +174,7 @@
 
 ---
 
-## 🔎 7. Product Detail Screen (`ListingDetailsScreen`) — ✅ **COMPLETED**
+## 🔎 7. Product Detail Screen (`ListingDetailsScreen`) — **Historical implementation checklist**
 
 - [x] **Listing Details Screen** (`apps/mobile/src/features/listings/presentation/screens/ListingDetailsScreen.tsx`)
   - [x] Full-width image gallery swipe with pagination dots (`ImageCarousel`)
@@ -188,7 +190,7 @@
 
 ---
 
-## 🔔 8. Notifications Screen (`NotificationScreen`) — ✅ **COMPLETED**
+## 🔔 8. Notifications Screen (`NotificationScreen`) — **Historical implementation checklist**
 
 - [x] **Notifications Hub** (`apps/mobile/src/features/notifications/presentation/screens/NotificationScreen.tsx`)
   - [x] Notification list stream with categorized icons (Chat, Ad status, Price drop, Smart Alert)
@@ -197,7 +199,7 @@
 
 ---
 
-## 🎨 9. Design System & Accessibility Quality Gate — ✅ **COMPLETED**
+## 🎨 9. Design System & Accessibility Quality Gate — **Historical implementation checklist**
 
 - [x] **Design Tokens Compliance**
   - [x] Zero hardcoded color literals (all colors use `@esparex/design-tokens` semantic tokens)
@@ -216,11 +218,13 @@
 
 # 🌐 Esparex Web Marketplace (`apps/web`) Master Checklist
 
+> **14 December 2026** · Checked items record prior work. Device, accessibility and release certification remain open. See the [phase audit](docs/audits/PHASE_AUDIT_REPORT.md).
+
 > **Purpose**: Single dedicated task list for tracking implementation, UI refinement, and UX verification across the Web Marketplace application in `apps/web`.
 
 ---
 
-## 🧭 1. Header & Global Navigation Shell (`components/layout/`) — ✅ **COMPLETED**
+## 🧭 1. Header & Global Navigation Shell (`components/layout/`) — **Historical implementation checklist**
 - [x] **Global Header** (`apps/web/src/components/user/Header.tsx`)
   - [x] Single-instance responsive component (CSS breakpoints `hidden md:flex`, `flex md:hidden`)
   - [x] Location selector modal trigger & active city pill
@@ -239,7 +243,7 @@
 
 ---
 
-## 🏠 2. Home Feed & Discovery Experience (`app/page.tsx`) — ✅ **COMPLETED**
+## 🏠 2. Home Feed & Discovery Experience (`app/page.tsx`) — **Historical implementation checklist**
 - [x] **Hero & Banner Placement**
   - [x] Monetization display slot & hero announcement
   - [x] Dynamic location-aware greeting & stats
@@ -253,7 +257,7 @@
 
 ---
 
-## 🔍 3. Search & Browse Results View (`app/search/page.tsx`) — ✅ **COMPLETED**
+## 🔍 3. Search & Browse Results View (`app/search/page.tsx`) — **Historical implementation checklist**
 - [x] **Search Engine & Filter Drawer**
   - [x] URL search params synchronization (`q`, `categoryId`, `minPrice`, `maxPrice`, `condition`, `verifiedOnly`, `sort`)
   - [x] Multi-faceted filter sidebar on Desktop / Bottom Sheet on Mobile
@@ -270,7 +274,7 @@
 
 ---
 
-## 📱 4. Listing Detail & Media Lightbox (`app/ads/[slug]/page.tsx`) — ✅ **COMPLETED**
+## 📱 4. Listing Detail & Media Lightbox (`app/ads/[slug]/page.tsx`) — **Historical implementation checklist**
 - [x] **Media Viewer & Lightbox** (`apps/web/src/components/user/listing-detail/AdImageLightbox.tsx`)
   - [x] High-res image carousel with thumbnail navigation
   - [x] Fullscreen zoomable lightbox modal with keyboard Escape / Arrow key support
@@ -288,7 +292,7 @@
 
 ---
 
-## 📝 5. Post Ad, Service & Spare Part Publishing (`apps/web`) — ✅ **COMPLETED**
+## 📝 5. Post Ad, Service & Spare Part Publishing (`apps/web`) — **Historical implementation checklist**
 - [x] **Post Ad 3-Step Wizard** (`apps/web/src/app/(private)/post-ad/page.tsx`)
   - [x] Step 1: Category & Device identification (Category, Brand, Model, Condition)
   - [x] Step 2: Details & Pricing (Title, Description, Price, Location with Zod empty-string unions)
@@ -308,7 +312,7 @@
 
 ---
 
-## 💬 6. Chat & Real-Time Messaging (`app/chat/page.tsx`) — ✅ **COMPLETED**
+## 💬 6. Chat & Real-Time Messaging (`app/chat/page.tsx`) — **Historical implementation checklist**
 - [x] **Conversation Hub**
   - [x] Thread list with search filter & unread counter badges
   - [x] Active conversation pane with real-time WebSocket connection
@@ -320,7 +324,7 @@
 
 ---
 
-## 👤 7. User Account & Management (`app/account/`) — ✅ **COMPLETED**
+## 👤 7. User Account & Management (`app/account/`) — **Historical implementation checklist**
 - [x] **Account Dashboard & Inventory**
   - [x] My Ads management (`app/account/ads/page.tsx`: Active, Pending, Sold, Expired) with edit / delete / mark sold actions
   - [x] My Services inventory (`app/account/services/page.tsx`: Active, Expired) with edit / renew / delete actions
@@ -331,7 +335,7 @@
 
 ---
 
-## 🏢 8. Business & Service Center Directory (`app/business/`) — ✅ **COMPLETED**
+## 🏢 8. Business & Service Center Directory (`app/business/`) — **Historical implementation checklist**
 - [x] **Business Directory & Profile Management**
   - [x] Verified repair shops & spare part wholesaler profiles
   - [x] Location-based service center locator
@@ -342,7 +346,7 @@
 
 ---
 
-## ♿ 9. Accessibility, Design Tokens & CWV Quality Gate — ✅ **COMPLETED**
+## ♿ 9. Accessibility, Design Tokens & CWV Quality Gate — **Historical implementation checklist**
 - [x] **WCAG 2.2 AA Compliance**
   - [x] 100% keyboard navigable with visible focus rings (`focus-visible:ring-2`)
   - [x] Semantic HTML and descriptive `aria-label` / `role` attributes
@@ -357,11 +361,13 @@
 
 # 🛡️ Esparex Admin Dashboard (`apps/admin`) Master Checklist
 
+> **14 December 2026** · Checked items record prior work. Device, accessibility and release certification remain open. See the [phase audit](docs/audits/PHASE_AUDIT_REPORT.md).
+
 > **Purpose**: Single dedicated task list for tracking implementation, UI density, moderation workflows, and operational verification across the Admin operations portal in `apps/admin`.
 
 ---
 
-## 📋 1. Listing Moderation & Content Safety (`app/ads/`) — ✅ **COMPLETED**
+## 📋 1. Listing Moderation & Content Safety (`app/ads/`) — **Historical implementation checklist**
 - [x] **Moderation Queue & Table**
   - [x] High-density moderation queue (Pending Review, Live, Rejected, Expired)
   - [x] Bulk & single-action approval / rejection with preset rejection reasons
@@ -370,7 +376,7 @@
 
 ---
 
-## 👥 2. User & Business Verification (`app/users/` & `app/businesses/`) — ✅ **COMPLETED**
+## 👥 2. User & Business Verification (`app/users/` & `app/businesses/`) — **Historical implementation checklist**
 - [x] **User Management & KYC**
   - [x] User directory with search, ban/unban toggle, and session revocation
   - [x] Business KYC verification approval / rejection flow (`/business-requests`)
@@ -378,7 +384,7 @@
 
 ---
 
-## 💳 3. Monetization, Plans & Finance (`app/plans/` & `app/finance/`) — ✅ **COMPLETED**
+## 💳 3. Monetization, Plans & Finance (`app/plans/` & `app/finance/`) — **Historical implementation checklist**
 - [x] **Plans & Revenue Ledger**
   - [x] User listing plans & Business subscription plans configuration
   - [x] Order history, payment gateway transaction status (Razorpay/Stripe), and refund actions
@@ -387,7 +393,7 @@
 
 ---
 
-## 🚨 4. Disputes, Reports & Security Audit (`app/reports/` & `app/security/audit/`) — ✅ **COMPLETED**
+## 🚨 4. Disputes, Reports & Security Audit (`app/reports/` & `app/security/audit/`) — **Historical implementation checklist**
 - [x] **Dispute Resolution Hub**
   - [x] User report triage queue (Fraud, Prohibited Item, Spam, Duplicate)
   - [x] Seller penalty & ad takedown actions with automated user notifications
@@ -395,7 +401,7 @@
 
 ---
 
-## 📊 5. Catalog, Locations & Admin Density UI Gate — ✅ **COMPLETED**
+## 📊 5. Catalog, Locations & Admin Density UI Gate — **Historical implementation checklist**
 - [x] **Catalog & Geo-Location Management**
   - [x] Hierarchical catalog manager (Categories, Brands, Device Models, Spare Part Types)
   - [x] Location hierarchy manager (State, City, Tier-1/2/3 metro tagging, Geofencing)
@@ -408,11 +414,13 @@
 
 # ⚙️ Esparex Backend API & Core Engine (`backend/api` & `core`) Master Checklist
 
+> **14 December 2026** · Checked items record prior work. Device, accessibility and release certification remain open. See the [phase audit](docs/audits/PHASE_AUDIT_REPORT.md).
+
 > **Purpose**: Single dedicated task list for tracking backend domain services, API routes, database resilience, rate limiting, and contract safety across `backend/api` and `@esparex/core`.
 
 ---
 
-## 🔒 1. Auth, Sessions & Security Middleware (`backend/api`) — ✅ **COMPLETED**
+## 🔒 1. Auth, Sessions & Security Middleware (`backend/api`) — **Historical implementation checklist**
 - [x] **OTP Engine & Session Security**
   - [x] SMS OTP dispatch with rate limiting & exponential lockout protection
   - [x] JWT access token issuance, refresh token rotation, and single-session revocation
@@ -420,7 +428,7 @@
 
 ---
 
-## 💰 2. Payment Webhooks, Plans & Idempotency (`core` & `backend/api`) — ✅ **COMPLETED**
+## 💰 2. Payment Webhooks, Plans & Idempotency (`core` & `backend/api`) — **Historical implementation checklist**
 - [x] **Payment Processing Engine**
   - [x] Razorpay & Stripe webhook signature verification with replay protection
   - [x] FEFO Entitlement consumption engine for paid listing credits
@@ -428,7 +436,7 @@
 
 ---
 
-## 🗄️ 3. Domain Services, Spatial Queries & Lifecycle (`core`) — ✅ **COMPLETED**
+## 🗄️ 3. Domain Services, Spatial Queries & Lifecycle (`core`) — **Historical implementation checklist**
 - [x] **Listing Engine & Spatial Location Search**
   - [x] Listing lifecycle state machine (Draft → Pending → Live → Sold → Expired → Deleted)
   - [x] MongoDB 2dsphere spatial indexing & GeoJSON point validation
@@ -438,6 +446,8 @@
 ---
 
 # 📱 Mobile (iOS & Android) Full-Stack Audit Checklist (Frontend + Backend)
+
+> **14 December 2026** · Checked items record prior work. Device, accessibility and release certification remain open. See the [phase audit](docs/audits/PHASE_AUDIT_REPORT.md).
 
 > **Purpose**: Dedicated verification and audit checklist covering Frontend UI/UX (iOS & Android parity, touch targets, accessibility, offline/error handling) and Backend API integration (auth guards, DTO contract alignment, response schemas, status codes) for all mobile screens in `apps/mobile`.
 
@@ -686,7 +696,7 @@
 
 ---
 
-## 📚 5. Documentation & Supporting Files Audit Remediation — ✅ **COMPLETED**
+## 📚 5. Documentation & Supporting Files Audit Remediation — **Historical implementation checklist**
 
 - [x] **Internal Link Audit**: 166 markdown files scanned; 0 broken links remaining (EA-060)
 - [x] **Canonical Ownership & Registry**: Synchronized CANONICAL_OWNERSHIP_REGISTRY.json & PROJECT_CONTEXT.json with monorepo state (EA-061)

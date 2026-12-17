@@ -27,18 +27,18 @@ export const NearbyRepairServicesSection: React.FC<NearbyRepairServicesSectionPr
   };
 
   return (
-    <View className="px-4 py-4 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800">
+    <View className="px-4 py-4 bg-card border-b border-border">
       <View className="flex-row items-center justify-between mb-1">
         <View className="flex-row items-center">
           <View className="mr-1.5">
             <AppIcon name="Wrench" size={16} color={base.brand[600]} />
           </View>
-          <AppText variant="h3" className="text-slate-900 dark:text-white font-semibold">
+          <AppText variant="h3" className="text-foreground font-semibold">
             Nearby Repair Services
           </AppText>
         </View>
       </View>
-      <AppText variant="caption" className="text-slate-500 dark:text-slate-400 mb-3">
+      <AppText variant="caption" className="text-foreground-secondary mb-3">
         Service centers near this listing that offer relevant repairs & spares.
       </AppText>
 
@@ -89,7 +89,7 @@ export const NearbyRepairServicesSection: React.FC<NearbyRepairServicesSectionPr
               </View>
 
               {distanceLabel && (
-                <AppText variant="tiny" className="text-sky-600 dark:text-sky-400 font-semibold mb-2">
+                <AppText variant="tiny" className="text-info-dark font-semibold mb-2">
                   📍 {distanceLabel}
                 </AppText>
               )}

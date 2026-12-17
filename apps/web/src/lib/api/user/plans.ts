@@ -54,9 +54,10 @@ export async function createPurchaseOrder(
     }
 
     try {
-        const { data: result } = await toApiResult<PurchaseOrder>(
-            apiClient.post(API_ROUTES.USER.PAYMENT_ORDERS, { planId })
+        const { data: result, error } = await toApiResult<PurchaseOrder>(
+            apiClient.post(API_ROUTES.USER.PAYMENT_ORDERS, { planId }, { silent: true })
         );
+        if (error) throw error;
 
         if (!result || !result.orderId || !result.keyId) {
             throw new Error("Failed to create purchase order");

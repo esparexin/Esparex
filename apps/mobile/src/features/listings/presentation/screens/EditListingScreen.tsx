@@ -134,7 +134,7 @@ export function EditListingScreen() {
 
   if (isFetching || !listing) {
     return (
-      <Screen className="flex-1 bg-slate-50 dark:bg-slate-950">
+      <Screen className="flex-1 bg-background">
         <Container className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color={base.brand[500]} />
         </Container>

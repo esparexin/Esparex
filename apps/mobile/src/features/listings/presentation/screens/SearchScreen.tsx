@@ -1,111 +1,27 @@
-import React, { useState, useCallback, useMemo } from 'react';
 import { FlatList, View, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Screen, Container } from '@esparex/mobile-ui';
-import { useSearch } from '../hooks/useSearch';
-import { useSavedListings } from '../hooks/useSavedListings';
-import { useToggleSaveListing } from '../hooks/useToggleSaveListing';
-import { useAuth } from '../../../../providers/AuthProvider';
 import { SearchBar } from '../components/SearchBar';
 import { CategoryChips } from '../components/CategoryChips';
 import { FilterBar } from '../components/FilterBar';
 import { FilterModal } from '../components/FilterModal';
-import { ListingCard } from '../components/ListingCard';
 import { ListingSkeleton } from '../components/ListingSkeleton';
 import { RecentSearchesSection } from '../components/RecentSearchesSection';
 import { TrendingSearchesSection } from '../components/TrendingSearchesSection';
 import { EmptyState } from '../../../common/components/EmptyState';
 import { ErrorState } from '../../../common/components/ErrorState';
-import { navigate } from '../../../../navigation/navigationRef';
-import { ROUTES } from '../../../../navigation/routes';
-import { Listing } from '../../domain/Listing';
+import { useMarketplaceSearch } from '../components/UseMarketplaceSearch';
 
 export const SearchScreen = () => {
-  const insets = useSafeAreaInsets();
-  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
-
-  const { status: authStatus } = useAuth();
-
-  const { data: savedListings } = useSavedListings(authStatus === 'authenticated');
-  const toggleSaveMutation = useToggleSaveListing();
-
-  const savedAdIdSet = useMemo(
-    () => new Set((savedListings || []).map((s) => s.id)),
-    [savedListings],
-  );
-
-  const {
-    query, debouncedQuery, filters, activeFilterCount, hasSearchFilter,
-    setFilters, handleQueryChange, handleSubmit, handleClear, handleClearFilters,
-    handleSelectCategory, handleRemoveSort, handleRemoveCondition, handleRemovePrice,
-    handleRemoveVerifiedOnly, data, isLoading, isError, refetch, fetchNextPage,
-    hasNextPage, isFetchingNextPage,
-  } = useSearch();
-
-  const [recentSearches, setRecentSearches] = useState<string[]>([
-    'iPhone Display',
-    'MacBook Battery',
-    'Charging IC',
-  ]);
-
-  const handleSearchSubmit = useCallback(() => {
-    const trimmed = query.trim();
-    if (trimmed) {
-      setRecentSearches((prev) => [trimmed, ...prev.filter((item) => item !== trimmed)].slice(0, 6));
-    }
-    handleSubmit();
-  }, [query, handleSubmit]);
-
-  const handleSelectRecentOrTrending = useCallback(
-    (term: string) => {
-      handleQueryChange(term);
-      setRecentSearches((prev) => [term, ...prev.filter((item) => item !== term)].slice(0, 6));
-    },
-    [handleQueryChange],
-  );
-
-  const handleRemoveRecentSearch = useCallback((term: string) => {
-    setRecentSearches((prev) => prev.filter((item) => item !== term));
-  }, []);
-
-  const handleClearAllRecentSearches = useCallback(() => {
-    setRecentSearches([]);
-  }, []);
-
-  const handlePress = useCallback((id: string) => {
-    navigate(ROUTES.MAIN_STACK, {
-      screen: ROUTES.LISTING_DETAILS,
-      params: { id },
-    });
-  }, []);
-
-  const handleToggleSave = useCallback(
-    (id: string) => {
-      if (authStatus !== 'authenticated') {
-        navigate(ROUTES.AUTH_STACK);
-        return;
-      }
-      const isSaved = savedAdIdSet.has(id);
-      toggleSaveMutation.mutate({ adId: id, isSaved });
-    },
-    [authStatus, savedAdIdSet, toggleSaveMutation],
-  );
-
-  const renderItem = useCallback(
-    ({ item }: { item: Listing }) => (
-      <ListingCard
-        listing={item}
-        onPress={handlePress}
-        isSaved={savedAdIdSet.has(item.id)}
-        onToggleSave={handleToggleSave}
-      />
-    ),
-    [handlePress, savedAdIdSet, handleToggleSave],
-  );
-
-  const keyExtractor = useCallback((item: Listing) => item.id, []);
-
-  const listings = data?.pages.flat() ?? [];
+    const marketplaceSearchState = useMarketplaceSearch();
+    const {
+        insets, isFilterModalOpen, setIsFilterModalOpen, query, debouncedQuery, filters,
+        activeFilterCount, hasSearchFilter, setFilters, handleQueryChange, handleClear,
+        handleClearFilters, handleSelectCategory, handleRemoveSort, handleRemoveCondition,
+        handleRemovePrice, handleRemoveVerifiedOnly, isLoading, isError, refetch, fetchNextPage,
+        hasNextPage, isFetchingNextPage, recentSearches, handleSearchSubmit,
+        handleSelectRecentOrTrending, handleRemoveRecentSearch, handleClearAllRecentSearches,
+        renderItem, keyExtractor, listings,
+    } = marketplaceSearchState;
 
   const renderContent = () => {
     if (!hasSearchFilter) {
@@ -223,7 +139,7 @@ export const SearchScreen = () => {
       </Container>
     </Screen>
   );
-};
+}
 
 const styles = StyleSheet.create({
   scrollContent: {

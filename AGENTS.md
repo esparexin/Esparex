@@ -1014,8 +1014,8 @@ Every developer and AI agent MUST execute these 8 steps sequentially before stag
    - Calculate existing component line counts (`wc -l`).
 
 2. **Modularization Pre-Check (`code-quality` skill)**:
-   - Check file size thresholds (Component ≤ 250, Hook ≤ 200, Service ≤ 300, Utility ≤ 150).
-   - Baseline ratchet: Modified files cannot grow beyond `baseline + 5 lines`.
+   - Check the file size thresholds in the matrix below.
+   - Compare against the integration merge base. Existing over-budget files cannot grow or acquire more debt through a rename.
    - If adding logic will exceed the threshold, **extract sub-modules BEFORE editing**.
 
 3. **Anti-Duplication & SSOT Search**:
@@ -1043,11 +1043,12 @@ Every developer and AI agent MUST execute these 8 steps sequentially before stag
 
 | File Type | Max Allowed (New Files) | Ratchet Limit (Modified Files) | Action If Exceeded |
 | --- | :---: | :---: | --- |
-| **Component (`*.tsx`)** | `250 lines` | `Baseline + 5 lines` | Extract sub-components / hooks |
-| **Hook (`use*.ts`)** | `200 lines` | `Baseline + 5 lines` | Extract sub-hooks / utilities |
-| **Service (`*Service.ts`)** | `300 lines` | `Baseline + 5 lines` | Extract sub-services / domain logic |
-| **Utility / Helper (`*.ts`)** | `150 lines` | `Baseline + 5 lines` | Split helper modules |
-| **Controller (`*Controller.ts`)** | `200 lines` | `Baseline + 5 lines` | Split controllers |
+| **Page and layout shells** | 100 | No increase in debt | Extract feature orchestration |
+| **Components, hooks and TS utilities/helpers** | 150 | No increase in debt | Extract distinct responsibilities |
+| **Backend handlers and route.ts** | 200 | No increase in debt | Delegate to application services |
+| **Remaining source and tests** | 250 | No increase in debt | Split by responsibility |
+
+The inventory and PR guard share `scripts/policy/source-limits.cjs`. The historical quarterly census remains an additional ceiling. The strict file check does not consume legacy growth waivers.
 
 ---
 

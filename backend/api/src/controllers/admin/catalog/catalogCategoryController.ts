@@ -1,128 +1,17 @@
-/**
- * Catalog Category Controller
- * Handles all category-related operations
- * Extracted from catalog.content.controller.ts
- */
-
 import { Request, Response } from 'express';
 import slugify from 'slugify';
-import { handlePaginatedContent } from "../../../utils/content-handler";
-import {
-    CategoryModel,
-    getCatalogEntityCounts,
-    findCategoryById,
-    validateCategoryParentHierarchy,
-    updateCategorySchemaById,
-    clearCategoryCanonicalCache,
-} from '@esparex/core';
+import { findCategoryById, validateCategoryParentHierarchy, updateCategorySchemaById, clearCategoryCanonicalCache } from '@esparex/core';
 import { logAdminAction } from '../../../utils/adminLogger';
 import { AppError } from '@esparex/core';
 import { sendSuccessResponse } from "../../../utils/respond";
 import type { ICategory } from '@esparex/core';
 import { CatalogOrchestrator } from '@esparex/core';
-// Note: constants/categorySchema was removed; category filters are now DB-stored.
-import {
-    categoryCreateSchema,
-    categoryUpdateSchema,
-    categorySchemaUpdateBodySchema
-} from '@esparex/core';
-import {
-    sendCatalogError,
-    QueryRecord,
-    ACTIVE_CATEGORY_QUERY,
-    handleCatalogToggleStatus,
-    applyCatalogStatusFilter,
-    deriveApprovalStatus,
-    sendValidationError
-} from './shared';
+import { categoryCreateSchema, categoryUpdateSchema, categorySchemaUpdateBodySchema } from '@esparex/core';
+import { sendCatalogError, handleCatalogToggleStatus, deriveApprovalStatus, sendValidationError } from './shared';
 import { categoryRepository } from './catalogPortRepositories';
 import { CATALOG_APPROVAL_STATUS } from "@esparex/contracts";
-import { getCache, setCache, CACHE_TTLS } from '@esparex/core';
 
-// ── Generic CRUD Helpers ───────────────────────────────────────────────────
-// Category operations delegated to shared.ts or CatalogOrchestrator.
-
-/**
- * Get all categories (public paginated)
- */
-export const getCategories = async (req: Request, res: Response) => {
-    const queryParams: QueryRecord = { ...(req.query as QueryRecord) };
-    const rawStatus = Array.isArray(req.query.status) ? req.query.status[0] : req.query.status;
-    delete queryParams.status;
-    const adminQuery: QueryRecord = {};
-    applyCatalogStatusFilter(adminQuery, rawStatus);
-
-    return handlePaginatedContent(req, res, CategoryModel, {
-        searchFields: ['name', 'slug'],
-        defaultSort: { name: 1 },
-        publicQuery: { ...ACTIVE_CATEGORY_QUERY },
-        adminQuery,
-        queryParams
-    });
-};
-
-/**
- * Get counts of all catalog entities
- */
-export const getCategoryCounts = async (req: Request, res: Response) => {
-    try {
-        const CACHE_KEY = 'catalog:counts:overview';
-        const cached = await getCache<Record<string, number>>(CACHE_KEY);
-        if (cached) {
-            sendSuccessResponse(res, cached);
-            return;
-        }
-
-        const counts = await getCatalogEntityCounts();
-
-        // Cache for 1 hour — catalog counts change infrequently
-        await setCache(CACHE_KEY, counts, CACHE_TTLS.CATEGORIES);
-        sendSuccessResponse(res, counts);
-    } catch (error) {
-        sendCatalogError(req, res, error);
-    }
-};
-
-/**
- * Get single category by ID
- */
-export const getCategoryById = async (req: Request, res: Response) => {
-    try {
-        const isAdminView = req.originalUrl.includes('/admin');
-        const category = await findCategoryById(req.params.id as string, isAdminView ? {} : ACTIVE_CATEGORY_QUERY);
-        if (!category) {
-            return sendCatalogError(req, res, 'Category not found', 404);
-        }
-        sendSuccessResponse(res, category);
-    } catch (error) {
-        sendCatalogError(req, res, error);
-    }
-};
-
-/**
- * Get category schema with merged filters (hardcoded + database)
- */
-export const getCategorySchema = async (req: Request, res: Response) => {
-    try {
-        const id = req.params.id as string;
-        const isAdminView = req.originalUrl.includes('/admin');
-        const category = await findCategoryById(id, isAdminView ? {} : ACTIVE_CATEGORY_QUERY);
-        if (!category) {
-            return sendCatalogError(req, res, 'Category not found', 404);
-        }
-
-        const mergedFilters = category.filters || [];
-
-        sendSuccessResponse(res, {
-            categoryId: category.id,
-            categoryName: category.name,
-            filters: mergedFilters
-        });
-    } catch (error) {
-        sendCatalogError(req, res, error);
-    }
-};
-
+export { getCategories, getCategoryCounts, getCategoryById, getCategorySchema } from './categoryQueries';
 /**
  * Update category schema (filters)
  */
@@ -162,9 +51,9 @@ export const createCategory = async (req: Request, res: Response) => {
 
         const payload = { ...parsed.data };
         payload.slug = slugify(payload.slug || payload.name, { lower: true, strict: true });
-        
+
         if (!payload.slug) return sendCatalogError(req, res, 'Invalid category slug', 400);
-        
+
         if (payload.parentId) {
             const isValidParent = await validateCategoryParentHierarchy(undefined, payload.parentId);
             if (!isValidParent) {
@@ -194,7 +83,7 @@ export const createCategory = async (req: Request, res: Response) => {
 export const updateCategory = async (req: Request, res: Response) => {
     try {
         const categoryId = req.params.id as string;
-        
+
         // Strip immutable/internal fields that admin frontends might send
         const PROTECTED_FIELDS = ['id', '_id', '__v', 'isDeleted', 'deletedAt', 'updatedAt', 'createdAt'];
         const mutableBody = req.body as Record<string, unknown>;
@@ -212,7 +101,7 @@ export const updateCategory = async (req: Request, res: Response) => {
         if (payload.name || payload.slug) {
             payload.slug = slugify(payload.slug || payload.name!, { lower: true, strict: true });
         }
-        
+
         if (payload.slug !== undefined && payload.slug.length === 0) {
             return sendCatalogError(req, res, 'Invalid category slug', 400);
         }
@@ -289,4 +178,3 @@ export const deleteCategory = async (req: Request, res: Response) => {
         return sendCatalogError(req, res, e);
     }
 };
-

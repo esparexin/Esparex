@@ -5,6 +5,7 @@ import type { CategoryFilter } from "@esparex/contracts";
 import type { SparePart } from "@/lib/api/user/masterData";
 import { trackPostAdEvent } from "@/lib/analytics/trackPostAd";
 import { getStepFields } from "../config/postAdStepFields";
+import { validateIdentityStep } from './identityStepValidation';
 
 interface UsePostAdStepNavigationProps {
     form: UseFormReturn<PostAdFormData>;
@@ -33,68 +34,9 @@ export function usePostAdStepNavigation({
         setStepValidationAttempts((prev) =>
             prev[currentStep] ? prev : { ...prev, [currentStep]: true }
         );
-        let hasErrors = false;
-
-        if (currentStep === 1) {
-            const { categoryId: catId, brand: brandName, screenSize: sz, deviceCondition: dc } = form.getValues();
-            
-            if (!catId) {
-                form.setError("categoryId" as Path<PostAdFormData>, {
-                    type: "manual",
-                    message: "Please select a category",
-                });
-                hasErrors = true;
-            }
-
-            if (!brandName) {
-                form.setError("brand" as Path<PostAdFormData>, {
-                    type: "manual",
-                    message: "Please select a brand",
-                });
-                hasErrors = true;
-            }
-
-            const spareParts = (form.getValues("spareParts") || []) as string[];
-            if (availableSpareParts.length > 0 && spareParts.length === 0) {
-                form.setError("spareParts" as Path<PostAdFormData>, {
-                    type: "manual",
-                    message: "Please select at least one working spare part",
-                });
-                hasErrors = true;
-            }
-
-            if (requiresScreenSize && !sz) {
-                form.setError("screenSize" as Path<PostAdFormData>, {
-                    type: "manual",
-                    message: "Please select a screen size",
-                });
-                hasErrors = true;
-            }
-
-            const attributes = form.getValues("attributes") as Record<string, unknown> | undefined;
-            categoryFilters.forEach((filter) => {
-                if (!filter.isRequired) return;
-                const value = attributes?.[filter.id];
-                const isMissing = Array.isArray(value)
-                    ? value.length === 0
-                    : value === undefined || value === null || String(value).trim().length === 0;
-                if (!isMissing) return;
-
-                form.setError(`attributes.${filter.id}` as Path<PostAdFormData>, {
-                    type: "manual",
-                    message: `${filter.name} is required`,
-                });
-                hasErrors = true;
-            });
-
-            if (!dc) {
-                form.setError("deviceCondition" as Path<PostAdFormData>, {
-                    type: "manual",
-                    message: "Please select device condition",
-                });
-                hasErrors = true;
-            }
-        }
+        const hasErrors = currentStep === 1 && validateIdentityStep({
+            form, requiresScreenSize, categoryFilters, availableSpareParts,
+        });
 
         if (hasErrors) {
             trackPostAdEvent({ event: "validation_error", step: currentStep });

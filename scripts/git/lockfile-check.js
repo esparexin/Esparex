@@ -54,38 +54,18 @@ function run(val) {
     val.warning('package-lock.json changed but no package.json changed. Possible manual edit.');
   }
 
+  // Validate the working lock against every workspace without rewriting it.
+  // npm ci rejects a manifest/lock mismatch even in dry-run mode.
   try {
-    execSync('npm install --package-lock-only --ignore-scripts --no-audit --no-fund --engine-strict=false', {
+    execSync('npm ci --dry-run --ignore-scripts --no-audit --no-fund --engine-strict=false', {
       cwd: ROOT,
       encoding: 'utf-8',
       stdio: ['pipe', 'pipe', 'pipe'],
       timeout: 60000,
     });
-  } catch (e) {
-    val.error(`npm install --package-lock-only failed: ${e.stderr || e.message}`);
+  } catch (error) {
+    val.error(`Lockfile validation failed: ${error.stderr || error.message}`);
     return;
-  }
-
-  let hasDiff = false;
-  try {
-    execSync('git diff --exit-code package-lock.json', {
-      cwd: ROOT,
-      encoding: 'utf-8',
-      stdio: ['pipe', 'pipe', 'pipe'],
-    });
-  } catch {
-    hasDiff = true;
-    if (anyPkgJsonChanged) {
-      val.error('package-lock.json is inconsistent. Run npm install to update it.');
-    } else {
-      val.info('package-lock.json format adjusted for current environment');
-    }
-  } finally {
-    if (hasDiff && !lockfileChanged) {
-      try {
-        execSync('git checkout package-lock.json', { cwd: ROOT, stdio: ['pipe', 'pipe', 'pipe'] });
-      } catch { /* ignore */ }
-    }
   }
 
   const depKeys = new Set();

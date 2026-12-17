@@ -1,3 +1,4 @@
+import { readComponentSource } from './typographySources';
 import { describe, it, expect } from "vitest";
 import { Z_INDEX } from "@esparex/ui";
 
@@ -41,7 +42,7 @@ describe("Platform Dialog System Governance & Infrastructure Audit", () => {
     const dialogPath = path.resolve(__dirname, "../../../../packages/ui/src/feedback/Dialog.tsx");
 
     const sheetContent = fs.readFileSync(sheetPath, "utf-8");
-    const dialogContent = fs.readFileSync(dialogPath, "utf-8");
+    const dialogContent = readComponentSource(dialogPath);
 
     // Sheet bottom variant must anchor to --keyboard-height
     expect(sheetContent).toContain("bottom-[var(--keyboard-height,0px)]");

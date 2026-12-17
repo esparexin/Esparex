@@ -40,16 +40,29 @@ jest.mock("@esparex/core/utils/auth", () => ({
     hashPassword: jest.fn().mockResolvedValue("hashed-pw"),
 }));
 
-import Admin from "../../models/Admin";
 import {
+    getAdminByIdForAdmin,
     normalizeAdminManagedUser,
     isLastActiveSuperAdmin,
 } from "../../domains/identity";
 
-const mockAdmin = Admin as any;
+const mockAdmin = jest.requireMock<{
+    default: { findById: jest.Mock; countDocuments: jest.Mock };
+}>("@esparex/core/models/Admin").default;
 
 describe("AdminUsersService", () => {
     beforeEach(() => jest.clearAllMocks());
+
+    it("projects admin identity and permissions without credentials or reset data", async () => {
+        const select = jest.fn();
+        mockAdmin.findById.mockReturnValueOnce({ select });
+        await getAdminByIdForAdmin("admin-id");
+        const projection = select.mock.calls[0][0];
+        expect(projection).toMatchObject({ _id: 1, role: 1, permissions: 1, status: 1 });
+        for (const field of ["password", "resetPasswordToken", "resetPasswordExpire", "twoFactorSecret"]) {
+            expect(projection).not.toHaveProperty(field);
+        }
+    });
 
     // ─── normalizeAdminManagedUser ────────────────────────────────────────────
 
@@ -59,7 +72,7 @@ describe("AdminUsersService", () => {
                 // 'live' is the legacy user status — normalizeUserStatus maps it to canonical 'active'
                 toObject: () => ({ status: "live", name: "Alice" }),
             };
-            const result = normalizeAdminManagedUser(doc as any);
+            const result = normalizeAdminManagedUser(doc);
             expect(result.status).toBe("active");
             expect(result.name).toBe("Alice");
         });

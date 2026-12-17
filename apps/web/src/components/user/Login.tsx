@@ -9,7 +9,6 @@ import {
   Card,
   CardContent,
   CardHeader,
-  CardTitle,
 } from "@esparex/ui";
 
 import { LoginForm } from "./auth/LoginForm";
@@ -46,9 +45,9 @@ export function Login({
           </div>
         </div>
         <div className="space-y-1">
-          <CardTitle
+          <h3
             className={cn(
-              "text-h3 font-semibold tracking-tight text-foreground",
+              "text-h3 leading-snug font-semibold tracking-tight text-foreground",
               step === "enterMobile" && "flex items-center justify-center gap-1.5"
             )}
             aria-label={step === "enterMobile" ? "Welcome to Esparex" : "Verify OTP"}
@@ -69,7 +68,7 @@ export function Login({
             ) : (
               "Verify OTP"
             )}
-          </CardTitle>
+          </h3>
           {step === "enterMobile" && (
             <p className="text-body text-muted-foreground font-normal leading-normal [[data-keyboard-open=true]_&]:hidden">
               Login to buy & sell mobile spares

@@ -6,27 +6,15 @@
  *
  * @module db/backup
  */
-
 import { execSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import logger from '../utils/logger';
 import env from '../config/env';
+import { BACKUP_DIR, shellQuote } from './backupVerification';
 
-// Backup configuration
-export const BACKUP_DIR = process.env.BACKUP_DIR || path.join(process.cwd(), 'backups');
+export { BACKUP_DIR, type VerificationResult, verifyBackup, verifyAllBackups, generateReport } from './backupVerification';
 export const RETENTION_DAYS = parseInt(process.env.BACKUP_RETENTION_DAYS || '30', 10);
-const MIN_BACKUP_SIZE_MB = 0.1;
-
-export interface VerificationResult {
-    file: string;
-    valid: boolean;
-    size: string;
-    collections?: number;
-    error?: string;
-}
-
-const shellQuote = (value: string): string => `'${value.replace(/'/g, `'\\''`)}'`;
 
 const extractDatabaseName = (uri: string): string => {
     try {
@@ -142,122 +130,4 @@ export function cleanupOldBackups(): void {
             error: error instanceof Error ? error.message : String(error),
         });
     }
-}
-
-/**
- * Verify a single backup file
- */
-export function verifyBackup(backupFile: string): VerificationResult {
-    const result: VerificationResult = {
-        file: path.basename(backupFile),
-        valid: false,
-        size: '0 MB',
-    };
-
-    try {
-        if (!fs.existsSync(backupFile)) {
-            result.error = 'File not found';
-            return result;
-        }
-
-        const stats = fs.statSync(backupFile);
-        const sizeMB = stats.size / 1024 / 1024;
-        result.size = `${sizeMB.toFixed(2)} MB`;
-
-        if (sizeMB < MIN_BACKUP_SIZE_MB) {
-            result.error = `File too small (< ${MIN_BACKUP_SIZE_MB} MB)`;
-            return result;
-        }
-
-        try {
-            execSync(`gzip -t ${shellQuote(backupFile)}`, {
-                stdio: 'pipe',
-            });
-            result.collections = 0;
-            result.valid = true;
-        } catch {
-            result.error = 'Failed gzip integrity check (archive is corrupted)';
-            return result;
-        }
-
-        return result;
-    } catch (error) {
-        result.error = error instanceof Error ? error.message : String(error);
-        return result;
-    }
-}
-
-/**
- * Verify all backups in directory
- */
-export async function verifyAllBackups(): Promise<VerificationResult[]> {
-    const results: VerificationResult[] = [];
-
-    try {
-        if (!fs.existsSync(BACKUP_DIR)) {
-            logger.warn('No backup files found', { backupDir: BACKUP_DIR });
-            return results;
-        }
-
-        const files = fs.readdirSync(BACKUP_DIR)
-            .filter(file => file.endsWith('.gz'))
-            .sort()
-            .reverse();
-
-        if (files.length === 0) {
-            logger.warn('No backup files found', { backupDir: BACKUP_DIR });
-            return results;
-        }
-
-        logger.info(`Verifying ${files.length} backup files...`);
-
-        for (const file of files) {
-            const filePath = path.join(BACKUP_DIR, file);
-            const result = verifyBackup(filePath);
-            results.push(result);
-
-            if (result.valid) {
-                logger.info(`✅ ${file}`, {
-                    size: result.size,
-                    collections: result.collections,
-                });
-            } else {
-                logger.error(`❌ ${file}`, { error: result.error });
-            }
-        }
-
-        return results;
-    } catch (error) {
-        logger.error('Failed to verify backups', {
-            error: error instanceof Error ? error.message : String(error),
-        });
-        return results;
-    }
-}
-
-/**
- * Generate verification report
- */
-export function generateReport(results: VerificationResult[]): { total: number; valid: number; invalid: number } {
-    const total = results.length;
-    const valid = results.filter(r => r.valid).length;
-    const invalid = total - valid;
-
-    logger.info('Verification Report', {
-        total,
-        valid,
-        invalid,
-        successRate: `${total > 0 ? ((valid / total) * 100).toFixed(1) : 0}%`,
-    });
-
-    if (invalid > 0) {
-        logger.warn('Invalid backups found:', {
-            files: results.filter(r => !r.valid).map(r => ({
-                file: r.file,
-                error: r.error,
-            })),
-        });
-    }
-
-    return { total, valid, invalid };
 }

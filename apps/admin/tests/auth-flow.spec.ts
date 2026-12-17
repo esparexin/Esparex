@@ -46,6 +46,21 @@ test("redirects unauthenticated dashboard access to login", async ({ page }) => 
   await expect(page).toHaveURL(/\/login\?next=%2Fdashboard/);
 });
 
+test("login labels and validation messages identify the correct inputs", async ({ page }) => {
+  await page.route("**/api/v1/admin/**", route => route.fulfill({ status: 401, json: { success: false } }));
+  await page.goto("/login");
+  const email = page.getByLabel("Email Address", { exact: true });
+  const password = page.getByLabel("Password", { exact: true });
+  await page.getByText("Password", { exact: true }).click();
+  await expect(password).toBeFocused();
+  await page.getByRole("button", { name: "Show password" }).press("Enter");
+  await expect(password).toHaveAccessibleName("Password");
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
+  await expect(email).toBeFocused();
+  await expect(email).toHaveAccessibleDescription(/.+/);
+  await expect(password).toHaveAccessibleDescription("Password is required.");
+});
+
 test("supports login, safe redirect handling, and logout", async ({ page }) => {
   let isLoggedIn = true;
   const hostname = new URL(ADMIN_BASE_URL).hostname;
@@ -104,9 +119,6 @@ test("supports login, safe redirect handling, and logout", async ({ page }) => {
       body: JSON.stringify({ success: true, data: {} })
     });
   });
-
-  page.on('console', msg => console.log('BROWSER CONSOLE:', msg.text()));
-  page.on('pageerror', err => console.log('BROWSER EXCEPTION:', err.message));
 
   await page.goto("/login?next=https%3A%2F%2Fevil.example");
   // Already-authenticated admin visiting login with external next must be redirected

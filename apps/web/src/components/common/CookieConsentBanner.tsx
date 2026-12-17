@@ -1,85 +1,13 @@
 "use client";
-
-import { useSyncExternalStore, useCallback, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Button } from "@esparex/ui";
 import { X } from "@esparex/ui";
-import { getMobileChromePolicy } from "@/lib/mobile/chromePolicy";
 import { cn } from "@/lib/utils";
-
-const CONSENT_KEY = "esparex_cookie_consent";
-
-const listeners = new Set<() => void>();
-
-function emitConsentChange() {
-    listeners.forEach((listener) => listener());
-}
-
-function subscribe(callback: () => void) {
-    listeners.add(callback);
-    window.addEventListener("storage", callback);
-    return () => {
-        listeners.delete(callback);
-        window.removeEventListener("storage", callback);
-    };
-}
-
-function getSnapshot(): string | null {
-    try {
-        return localStorage.getItem(CONSENT_KEY);
-    } catch {
-        return null;
-    }
-}
-
-function getServerSnapshot(): string | null {
-    return "server_hydrating";
-}
+import { useCookieConsentBannerModel } from './useCookieConsentBannerModel';
 
 export function CookieConsentBanner() {
-    const pathname = usePathname();
-    const consent = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-    const policy = getMobileChromePolicy(pathname);
-    const hasAnyBottomNav = policy.hasAnyBottomNav;
-
-    // Suppress the banner when a tall context action bar is present.
-    // The bar (~6-7rem) would overlap the banner's fixed offset.
-    // The banner will appear once the user navigates away from the detail page.
-    const visible = consent === null && !policy.showContextActionBar;
-
-    const setConsent = useCallback((value: string) => {
-        try {
-            localStorage.setItem(CONSENT_KEY, value);
-            emitConsentChange();
-        } catch {
-            // ignore localStorage quota errors
-        }
-    }, []);
-
-    const handleAccept = useCallback(() => {
-        setConsent("accepted");
-    }, [setConsent]);
-
-    const handleDecline = useCallback(() => {
-        setConsent("declined");
-    }, [setConsent]);
-
-    const handleDismiss = useCallback(() => {
-        setConsent("dismissed");
-    }, [setConsent]);
-
-    // Keyboard navigation: Escape key to dismiss
-    useEffect(() => {
-        if (!visible) return;
-        const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") {
-                handleDismiss();
-            }
-        };
-        window.addEventListener("keydown", onKeyDown);
-        return () => window.removeEventListener("keydown", onKeyDown);
-    }, [visible, handleDismiss]);
+    const cookieConsentBannerModelState = useCookieConsentBannerModel();
+    const { hasAnyBottomNav, visible, handleAccept, handleDecline, handleDismiss } = cookieConsentBannerModelState;
 
     if (!visible) return null;
 
@@ -112,42 +40,36 @@ export function CookieConsentBanner() {
                                 Learn more
                             </Link>
                         </p>
-                        {/* Mobile-only dismiss button */}
-                        <button
-                            type="button"
-                            onClick={handleDismiss}
-                            className="md:hidden ml-auto text-foreground-tertiary hover:text-foreground rounded-lg p-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0 -mr-1 -mt-0.5"
-                            aria-label="Dismiss cookie banner"
-                        >
-                            <X className="h-4 w-4" />
-                        </button>
                     </div>
 
                     {/* Action buttons */}
                     <div className="flex items-center gap-2.5 shrink-0 w-full md:w-auto">
                         <Button
+                            type="button"
                             variant="outline"
                             onClick={handleDecline}
-                            className="flex-1 md:flex-none h-10 md:h-9 px-4 text-body font-medium rounded-xl border-border bg-card hover:bg-muted/60 text-foreground transition-all shadow-sm active:scale-[0.98]"
+                            className="flex-1 md:flex-none px-3 text-body font-medium rounded-xl border-border bg-card hover:bg-muted/60 text-foreground transition-all shadow-sm active:scale-[0.98]"
                         >
                             Essential
                         </Button>
                         <Button
+                            type="button"
                             variant="primary"
                             onClick={handleAccept}
-                            className="flex-1 md:flex-none h-10 md:h-9 px-5 text-body font-semibold rounded-xl transition-all shadow-sm active:scale-[0.98]"
+                            className="flex-1 md:flex-none px-3 text-body font-semibold rounded-xl transition-all shadow-sm active:scale-[0.98]"
                         >
                             Accept All
                         </Button>
-                        {/* Desktop-only dismiss button */}
-                        <button
+                        <Button
                             type="button"
+                            variant="ghost"
+                            size="icon"
                             onClick={handleDismiss}
-                            className="hidden md:inline-flex text-foreground-tertiary hover:text-foreground rounded-lg p-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0"
+                            className="shrink-0"
                             aria-label="Dismiss cookie banner"
                         >
-                            <X className="h-4 w-4" />
-                        </button>
+                            <X className="size-4" aria-hidden="true" />
+                        </Button>
                     </div>
                 </div>
             </div>

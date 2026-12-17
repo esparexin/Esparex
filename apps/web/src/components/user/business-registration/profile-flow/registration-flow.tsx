@@ -89,8 +89,8 @@ export function BusinessRegistrationFlow({ user, onRefreshUser, onComplete, onCl
             <AlertDialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
                 <AlertDialogContent className="max-w-md rounded-2xl border-0 p-8 shadow-2xl">
                     <div className="flex flex-col items-center space-y-6 text-center">
-                        <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-emerald-100 bg-emerald-50 shadow-inner animate-in zoom-in duration-500">
-                            <CheckCircle2 className="h-10 w-10 text-emerald-500" />
+                        <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-success/30 bg-success/10 shadow-inner animate-in zoom-in duration-500">
+                            <CheckCircle2 className="h-10 w-10 text-success-dark dark:text-success" />
                         </div>
                         <div className="space-y-2">
                             <AlertDialogTitle className="text-h2 font-bold tracking-tight text-foreground">Application Submitted!</AlertDialogTitle>

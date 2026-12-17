@@ -67,9 +67,9 @@ export function TransactionHistoryScreen({ onBack }: TransactionHistoryScreenPro
   const renderTransactionItem = ({ item }: { item: PaymentTransaction }) => {
     const isSuccess = item.status === 'SUCCESS';
     return (
-      <Card className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mb-2.5">
+      <Card className="p-3.5 rounded-xl bg-card border border-border mb-2.5">
         <View className="flex-row justify-between mb-1.5">
-          <AppText variant="body" className="font-bold text-slate-900 dark:text-slate-100">
+          <AppText variant="body" className="font-bold text-foreground">
             {item.planName || 'Credit Purchase'}
           </AppText>
           <AppText variant="body" className="font-extrabold text-brand-600 dark:text-brand-400">
@@ -77,12 +77,12 @@ export function TransactionHistoryScreen({ onBack }: TransactionHistoryScreenPro
           </AppText>
         </View>
         <View className="flex-row justify-between items-center">
-          <AppText variant="caption" className="text-slate-500 dark:text-slate-400">
+          <AppText variant="caption" className="text-foreground-secondary">
             {formatAppDate(item.createdAt)}
           </AppText>
           <AppText
             variant="caption"
-            className={`font-bold ${isSuccess ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}
+            className={`font-bold ${isSuccess ? 'text-success-dark' : 'text-warning-dark'}`}
           >
             {item.status}
           </AppText>
@@ -92,8 +92,8 @@ export function TransactionHistoryScreen({ onBack }: TransactionHistoryScreenPro
   };
 
   return (
-    <Screen className="flex-1 bg-slate-50 dark:bg-slate-950">
-      <View className="flex-row items-center px-4 py-3.5 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+    <Screen className="flex-1 bg-background">
+      <View className="flex-row items-center px-4 py-3.5 bg-card border-b border-border">
         {onBack && (
           <TouchableOpacity
             onPress={onBack}
@@ -104,7 +104,7 @@ export function TransactionHistoryScreen({ onBack }: TransactionHistoryScreenPro
             <AppIcon name="ArrowLeft" size={20} color={base.brand[500]} />
           </TouchableOpacity>
         )}
-        <AppText variant="h3" className="font-bold text-slate-900 dark:text-slate-100">
+        <AppText variant="h3" className="font-bold text-foreground">
           Purchase History
         </AppText>
       </View>
@@ -123,8 +123,8 @@ export function TransactionHistoryScreen({ onBack }: TransactionHistoryScreenPro
             maxToRenderPerBatch={8}
             initialNumToRender={10}
             ListEmptyComponent={
-              <Card className="p-5 rounded-xl bg-white dark:bg-slate-900 items-center border border-slate-200 dark:border-slate-800">
-                <AppText variant="body" className="text-slate-500 dark:text-slate-400">
+              <Card className="p-5 rounded-xl bg-card items-center border border-border">
+                <AppText variant="body" className="text-foreground-secondary">
                   No previous credit purchases found.
                 </AppText>
               </Card>

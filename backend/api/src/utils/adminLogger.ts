@@ -30,15 +30,15 @@ export const logAdminAction = async (params: LogAdminActionParams) => {
     const ipAddress = (req.headers['x-forwarded-for'] as string) || req.socket?.remoteAddress || '';
     const userAgent = (req.headers['user-agent'] as string) || '';
 
-    return logAdminActionDirect(
-        String(adminId),
+    return logAdminActionDirect({
+        actorId: String(adminId),
         action,
         targetType,
         targetId,
         metadata,
-        ipAddress,
-        userAgent
-    );
+        ip: ipAddress,
+        userAgent,
+    });
 };
 
-export { logAdminActionDirect, AdminLogTargetType, AdminLogFn } from '@esparex/core';
+export { logAdminActionDirect } from '@esparex/core';

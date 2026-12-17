@@ -67,6 +67,7 @@ module.exports = {
         destructive: {
           DEFAULT: light.destructive,
           foreground: light['destructive-foreground'],
+          dark: light['destructive-dark'],
         },
         muted: {
           DEFAULT: light.muted,
@@ -79,14 +80,17 @@ module.exports = {
         success: {
           DEFAULT: light.success,
           foreground: light['success-foreground'],
+          dark: light['success-dark'],
         },
         warning: {
           DEFAULT: light.warning,
           foreground: light['warning-foreground'],
+          dark: light['warning-dark'],
         },
         info: {
           DEFAULT: light.info,
           foreground: light['info-foreground'],
+          dark: light['info-dark'],
         },
         border: light.border,
         input: light.input,

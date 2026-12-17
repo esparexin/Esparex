@@ -1,0 +1,4708 @@
+{
+  "date": "2026-12-16",
+  "basis": "Same physical-line budgets. The previous snapshot retains the P1–P5 input inventory.",
+  "command": "node scripts/guard-pr-quality.js --absolute",
+  "exit": 0,
+  "phases": [
+    {
+      "phase": "Starting tree",
+      "scanned": 2729,
+      "oversized": 382,
+      "complexity": 12
+    },
+    {
+      "phase": "Complexity and domain helpers",
+      "scanned": 2736,
+      "oversized": 372,
+      "complexity": 0
+    },
+    {
+      "phase": "Public pages and controllers",
+      "scanned": 2775,
+      "oversized": 348,
+      "complexity": 0
+    },
+    {
+      "phase": "Core utilities",
+      "scanned": 2806,
+      "oversized": 328,
+      "complexity": 0
+    },
+    {
+      "phase": "Web and admin libraries",
+      "scanned": 2817,
+      "oversized": 320,
+      "complexity": 0
+    },
+    {
+      "phase": "Seed catalogs",
+      "scanned": 2822,
+      "oversized": 318,
+      "complexity": 0
+    },
+    {
+      "phase": "Core service tests and browse routes",
+      "scanned": 2824,
+      "oversized": 312,
+      "complexity": 0
+    },
+    {
+      "phase": "Discovery and catalog repository",
+      "scanned": 2825,
+      "oversized": 309,
+      "complexity": 0
+    },
+    {
+      "phase": "Wallet dashboard policy",
+      "scanned": 2827,
+      "oversized": 308,
+      "complexity": 0
+    },
+    {
+      "phase": "P1–P5 final check",
+      "scanned": 3389,
+      "oversized": 0,
+      "complexity": 0
+    }
+  ],
+  "byCategory": {},
+  "newOversized": [],
+  "resolvedSize": [
+    {
+      "file": "apps/admin/src/lib/api/adminClient.ts",
+      "category": "Source",
+      "before": 308,
+      "after": 248,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/src/app/(public)/about/page.tsx",
+      "category": "Page shell",
+      "before": 104,
+      "after": 65,
+      "limit": 100
+    },
+    {
+      "file": "apps/web/src/app/(public)/contact/page.tsx",
+      "category": "Page shell",
+      "before": 141,
+      "after": 78,
+      "limit": 100
+    },
+    {
+      "file": "apps/web/src/app/(public)/faq/page.tsx",
+      "category": "Page shell",
+      "before": 404,
+      "after": 95,
+      "limit": 100
+    },
+    {
+      "file": "apps/web/src/app/(public)/privacy/page.tsx",
+      "category": "Page shell",
+      "before": 278,
+      "after": 83,
+      "limit": 100
+    },
+    {
+      "file": "apps/web/src/app/(public)/safety-tips/page.tsx",
+      "category": "Page shell",
+      "before": 248,
+      "after": 88,
+      "limit": 100
+    },
+    {
+      "file": "apps/web/src/app/(public)/search/page.tsx",
+      "category": "Page shell",
+      "before": 139,
+      "after": 84,
+      "limit": 100
+    },
+    {
+      "file": "apps/web/src/app/(public)/services/page.tsx",
+      "category": "Page shell",
+      "before": 113,
+      "after": 72,
+      "limit": 100
+    },
+    {
+      "file": "apps/web/src/app/(public)/terms/page.tsx",
+      "category": "Page shell",
+      "before": 281,
+      "after": 93,
+      "limit": 100
+    },
+    {
+      "file": "apps/web/src/components/location/LocationOverlayHost.tsx",
+      "category": "UI component",
+      "before": 154,
+      "after": 149,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/post-ad/hooks/useCategoryDependents.ts",
+      "category": "Hook",
+      "before": 161,
+      "after": 141,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/config/navigation.ts",
+      "category": "Source",
+      "before": 325,
+      "after": 163,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/src/lib/api/result.ts",
+      "category": "Source",
+      "before": 280,
+      "after": 154,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/src/lib/api/user/businesses.ts",
+      "category": "Source",
+      "before": 483,
+      "after": 198,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/src/lib/api/user/listings/listingDiscoveryAPI.ts",
+      "category": "Source",
+      "before": 267,
+      "after": 239,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/src/lib/api/user/listings/normalizer.ts",
+      "category": "Source",
+      "before": 408,
+      "after": 158,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/src/lib/listings/listingPresentation.ts",
+      "category": "Source",
+      "before": 368,
+      "after": 180,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/src/lib/notifications/webPush.ts",
+      "category": "Source",
+      "before": 316,
+      "after": 166,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/src/lib/publicBrowseRoutes.ts",
+      "category": "Source",
+      "before": 259,
+      "after": 123,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/src/lib/routeUtils.ts",
+      "category": "Source",
+      "before": 340,
+      "after": 175,
+      "limit": 250
+    },
+    {
+      "file": "backend/api/src/controllers/admin/adminBusinessController.ts",
+      "category": "Backend handler",
+      "before": 273,
+      "after": 173,
+      "limit": 200
+    },
+    {
+      "file": "backend/api/src/controllers/admin/adminEmailTemplateController.ts",
+      "category": "Backend handler",
+      "before": 220,
+      "after": 133,
+      "limit": 200
+    },
+    {
+      "file": "backend/api/src/controllers/admin/adminInvoiceController.ts",
+      "category": "Backend handler",
+      "before": 286,
+      "after": 107,
+      "limit": 200
+    },
+    {
+      "file": "backend/api/src/controllers/admin/adminListingsController.ts",
+      "category": "Backend handler",
+      "before": 292,
+      "after": 177,
+      "limit": 200
+    },
+    {
+      "file": "backend/api/src/controllers/admin/adminNotificationController.ts",
+      "category": "Backend handler",
+      "before": 324,
+      "after": 156,
+      "limit": 200
+    },
+    {
+      "file": "backend/api/src/controllers/admin/adminUsersController.ts",
+      "category": "Backend handler",
+      "before": 202,
+      "after": 98,
+      "limit": 200
+    },
+    {
+      "file": "backend/api/src/controllers/admin/catalog/catalogCategoryController.ts",
+      "category": "Backend handler",
+      "before": 292,
+      "after": 180,
+      "limit": 200
+    },
+    {
+      "file": "backend/api/src/controllers/admin/catalog/catalogReferenceController.ts",
+      "category": "Backend handler",
+      "before": 343,
+      "after": 140,
+      "limit": 200
+    },
+    {
+      "file": "backend/api/src/controllers/admin/catalog/catalogSparePartController.ts",
+      "category": "Backend handler",
+      "before": 362,
+      "after": 140,
+      "limit": 200
+    },
+    {
+      "file": "backend/api/src/controllers/admin/catalog/shared.ts",
+      "category": "Backend handler",
+      "before": 453,
+      "after": 37,
+      "limit": 200
+    },
+    {
+      "file": "backend/api/src/controllers/admin/system/adminAuthController.ts",
+      "category": "Backend handler",
+      "before": 377,
+      "after": 181,
+      "limit": 200
+    },
+    {
+      "file": "backend/api/src/controllers/business/businessMutationController.ts",
+      "category": "Backend handler",
+      "before": 268,
+      "after": 123,
+      "limit": 200
+    },
+    {
+      "file": "backend/api/src/controllers/catalogRequestController.ts",
+      "category": "Backend handler",
+      "before": 331,
+      "after": 192,
+      "limit": 200
+    },
+    {
+      "file": "backend/api/src/controllers/chat/chatController.ts",
+      "category": "Backend handler",
+      "before": 335,
+      "after": 136,
+      "limit": 200
+    },
+    {
+      "file": "backend/api/src/controllers/listing/getListings.controller.ts",
+      "category": "Backend handler",
+      "before": 386,
+      "after": 137,
+      "limit": 200
+    },
+    {
+      "file": "backend/api/src/controllers/listing/lifecycle.controller.ts",
+      "category": "Backend handler",
+      "before": 334,
+      "after": 177,
+      "limit": 200
+    },
+    {
+      "file": "backend/api/src/controllers/location/locationController.ts",
+      "category": "Backend handler",
+      "before": 363,
+      "after": 178,
+      "limit": 200
+    },
+    {
+      "file": "backend/api/src/controllers/user/userMutationController.ts",
+      "category": "Backend handler",
+      "before": 454,
+      "after": 186,
+      "limit": 200
+    },
+    {
+      "file": "backend/api/src/middleware/idempotency.ts",
+      "category": "Source",
+      "before": 256,
+      "after": 235,
+      "limit": 250
+    },
+    {
+      "file": "backend/api/src/seeds/brands-models-expansion.seed.ts",
+      "category": "Source",
+      "before": 4946,
+      "after": 145,
+      "limit": 250
+    },
+    {
+      "file": "backend/api/src/seeds/devices.seed.ts",
+      "category": "Source",
+      "before": 273,
+      "after": 151,
+      "limit": 250
+    },
+    {
+      "file": "core/src/__tests__/adapters/outbound/database/catalog/repositories.spec.ts",
+      "category": "Test",
+      "before": 283,
+      "after": 197,
+      "limit": 250
+    },
+    {
+      "file": "core/src/__tests__/services/CatalogSearchGovernanceService.spec.ts",
+      "category": "Test",
+      "before": 462,
+      "after": 220,
+      "limit": 250
+    },
+    {
+      "file": "core/src/__tests__/services/FeedQueryService.spec.ts",
+      "category": "Test",
+      "before": 261,
+      "after": 199,
+      "limit": 250
+    },
+    {
+      "file": "core/src/__tests__/services/ListingSubmissionPolicy.spec.ts",
+      "category": "Test",
+      "before": 268,
+      "after": 217,
+      "limit": 250
+    },
+    {
+      "file": "core/src/__tests__/services/SmartAlertMutationService.spec.ts",
+      "category": "Test",
+      "before": 251,
+      "after": 231,
+      "limit": 250
+    },
+    {
+      "file": "core/src/adapters/outbound/database/listings/MongoListingRepositoryAdapter.ts",
+      "category": "Source",
+      "before": 329,
+      "after": 186,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/catalog/application/search/ranking.ts",
+      "category": "Source",
+      "before": 268,
+      "after": 218,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/catalog/application/search/scoring.ts",
+      "category": "Source",
+      "before": 487,
+      "after": 181,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/catalog/application/search/types.ts",
+      "category": "Source",
+      "before": 286,
+      "after": 198,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/discovery/application/services/TrendingService.ts",
+      "category": "Source",
+      "before": 259,
+      "after": 242,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/discovery/application/services/feed/FeedQueryService.ts",
+      "category": "Source",
+      "before": 261,
+      "after": 247,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/payments/mappers/PlansWalletMapper.ts",
+      "category": "Source",
+      "before": 384,
+      "after": 212,
+      "limit": 250
+    },
+    {
+      "file": "core/src/services/location/LocationHierarchyService.ts",
+      "category": "Source",
+      "before": 320,
+      "after": 233,
+      "limit": 250
+    },
+    {
+      "file": "core/src/utils/adFilterHelper.ts",
+      "category": "Utility",
+      "before": 174,
+      "after": 144,
+      "limit": 150
+    },
+    {
+      "file": "core/src/utils/businessSerializer.ts",
+      "category": "Utility",
+      "before": 169,
+      "after": 132,
+      "limit": 150
+    },
+    {
+      "file": "core/src/utils/catalogShadowRead.ts",
+      "category": "Utility",
+      "before": 225,
+      "after": 127,
+      "limit": 150
+    },
+    {
+      "file": "core/src/utils/distributedJobLock.ts",
+      "category": "Utility",
+      "before": 155,
+      "after": 80,
+      "limit": 150
+    },
+    {
+      "file": "core/src/utils/errorHelpers.ts",
+      "category": "Utility",
+      "before": 201,
+      "after": 72,
+      "limit": 150
+    },
+    {
+      "file": "core/src/utils/imageProcessor.ts",
+      "category": "Utility",
+      "before": 190,
+      "after": 119,
+      "limit": 150
+    },
+    {
+      "file": "core/src/utils/listingTypeIntegrity.ts",
+      "category": "Utility",
+      "before": 198,
+      "after": 114,
+      "limit": 150
+    },
+    {
+      "file": "core/src/utils/locationHierarchy.ts",
+      "category": "Utility",
+      "before": 432,
+      "after": 82,
+      "limit": 150
+    },
+    {
+      "file": "core/src/utils/locationInputNormalizer.ts",
+      "category": "Utility",
+      "before": 176,
+      "after": 142,
+      "limit": 150
+    },
+    {
+      "file": "core/src/utils/logger.ts",
+      "category": "Utility",
+      "before": 387,
+      "after": 67,
+      "limit": 150
+    },
+    {
+      "file": "core/src/utils/metrics.ts",
+      "category": "Utility",
+      "before": 160,
+      "after": 120,
+      "limit": 150
+    },
+    {
+      "file": "core/src/utils/originConfig.ts",
+      "category": "Utility",
+      "before": 197,
+      "after": 80,
+      "limit": 150
+    },
+    {
+      "file": "core/src/utils/redisCache/admin.ts",
+      "category": "Utility",
+      "before": 166,
+      "after": 113,
+      "limit": 150
+    },
+    {
+      "file": "core/src/utils/reliabilityAlerts.ts",
+      "category": "Utility",
+      "before": 357,
+      "after": 134,
+      "limit": 150
+    },
+    {
+      "file": "core/src/utils/resilience.ts",
+      "category": "Utility",
+      "before": 216,
+      "after": 143,
+      "limit": 150
+    },
+    {
+      "file": "core/src/utils/s3.ts",
+      "category": "Utility",
+      "before": 385,
+      "after": 106,
+      "limit": 150
+    },
+    {
+      "file": "core/src/utils/securityMonitoring.ts",
+      "category": "Utility",
+      "before": 183,
+      "after": 141,
+      "limit": 150
+    },
+    {
+      "file": "core/src/utils/sloMonitor.ts",
+      "category": "Utility",
+      "before": 342,
+      "after": 43,
+      "limit": 150
+    },
+    {
+      "file": "core/src/utils/systemMetricsSummary.ts",
+      "category": "Utility",
+      "before": 155,
+      "after": 138,
+      "limit": 150
+    },
+    {
+      "file": "shared/src/utils/geoUtils.ts",
+      "category": "Utility",
+      "before": 152,
+      "after": 134,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(catalog)/locations/analytics/page.tsx",
+      "category": "Page shell",
+      "before": 332,
+      "after": 67,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(catalog)/locations/components/LocationFormFields.tsx",
+      "category": "UI component",
+      "before": 179,
+      "after": 109,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(catalog)/locations/page.tsx",
+      "category": "Page shell",
+      "before": 339,
+      "after": 92,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(finance)/business-plans/page.tsx",
+      "category": "Page shell",
+      "before": 232,
+      "after": 81,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(finance)/finance/page.tsx",
+      "category": "Page shell",
+      "before": 243,
+      "after": 95,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(finance)/invoices/page.tsx",
+      "category": "Page shell",
+      "before": 251,
+      "after": 65,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(finance)/plans/page.tsx",
+      "category": "Page shell",
+      "before": 340,
+      "after": 86,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/admin-sessions/page.tsx",
+      "category": "Page shell",
+      "before": 190,
+      "after": 54,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/admin-users/page.tsx",
+      "category": "Page shell",
+      "before": 327,
+      "after": 64,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/ai-config/page.tsx",
+      "category": "Page shell",
+      "before": 339,
+      "after": 65,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/api-keys/page.tsx",
+      "category": "Page shell",
+      "before": 176,
+      "after": 53,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/dashboard/page.tsx",
+      "category": "Page shell",
+      "before": 336,
+      "after": 44,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/email-templates/components/EmailTemplateEditorModal.tsx",
+      "category": "UI component",
+      "before": 290,
+      "after": 114,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/email-templates/components/EmailTemplatePreviewModal.tsx",
+      "category": "UI component",
+      "before": 152,
+      "after": 102,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/email-templates/components/EmailTemplateTable.tsx",
+      "category": "UI component",
+      "before": 180,
+      "after": 39,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/email-templates/page.tsx",
+      "category": "Page shell",
+      "before": 218,
+      "after": 59,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/google-ads/page.tsx",
+      "category": "Page shell",
+      "before": 250,
+      "after": 59,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/notifications/components/BroadcastComposer.tsx",
+      "category": "UI component",
+      "before": 283,
+      "after": 104,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/notifications/components/NotificationHistory.tsx",
+      "category": "UI component",
+      "before": 171,
+      "after": 48,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/notifications/hooks/useNotifications.ts",
+      "category": "Hook",
+      "before": 288,
+      "after": 99,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/notifications/page.tsx",
+      "category": "Page shell",
+      "before": 104,
+      "after": 74,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/security/audit/page.tsx",
+      "category": "Page shell",
+      "before": 238,
+      "after": 61,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/settings/components/GenericSettingsSection.tsx",
+      "category": "UI component",
+      "before": 197,
+      "after": 89,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/settings/components/MonetizationSettings.tsx",
+      "category": "UI component",
+      "before": 204,
+      "after": 81,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/settings/components/NotificationSettings.tsx",
+      "category": "UI component",
+      "before": 193,
+      "after": 102,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/settings/components/monetization/CampaignEditModal.tsx",
+      "category": "UI component",
+      "before": 211,
+      "after": 87,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/settings/components/monetization/CampaignListTable.tsx",
+      "category": "UI component",
+      "before": 151,
+      "after": 126,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/settings/page.tsx",
+      "category": "Page shell",
+      "before": 182,
+      "after": 62,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/smart-alerts/page.tsx",
+      "category": "Page shell",
+      "before": 336,
+      "after": 83,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/users/[id]/page.tsx",
+      "category": "Page shell",
+      "before": 158,
+      "after": 36,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/(system)/users/page.tsx",
+      "category": "Page shell",
+      "before": 372,
+      "after": 98,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/ads/AdsView.tsx",
+      "category": "UI component",
+      "before": 247,
+      "after": 123,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/ads/hooks/useAdActions.ts",
+      "category": "Hook",
+      "before": 441,
+      "after": 118,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/ads/hooks/useAdFilters.ts",
+      "category": "Hook",
+      "before": 221,
+      "after": 89,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/businesses/businesses-view/main.tsx",
+      "category": "UI component",
+      "before": 245,
+      "after": 117,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/chat/AdminChatView.tsx",
+      "category": "UI component",
+      "before": 220,
+      "after": 99,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/app/(protected)/reports/page.tsx",
+      "category": "Page shell",
+      "before": 427,
+      "after": 72,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/forgot-password/page.tsx",
+      "category": "Page shell",
+      "before": 161,
+      "after": 47,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/login/page.tsx",
+      "category": "Page shell",
+      "before": 313,
+      "after": 74,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/app/reset-password/[token]/page.tsx",
+      "category": "Page shell",
+      "before": 249,
+      "after": 46,
+      "limit": 100
+    },
+    {
+      "file": "apps/admin/src/components/business/BusinessDetailsModal.tsx",
+      "category": "UI component",
+      "before": 354,
+      "after": 60,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/business/BusinessListPrimitives.tsx",
+      "category": "UI component",
+      "before": 238,
+      "after": 97,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/business/BusinessModifyModal.tsx",
+      "category": "UI component",
+      "before": 183,
+      "after": 81,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/business/BusinessReasonModal.tsx",
+      "category": "UI component",
+      "before": 185,
+      "after": 93,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/catalog/CatalogBulkModals.tsx",
+      "category": "UI component",
+      "before": 175,
+      "after": 108,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/catalog/CatalogPageTemplate.tsx",
+      "category": "UI component",
+      "before": 195,
+      "after": 148,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/catalog/tabs/BrandsTab.tsx",
+      "category": "UI component",
+      "before": 394,
+      "after": 91,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/catalog/tabs/CatalogRequestsColumns.tsx",
+      "category": "UI component",
+      "before": 212,
+      "after": 101,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/catalog/tabs/CatalogRequestsTab.tsx",
+      "category": "UI component",
+      "before": 232,
+      "after": 123,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/catalog/tabs/CategoriesTab.tsx",
+      "category": "UI component",
+      "before": 345,
+      "after": 88,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/catalog/tabs/ScreenSizesTab.tsx",
+      "category": "UI component",
+      "before": 233,
+      "after": 66,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/catalog/tabs/ServiceTypesTab.tsx",
+      "category": "UI component",
+      "before": 207,
+      "after": 150,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/catalog/tabs/SparePartsTab.tsx",
+      "category": "UI component",
+      "before": 372,
+      "after": 74,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/catalog/tabs/useCatalogRequestsBulkActions.ts",
+      "category": "Hook",
+      "before": 180,
+      "after": 146,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/google-ads/GoogleAdModal.tsx",
+      "category": "UI component",
+      "before": 211,
+      "after": 103,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/layout/AdminSidebar.tsx",
+      "category": "UI component",
+      "before": 165,
+      "after": 107,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/moderation/AdminModerationActions.tsx",
+      "category": "UI component",
+      "before": 153,
+      "after": 127,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/moderation/AdsTable.tsx",
+      "category": "UI component",
+      "before": 305,
+      "after": 37,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/moderation/ViewAdModal.tsx",
+      "category": "UI component",
+      "before": 422,
+      "after": 103,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/plans/PlanFormModal.tsx",
+      "category": "UI component",
+      "before": 346,
+      "after": 107,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/plans/PlanTypeLimitsSection.tsx",
+      "category": "UI component",
+      "before": 177,
+      "after": 104,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/system/adminUsers/AdminPermissionScopeSelector.tsx",
+      "category": "UI component",
+      "before": 179,
+      "after": 138,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/system/adminUsers/AdminUserFormCard.tsx",
+      "category": "UI component",
+      "before": 196,
+      "after": 104,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/system/ai/AICapabilityRoutingTable.tsx",
+      "category": "UI component",
+      "before": 203,
+      "after": 142,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/components/system/users/UserActionDialog.tsx",
+      "category": "UI component",
+      "before": 190,
+      "after": 107,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/context/AdminAuthContext.tsx",
+      "category": "UI component",
+      "before": 196,
+      "after": 83,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/hooks/useAdminBusinessList.ts",
+      "category": "Hook",
+      "before": 317,
+      "after": 123,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/hooks/useAdminCatalogCollection.ts",
+      "category": "Hook",
+      "before": 266,
+      "after": 121,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/hooks/useAdminCategories.ts",
+      "category": "Hook",
+      "before": 189,
+      "after": 131,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/hooks/useAdminCrudList.ts",
+      "category": "Hook",
+      "before": 177,
+      "after": 99,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/hooks/useAdminLocations.ts",
+      "category": "Hook",
+      "before": 233,
+      "after": 113,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/src/hooks/useModerationReports.ts",
+      "category": "Hook",
+      "before": 170,
+      "after": 133,
+      "limit": 150
+    },
+    {
+      "file": "apps/admin/tests/catalog-requests.modals.spec.ts",
+      "category": "Test",
+      "before": 292,
+      "after": 235,
+      "limit": 250
+    },
+    {
+      "file": "apps/mobile/src/features/auth/screens/OTPScreen.tsx",
+      "category": "UI component",
+      "before": 235,
+      "after": 96,
+      "limit": 150
+    },
+    {
+      "file": "apps/mobile/src/features/auth/screens/__tests__/AuthScreens.spec.tsx",
+      "category": "Test",
+      "before": 264,
+      "after": 245,
+      "limit": 250
+    },
+    {
+      "file": "apps/mobile/src/features/business/presentation/screens/BusinessRegistrationWizardScreen.tsx",
+      "category": "UI component",
+      "before": 224,
+      "after": 96,
+      "limit": 150
+    },
+    {
+      "file": "apps/mobile/src/features/chat/presentation/screens/ChatThreadScreen.tsx",
+      "category": "UI component",
+      "before": 216,
+      "after": 119,
+      "limit": 150
+    },
+    {
+      "file": "apps/mobile/src/features/chat/presentation/screens/ConversationListScreen.tsx",
+      "category": "UI component",
+      "before": 212,
+      "after": 116,
+      "limit": 150
+    },
+    {
+      "file": "apps/mobile/src/features/listings/presentation/components/FilterModal.tsx",
+      "category": "UI component",
+      "before": 175,
+      "after": 131,
+      "limit": 150
+    },
+    {
+      "file": "apps/mobile/src/features/listings/presentation/components/ListingCard.tsx",
+      "category": "UI component",
+      "before": 157,
+      "after": 144,
+      "limit": 150
+    },
+    {
+      "file": "apps/mobile/src/features/listings/presentation/components/LocationSelectorModal.tsx",
+      "category": "UI component",
+      "before": 179,
+      "after": 107,
+      "limit": 150
+    },
+    {
+      "file": "apps/mobile/src/features/listings/presentation/hooks/useListingActions.ts",
+      "category": "Hook",
+      "before": 188,
+      "after": 143,
+      "limit": 150
+    },
+    {
+      "file": "apps/mobile/src/features/listings/presentation/screens/ListingDetailsScreen.tsx",
+      "category": "UI component",
+      "before": 162,
+      "after": 105,
+      "limit": 150
+    },
+    {
+      "file": "apps/mobile/src/features/listings/presentation/screens/MarketplaceScreen.tsx",
+      "category": "UI component",
+      "before": 224,
+      "after": 121,
+      "limit": 150
+    },
+    {
+      "file": "apps/mobile/src/features/listings/presentation/screens/MyListingsScreen.tsx",
+      "category": "UI component",
+      "before": 224,
+      "after": 140,
+      "limit": 150
+    },
+    {
+      "file": "apps/mobile/src/features/listings/presentation/screens/SearchScreen.tsx",
+      "category": "UI component",
+      "before": 233,
+      "after": 149,
+      "limit": 150
+    },
+    {
+      "file": "apps/mobile/src/features/notifications/presentation/screens/NotificationScreen.tsx",
+      "category": "UI component",
+      "before": 203,
+      "after": 104,
+      "limit": 150
+    },
+    {
+      "file": "apps/mobile/src/features/payment/presentation/screens/PlanSelectionScreen.tsx",
+      "category": "UI component",
+      "before": 214,
+      "after": 137,
+      "limit": 150
+    },
+    {
+      "file": "apps/mobile/src/features/postAd/presentation/PostAdScreen.tsx",
+      "category": "UI component",
+      "before": 163,
+      "after": 71,
+      "limit": 150
+    },
+    {
+      "file": "apps/mobile/src/features/postAd/presentation/steps/StepDetails.tsx",
+      "category": "UI component",
+      "before": 152,
+      "after": 88,
+      "limit": 150
+    },
+    {
+      "file": "apps/mobile/src/features/smartAlert/presentation/components/CreateSmartAlertModal.tsx",
+      "category": "UI component",
+      "before": 165,
+      "after": 92,
+      "limit": 150
+    },
+    {
+      "file": "apps/mobile/src/features/smartAlert/presentation/screens/SmartAlertsScreen.tsx",
+      "category": "UI component",
+      "before": 191,
+      "after": 144,
+      "limit": 150
+    },
+    {
+      "file": "apps/mobile/src/features/user/presentation/screens/ProfileScreen.tsx",
+      "category": "UI component",
+      "before": 236,
+      "after": 117,
+      "limit": 150
+    },
+    {
+      "file": "apps/mobile/src/features/user/presentation/screens/SettingsScreen.tsx",
+      "category": "UI component",
+      "before": 178,
+      "after": 135,
+      "limit": 150
+    },
+    {
+      "file": "apps/mobile/src/features/user/presentation/screens/__tests__/TermsAndPrivacyScreen.spec.tsx",
+      "category": "Test",
+      "before": 264,
+      "after": 246,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/next.config.mjs",
+      "category": "Source",
+      "before": 483,
+      "after": 205,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/src/__tests__/ad-card-interaction-navigation.spec.tsx",
+      "category": "Test",
+      "before": 314,
+      "after": 206,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/src/__tests__/credit-packs-wallet.spec.tsx",
+      "category": "Test",
+      "before": 310,
+      "after": 163,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/src/__tests__/location-service.spec.ts",
+      "category": "Test",
+      "before": 283,
+      "after": 245,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/src/__tests__/seo-sitemap.spec.ts",
+      "category": "Test",
+      "before": 487,
+      "after": 210,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/src/__tests__/typography-tokens-ssot.spec.ts",
+      "category": "Test",
+      "before": 351,
+      "after": 189,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/src/app/(private)/account/business/apply/page.tsx",
+      "category": "Page shell",
+      "before": 188,
+      "after": 98,
+      "limit": 100
+    },
+    {
+      "file": "apps/web/src/app/(private)/post-ad/page.tsx",
+      "category": "Page shell",
+      "before": 107,
+      "after": 69,
+      "limit": 100
+    },
+    {
+      "file": "apps/web/src/app/(public)/business/[slug]/page.tsx",
+      "category": "Page shell",
+      "before": 133,
+      "after": 58,
+      "limit": 100
+    },
+    {
+      "file": "apps/web/src/app/(public)/page.tsx",
+      "category": "Page shell",
+      "before": 162,
+      "after": 94,
+      "limit": 100
+    },
+    {
+      "file": "apps/web/src/app/layout.tsx",
+      "category": "Page shell",
+      "before": 112,
+      "after": 32,
+      "limit": 100
+    },
+    {
+      "file": "apps/web/src/app/sitemap.ts",
+      "category": "Source",
+      "before": 349,
+      "after": 192,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/src/components/business/BusinessCatalogTabs.tsx",
+      "category": "UI component",
+      "before": 184,
+      "after": 70,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/business/BusinessHeaderCard.tsx",
+      "category": "UI component",
+      "before": 214,
+      "after": 96,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/catalog/CatalogSlugRoutes.tsx",
+      "category": "UI component",
+      "before": 175,
+      "after": 87,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/chat/ChatActionsMenu.tsx",
+      "category": "UI component",
+      "before": 172,
+      "after": 84,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/chat/ChatInput.tsx",
+      "category": "UI component",
+      "before": 212,
+      "after": 86,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/chat/ChatList.tsx",
+      "category": "UI component",
+      "before": 246,
+      "after": 110,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/chat/ConversationView.tsx",
+      "category": "UI component",
+      "before": 266,
+      "after": 150,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/chat/MessageBubble.tsx",
+      "category": "UI component",
+      "before": 217,
+      "after": 129,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/common/AdPlacementSlot.tsx",
+      "category": "UI component",
+      "before": 238,
+      "after": 110,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/common/CookieConsentBanner.tsx",
+      "category": "UI component",
+      "before": 156,
+      "after": 84,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/common/Footer.tsx",
+      "category": "UI component",
+      "before": 171,
+      "after": 80,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/home/HomeFeedClient.tsx",
+      "category": "UI component",
+      "before": 242,
+      "after": 146,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/layout/BusinessPostFAB.tsx",
+      "category": "UI component",
+      "before": 170,
+      "after": 97,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/layout/HeaderLocation.tsx",
+      "category": "UI component",
+      "before": 153,
+      "after": 81,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/location/LocationSelector.tsx",
+      "category": "UI component",
+      "before": 239,
+      "after": 65,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/location/components/LocationResultsList.tsx",
+      "category": "UI component",
+      "before": 214,
+      "after": 92,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/location/components/LocationSelectorDropdown.tsx",
+      "category": "UI component",
+      "before": 161,
+      "after": 99,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/location/useLocationSearch.ts",
+      "category": "Hook",
+      "before": 223,
+      "after": 76,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/mobile/MobileNavDrawer.tsx",
+      "category": "UI component",
+      "before": 179,
+      "after": 124,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/search/SearchResultsHeader.tsx",
+      "category": "UI component",
+      "before": 176,
+      "after": 61,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/BoostPlanDialog.tsx",
+      "category": "UI component",
+      "before": 266,
+      "after": 66,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/BrowseAds.tsx",
+      "category": "UI component",
+      "before": 189,
+      "after": 87,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/BrowseFilterSidebar.tsx",
+      "category": "UI component",
+      "before": 254,
+      "after": 117,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/BrowseFiltersBar.tsx",
+      "category": "UI component",
+      "before": 196,
+      "after": 141,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/BrowseFiltersDrawerPanels.tsx",
+      "category": "UI component",
+      "before": 206,
+      "after": 119,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/BrowseListingsView.tsx",
+      "category": "UI component",
+      "before": 254,
+      "after": 79,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/BrowseResultsPanel.tsx",
+      "category": "UI component",
+      "before": 174,
+      "after": 133,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/EntitySearchCombobox.tsx",
+      "category": "UI component",
+      "before": 292,
+      "after": 108,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/Header.tsx",
+      "category": "UI component",
+      "before": 240,
+      "after": 105,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/ListingDetail.tsx",
+      "category": "UI component",
+      "before": 273,
+      "after": 83,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/ListingTypeTabs.tsx",
+      "category": "UI component",
+      "before": 159,
+      "after": 78,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/NotificationBellDropdown.tsx",
+      "category": "UI component",
+      "before": 224,
+      "after": 91,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/NotificationDrawer.tsx",
+      "category": "UI component",
+      "before": 193,
+      "after": 147,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/ProfileSettingsSidebar.tsx",
+      "category": "UI component",
+      "before": 184,
+      "after": 78,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/ReportAdDialog.tsx",
+      "category": "UI component",
+      "before": 210,
+      "after": 115,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/SellerProfilePage.tsx",
+      "category": "UI component",
+      "before": 183,
+      "after": 140,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/ad-card/primitives/AdCardMeta.tsx",
+      "category": "UI component",
+      "before": 154,
+      "after": 105,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/ad-card/shared.tsx",
+      "category": "UI component",
+      "before": 375,
+      "after": 123,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/auth/LoginMobileStep.tsx",
+      "category": "UI component",
+      "before": 158,
+      "after": 45,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/auth/LoginOtpStep.tsx",
+      "category": "UI component",
+      "before": 211,
+      "after": 71,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/boost/BoostPlanCards.tsx",
+      "category": "UI component",
+      "before": 281,
+      "after": 104,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/business-registration/BusinessProfileWizard.tsx",
+      "category": "UI component",
+      "before": 258,
+      "after": 150,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/business-registration/FileUploadCard.tsx",
+      "category": "UI component",
+      "before": 181,
+      "after": 124,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/business-registration/ShopPhotosField.tsx",
+      "category": "UI component",
+      "before": 227,
+      "after": 106,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/business-registration/StepAddress.tsx",
+      "category": "UI component",
+      "before": 301,
+      "after": 127,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/listing-detail/AdImageCarousel.tsx",
+      "category": "UI component",
+      "before": 205,
+      "after": 61,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/listing-detail/AdImageLightbox.tsx",
+      "category": "UI component",
+      "before": 217,
+      "after": 128,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/listing-detail/ListingBottomActions.tsx",
+      "category": "UI component",
+      "before": 272,
+      "after": 113,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/listing-detail/ListingDescriptionCard.tsx",
+      "category": "UI component",
+      "before": 216,
+      "after": 129,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/listing-detail/ListingDescriptionTab.tsx",
+      "category": "UI component",
+      "before": 176,
+      "after": 100,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/listing-detail/ListingDetailDialogs.tsx",
+      "category": "UI component",
+      "before": 174,
+      "after": 134,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/post-ad/PostAdWizard.tsx",
+      "category": "UI component",
+      "before": 164,
+      "after": 148,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/post-ad/context/provider.tsx",
+      "category": "UI component",
+      "before": 200,
+      "after": 134,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/post-ad/hooks/usePostAdAiGeneration.ts",
+      "category": "Hook",
+      "before": 160,
+      "after": 129,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/post-ad/hooks/usePostAdStepNavigation.ts",
+      "category": "Hook",
+      "before": 166,
+      "after": 108,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/post-ad/steps/listing-details/LocationSection.tsx",
+      "category": "UI component",
+      "before": 163,
+      "after": 34,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/post-ad/steps/listing-information/DeviceConditionSection.tsx",
+      "category": "UI component",
+      "before": 168,
+      "after": 141,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/BusinessApplicationStatus.tsx",
+      "category": "UI component",
+      "before": 315,
+      "after": 54,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/ProfileTabContentRouter.tsx",
+      "category": "UI component",
+      "before": 171,
+      "after": 140,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/cards/CreditLedgerDetailPopup.tsx",
+      "category": "UI component",
+      "before": 183,
+      "after": 121,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/cards/RecentPaymentsCard.tsx",
+      "category": "UI component",
+      "before": 196,
+      "after": 143,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/cards/WalletOverviewCard.tsx",
+      "category": "UI component",
+      "before": 219,
+      "after": 106,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/dialogs/CreateSmartAlertDialog.tsx",
+      "category": "UI component",
+      "before": 303,
+      "after": 78,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/dialogs/DeleteAccountDialog.tsx",
+      "category": "UI component",
+      "before": 202,
+      "after": 68,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/dialogs/InvoicePreviewDialog.tsx",
+      "category": "UI component",
+      "before": 155,
+      "after": 89,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/dialogs/PlanPurchaseDialog.tsx",
+      "category": "UI component",
+      "before": 225,
+      "after": 56,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/tabs/BusinessTab.tsx",
+      "category": "UI component",
+      "before": 165,
+      "after": 120,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/tabs/MyListingsConfig.tsx",
+      "category": "UI component",
+      "before": 159,
+      "after": 126,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/tabs/MyListingsDialogs.tsx",
+      "category": "UI component",
+      "before": 176,
+      "after": 126,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/tabs/MyListingsSectionConfig.tsx",
+      "category": "UI component",
+      "before": 189,
+      "after": 130,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/tabs/MyListingsTab.tsx",
+      "category": "UI component",
+      "before": 239,
+      "after": 98,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/tabs/PersonalTab.tsx",
+      "category": "UI component",
+      "before": 242,
+      "after": 127,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/tabs/PlansTab.tsx",
+      "category": "UI component",
+      "before": 196,
+      "after": 118,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/tabs/SavedAdsTab.tsx",
+      "category": "UI component",
+      "before": 173,
+      "after": 143,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/tabs/SettingsTab.tsx",
+      "category": "UI component",
+      "before": 184,
+      "after": 83,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/tabs/SmartAlertMatchesSection.tsx",
+      "category": "UI component",
+      "before": 177,
+      "after": 60,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/tabs/SmartAlertRulesSection.tsx",
+      "category": "UI component",
+      "before": 215,
+      "after": 53,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/tabs/SmartAlertsTab.tsx",
+      "category": "UI component",
+      "before": 223,
+      "after": 126,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/profile/tabs/useMyListingsModals.ts",
+      "category": "Hook",
+      "before": 167,
+      "after": 122,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/related-businesses/RelatedBusinessSidebar.tsx",
+      "category": "UI component",
+      "before": 156,
+      "after": 129,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/related-businesses/RelatedBusinessesSection.tsx",
+      "category": "UI component",
+      "before": 211,
+      "after": 118,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/shared/ListingForm.tsx",
+      "category": "UI component",
+      "before": 257,
+      "after": 126,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/shared/ListingFormFields.tsx",
+      "category": "UI component",
+      "before": 211,
+      "after": 143,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/shared/ListingImagesField.tsx",
+      "category": "UI component",
+      "before": 218,
+      "after": 39,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/shared/ListingItem.tsx",
+      "category": "UI component",
+      "before": 210,
+      "after": 119,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/shared/MarkAsSoldDialog.tsx",
+      "category": "UI component",
+      "before": 218,
+      "after": 126,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/shared/MultiBrandSearchSelect.tsx",
+      "category": "UI component",
+      "before": 214,
+      "after": 123,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/shared/MultiSelectCatalogDropdown.tsx",
+      "category": "UI component",
+      "before": 215,
+      "after": 130,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/shared/UserListingsTemplate.tsx",
+      "category": "UI component",
+      "before": 179,
+      "after": 138,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/shared/listing-item/ListingItemActions.tsx",
+      "category": "UI component",
+      "before": 226,
+      "after": 48,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/shared/useListingFormOrchestration.ts",
+      "category": "Hook",
+      "before": 173,
+      "after": 103,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/components/user/useBrowseListingsController.ts",
+      "category": "Hook",
+      "before": 296,
+      "after": 100,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/context/AuthContext.tsx",
+      "category": "UI component",
+      "before": 264,
+      "after": 126,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/context/LocationContext.tsx",
+      "category": "UI component",
+      "before": 316,
+      "after": 120,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/context/auth/useUserFetcher.ts",
+      "category": "Hook",
+      "before": 177,
+      "after": 128,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/context/hooks/useLocationInit.ts",
+      "category": "Hook",
+      "before": 174,
+      "after": 110,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/hooks/listings/useBrandCatalog.ts",
+      "category": "Hook",
+      "before": 326,
+      "after": 134,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/hooks/listings/useListingDetailActions.ts",
+      "category": "Hook",
+      "before": 304,
+      "after": 121,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/hooks/listings/useListingImages.ts",
+      "category": "Hook",
+      "before": 190,
+      "after": 98,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/hooks/listings/useListingSubmission.ts",
+      "category": "Hook",
+      "before": 285,
+      "after": 146,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/hooks/useBoostPlanDialog.ts",
+      "category": "Hook",
+      "before": 187,
+      "after": 115,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/hooks/useBusiness.ts",
+      "category": "Hook",
+      "before": 174,
+      "after": 48,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/hooks/useChat.ts",
+      "category": "Hook",
+      "before": 287,
+      "after": 57,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/hooks/useChatSocketEngine.ts",
+      "category": "Hook",
+      "before": 153,
+      "after": 131,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/hooks/useFormDraftPersistence.ts",
+      "category": "Hook",
+      "before": 152,
+      "after": 139,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/hooks/useOtpFlow.ts",
+      "category": "Hook",
+      "before": 294,
+      "after": 150,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/hooks/usePlanCheckout.ts",
+      "category": "Hook",
+      "before": 249,
+      "after": 146,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/hooks/useSmartAlerts.ts",
+      "category": "Hook",
+      "before": 314,
+      "after": 99,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/hooks/useUserListingManagement.ts",
+      "category": "Hook",
+      "before": 204,
+      "after": 99,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/lib/api/client.ts",
+      "category": "Source",
+      "before": 569,
+      "after": 151,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/src/lib/listings/listingDetailPage.tsx",
+      "category": "UI component",
+      "before": 158,
+      "after": 62,
+      "limit": 150
+    },
+    {
+      "file": "apps/web/src/styles/chat.css",
+      "category": "Source",
+      "before": 1179,
+      "after": 6,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/src/styles/globals.css",
+      "category": "Source",
+      "before": 283,
+      "after": 188,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/tests/edit-listing.spec.ts",
+      "category": "Test",
+      "before": 457,
+      "after": 223,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/tests/forensic-audit-verification.spec.ts",
+      "category": "Test",
+      "before": 269,
+      "after": 182,
+      "limit": 250
+    },
+    {
+      "file": "apps/web/tests/post-ad-progressive.spec.ts",
+      "category": "Test",
+      "before": 311,
+      "after": 109,
+      "limit": 250
+    },
+    {
+      "file": "backend/api/migrations/20260219193000-backfill-duplicate-fingerprint-and-image-hashes.js",
+      "category": "Source",
+      "before": 294,
+      "after": 241,
+      "limit": 250
+    },
+    {
+      "file": "backend/api/migrations/20260313000000-master-data-full-repair.js",
+      "category": "Source",
+      "before": 583,
+      "after": 209,
+      "limit": 250
+    },
+    {
+      "file": "backend/api/scripts/ensure-listing-smoke-fixtures.ts",
+      "category": "Source",
+      "before": 255,
+      "after": 221,
+      "limit": 250
+    },
+    {
+      "file": "backend/api/scripts/master-data-integrity-scan.js",
+      "category": "Source",
+      "before": 252,
+      "after": 224,
+      "limit": 250
+    },
+    {
+      "file": "backend/api/scripts/verify-macherla-live.ts",
+      "category": "Source",
+      "before": 330,
+      "after": 241,
+      "limit": 250
+    },
+    {
+      "file": "backend/api/src/__tests__/controllers/adminAuthController.lifecycle.spec.ts",
+      "category": "Test",
+      "before": 556,
+      "after": 121,
+      "limit": 250
+    },
+    {
+      "file": "backend/api/src/__tests__/controllers/adminEmailTemplateController.spec.ts",
+      "category": "Test",
+      "before": 271,
+      "after": 227,
+      "limit": 250
+    },
+    {
+      "file": "backend/api/src/__tests__/controllers/createListing.controller.spec.ts",
+      "category": "Test",
+      "before": 255,
+      "after": 184,
+      "limit": 250
+    },
+    {
+      "file": "backend/api/src/__tests__/controllers/editListing.controller.spec.ts",
+      "category": "Test",
+      "before": 279,
+      "after": 198,
+      "limit": 250
+    },
+    {
+      "file": "backend/api/src/__tests__/controllers/engagement.controller.spec.ts",
+      "category": "Test",
+      "before": 330,
+      "after": 236,
+      "limit": 250
+    },
+    {
+      "file": "backend/api/src/__tests__/controllers/lifecycle.controller.spec.ts",
+      "category": "Test",
+      "before": 329,
+      "after": 233,
+      "limit": 250
+    },
+    {
+      "file": "backend/api/src/app.ts",
+      "category": "Source",
+      "before": 294,
+      "after": 247,
+      "limit": 250
+    },
+    {
+      "file": "backend/api/src/middleware/sentryErrorHandler.ts",
+      "category": "Source",
+      "before": 309,
+      "after": 183,
+      "limit": 250
+    },
+    {
+      "file": "backend/api/src/server.ts",
+      "category": "Source",
+      "before": 297,
+      "after": 236,
+      "limit": 250
+    },
+    {
+      "file": "core/src/__tests__/domains/boosts/applyPromotion.contract.spec.ts",
+      "category": "Test",
+      "before": 441,
+      "after": 195,
+      "limit": 250
+    },
+    {
+      "file": "core/src/__tests__/services/AdCreationService.spec.ts",
+      "category": "Test",
+      "before": 344,
+      "after": 192,
+      "limit": 250
+    },
+    {
+      "file": "core/src/__tests__/services/AuthService.spec.ts",
+      "category": "Test",
+      "before": 458,
+      "after": 183,
+      "limit": 250
+    },
+    {
+      "file": "core/src/__tests__/services/LocationService.spec.ts",
+      "category": "Test",
+      "before": 540,
+      "after": 130,
+      "limit": 250
+    },
+    {
+      "file": "core/src/__tests__/services/NotificationService.spec.ts",
+      "category": "Test",
+      "before": 308,
+      "after": 223,
+      "limit": 250
+    },
+    {
+      "file": "core/src/__tests__/services/catalogRequestApprovalService.spec.ts",
+      "category": "Test",
+      "before": 337,
+      "after": 238,
+      "limit": 250
+    },
+    {
+      "file": "core/src/config/env.ts",
+      "category": "Source",
+      "before": 297,
+      "after": 123,
+      "limit": 250
+    },
+    {
+      "file": "core/src/config/redis.ts",
+      "category": "Source",
+      "before": 373,
+      "after": 245,
+      "limit": 250
+    },
+    {
+      "file": "core/src/config/validateEnv.ts",
+      "category": "Source",
+      "before": 291,
+      "after": 215,
+      "limit": 250
+    },
+    {
+      "file": "core/src/db/backup.ts",
+      "category": "Source",
+      "before": 263,
+      "after": 133,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/boosts/application/services/AdSlotService.ts",
+      "category": "Source",
+      "before": 265,
+      "after": 233,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/boosts/application/services/ApplyPromotionService.ts",
+      "category": "Source",
+      "before": 271,
+      "after": 237,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/catalog/application/services/CatalogCategoryService.ts",
+      "category": "Source",
+      "before": 315,
+      "after": 206,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/catalog/application/services/CatalogImportService.ts",
+      "category": "Source",
+      "before": 313,
+      "after": 206,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/catalog/application/services/CatalogOrchestrator.ts",
+      "category": "Source",
+      "before": 351,
+      "after": 165,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/catalog/application/services/CatalogValidationService.ts",
+      "category": "Source",
+      "before": 402,
+      "after": 146,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/identity/application/auth/AuthService.ts",
+      "category": "Source",
+      "before": 342,
+      "after": 151,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/listings/application/ad/AdCreationService.ts",
+      "category": "Source",
+      "before": 429,
+      "after": 213,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/listings/application/ad/AdDetailService.ts",
+      "category": "Source",
+      "before": 396,
+      "after": 210,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/listings/application/ad/AdDuplicateService.ts",
+      "category": "Source",
+      "before": 384,
+      "after": 204,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/listings/application/ad/AdMetricsService.ts",
+      "category": "Source",
+      "before": 260,
+      "after": 205,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/listings/application/ad/AdOrchestrator.ts",
+      "category": "Source",
+      "before": 280,
+      "after": 223,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/listings/application/aggregation/adAggregation/pipeline.ts",
+      "category": "Source",
+      "before": 269,
+      "after": 235,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/listings/application/lifecycle/StatusMutationService.ts",
+      "category": "Source",
+      "before": 274,
+      "after": 234,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/listings/application/moderation/ListingModerationQueryService.ts",
+      "category": "Source",
+      "before": 267,
+      "after": 86,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/notifications/application/NotificationDispatcher.ts",
+      "category": "Source",
+      "before": 348,
+      "after": 145,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/notifications/application/SmartAlertMutationService.ts",
+      "category": "Source",
+      "before": 310,
+      "after": 213,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/notifications/application/SmartAlertService.ts",
+      "category": "Source",
+      "before": 342,
+      "after": 176,
+      "limit": 250
+    },
+    {
+      "file": "core/src/domains/notifications/application/emailTemplateRegistry.ts",
+      "category": "Source",
+      "before": 317,
+      "after": 194,
+      "limit": 250
+    },
+    {
+      "file": "core/src/jobs/expiryWarning.job.ts",
+      "category": "Source",
+      "before": 255,
+      "after": 232,
+      "limit": 250
+    },
+    {
+      "file": "core/src/models/Ad.ts",
+      "category": "Source",
+      "before": 568,
+      "after": 223,
+      "limit": 250
+    },
+    {
+      "file": "core/src/models/Business.ts",
+      "category": "Source",
+      "before": 276,
+      "after": 227,
+      "limit": 250
+    },
+    {
+      "file": "core/src/models/SystemConfig.ts",
+      "category": "Source",
+      "before": 400,
+      "after": 235,
+      "limit": 250
+    },
+    {
+      "file": "core/src/models/User.ts",
+      "category": "Source",
+      "before": 331,
+      "after": 211,
+      "limit": 250
+    },
+    {
+      "file": "core/src/services/AdminDashboardService.ts",
+      "category": "Source",
+      "before": 282,
+      "after": 232,
+      "limit": 250
+    },
+    {
+      "file": "core/src/services/AiService.ts",
+      "category": "Source",
+      "before": 271,
+      "after": 199,
+      "limit": 250
+    },
+    {
+      "file": "core/src/services/adminBusiness/business.ts",
+      "category": "Source",
+      "before": 263,
+      "after": 186,
+      "limit": 250
+    },
+    {
+      "file": "core/src/services/business/BusinessCoreService.ts",
+      "category": "Source",
+      "before": 323,
+      "after": 194,
+      "limit": 250
+    },
+    {
+      "file": "core/src/services/business/BusinessLifecycleService.ts",
+      "category": "Source",
+      "before": 256,
+      "after": 175,
+      "limit": 250
+    },
+    {
+      "file": "core/src/services/business/BusinessSubscriptionService.ts",
+      "category": "Source",
+      "before": 299,
+      "after": 204,
+      "limit": 250
+    },
+    {
+      "file": "core/src/services/business/BusinessUtils.ts",
+      "category": "Source",
+      "before": 272,
+      "after": 166,
+      "limit": 250
+    },
+    {
+      "file": "core/src/services/location/LocationSearchService.ts",
+      "category": "Source",
+      "before": 262,
+      "after": 176,
+      "limit": 250
+    },
+    {
+      "file": "core/src/services/location/_shared/hierarchyLoader.ts",
+      "category": "Source",
+      "before": 358,
+      "after": 236,
+      "limit": 250
+    },
+    {
+      "file": "core/src/workers/imageWorker.ts",
+      "category": "Source",
+      "before": 356,
+      "after": 232,
+      "limit": 250
+    },
+    {
+      "file": "core/src/workers/index.ts",
+      "category": "Source",
+      "before": 389,
+      "after": 96,
+      "limit": 250
+    },
+    {
+      "file": "eslint.config.mjs",
+      "category": "Source",
+      "before": 276,
+      "after": 228,
+      "limit": 250
+    },
+    {
+      "file": "packages/contracts/src/v1/common/constants/fieldLimits.ts",
+      "category": "Source",
+      "before": 275,
+      "after": 221,
+      "limit": 250
+    },
+    {
+      "file": "packages/mobile-ui/src/atoms/SegmentedOtpInput.tsx",
+      "category": "UI component",
+      "before": 163,
+      "after": 147,
+      "limit": 150
+    },
+    {
+      "file": "packages/ui/src/data-display/DataTable/DataTable.tsx",
+      "category": "UI component",
+      "before": 238,
+      "after": 109,
+      "limit": 150
+    },
+    {
+      "file": "packages/ui/src/feedback/AlertDialog.tsx",
+      "category": "UI component",
+      "before": 169,
+      "after": 86,
+      "limit": 150
+    },
+    {
+      "file": "packages/ui/src/feedback/Dialog.tsx",
+      "category": "UI component",
+      "before": 261,
+      "after": 105,
+      "limit": 150
+    },
+    {
+      "file": "packages/ui/src/forms/Form.tsx",
+      "category": "UI component",
+      "before": 215,
+      "after": 138,
+      "limit": 150
+    },
+    {
+      "file": "packages/ui/src/forms/OtpInput.tsx",
+      "category": "UI component",
+      "before": 183,
+      "after": 49,
+      "limit": 150
+    },
+    {
+      "file": "packages/ui/src/forms/Select.tsx",
+      "category": "UI component",
+      "before": 208,
+      "after": 134,
+      "limit": 150
+    },
+    {
+      "file": "packages/ui/src/navigation/DropdownMenu.tsx",
+      "category": "UI component",
+      "before": 256,
+      "after": 115,
+      "limit": 150
+    },
+    {
+      "file": "scripts/catalog-governance-audit.js",
+      "category": "Source",
+      "before": 294,
+      "after": 66,
+      "limit": 250
+    },
+    {
+      "file": "scripts/catalog-index-migration.js",
+      "category": "Source",
+      "before": 295,
+      "after": 181,
+      "limit": 250
+    },
+    {
+      "file": "scripts/catalog-stabilization.js",
+      "category": "Source",
+      "before": 722,
+      "after": 181,
+      "limit": 250
+    },
+    {
+      "file": "scripts/enforce-design-token-adoption.js",
+      "category": "Source",
+      "before": 333,
+      "after": 174,
+      "limit": 250
+    },
+    {
+      "file": "scripts/enforce-mobile-architecture-guard.js",
+      "category": "Source",
+      "before": 393,
+      "after": 223,
+      "limit": 250
+    },
+    {
+      "file": "scripts/enforce-route-collision-guard.js",
+      "category": "Source",
+      "before": 285,
+      "after": 118,
+      "limit": 250
+    },
+    {
+      "file": "scripts/enforce-typography-ssot.js",
+      "category": "Source",
+      "before": 340,
+      "after": 156,
+      "limit": 250
+    },
+    {
+      "file": "scripts/git/esparex/scope-ownership-validator.js",
+      "category": "Source",
+      "before": 365,
+      "after": 183,
+      "limit": 250
+    },
+    {
+      "file": "scripts/guard-ui-architecture.js",
+      "category": "Source",
+      "before": 583,
+      "after": 187,
+      "limit": 250
+    },
+    {
+      "file": "scripts/ops/marketplace-executor.ts",
+      "category": "Source",
+      "before": 308,
+      "after": 215,
+      "limit": 250
+    },
+    {
+      "file": "scripts/ops/marketplace-validator.ts",
+      "category": "Source",
+      "before": 260,
+      "after": 69,
+      "limit": 250
+    },
+    {
+      "file": "scripts/repository-auditor.js",
+      "category": "Source",
+      "before": 290,
+      "after": 221,
+      "limit": 250
+    },
+    {
+      "file": "scripts/verify-api-contract.js",
+      "category": "Source",
+      "before": 353,
+      "after": 185,
+      "limit": 250
+    },
+    {
+      "file": "shared/src/location/location.format.ts",
+      "category": "Source",
+      "before": 252,
+      "after": 190,
+      "limit": 250
+    },
+    {
+      "file": "tooling/architecture/lib/reporter.ts",
+      "category": "Source",
+      "before": 512,
+      "after": 105,
+      "limit": 250
+    },
+    {
+      "file": "tooling/architecture/verify-architecture.ts",
+      "category": "Source",
+      "before": 291,
+      "after": 142,
+      "limit": 250
+    }
+  ],
+  "resolvedComplexity": [
+    "apps/web/src/app/(public)/ads/[slug]/ListingPageClient.tsx Excessive positional parameters (7 > 5) at line 38. Pass a typed parameter DTO per Zero Primitive Obsession.",
+    "apps/web/src/components/user/post-ad/hooks/useCategoryDependents.ts Excessive positional parameters (9 > 5) at line 19. Pass a typed parameter DTO per Zero Primitive Obsession.",
+    "apps/web/src/context/hooks/useLocationActionHandlers.ts Excessive positional parameters (6 > 5) at line 45. Pass a typed parameter DTO per Zero Primitive Obsession.",
+    "apps/web/src/hooks/useAppNavigation.ts Excessive positional parameters (7 > 5) at line 26. Pass a typed parameter DTO per Zero Primitive Obsession.",
+    "apps/web/src/lib/api/user/listings/listingDiscoveryAPI.ts Deep control-flow nesting depth (6 levels) detected at line 93. Refactor nested control flow.",
+    "backend/api/src/middleware/idempotency.ts Excessive positional parameters (6 > 5) at line 38. Pass a typed parameter DTO per Zero Primitive Obsession.",
+    "core/src/adapters/outbound/database/listings/MongoListingRepositoryAdapter.ts Excessive positional parameters (7 > 5) at line 220. Pass a typed parameter DTO per Zero Primitive Obsession.",
+    "core/src/domains/catalog/application/search/ranking.ts Deep control-flow nesting depth (6 levels) detected at line 100. Refactor nested control flow.",
+    "core/src/domains/catalog/application/search/search.ts Deep control-flow nesting depth (6 levels) detected at line 106. Refactor nested control flow.",
+    "core/src/domains/listings/application/queries/adQuery/AdQueryHelpers.ts Deep control-flow nesting depth (6 levels) detected at line 53. Refactor nested control flow.",
+    "core/src/services/location/LocationHierarchyService.ts Deep control-flow nesting depth (6 levels) detected at line 311. Refactor nested control flow.",
+    "core/src/utils/adminLogger.ts Excessive positional parameters (7 > 5) at line 27. Pass a typed parameter DTO per Zero Primitive Obsession."
+  ],
+  "remainingComplexity": [],
+  "remainingSize": [],
+  "duplicateScan": {
+    "sources": 2038,
+    "clones": 0,
+    "duplicatedLines": 0
+  },
+  "verification": {
+    "exitCodes": {
+      "npm run type-check": 0,
+      "npm run lint": 0,
+      "npm run repo:gate": 0,
+      "npm run guard:duplicate-code": 0,
+      "node scripts/guard-pr-quality.js": 0,
+      "npm run docs:inventory": 0,
+      "web production rebuild": 0
+    },
+    "lintWarnings": 7,
+    "changedFilesScanned": 1147,
+    "inventoryFiles": 3396,
+    "passedTests": {
+      "api": 434,
+      "core": 556,
+      "web": 534,
+      "admin": 111,
+      "mobile": 307
+    },
+    "totalPassed": 1942,
+    "browser": {
+      "listing": 7,
+      "purchase": 7,
+      "mode": "Chromium against local Next production output with mock data"
+    },
+    "scope": "Passing workspace results plus four new web tests. Initial aggregate test and build runs stopped at web. Both affected checks passed separately after repairs.",
+    "releaseReady": false
+  },
+  "previous": {
+    "date": "2026-12-15",
+    "basis": "Working tree at start of size phase compared to current working tree",
+    "exit": 1,
+    "byCategory": {
+      "Page shell": 28,
+      "UI component": 155,
+      "Hook": 32,
+      "Test": 23,
+      "Source": 70
+    },
+    "remainingSize": [
+      {
+        "file": "apps/admin/src/app/(protected)/(catalog)/locations/analytics/page.tsx",
+        "category": "Page shell",
+        "lines": 332,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(catalog)/locations/components/LocationFormFields.tsx",
+        "category": "UI component",
+        "lines": 179,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(catalog)/locations/page.tsx",
+        "category": "Page shell",
+        "lines": 339,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(finance)/business-plans/page.tsx",
+        "category": "Page shell",
+        "lines": 232,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(finance)/finance/page.tsx",
+        "category": "Page shell",
+        "lines": 243,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(finance)/invoices/page.tsx",
+        "category": "Page shell",
+        "lines": 251,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(finance)/plans/page.tsx",
+        "category": "Page shell",
+        "lines": 340,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/admin-sessions/page.tsx",
+        "category": "Page shell",
+        "lines": 190,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/admin-users/page.tsx",
+        "category": "Page shell",
+        "lines": 327,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/ai-config/page.tsx",
+        "category": "Page shell",
+        "lines": 339,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/api-keys/page.tsx",
+        "category": "Page shell",
+        "lines": 176,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/dashboard/page.tsx",
+        "category": "Page shell",
+        "lines": 336,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/email-templates/components/EmailTemplateEditorModal.tsx",
+        "category": "UI component",
+        "lines": 290,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/email-templates/components/EmailTemplatePreviewModal.tsx",
+        "category": "UI component",
+        "lines": 152,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/email-templates/components/EmailTemplateTable.tsx",
+        "category": "UI component",
+        "lines": 180,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/email-templates/page.tsx",
+        "category": "Page shell",
+        "lines": 218,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/google-ads/page.tsx",
+        "category": "Page shell",
+        "lines": 250,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/notifications/components/BroadcastComposer.tsx",
+        "category": "UI component",
+        "lines": 283,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/notifications/components/NotificationHistory.tsx",
+        "category": "UI component",
+        "lines": 171,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/notifications/hooks/useNotifications.ts",
+        "category": "Hook",
+        "lines": 288,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/notifications/page.tsx",
+        "category": "Page shell",
+        "lines": 104,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/security/audit/page.tsx",
+        "category": "Page shell",
+        "lines": 238,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/settings/components/GenericSettingsSection.tsx",
+        "category": "UI component",
+        "lines": 197,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/settings/components/MonetizationSettings.tsx",
+        "category": "UI component",
+        "lines": 204,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/settings/components/NotificationSettings.tsx",
+        "category": "UI component",
+        "lines": 193,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/settings/components/monetization/CampaignEditModal.tsx",
+        "category": "UI component",
+        "lines": 211,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/settings/components/monetization/CampaignListTable.tsx",
+        "category": "UI component",
+        "lines": 151,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/settings/page.tsx",
+        "category": "Page shell",
+        "lines": 182,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/smart-alerts/page.tsx",
+        "category": "Page shell",
+        "lines": 336,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/users/[id]/page.tsx",
+        "category": "Page shell",
+        "lines": 158,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/(system)/users/page.tsx",
+        "category": "Page shell",
+        "lines": 372,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/ads/AdsView.tsx",
+        "category": "UI component",
+        "lines": 247,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/ads/hooks/useAdActions.ts",
+        "category": "Hook",
+        "lines": 441,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/ads/hooks/useAdFilters.ts",
+        "category": "Hook",
+        "lines": 221,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/businesses/businesses-view/main.tsx",
+        "category": "UI component",
+        "lines": 245,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/chat/AdminChatView.tsx",
+        "category": "UI component",
+        "lines": 220,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/app/(protected)/reports/page.tsx",
+        "category": "Page shell",
+        "lines": 427,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/forgot-password/page.tsx",
+        "category": "Page shell",
+        "lines": 161,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/login/page.tsx",
+        "category": "Page shell",
+        "lines": 313,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/app/reset-password/[token]/page.tsx",
+        "category": "Page shell",
+        "lines": 249,
+        "limit": 100
+      },
+      {
+        "file": "apps/admin/src/components/business/BusinessDetailsModal.tsx",
+        "category": "UI component",
+        "lines": 354,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/business/BusinessListPrimitives.tsx",
+        "category": "UI component",
+        "lines": 238,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/business/BusinessModifyModal.tsx",
+        "category": "UI component",
+        "lines": 183,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/business/BusinessReasonModal.tsx",
+        "category": "UI component",
+        "lines": 185,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/catalog/CatalogBulkModals.tsx",
+        "category": "UI component",
+        "lines": 175,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/catalog/CatalogPageTemplate.tsx",
+        "category": "UI component",
+        "lines": 195,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/catalog/tabs/BrandsTab.tsx",
+        "category": "UI component",
+        "lines": 394,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/catalog/tabs/CatalogRequestsColumns.tsx",
+        "category": "UI component",
+        "lines": 212,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/catalog/tabs/CatalogRequestsTab.tsx",
+        "category": "UI component",
+        "lines": 232,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/catalog/tabs/CategoriesTab.tsx",
+        "category": "UI component",
+        "lines": 345,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/catalog/tabs/ScreenSizesTab.tsx",
+        "category": "UI component",
+        "lines": 233,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/catalog/tabs/ServiceTypesTab.tsx",
+        "category": "UI component",
+        "lines": 207,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/catalog/tabs/SparePartsTab.tsx",
+        "category": "UI component",
+        "lines": 372,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/catalog/tabs/useCatalogRequestsBulkActions.ts",
+        "category": "Hook",
+        "lines": 180,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/google-ads/GoogleAdModal.tsx",
+        "category": "UI component",
+        "lines": 211,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/layout/AdminSidebar.tsx",
+        "category": "UI component",
+        "lines": 165,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/moderation/AdminModerationActions.tsx",
+        "category": "UI component",
+        "lines": 153,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/moderation/AdsTable.tsx",
+        "category": "UI component",
+        "lines": 305,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/moderation/ViewAdModal.tsx",
+        "category": "UI component",
+        "lines": 422,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/plans/PlanFormModal.tsx",
+        "category": "UI component",
+        "lines": 346,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/plans/PlanTypeLimitsSection.tsx",
+        "category": "UI component",
+        "lines": 177,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/system/adminUsers/AdminPermissionScopeSelector.tsx",
+        "category": "UI component",
+        "lines": 179,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/system/adminUsers/AdminUserFormCard.tsx",
+        "category": "UI component",
+        "lines": 196,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/system/ai/AICapabilityRoutingTable.tsx",
+        "category": "UI component",
+        "lines": 203,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/components/system/users/UserActionDialog.tsx",
+        "category": "UI component",
+        "lines": 190,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/context/AdminAuthContext.tsx",
+        "category": "UI component",
+        "lines": 196,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/hooks/useAdminBusinessList.ts",
+        "category": "Hook",
+        "lines": 317,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/hooks/useAdminCatalogCollection.ts",
+        "category": "Hook",
+        "lines": 266,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/hooks/useAdminCategories.ts",
+        "category": "Hook",
+        "lines": 189,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/hooks/useAdminCrudList.ts",
+        "category": "Hook",
+        "lines": 177,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/hooks/useAdminLocations.ts",
+        "category": "Hook",
+        "lines": 233,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/src/hooks/useModerationReports.ts",
+        "category": "Hook",
+        "lines": 170,
+        "limit": 150
+      },
+      {
+        "file": "apps/admin/tests/catalog-requests.modals.spec.ts",
+        "category": "Test",
+        "lines": 292,
+        "limit": 250
+      },
+      {
+        "file": "apps/mobile/src/features/auth/screens/OTPScreen.tsx",
+        "category": "UI component",
+        "lines": 235,
+        "limit": 150
+      },
+      {
+        "file": "apps/mobile/src/features/auth/screens/__tests__/AuthScreens.spec.tsx",
+        "category": "Test",
+        "lines": 264,
+        "limit": 250
+      },
+      {
+        "file": "apps/mobile/src/features/business/presentation/screens/BusinessRegistrationWizardScreen.tsx",
+        "category": "UI component",
+        "lines": 224,
+        "limit": 150
+      },
+      {
+        "file": "apps/mobile/src/features/chat/presentation/screens/ChatThreadScreen.tsx",
+        "category": "UI component",
+        "lines": 216,
+        "limit": 150
+      },
+      {
+        "file": "apps/mobile/src/features/chat/presentation/screens/ConversationListScreen.tsx",
+        "category": "UI component",
+        "lines": 212,
+        "limit": 150
+      },
+      {
+        "file": "apps/mobile/src/features/listings/presentation/components/FilterModal.tsx",
+        "category": "UI component",
+        "lines": 175,
+        "limit": 150
+      },
+      {
+        "file": "apps/mobile/src/features/listings/presentation/components/ListingCard.tsx",
+        "category": "UI component",
+        "lines": 157,
+        "limit": 150
+      },
+      {
+        "file": "apps/mobile/src/features/listings/presentation/components/LocationSelectorModal.tsx",
+        "category": "UI component",
+        "lines": 179,
+        "limit": 150
+      },
+      {
+        "file": "apps/mobile/src/features/listings/presentation/hooks/useListingActions.ts",
+        "category": "Hook",
+        "lines": 188,
+        "limit": 150
+      },
+      {
+        "file": "apps/mobile/src/features/listings/presentation/screens/ListingDetailsScreen.tsx",
+        "category": "UI component",
+        "lines": 162,
+        "limit": 150
+      },
+      {
+        "file": "apps/mobile/src/features/listings/presentation/screens/MarketplaceScreen.tsx",
+        "category": "UI component",
+        "lines": 224,
+        "limit": 150
+      },
+      {
+        "file": "apps/mobile/src/features/listings/presentation/screens/MyListingsScreen.tsx",
+        "category": "UI component",
+        "lines": 224,
+        "limit": 150
+      },
+      {
+        "file": "apps/mobile/src/features/listings/presentation/screens/SearchScreen.tsx",
+        "category": "UI component",
+        "lines": 233,
+        "limit": 150
+      },
+      {
+        "file": "apps/mobile/src/features/notifications/presentation/screens/NotificationScreen.tsx",
+        "category": "UI component",
+        "lines": 203,
+        "limit": 150
+      },
+      {
+        "file": "apps/mobile/src/features/payment/presentation/screens/PlanSelectionScreen.tsx",
+        "category": "UI component",
+        "lines": 214,
+        "limit": 150
+      },
+      {
+        "file": "apps/mobile/src/features/postAd/presentation/PostAdScreen.tsx",
+        "category": "UI component",
+        "lines": 163,
+        "limit": 150
+      },
+      {
+        "file": "apps/mobile/src/features/postAd/presentation/steps/StepDetails.tsx",
+        "category": "UI component",
+        "lines": 152,
+        "limit": 150
+      },
+      {
+        "file": "apps/mobile/src/features/smartAlert/presentation/components/CreateSmartAlertModal.tsx",
+        "category": "UI component",
+        "lines": 165,
+        "limit": 150
+      },
+      {
+        "file": "apps/mobile/src/features/smartAlert/presentation/screens/SmartAlertsScreen.tsx",
+        "category": "UI component",
+        "lines": 191,
+        "limit": 150
+      },
+      {
+        "file": "apps/mobile/src/features/user/presentation/screens/ProfileScreen.tsx",
+        "category": "UI component",
+        "lines": 236,
+        "limit": 150
+      },
+      {
+        "file": "apps/mobile/src/features/user/presentation/screens/SettingsScreen.tsx",
+        "category": "UI component",
+        "lines": 178,
+        "limit": 150
+      },
+      {
+        "file": "apps/mobile/src/features/user/presentation/screens/__tests__/TermsAndPrivacyScreen.spec.tsx",
+        "category": "Test",
+        "lines": 264,
+        "limit": 250
+      },
+      {
+        "file": "apps/web/next.config.mjs",
+        "category": "Source",
+        "lines": 483,
+        "limit": 250
+      },
+      {
+        "file": "apps/web/src/__tests__/ad-card-interaction-navigation.spec.tsx",
+        "category": "Test",
+        "lines": 314,
+        "limit": 250
+      },
+      {
+        "file": "apps/web/src/__tests__/credit-packs-wallet.spec.tsx",
+        "category": "Test",
+        "lines": 310,
+        "limit": 250
+      },
+      {
+        "file": "apps/web/src/__tests__/location-service.spec.ts",
+        "category": "Test",
+        "lines": 283,
+        "limit": 250
+      },
+      {
+        "file": "apps/web/src/__tests__/seo-sitemap.spec.ts",
+        "category": "Test",
+        "lines": 487,
+        "limit": 250
+      },
+      {
+        "file": "apps/web/src/__tests__/typography-tokens-ssot.spec.ts",
+        "category": "Test",
+        "lines": 351,
+        "limit": 250
+      },
+      {
+        "file": "apps/web/src/app/(private)/account/business/apply/page.tsx",
+        "category": "Page shell",
+        "lines": 188,
+        "limit": 100
+      },
+      {
+        "file": "apps/web/src/app/(private)/post-ad/page.tsx",
+        "category": "Page shell",
+        "lines": 107,
+        "limit": 100
+      },
+      {
+        "file": "apps/web/src/app/(public)/business/[slug]/page.tsx",
+        "category": "Page shell",
+        "lines": 133,
+        "limit": 100
+      },
+      {
+        "file": "apps/web/src/app/(public)/page.tsx",
+        "category": "Page shell",
+        "lines": 162,
+        "limit": 100
+      },
+      {
+        "file": "apps/web/src/app/layout.tsx",
+        "category": "Page shell",
+        "lines": 112,
+        "limit": 100
+      },
+      {
+        "file": "apps/web/src/app/sitemap.ts",
+        "category": "Source",
+        "lines": 349,
+        "limit": 250
+      },
+      {
+        "file": "apps/web/src/components/business/BusinessCatalogTabs.tsx",
+        "category": "UI component",
+        "lines": 184,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/business/BusinessHeaderCard.tsx",
+        "category": "UI component",
+        "lines": 214,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/catalog/CatalogSlugRoutes.tsx",
+        "category": "UI component",
+        "lines": 175,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/chat/ChatActionsMenu.tsx",
+        "category": "UI component",
+        "lines": 172,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/chat/ChatInput.tsx",
+        "category": "UI component",
+        "lines": 212,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/chat/ChatList.tsx",
+        "category": "UI component",
+        "lines": 246,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/chat/ConversationView.tsx",
+        "category": "UI component",
+        "lines": 266,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/chat/MessageBubble.tsx",
+        "category": "UI component",
+        "lines": 217,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/common/AdPlacementSlot.tsx",
+        "category": "UI component",
+        "lines": 238,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/common/CookieConsentBanner.tsx",
+        "category": "UI component",
+        "lines": 156,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/common/Footer.tsx",
+        "category": "UI component",
+        "lines": 171,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/home/HomeFeedClient.tsx",
+        "category": "UI component",
+        "lines": 242,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/layout/BusinessPostFAB.tsx",
+        "category": "UI component",
+        "lines": 170,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/layout/HeaderLocation.tsx",
+        "category": "UI component",
+        "lines": 153,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/location/LocationSelector.tsx",
+        "category": "UI component",
+        "lines": 239,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/location/components/LocationResultsList.tsx",
+        "category": "UI component",
+        "lines": 214,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/location/components/LocationSelectorDropdown.tsx",
+        "category": "UI component",
+        "lines": 161,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/location/useLocationSearch.ts",
+        "category": "Hook",
+        "lines": 223,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/mobile/MobileNavDrawer.tsx",
+        "category": "UI component",
+        "lines": 179,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/search/SearchResultsHeader.tsx",
+        "category": "UI component",
+        "lines": 176,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/BoostPlanDialog.tsx",
+        "category": "UI component",
+        "lines": 266,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/BrowseAds.tsx",
+        "category": "UI component",
+        "lines": 189,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/BrowseFilterSidebar.tsx",
+        "category": "UI component",
+        "lines": 254,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/BrowseFiltersBar.tsx",
+        "category": "UI component",
+        "lines": 196,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/BrowseFiltersDrawerPanels.tsx",
+        "category": "UI component",
+        "lines": 206,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/BrowseListingsView.tsx",
+        "category": "UI component",
+        "lines": 254,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/BrowseResultsPanel.tsx",
+        "category": "UI component",
+        "lines": 174,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/EntitySearchCombobox.tsx",
+        "category": "UI component",
+        "lines": 292,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/Header.tsx",
+        "category": "UI component",
+        "lines": 240,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/ListingDetail.tsx",
+        "category": "UI component",
+        "lines": 273,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/ListingTypeTabs.tsx",
+        "category": "UI component",
+        "lines": 159,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/NotificationBellDropdown.tsx",
+        "category": "UI component",
+        "lines": 224,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/NotificationDrawer.tsx",
+        "category": "UI component",
+        "lines": 193,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/ProfileSettingsSidebar.tsx",
+        "category": "UI component",
+        "lines": 184,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/ReportAdDialog.tsx",
+        "category": "UI component",
+        "lines": 210,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/SellerProfilePage.tsx",
+        "category": "UI component",
+        "lines": 183,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/ad-card/primitives/AdCardMeta.tsx",
+        "category": "UI component",
+        "lines": 154,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/ad-card/shared.tsx",
+        "category": "UI component",
+        "lines": 375,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/auth/LoginMobileStep.tsx",
+        "category": "UI component",
+        "lines": 158,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/auth/LoginOtpStep.tsx",
+        "category": "UI component",
+        "lines": 211,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/boost/BoostPlanCards.tsx",
+        "category": "UI component",
+        "lines": 281,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/business-registration/BusinessProfileWizard.tsx",
+        "category": "UI component",
+        "lines": 258,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/business-registration/FileUploadCard.tsx",
+        "category": "UI component",
+        "lines": 181,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/business-registration/ShopPhotosField.tsx",
+        "category": "UI component",
+        "lines": 227,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/business-registration/StepAddress.tsx",
+        "category": "UI component",
+        "lines": 301,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/listing-detail/AdImageCarousel.tsx",
+        "category": "UI component",
+        "lines": 205,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/listing-detail/AdImageLightbox.tsx",
+        "category": "UI component",
+        "lines": 217,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/listing-detail/ListingBottomActions.tsx",
+        "category": "UI component",
+        "lines": 272,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/listing-detail/ListingDescriptionCard.tsx",
+        "category": "UI component",
+        "lines": 216,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/listing-detail/ListingDescriptionTab.tsx",
+        "category": "UI component",
+        "lines": 176,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/listing-detail/ListingDetailDialogs.tsx",
+        "category": "UI component",
+        "lines": 174,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/post-ad/PostAdWizard.tsx",
+        "category": "UI component",
+        "lines": 164,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/post-ad/context/provider.tsx",
+        "category": "UI component",
+        "lines": 200,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/post-ad/hooks/usePostAdAiGeneration.ts",
+        "category": "Hook",
+        "lines": 160,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/post-ad/hooks/usePostAdStepNavigation.ts",
+        "category": "Hook",
+        "lines": 166,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/post-ad/steps/listing-details/LocationSection.tsx",
+        "category": "UI component",
+        "lines": 163,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/post-ad/steps/listing-information/DeviceConditionSection.tsx",
+        "category": "UI component",
+        "lines": 168,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/BusinessApplicationStatus.tsx",
+        "category": "UI component",
+        "lines": 315,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/ProfileTabContentRouter.tsx",
+        "category": "UI component",
+        "lines": 171,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/cards/CreditLedgerDetailPopup.tsx",
+        "category": "UI component",
+        "lines": 183,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/cards/RecentPaymentsCard.tsx",
+        "category": "UI component",
+        "lines": 196,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/cards/WalletOverviewCard.tsx",
+        "category": "UI component",
+        "lines": 219,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/dialogs/CreateSmartAlertDialog.tsx",
+        "category": "UI component",
+        "lines": 303,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/dialogs/DeleteAccountDialog.tsx",
+        "category": "UI component",
+        "lines": 202,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/dialogs/InvoicePreviewDialog.tsx",
+        "category": "UI component",
+        "lines": 155,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/dialogs/PlanPurchaseDialog.tsx",
+        "category": "UI component",
+        "lines": 225,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/tabs/BusinessTab.tsx",
+        "category": "UI component",
+        "lines": 165,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/tabs/MyListingsConfig.tsx",
+        "category": "UI component",
+        "lines": 159,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/tabs/MyListingsDialogs.tsx",
+        "category": "UI component",
+        "lines": 176,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/tabs/MyListingsSectionConfig.tsx",
+        "category": "UI component",
+        "lines": 189,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/tabs/MyListingsTab.tsx",
+        "category": "UI component",
+        "lines": 239,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/tabs/PersonalTab.tsx",
+        "category": "UI component",
+        "lines": 242,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/tabs/PlansTab.tsx",
+        "category": "UI component",
+        "lines": 196,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/tabs/SavedAdsTab.tsx",
+        "category": "UI component",
+        "lines": 173,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/tabs/SettingsTab.tsx",
+        "category": "UI component",
+        "lines": 184,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/tabs/SmartAlertMatchesSection.tsx",
+        "category": "UI component",
+        "lines": 177,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/tabs/SmartAlertRulesSection.tsx",
+        "category": "UI component",
+        "lines": 215,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/tabs/SmartAlertsTab.tsx",
+        "category": "UI component",
+        "lines": 223,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/profile/tabs/useMyListingsModals.ts",
+        "category": "Hook",
+        "lines": 167,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/related-businesses/RelatedBusinessSidebar.tsx",
+        "category": "UI component",
+        "lines": 156,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/related-businesses/RelatedBusinessesSection.tsx",
+        "category": "UI component",
+        "lines": 211,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/shared/ListingForm.tsx",
+        "category": "UI component",
+        "lines": 257,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/shared/ListingFormFields.tsx",
+        "category": "UI component",
+        "lines": 211,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/shared/ListingImagesField.tsx",
+        "category": "UI component",
+        "lines": 218,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/shared/ListingItem.tsx",
+        "category": "UI component",
+        "lines": 210,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/shared/MarkAsSoldDialog.tsx",
+        "category": "UI component",
+        "lines": 218,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/shared/MultiBrandSearchSelect.tsx",
+        "category": "UI component",
+        "lines": 214,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/shared/MultiSelectCatalogDropdown.tsx",
+        "category": "UI component",
+        "lines": 215,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/shared/UserListingsTemplate.tsx",
+        "category": "UI component",
+        "lines": 179,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/shared/listing-item/ListingItemActions.tsx",
+        "category": "UI component",
+        "lines": 226,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/shared/useListingFormOrchestration.ts",
+        "category": "Hook",
+        "lines": 173,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/components/user/useBrowseListingsController.ts",
+        "category": "Hook",
+        "lines": 296,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/context/AuthContext.tsx",
+        "category": "UI component",
+        "lines": 264,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/context/LocationContext.tsx",
+        "category": "UI component",
+        "lines": 316,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/context/auth/useUserFetcher.ts",
+        "category": "Hook",
+        "lines": 177,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/context/hooks/useLocationInit.ts",
+        "category": "Hook",
+        "lines": 174,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/hooks/listings/useBrandCatalog.ts",
+        "category": "Hook",
+        "lines": 326,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/hooks/listings/useListingDetailActions.ts",
+        "category": "Hook",
+        "lines": 304,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/hooks/listings/useListingImages.ts",
+        "category": "Hook",
+        "lines": 190,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/hooks/listings/useListingSubmission.ts",
+        "category": "Hook",
+        "lines": 285,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/hooks/useBoostPlanDialog.ts",
+        "category": "Hook",
+        "lines": 187,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/hooks/useBusiness.ts",
+        "category": "Hook",
+        "lines": 174,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/hooks/useChat.ts",
+        "category": "Hook",
+        "lines": 287,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/hooks/useChatSocketEngine.ts",
+        "category": "Hook",
+        "lines": 153,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/hooks/useFormDraftPersistence.ts",
+        "category": "Hook",
+        "lines": 152,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/hooks/useOtpFlow.ts",
+        "category": "Hook",
+        "lines": 294,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/hooks/usePlanCheckout.ts",
+        "category": "Hook",
+        "lines": 249,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/hooks/useSmartAlerts.ts",
+        "category": "Hook",
+        "lines": 314,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/hooks/useUserListingManagement.ts",
+        "category": "Hook",
+        "lines": 204,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/lib/api/client.ts",
+        "category": "Source",
+        "lines": 569,
+        "limit": 250
+      },
+      {
+        "file": "apps/web/src/lib/listings/listingDetailPage.tsx",
+        "category": "UI component",
+        "lines": 158,
+        "limit": 150
+      },
+      {
+        "file": "apps/web/src/styles/chat.css",
+        "category": "Source",
+        "lines": 1179,
+        "limit": 250
+      },
+      {
+        "file": "apps/web/src/styles/globals.css",
+        "category": "Source",
+        "lines": 283,
+        "limit": 250
+      },
+      {
+        "file": "apps/web/tests/edit-listing.spec.ts",
+        "category": "Test",
+        "lines": 457,
+        "limit": 250
+      },
+      {
+        "file": "apps/web/tests/forensic-audit-verification.spec.ts",
+        "category": "Test",
+        "lines": 269,
+        "limit": 250
+      },
+      {
+        "file": "apps/web/tests/post-ad-progressive.spec.ts",
+        "category": "Test",
+        "lines": 311,
+        "limit": 250
+      },
+      {
+        "file": "backend/api/migrations/20260219193000-backfill-duplicate-fingerprint-and-image-hashes.js",
+        "category": "Source",
+        "lines": 294,
+        "limit": 250
+      },
+      {
+        "file": "backend/api/migrations/20260313000000-master-data-full-repair.js",
+        "category": "Source",
+        "lines": 583,
+        "limit": 250
+      },
+      {
+        "file": "backend/api/scripts/ensure-listing-smoke-fixtures.ts",
+        "category": "Source",
+        "lines": 255,
+        "limit": 250
+      },
+      {
+        "file": "backend/api/scripts/master-data-integrity-scan.js",
+        "category": "Source",
+        "lines": 252,
+        "limit": 250
+      },
+      {
+        "file": "backend/api/scripts/verify-macherla-live.ts",
+        "category": "Source",
+        "lines": 330,
+        "limit": 250
+      },
+      {
+        "file": "backend/api/src/__tests__/controllers/adminAuthController.lifecycle.spec.ts",
+        "category": "Test",
+        "lines": 556,
+        "limit": 250
+      },
+      {
+        "file": "backend/api/src/__tests__/controllers/adminEmailTemplateController.spec.ts",
+        "category": "Test",
+        "lines": 271,
+        "limit": 250
+      },
+      {
+        "file": "backend/api/src/__tests__/controllers/createListing.controller.spec.ts",
+        "category": "Test",
+        "lines": 255,
+        "limit": 250
+      },
+      {
+        "file": "backend/api/src/__tests__/controllers/editListing.controller.spec.ts",
+        "category": "Test",
+        "lines": 279,
+        "limit": 250
+      },
+      {
+        "file": "backend/api/src/__tests__/controllers/engagement.controller.spec.ts",
+        "category": "Test",
+        "lines": 330,
+        "limit": 250
+      },
+      {
+        "file": "backend/api/src/__tests__/controllers/lifecycle.controller.spec.ts",
+        "category": "Test",
+        "lines": 329,
+        "limit": 250
+      },
+      {
+        "file": "backend/api/src/app.ts",
+        "category": "Source",
+        "lines": 294,
+        "limit": 250
+      },
+      {
+        "file": "backend/api/src/middleware/sentryErrorHandler.ts",
+        "category": "Source",
+        "lines": 309,
+        "limit": 250
+      },
+      {
+        "file": "backend/api/src/server.ts",
+        "category": "Source",
+        "lines": 297,
+        "limit": 250
+      },
+      {
+        "file": "core/src/__tests__/domains/boosts/applyPromotion.contract.spec.ts",
+        "category": "Test",
+        "lines": 441,
+        "limit": 250
+      },
+      {
+        "file": "core/src/__tests__/services/AdCreationService.spec.ts",
+        "category": "Test",
+        "lines": 344,
+        "limit": 250
+      },
+      {
+        "file": "core/src/__tests__/services/AuthService.spec.ts",
+        "category": "Test",
+        "lines": 458,
+        "limit": 250
+      },
+      {
+        "file": "core/src/__tests__/services/LocationService.spec.ts",
+        "category": "Test",
+        "lines": 540,
+        "limit": 250
+      },
+      {
+        "file": "core/src/__tests__/services/NotificationService.spec.ts",
+        "category": "Test",
+        "lines": 308,
+        "limit": 250
+      },
+      {
+        "file": "core/src/__tests__/services/catalogRequestApprovalService.spec.ts",
+        "category": "Test",
+        "lines": 337,
+        "limit": 250
+      },
+      {
+        "file": "core/src/config/env.ts",
+        "category": "Source",
+        "lines": 297,
+        "limit": 250
+      },
+      {
+        "file": "core/src/config/redis.ts",
+        "category": "Source",
+        "lines": 373,
+        "limit": 250
+      },
+      {
+        "file": "core/src/config/validateEnv.ts",
+        "category": "Source",
+        "lines": 291,
+        "limit": 250
+      },
+      {
+        "file": "core/src/db/backup.ts",
+        "category": "Source",
+        "lines": 263,
+        "limit": 250
+      },
+      {
+        "file": "core/src/domains/boosts/application/services/AdSlotService.ts",
+        "category": "Source",
+        "lines": 265,
+        "limit": 250
+      },
+      {
+        "file": "core/src/domains/boosts/application/services/ApplyPromotionService.ts",
+        "category": "Source",
+        "lines": 271,
+        "limit": 250
+      },
+      {
+        "file": "core/src/domains/catalog/application/services/CatalogCategoryService.ts",
+        "category": "Source",
+        "lines": 315,
+        "limit": 250
+      },
+      {
+        "file": "core/src/domains/catalog/application/services/CatalogImportService.ts",
+        "category": "Source",
+        "lines": 313,
+        "limit": 250
+      },
+      {
+        "file": "core/src/domains/catalog/application/services/CatalogOrchestrator.ts",
+        "category": "Source",
+        "lines": 351,
+        "limit": 250
+      },
+      {
+        "file": "core/src/domains/catalog/application/services/CatalogValidationService.ts",
+        "category": "Source",
+        "lines": 402,
+        "limit": 250
+      },
+      {
+        "file": "core/src/domains/identity/application/auth/AuthService.ts",
+        "category": "Source",
+        "lines": 342,
+        "limit": 250
+      },
+      {
+        "file": "core/src/domains/listings/application/ad/AdCreationService.ts",
+        "category": "Source",
+        "lines": 429,
+        "limit": 250
+      },
+      {
+        "file": "core/src/domains/listings/application/ad/AdDetailService.ts",
+        "category": "Source",
+        "lines": 396,
+        "limit": 250
+      },
+      {
+        "file": "core/src/domains/listings/application/ad/AdDuplicateService.ts",
+        "category": "Source",
+        "lines": 384,
+        "limit": 250
+      },
+      {
+        "file": "core/src/domains/listings/application/ad/AdMetricsService.ts",
+        "category": "Source",
+        "lines": 260,
+        "limit": 250
+      },
+      {
+        "file": "core/src/domains/listings/application/ad/AdOrchestrator.ts",
+        "category": "Source",
+        "lines": 280,
+        "limit": 250
+      },
+      {
+        "file": "core/src/domains/listings/application/aggregation/adAggregation/pipeline.ts",
+        "category": "Source",
+        "lines": 269,
+        "limit": 250
+      },
+      {
+        "file": "core/src/domains/listings/application/lifecycle/StatusMutationService.ts",
+        "category": "Source",
+        "lines": 274,
+        "limit": 250
+      },
+      {
+        "file": "core/src/domains/listings/application/moderation/ListingModerationQueryService.ts",
+        "category": "Source",
+        "lines": 267,
+        "limit": 250
+      },
+      {
+        "file": "core/src/domains/notifications/application/NotificationDispatcher.ts",
+        "category": "Source",
+        "lines": 348,
+        "limit": 250
+      },
+      {
+        "file": "core/src/domains/notifications/application/SmartAlertMutationService.ts",
+        "category": "Source",
+        "lines": 310,
+        "limit": 250
+      },
+      {
+        "file": "core/src/domains/notifications/application/SmartAlertService.ts",
+        "category": "Source",
+        "lines": 342,
+        "limit": 250
+      },
+      {
+        "file": "core/src/domains/notifications/application/emailTemplateRegistry.ts",
+        "category": "Source",
+        "lines": 317,
+        "limit": 250
+      },
+      {
+        "file": "core/src/jobs/expiryWarning.job.ts",
+        "category": "Source",
+        "lines": 255,
+        "limit": 250
+      },
+      {
+        "file": "core/src/models/Ad.ts",
+        "category": "Source",
+        "lines": 568,
+        "limit": 250
+      },
+      {
+        "file": "core/src/models/Business.ts",
+        "category": "Source",
+        "lines": 276,
+        "limit": 250
+      },
+      {
+        "file": "core/src/models/SystemConfig.ts",
+        "category": "Source",
+        "lines": 400,
+        "limit": 250
+      },
+      {
+        "file": "core/src/models/User.ts",
+        "category": "Source",
+        "lines": 331,
+        "limit": 250
+      },
+      {
+        "file": "core/src/services/AdminDashboardService.ts",
+        "category": "Source",
+        "lines": 282,
+        "limit": 250
+      },
+      {
+        "file": "core/src/services/AiService.ts",
+        "category": "Source",
+        "lines": 271,
+        "limit": 250
+      },
+      {
+        "file": "core/src/services/adminBusiness/business.ts",
+        "category": "Source",
+        "lines": 263,
+        "limit": 250
+      },
+      {
+        "file": "core/src/services/business/BusinessCoreService.ts",
+        "category": "Source",
+        "lines": 323,
+        "limit": 250
+      },
+      {
+        "file": "core/src/services/business/BusinessLifecycleService.ts",
+        "category": "Source",
+        "lines": 256,
+        "limit": 250
+      },
+      {
+        "file": "core/src/services/business/BusinessSubscriptionService.ts",
+        "category": "Source",
+        "lines": 299,
+        "limit": 250
+      },
+      {
+        "file": "core/src/services/business/BusinessUtils.ts",
+        "category": "Source",
+        "lines": 272,
+        "limit": 250
+      },
+      {
+        "file": "core/src/services/location/LocationSearchService.ts",
+        "category": "Source",
+        "lines": 262,
+        "limit": 250
+      },
+      {
+        "file": "core/src/services/location/_shared/hierarchyLoader.ts",
+        "category": "Source",
+        "lines": 358,
+        "limit": 250
+      },
+      {
+        "file": "core/src/workers/imageWorker.ts",
+        "category": "Source",
+        "lines": 356,
+        "limit": 250
+      },
+      {
+        "file": "core/src/workers/index.ts",
+        "category": "Source",
+        "lines": 389,
+        "limit": 250
+      },
+      {
+        "file": "eslint.config.mjs",
+        "category": "Source",
+        "lines": 276,
+        "limit": 250
+      },
+      {
+        "file": "packages/contracts/src/v1/common/constants/fieldLimits.ts",
+        "category": "Source",
+        "lines": 275,
+        "limit": 250
+      },
+      {
+        "file": "packages/mobile-ui/src/atoms/SegmentedOtpInput.tsx",
+        "category": "UI component",
+        "lines": 163,
+        "limit": 150
+      },
+      {
+        "file": "packages/ui/src/data-display/DataTable/DataTable.tsx",
+        "category": "UI component",
+        "lines": 238,
+        "limit": 150
+      },
+      {
+        "file": "packages/ui/src/feedback/AlertDialog.tsx",
+        "category": "UI component",
+        "lines": 169,
+        "limit": 150
+      },
+      {
+        "file": "packages/ui/src/feedback/Dialog.tsx",
+        "category": "UI component",
+        "lines": 261,
+        "limit": 150
+      },
+      {
+        "file": "packages/ui/src/forms/Form.tsx",
+        "category": "UI component",
+        "lines": 215,
+        "limit": 150
+      },
+      {
+        "file": "packages/ui/src/forms/OtpInput.tsx",
+        "category": "UI component",
+        "lines": 183,
+        "limit": 150
+      },
+      {
+        "file": "packages/ui/src/forms/Select.tsx",
+        "category": "UI component",
+        "lines": 208,
+        "limit": 150
+      },
+      {
+        "file": "packages/ui/src/navigation/DropdownMenu.tsx",
+        "category": "UI component",
+        "lines": 256,
+        "limit": 150
+      },
+      {
+        "file": "scripts/catalog-governance-audit.js",
+        "category": "Source",
+        "lines": 294,
+        "limit": 250
+      },
+      {
+        "file": "scripts/catalog-index-migration.js",
+        "category": "Source",
+        "lines": 295,
+        "limit": 250
+      },
+      {
+        "file": "scripts/catalog-stabilization.js",
+        "category": "Source",
+        "lines": 722,
+        "limit": 250
+      },
+      {
+        "file": "scripts/enforce-design-token-adoption.js",
+        "category": "Source",
+        "lines": 333,
+        "limit": 250
+      },
+      {
+        "file": "scripts/enforce-mobile-architecture-guard.js",
+        "category": "Source",
+        "lines": 393,
+        "limit": 250
+      },
+      {
+        "file": "scripts/enforce-route-collision-guard.js",
+        "category": "Source",
+        "lines": 285,
+        "limit": 250
+      },
+      {
+        "file": "scripts/enforce-typography-ssot.js",
+        "category": "Source",
+        "lines": 340,
+        "limit": 250
+      },
+      {
+        "file": "scripts/git/esparex/scope-ownership-validator.js",
+        "category": "Source",
+        "lines": 365,
+        "limit": 250
+      },
+      {
+        "file": "scripts/guard-ui-architecture.js",
+        "category": "Source",
+        "lines": 583,
+        "limit": 250
+      },
+      {
+        "file": "scripts/ops/marketplace-executor.ts",
+        "category": "Source",
+        "lines": 308,
+        "limit": 250
+      },
+      {
+        "file": "scripts/ops/marketplace-validator.ts",
+        "category": "Source",
+        "lines": 260,
+        "limit": 250
+      },
+      {
+        "file": "scripts/repository-auditor.js",
+        "category": "Source",
+        "lines": 290,
+        "limit": 250
+      },
+      {
+        "file": "scripts/verify-api-contract.js",
+        "category": "Source",
+        "lines": 353,
+        "limit": 250
+      },
+      {
+        "file": "shared/src/location/location.format.ts",
+        "category": "Source",
+        "lines": 252,
+        "limit": 250
+      },
+      {
+        "file": "tooling/architecture/lib/reporter.ts",
+        "category": "Source",
+        "lines": 512,
+        "limit": 250
+      },
+      {
+        "file": "tooling/architecture/verify-architecture.ts",
+        "category": "Source",
+        "lines": 291,
+        "limit": 250
+      }
+    ],
+    "duplicateScan": {
+      "sources": 1606,
+      "clones": 0,
+      "duplicatedLines": 0
+    },
+    "verification": {
+      "exitCodes": {
+        "npm test": 0,
+        "npm run build": 0,
+        "npm run type-check": 0,
+        "npm run lint": 0,
+        "npm run repo:gate": 0,
+        "npm run guard:duplicate-code": 0,
+        "node scripts/guard-pr-quality.js": 0,
+        "backend credit and wallet rerun": 0
+      },
+      "changedFilesScanned": 273,
+      "passedTests": {
+        "api": 434,
+        "core": 556,
+        "web": 530,
+        "admin": 111,
+        "mobile": 307
+      },
+      "totalPassed": 1938,
+      "browser": {
+        "listing": 7,
+        "purchase": 7,
+        "mode": "Chromium against local Next production output with mock data"
+      },
+      "matchedStaticBodies": [
+        "about.html",
+        "contact.html",
+        "faq.html",
+        "privacy.html",
+        "safety-tips.html",
+        "terms.html"
+      ],
+      "walletFixedClockMatches": 362,
+      "orderedSeedPayloads": {
+        "brands": 25,
+        "screenSizes": 4,
+        "drones": 96,
+        "laptops": 338,
+        "mobiles": 635,
+        "tablets": 125,
+        "devices": 184
+      },
+      "releaseReady": false
+    }
+  }
+}

@@ -6,12 +6,23 @@ import {
 } from "../models/AdvertisementCampaign";
 import {
     getPlacementEquivalents,
+    updateAdCampaignSchema,
+    monetizationSystemStateSchema,
     type AdCampaignItem,
     type AdTargetingCriteria,
     type MonetizationSystemState,
     type ResolveAdRequest,
     type ResolveAdResponse,
 } from "@esparex/contracts";
+
+const campaignPatch = updateAdCampaignSchema.strict();
+const configPatch = monetizationSystemStateSchema.partial().strict();
+
+// Keep omitted fields out of $set even when the contract supplies defaults.
+function validatedPatch(schema: typeof campaignPatch | typeof configPatch, data: object) {
+    const parsed = schema.parse(data);
+    return Object.fromEntries(Object.entries(parsed).filter(([key]) => Object.hasOwn(data, key)));
+}
 
 interface RawCampaignDoc extends Omit<Partial<IAdvertisementCampaign>, "_id"> {
     _id?: Types.ObjectId | string;
@@ -142,7 +153,8 @@ export class MonetizationService {
 
     static async updateCampaign(id: string, data: Partial<AdCampaignItem>): Promise<AdCampaignItem | null> {
         const campaignModel = getAdvertisementCampaignModel();
-        const updated = await campaignModel.findByIdAndUpdate(id, { $set: data }, { new: true });
+        const patch = validatedPatch(campaignPatch, data);
+        const updated = await campaignModel.findByIdAndUpdate(id, { $set: patch }, { new: true });
         return updated ? mapDocToCampaignItem(updated.toObject() as RawCampaignDoc) : null;
     }
 
@@ -171,7 +183,8 @@ export class MonetizationService {
 
     static async updateMonetizationConfig(data: Partial<MonetizationSystemState>): Promise<MonetizationSystemState> {
         const configModel = getMonetizationConfigModel();
-        const updated = await configModel.findOneAndUpdate({}, { $set: data }, { upsert: true, new: true });
+        const patch = validatedPatch(configPatch, data);
+        const updated = await configModel.findOneAndUpdate({}, { $set: patch }, { upsert: true, new: true });
         return {
             featureEnabled: updated.featureEnabled,
             publishingEnabled: updated.publishingEnabled,

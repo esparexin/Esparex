@@ -1,3 +1,4 @@
+import { isListingPromotionActive } from '@esparex/shared';
 import mongoose from 'mongoose';
 import { env } from '../../../../config/env';
 import { getListingRepository } from '../../../../composition/listings';
@@ -96,14 +97,10 @@ export class FeedDecisionEngine {
             
             let results;
             if (isRadius && input.lat !== undefined && input.lng !== undefined) {
-                results = await getListingRepository().findWithinRadius(
-                    input.lng,
-                    input.lat,
-                    radius,
-                    filter,
-                    { createdAt: -1 },
-                    limit
-                );
+                results = await getListingRepository().findWithinRadius({
+                    lng: input.lng, lat: input.lat, radiusKm: radius,
+                    filter, sort: { createdAt: -1 }, limit,
+                });
             } else {
                 results = await getListingRepository().findWithLimit(
                     filter,
@@ -117,12 +114,11 @@ export class FeedDecisionEngine {
                 if (!seenIds.has(idStr)) {
                     seenIds.add(idStr);
                     const now = Date.now();
-                    const spotlightExp = ad.spotlightExpiresAt ? new Date(String(ad.spotlightExpiresAt)).getTime() : 0;
-                    const isSpotlightActive = Boolean(
-                        (spotlightExp > 0 && spotlightExp > now) ||
-                        (ad.isSpotlight && spotlightExp === 0)
-                    );
-                    mergedAds.push({ ...ad, _id: ad.id, isSpotlight: isSpotlightActive });
+                    mergedAds.push({
+                        ...ad, _id: ad.id,
+                        isSpotlight: isListingPromotionActive({ expiresAt: ad.spotlightExpiresAt, enabled: !!ad.isSpotlight, now }),
+                        isBoosted: isListingPromotionActive({ expiresAt: ad.boostExpiresAt, enabled: !!ad.isBoosted, now }),
+                    });
                 }
             }
 

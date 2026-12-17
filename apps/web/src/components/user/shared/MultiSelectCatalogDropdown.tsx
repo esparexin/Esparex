@@ -1,100 +1,15 @@
 "use client";
-
-import React, { useState, useRef, useEffect } from "react";
-import {
-    Check,
-    ChevronDown,
-    X,
-    Search,
-    Z_INDEX,
-} from "@esparex/ui";
+import { Check, ChevronDown, X, Search, Z_INDEX } from "@esparex/ui";
 import { cn } from "@/lib/utils";
+import { useMultiSelectCatalogDropdownModel } from './useMultiSelectCatalogDropdownModel';
 
-export interface CatalogItem {
-    id?: string;
-    _id?: string;
-    name?: string;
-}
-
-export interface MultiSelectCatalogDropdownProps {
-    items: CatalogItem[];
-    value: string[];
-    onChange: (val: string[]) => void;
-    placeholder: string;
-    disabled: boolean;
-    error?: string;
-    id: string;
-}
-
-export function MultiSelectCatalogDropdown({
-    items,
-    value,
-    onChange,
-    placeholder,
-    disabled,
-    error,
-    id,
-}: MultiSelectCatalogDropdownProps) {
-    const [open, setOpen] = useState(false);
-    const [search, setSearch] = useState("");
-    const containerRef = useRef<HTMLDivElement>(null);
-    const listboxRef = useRef<HTMLDivElement>(null);
-
-    const filteredItems = React.useMemo(() => {
-        if (!search.trim()) return items;
-        const query = search.toLowerCase().trim();
-        return items.filter((item) => (item.name || "").toLowerCase().includes(query));
-    }, [items, search]);
-
-    useEffect(() => {
-        if (!open) return;
-        const timer = setTimeout(() => {
-            listboxRef.current?.scrollIntoView({
-                behavior: "smooth",
-                block: "nearest",
-            });
-        }, 60);
-        return () => clearTimeout(timer);
-    }, [open]);
-
-    useEffect(() => {
-        const handleOutsideClick = (e: MouseEvent) => {
-            if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-                setOpen(false);
-                setSearch("");
-            }
-        };
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape" && open) {
-                setOpen(false);
-            }
-        };
-        if (open) {
-            document.addEventListener("mousedown", handleOutsideClick);
-            document.addEventListener("keydown", handleKeyDown);
-        }
-        return () => {
-            document.removeEventListener("mousedown", handleOutsideClick);
-            document.removeEventListener("keydown", handleKeyDown);
-        };
-    }, [open]);
-
-    const handleToggleItem = (itemId: string) => {
-        const next = value.includes(itemId)
-            ? value.filter((id) => id !== itemId)
-            : [...value, itemId];
-        onChange(next);
-    };
-
-    const handleRemoveChip = (itemId: string, e: React.MouseEvent) => {
-        e.stopPropagation();
-        onChange(value.filter((id) => id !== itemId));
-    };
-
-    const selectedItems = items.filter((item) => {
-        const itemId = item.id || (item._id as string);
-        return value.includes(itemId);
-    });
+export { type CatalogItem, type MultiSelectCatalogDropdownProps } from './useMultiSelectCatalogDropdownModel';
+export function MultiSelectCatalogDropdown(...args: Parameters<typeof useMultiSelectCatalogDropdownModel>) {
+    const multiSelectCatalogDropdownModelState = useMultiSelectCatalogDropdownModel(...args);
+    const {
+        items, value, placeholder, disabled, error, id, open, setOpen, search, setSearch, containerRef,
+        listboxRef, filteredItems, handleToggleItem, handleRemoveChip, selectedItems,
+    } = multiSelectCatalogDropdownModelState;
 
     return (
         <div ref={containerRef} className="relative w-full space-y-2">
@@ -160,7 +75,7 @@ export function MultiSelectCatalogDropdown({
                     {items.length > 5 && (
                         <div className="p-1 mb-1 border-b border-border">
                             <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-muted/40 border border-border">
-                                <Search className="h-3.5 w-3.5 text-foreground-subtle shrink-0" />
+                                <Search className="size-[theme(spacing[3.5])] text-foreground-subtle shrink-0" />
                                 <input
                                     type="text"
                                     value={search}

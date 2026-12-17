@@ -1,3 +1,4 @@
+import { isValidObjectId } from '@esparex/core';
 import { Request, Response } from 'express';
 import { sendErrorResponse } from './errorResponse';
 
@@ -21,4 +22,11 @@ export const getSingleParam = (
     }
 
     return raw;
+};
+
+export const getObjectIdParam = (req: Request, res: Response): string | null => {
+    const id = getSingleParam(req, res, 'id');
+    if (!id || isValidObjectId(id)) return id;
+    sendErrorResponse(req, res, 400, 'Invalid ID Format');
+    return null;
 };

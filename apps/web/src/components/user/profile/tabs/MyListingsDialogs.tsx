@@ -1,59 +1,9 @@
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@esparex/ui";
-import type { UserListing } from "@/lib/api/user/listings";
-import { MarkAsSoldDialog, type SoldReason } from "@/components/user/shared/MarkAsSoldDialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@esparex/ui";
+import { MarkAsSoldDialog } from "@/components/user/shared/MarkAsSoldDialog";
 import { BoostPlanDialog } from "@/components/user/BoostPlanDialog";
+import { type MyListingsDialogsProps } from './listingDialogsProps';
 
-export interface MyListingsDialogsProps {
-  // Delete
-  adToDelete: UserListing | null;
-  isDeleteAdOpen: boolean;
-  setIsDeleteAdOpen: (open: boolean) => void;
-  confirmDeleteAd: () => Promise<void>;
-
-  // Deactivate
-  adToDeactivate: UserListing | null;
-  isDeactivateOpen: boolean;
-  setIsDeactivateOpen: (open: boolean) => void;
-  confirmDeactivate: () => Promise<void>;
-
-  // Activate
-  adToActivate: UserListing | null;
-  isActivateOpen: boolean;
-  setIsActivateOpen: (open: boolean) => void;
-  confirmActivate: () => Promise<void>;
-
-  // Mark Ad Sold
-  isSoldOpen: boolean;
-  setIsSoldOpen: (open: boolean) => void;
-  soldReason: SoldReason | null;
-  setSoldReason: (reason: SoldReason | null) => void;
-  isSelling: boolean;
-  confirmSold: () => Promise<void>;
-
-  // Mark Spare Sold
-  isSparesSoldOpen: boolean;
-  setIsSparesSoldOpen: (open: boolean) => void;
-  sparesSoldReason: SoldReason | null;
-  setSparesSoldReason: (reason: SoldReason | null) => void;
-  isSpareSelling: boolean;
-  confirmSoldSpare: () => Promise<void>;
-
-  // Boost
-  boostAd: UserListing | null;
-  isBoostOpen: boolean;
-  setIsBoostOpen: (open: boolean) => void;
-  onBoostPlanPurchased: () => void;
-}
-
+export { type MyListingsDialogsProps } from './listingDialogsProps';
 export function MyListingsDialogs({
   adToDelete,
   isDeleteAdOpen,
@@ -113,7 +63,7 @@ export function MyListingsDialogs({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDeactivate} className="bg-amber-600 hover:bg-amber-700 text-white">
+            <AlertDialogAction onClick={confirmDeactivate} className="bg-warning-dark hover:brightness-95 text-white">
               Deactivate
             </AlertDialogAction>
           </AlertDialogFooter>

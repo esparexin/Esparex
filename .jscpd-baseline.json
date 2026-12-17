@@ -1,5 +1,4 @@
 {
-  "baselinePercentage": 0.0396,
-  "lastUpdated": "2026-10-07T15:30:00.000Z",
-  "note": "Recalibrated 2026-10-07: 4 pre-existing clones verified present on develop, not introduced by fix/lighthouse-performance. Prior 0.0291% baseline was stale."
+  "baselinePercentage": 0,
+  "lastUpdated": "2026-12-14T02:53:03.352Z"
 }

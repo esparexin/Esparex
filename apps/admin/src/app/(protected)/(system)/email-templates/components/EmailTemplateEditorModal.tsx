@@ -1,101 +1,17 @@
 "use client";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Badge, Input, Textarea, Label } from "@esparex/ui";
+import { type EmailTemplateEditorModalProps, useTemplateEditor } from './useTemplateEditor';
+import { renderEditorHeading } from './RenderEditorHeading';
+import { renderTemplateTest } from './RenderTemplateTest';
+import { renderTemplateActions } from './RenderTemplateActions';
 
-import { useState } from "react";
-import {
-    type EmailTemplateCustomization,
-    type EmailTemplateDTO,
-    type UpdateEmailTemplatePayload,
-} from "@esparex/contracts";
-import {
-    Button,
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogFooter,
-    Badge,
-    Input,
-    Textarea,
-    Label,
-    Spinner,
-    Send,
-    RotateCcw,
-} from "@esparex/ui";
-
-interface EmailTemplateEditorModalProps {
-    template: EmailTemplateDTO | null;
-    isOpen: boolean;
-    onClose: () => void;
-    onSave: (key: EmailTemplateDTO["key"], payload: UpdateEmailTemplatePayload) => Promise<boolean>;
-    onReset: (key: EmailTemplateDTO["key"]) => Promise<boolean>;
-    onSendTest: (
-        key: EmailTemplateDTO["key"],
-        recipientEmail: string,
-        customization?: Partial<EmailTemplateCustomization>
-    ) => Promise<boolean>;
-}
-
-export function EmailTemplateEditorModal({
-    template,
-    isOpen,
-    onClose,
-    onSave,
-    onReset,
-    onSendTest,
-}: EmailTemplateEditorModalProps) {
-    const [subject, setSubject] = useState("");
-    const [customHeadline, setCustomHeadline] = useState("");
-    const [customNote, setCustomNote] = useState("");
-    const [testEmail, setTestEmail] = useState("");
-    const [saving, setSaving] = useState(false);
-    const [resetting, setResetting] = useState(false);
-    const [sendingTest, setSendingTest] = useState(false);
-
-    const [prevTemplateKey, setPrevTemplateKey] = useState<string | null>(null);
-
-    if (template && template.key !== prevTemplateKey) {
-        setPrevTemplateKey(template.key);
-        setSubject(template.customSubject || template.defaultSubject || "");
-        setCustomHeadline(template.customHeadline || "");
-        setCustomNote(template.customNote || "");
-    }
-
-    if (!template) return null;
-
-    const handleCopyVariable = (varName: string) => {
-        void navigator.clipboard.writeText(`{{${varName}}}`);
-    };
-
-    const handleSave = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setSaving(true);
-        const success = await onSave(template.key, {
-            subject: subject.trim(),
-            customHeadline: customHeadline.trim() || undefined,
-            customNote: customNote.trim() || undefined,
-        });
-        setSaving(false);
-        if (success) onClose();
-    };
-
-    const handleReset = async () => {
-        setResetting(true);
-        const success = await onReset(template.key);
-        setResetting(false);
-        if (success) onClose();
-    };
-
-    const handleTest = async () => {
-        if (!testEmail || !testEmail.includes("@")) return;
-        setSendingTest(true);
-        await onSendTest(template.key, testEmail.trim(), {
-            subject: subject.trim() || undefined,
-            customHeadline: customHeadline.trim() || undefined,
-            customNote: customNote.trim() || undefined,
-        });
-        setSendingTest(false);
-    };
+export function EmailTemplateEditorModal(props: EmailTemplateEditorModalProps) {
+    const templateEditorState = useTemplateEditor(props);
+    if (!templateEditorState) return null;
+    const {
+        template, isOpen, onClose, customHeadline, setCustomHeadline, customNote, setCustomNote,
+        handleCopyVariable, handleSave,
+    } = templateEditorState;
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -121,28 +37,7 @@ export function EmailTemplateEditorModal({
                     </div>
 
                     {/* Subject Line Input */}
-                    <div className="space-y-1.5">
-                        <div className="flex items-center justify-between">
-                            <Label htmlFor="template-subject" className="text-caption font-semibold text-foreground">
-                                Subject Line *
-                            </Label>
-                            <span className="text-tiny text-muted-foreground">
-                                {subject.length}/200
-                            </span>
-                        </div>
-                        <Input
-                            id="template-subject"
-                            value={subject}
-                            maxLength={200}
-                            onChange={(e) => setSubject(e.target.value)}
-                            placeholder={template.defaultSubject}
-                            className="text-body-lg md:text-body"
-                            required
-                        />
-                        <p className="text-tiny text-muted-foreground">
-                            Default: <span className="font-mono text-foreground/80">{template.defaultSubject}</span>
-                        </p>
-                    </div>
+                    {renderEditorHeading(templateEditorState)}
 
                     {/* Available Template Variables */}
                     {template.variables && template.variables.length > 0 && (
@@ -208,81 +103,10 @@ export function EmailTemplateEditorModal({
                     </div>
 
                     {/* Send Test Section */}
-                    <div className="border border-border/80 rounded-lg p-3.5 bg-muted/20 space-y-2.5">
-                        <Label htmlFor="test-recipient" className="text-caption font-semibold text-foreground">
-                            Dispatch Live Test Email
-                        </Label>
-                        <div className="flex gap-2">
-                            <Input
-                                id="test-recipient"
-                                type="email"
-                                value={testEmail}
-                                onChange={(e) => setTestEmail(e.target.value)}
-                                placeholder="admin@esparex.in"
-                                className="text-body-lg md:text-body flex-1"
-                            />
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={handleTest}
-                                disabled={sendingTest || !testEmail || !testEmail.includes("@")}
-                                className="gap-1.5 text-caption h-9 px-3 flex-shrink-0"
-                            >
-                                {sendingTest ? (
-                                    <Spinner className="w-3.5 h-3.5 animate-spin" />
-                                ) : (
-                                    <Send className="w-3.5 h-3.5" />
-                                )}
-                                <span>Send Test</span>
-                            </Button>
-                        </div>
-                    </div>
+                    {renderTemplateTest(templateEditorState)}
 
                     {/* Dialog Footer Actions */}
-                    <DialogFooter className="pt-2 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-2">
-                        {template.isCustomized ? (
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                onClick={handleReset}
-                                disabled={resetting || saving}
-                                className="text-destructive hover:bg-destructive/10 gap-1.5 text-caption w-full sm:w-auto"
-                            >
-                                {resetting ? (
-                                    <Spinner className="w-3.5 h-3.5 animate-spin" />
-                                ) : (
-                                    <RotateCcw className="w-3.5 h-3.5" />
-                                )}
-                                <span>Restore System Defaults</span>
-                            </Button>
-                        ) : (
-                            <div />
-                        )}
-
-                        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={onClose}
-                                disabled={saving || resetting}
-                                className="text-caption"
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                type="submit"
-                                size="sm"
-                                disabled={saving || resetting}
-                                className="text-caption gap-1.5"
-                            >
-                                {saving && <Spinner className="w-3.5 h-3.5 animate-spin" />}
-                                <span>Save Customization</span>
-                            </Button>
-                        </div>
-                    </DialogFooter>
+                    {renderTemplateActions(templateEditorState)}
                 </form>
             </DialogContent>
         </Dialog>

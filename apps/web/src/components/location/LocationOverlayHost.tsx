@@ -69,14 +69,9 @@ export function LocationOverlayHost({
 
     // Handle selection from dropdown/sheet list
     const handleSelect = useCallback((loc: Location) => {
-        setManualLocation(
-            loc.city || loc.name,
-            loc.state,
-            loc.name || loc.city,
-            loc.locationId || loc.id,
-            loc.coordinates,
-            { country: loc.country, level: loc.level, persistProfile: false, logSelectionAnalytics: true, source: "manual" }
-        );
+        setManualLocation(loc, {
+            persistProfile: false, logSelectionAnalytics: true, source: "manual",
+        });
         if (onLocationQueryChange) onLocationQueryChange("");
         if (isMobile) closeSheet("location");
         onClose();

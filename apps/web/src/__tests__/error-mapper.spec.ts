@@ -50,6 +50,11 @@ describe("mapErrorToMessage", () => {
         );
     });
 
+    it("does not display HTTP transport details passed through the checkout result", () => {
+        const error = { context: { statusCode: 429 }, userMessage: "Request failed with status code 429" };
+        expect(mapErrorToMessage(error)).toBe(mapErrorToMessage({ status: 429 }));
+    });
+
     it("maps HTTP 429 status to rate limit message", () => {
         const err = { status: 429 };
         expect(mapErrorToMessage(err)).toBe(

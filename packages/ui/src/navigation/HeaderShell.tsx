@@ -40,7 +40,7 @@ export function HeaderShell({
               key={item.id}
               href={item.href}
               className={cn(
-                "text-sm font-medium transition-colors hover:text-primary",
+                "text-small font-medium transition-colors hover:text-primary",
                 isActive ? "text-foreground" : "text-foreground-secondary",
                 item.disabled && "pointer-events-none opacity-50"
               )}

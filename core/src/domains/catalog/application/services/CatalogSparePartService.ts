@@ -12,7 +12,7 @@ import { getListingRepository } from '../../../../composition/listings';
 import { CATALOG_APPROVAL_STATUS } from '@esparex/contracts';
 
 // Re-export model instance for generic handler calls in the controller layer
-export const SparePartModel = SparePartImport;
+export const SparePartModel: typeof SparePartImport = SparePartImport;
 
 // ─── Category slug resolution ─────────────────────────────────────────────────
 

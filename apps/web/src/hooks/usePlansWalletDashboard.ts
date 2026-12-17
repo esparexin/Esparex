@@ -1,7 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { PlansWalletV1DTO } from '@esparex/contracts';
+import { plansWalletV1Schema, type PlansWalletV1DTO } from '@esparex/contracts';
 import { apiClient } from '@/lib/api/client';
-import logger from '@/lib/logger';
 import { useAuth } from '@/context/AuthContext';
 
 const PLANS_WALLET_QUERY_KEYS = {
@@ -10,16 +9,12 @@ const PLANS_WALLET_QUERY_KEYS = {
 };
 
 async function fetchPlansWalletDashboard(): Promise<PlansWalletV1DTO | null> {
-  try {
-    const res = await apiClient.get<{ success?: boolean; data?: PlansWalletV1DTO }>('/payments/account/plans-wallet');
-    if (res?.data) {
-      return res.data;
-    }
-    return null;
-  } catch (error) {
-    logger.error('Failed to fetch plans wallet dashboard:', error);
-    return null;
-  }
+  const res = await apiClient.get<{ success?: boolean; data?: unknown }>('/payments/account/plans-wallet', {
+    // TanStack owns retries and the wallet panel owns error feedback.
+    maxRetries: 0, silent: true,
+  });
+  if (res?.success !== true) throw new Error('Failed to load wallet');
+  return res.data === null ? null : plansWalletV1Schema.parse(res.data);
 }
 
 export function usePlansWalletDashboard(userId?: string) {
@@ -39,7 +34,7 @@ export function usePlansWalletDashboard(userId?: string) {
 
   const invalidate = () => {
     return queryClient.invalidateQueries({
-      queryKey: PLANS_WALLET_QUERY_KEYS.dashboard(userId),
+      queryKey: PLANS_WALLET_QUERY_KEYS.dashboard(userId || user?.id),
     });
   };
 

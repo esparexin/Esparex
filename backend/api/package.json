@@ -24,7 +24,7 @@
     "smoke:fixtures": "ts-node -r tsconfig-paths/register scripts/ensure-listing-smoke-fixtures.ts",
     "backup": "npm run backup -w @esparex/core",
     "verify-backup": "npm run verify-backup -w @esparex/core",
-    "test": "cross-env NODE_NO_WARNINGS=1 jest --runInBand",
+    "test": "cross-env NODE_NO_WARNINGS=1 jest --maxWorkers=1",
     "test:unit": "cross-env NODE_NO_WARNINGS=1 jest --testPathIgnorePatterns=src/__tests__/integration",
     "test:integration": "cross-env NODE_NO_WARNINGS=1 jest --testPathPatterns=integration",
     "test:integration:db": "cross-env NODE_NO_WARNINGS=1 ALLOW_DB_CONNECT=true jest --testPathPatterns=integration --runInBand --passWithNoTests --forceExit",
@@ -77,8 +77,8 @@
     "ioredis": "^5.9.3",
     "jsonwebtoken": "^9.0.3",
     "migrate-mongo": "^14.0.7",
-    "mongodb": "^7.0.0",
-    "mongoose": "9.9.1",
+    "mongodb": "^7.9.0",
+    "mongoose": "9.13.4",
     "morgan": "^1.12.1",
     "multer": "^2.4.0",
     "nanoid": "^3.3.11",
@@ -95,7 +95,7 @@
     "uuid": "^13.0.0",
     "winston": "^3.19.0",
     "winston-daily-rotate-file": "^5.0.0",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/compression": "^1.8.1",

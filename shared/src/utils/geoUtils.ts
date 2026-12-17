@@ -110,39 +110,21 @@ export const normalizeGeoPoint = (input: unknown): GeoJSONPoint => {
 };
 
 export function getLatitude(input: unknown): number | undefined {
-    try {
-        const pt = normalizeGeoPoint(input);
-        return pt.coordinates[1];
-    } catch {
-        return undefined;
-    }
+    return toCanonicalGeoPoint(input)?.coordinates[1];
 }
 
 export function getLongitude(input: unknown): number | undefined {
-    try {
-        const pt = normalizeGeoPoint(input);
-        return pt.coordinates[0];
-    } catch {
-        return undefined;
-    }
+    return toCanonicalGeoPoint(input)?.coordinates[0];
 }
 
 export function hasCoordinates(input: unknown): boolean {
-    try {
-        normalizeGeoPoint(input);
-        return true;
-    } catch {
-        return false;
-    }
+    return toCanonicalGeoPoint(input) !== undefined;
 }
 
 export function createPoint(lng: number, lat: number): GeoJSONPoint | undefined {
-    try {
-        return normalizeGeoPoint([lng, lat]);
-    } catch {
-        return undefined;
-    }
+    return toCanonicalGeoPoint([lng, lat]);
 }
+
 export function toCanonicalGeoPoint(input: unknown): GeoJSONPoint | undefined {
     try {
         return normalizeGeoPoint(input);

@@ -1,5 +1,94 @@
-import type { CatalogSearchTelemetrySnapshot, BehavioralSearchEvent } from './types';
 import { normalizeCatalogSearchText, isSuspiciousQueryPattern } from './transliteration';
+
+export type BehavioralSearchEventType =
+    | 'search_impression'
+    | 'search_click'
+    | 'autocomplete_select'
+    | 'search_abandon'
+    | 'zero_result_recovery'
+    | 'duplicate_frustration'
+    | 'transliteration_correction'
+    | 'variant_engagement'
+    | 'moderator_override';
+
+export interface BehavioralSearchEvent {
+    type: BehavioralSearchEventType;
+    query: string;
+    sessionKey?: string;
+    resultId?: string;
+    selectedSuggestion?: string;
+    refinedQuery?: string;
+    resultPosition?: number;
+    resultCount?: number;
+    duplicateVisibleCount?: number;
+    transliterationCorrected?: boolean;
+    variantSelected?: boolean;
+    moderatorOverride?: boolean;
+    timestamp?: Date;
+}
+
+export interface CatalogSearchTelemetrySnapshot {
+    searches: number;
+    atlasAttempts: number;
+    atlasFallbacks: number;
+    autocompleteQueries: number;
+    autocompleteSuppressed: number;
+    duplicateDetections: number;
+    duplicateSuppressions: number;
+    transliterationMatches: number;
+    transliterationLowConfidenceMatches: number;
+    zeroResultQueries: number;
+    canonicalOverrides: number;
+    variantSuppressions: number;
+    weakAliasSuppressions: number;
+    suspiciousQuerySuppressions: number;
+    popularityAnomalies: number;
+    seoThinPageSuppressions: number;
+    crawlBudgetSuppressions: number;
+    aliasPollutionSignals: number;
+    duplicateConfidenceTotal: number;
+    resultConfidenceTotal: number;
+    canonicalCertaintyTotal: number;
+    crawlQualityTotal: number;
+    behavioralEvents: number;
+    searchClicks: number;
+    autocompleteSelections: number;
+    searchAbandonments: number;
+    zeroResultRecoveries: number;
+    duplicateResultFrustrations: number;
+    transliterationCorrections: number;
+    variantEngagements: number;
+    moderatorOverrides: number;
+    replayEvaluations: number;
+    replayRegressions: number;
+    experimentAssignments: number;
+    trustAgingReviews: number;
+    behaviorAnomalySignals: number;
+    satisfactionScoreTotal: number;
+    rankingQualityScoreTotal: number;
+    autocompleteConfidenceScoreTotal: number;
+    queryFrustrationScoreTotal: number;
+    fairnessQualityScoreTotal: number;
+    diversityScoreTotal: number;
+    longTailExposureScoreTotal: number;
+    canonicalDominanceScoreTotal: number;
+    autocompleteDiversityScoreTotal: number;
+    popularityConcentrationScoreTotal: number;
+    metricIntegrityScoreTotal: number;
+    experimentConfidenceScoreTotal: number;
+    behavioralOverfitRiskTotal: number;
+    fairnessEvaluations: number;
+    longTailExposureAdjustments: number;
+    diversityMixAdjustments: number;
+    metricIntegritySignals: number;
+    experimentQualityEvaluations: number;
+    behavioralOverfitPreventions: number;
+    queryCostUnits: number;
+    atlasLatencyMs: number;
+    totalLatencyMs: number;
+    lastLatencyMs: number;
+    topQueries: Record<string, number>;
+}
 
 const telemetry: CatalogSearchTelemetrySnapshot = {
     searches: 0,

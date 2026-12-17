@@ -1,56 +1,15 @@
 "use client";
-
-import { Fragment, type ComponentType, type ReactNode } from "react";
+import { Fragment } from "react";
 import { RefreshCw } from "@esparex/ui";
-
-import type { SortOption } from "@/components/search/SearchResultsHeader";
 import { SearchResultsHeader } from "@/components/search/SearchResultsHeader";
 import { Button, cn } from "@esparex/ui";
-import type { PublicBrowseType } from "@/lib/publicBrowseRoutes";
 import { BrowseGridSkeleton } from "./BrowseGridSkeleton";
 import { BrowseEmptyState } from "./BrowseEmptyState";
 import { BrowseBreadcrumb } from "./BrowseBreadcrumb";
 import { AdPlacementSlot } from "@/components/common/AdPlacementSlot";
+import { type BrowseResultsPanelProps } from './browsePanelTypes';
 
-type BrowseVirtualizedListProps<TItem> = {
-  items: TItem[];
-  view: "grid" | "list";
-};
-
-export interface BrowseResultsContentProps<TItem> {
-  emptyTitle: string;
-  getEmptyDescription: (query: string) => string;
-  renderCard: (item: TItem, view: "grid" | "list", index: number) => ReactNode;
-  getItemKey: (item: TItem) => string | number;
-  VirtualizedListComponent?: ComponentType<BrowseVirtualizedListProps<TItem>>;
-  virtualizationThreshold?: number;
-}
-
-export interface BrowseResultsPanelProps<TItem>
-  extends BrowseResultsContentProps<TItem> {
-  items: TItem[];
-  total: number;
-  sort: SortOption;
-  view: "grid" | "list";
-  loading: boolean;
-  error: string | null;
-  hasMore: boolean;
-  query: string;
-  filterNode?: ReactNode;
-  sidebarNode?: ReactNode;
-  browseType?: PublicBrowseType;
-  onTypeChange?: (value: PublicBrowseType) => void;
-  categoryName?: string | null;
-  locationLabel?: string | null;
-  activeFilterCount?: number;
-  activeFilterBadges?: string[];
-  onSortChange: (value: SortOption) => void;
-  onViewChange: (value: "grid" | "list") => void;
-  onRetry: () => void;
-  onReset: () => void;
-  onLoadMore: () => void;
-}
-
+export { type BrowseResultsContentProps, type BrowseResultsPanelProps } from './browsePanelTypes';
 export function BrowseResultsPanel<TItem>({
   items,
   total,

@@ -41,7 +41,7 @@ export function AccountSidebar({
           <div>
             <p className="text-tiny font-bold text-muted-foreground uppercase tracking-wider">Current Plan</p>
             <p className="text-body font-bold text-foreground flex items-center gap-1.5 mt-0.5">
-              <Crown className="h-3.5 w-3.5 text-warning fill-warning" />
+              <Crown className="size-[theme(spacing[3.5])] text-warning fill-warning" />
               <span>{user?.plan || "Free"}</span>
             </p>
           </div>

@@ -18,7 +18,7 @@ export function BusinessStatusScreen({ business, onEdit, onBack }: BusinessStatu
       case BUSINESS_STATUS.PENDING:
         return (
           <Card className="p-5 rounded-2xl bg-card border-l-4 border-l-amber-500 border-t border-r border-b border-border">
-            <AppText variant="caption" className="font-bold text-amber-600 dark:text-amber-400 mb-2">
+            <AppText variant="caption" className="font-bold text-warning-dark mb-2">
               ⌛ Verification Pending
             </AppText>
             <AppText variant="h3" className="font-bold text-foreground mb-2">
@@ -47,7 +47,7 @@ export function BusinessStatusScreen({ business, onEdit, onBack }: BusinessStatu
       case BUSINESS_STATUS.APPROVED:
         return (
           <Card className="p-5 rounded-2xl bg-card border-l-4 border-l-emerald-500 border-t border-r border-b border-border">
-            <AppText variant="caption" className="font-bold text-emerald-600 dark:text-emerald-400 mb-2">
+            <AppText variant="caption" className="font-bold text-success-dark mb-2">
               ✓ Verified Business
             </AppText>
             <AppText variant="h3" className="font-bold text-foreground mb-2">
@@ -70,7 +70,7 @@ export function BusinessStatusScreen({ business, onEdit, onBack }: BusinessStatu
       case BUSINESS_STATUS.REJECTED:
         return (
           <Card className="p-5 rounded-2xl bg-card border-l-4 border-l-rose-500 border-t border-r border-b border-border">
-            <AppText variant="caption" className="font-bold text-rose-600 dark:text-rose-400 mb-2">
+            <AppText variant="caption" className="font-bold text-destructive-dark mb-2">
               ❌ Application Rejected
             </AppText>
             <AppText variant="h3" className="font-bold text-foreground mb-2">

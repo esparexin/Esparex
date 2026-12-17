@@ -7,10 +7,11 @@ interface ShutdownDependencies {
     worker?: import('bullmq').Worker;
     workers?: import('bullmq').Worker[];
     redisClient?: import('ioredis').Redis;
+    closeDatabases?: () => Promise<void>;
     mongooseConnection?: import('mongoose').Connection;
 }
 
-export const gracefulShutdown = async ({ server, worker, workers, redisClient, mongooseConnection }: ShutdownDependencies) => {
+export const gracefulShutdown = async ({ server, worker, workers, redisClient, mongooseConnection, closeDatabases }: ShutdownDependencies) => {
     logger.info("Shutdown initiated...");
 
     // Start a timeout to force exit if everything takes too long
@@ -54,6 +55,7 @@ export const gracefulShutdown = async ({ server, worker, workers, redisClient, m
         await closeRedisClients();
         logger.info("Redis connections closed.");
 
+        if (closeDatabases) await closeDatabases();
         if (mongooseConnection) {
             await mongooseConnection.close();
             logger.info("Mongoose connection closed.");

@@ -1,68 +1,23 @@
-import { useState } from "react";
 import { Button } from "@esparex/ui";
 import { PageSection } from "@/components/layout";
 import { Power, RefreshCw } from "@esparex/ui";
-
-import { type Business } from "@/lib/api/user/businesses";
 import { resolveListingLocationLabel } from "@/lib/listings/listingPresentation";
 import { normalizeBusinessStatus } from "@/lib/status/statusNormalization";
 import { canPublishBusiness } from "@/guards/businessGuards";
-import { type UserPage } from "@/lib/routeUtils";
 import { BusinessApplicationStatus } from "../BusinessApplicationStatus";
 import { BusinessRegistrationPromo } from "./BusinessRegistrationPromo";
 import { BusinessProfileCard } from "./BusinessProfileCard";
 import { BusinessOperationsHub } from "./BusinessOperationsHub";
 import { BusinessLifecycleDialogs } from "./BusinessLifecycleDialogs";
+import { useBusinessTabModel } from './useBusinessTabModel';
 
-interface BusinessTabProps {
-    businessData: Business | null;
-    businessStats?: { totalServices: number; approvedServices: number; pendingServices: number; views: number };
-    isLoading?: boolean;
-    isFetched?: boolean;
-    navigateTo: (page: UserPage, adId?: string | number, category?: string, sellerIdOrBusinessId?: string) => void;
-    onDeactivate?: () => Promise<void>;
-    onReactivate?: () => Promise<void>;
-    onClose?: () => Promise<void>;
-    onRenew?: (id: string) => Promise<unknown>;
-}
-
-export function BusinessTab({
-    businessData,
-    businessStats: _businessStats,
-    isLoading,
-    isFetched,
-    navigateTo,
-    onDeactivate,
-    onReactivate,
-    onClose,
-    onRenew,
-}: BusinessTabProps) {
-    const [showDeactivateDialog, setShowDeactivateDialog] = useState(false);
-    const [showCloseDialog, setShowCloseDialog] = useState(false);
-    const [isDeactivating, setIsDeactivating] = useState(false);
-    const [isClosing, setIsClosing] = useState(false);
-
-    const handleConfirmDeactivate = async () => {
-        if (!onDeactivate) return;
-        setIsDeactivating(true);
-        try {
-            await onDeactivate();
-            setShowDeactivateDialog(false);
-        } finally {
-            setIsDeactivating(false);
-        }
-    };
-
-    const handleConfirmClose = async () => {
-        if (!onClose) return;
-        setIsClosing(true);
-        try {
-            await onClose();
-            setShowCloseDialog(false);
-        } finally {
-            setIsClosing(false);
-        }
-    };
+export function BusinessTab(...args: Parameters<typeof useBusinessTabModel>) {
+    const businessTabModelState = useBusinessTabModel(...args);
+    const {
+        businessData, isLoading, isFetched, navigateTo, onDeactivate, onReactivate, onClose, onRenew,
+        showDeactivateDialog, setShowDeactivateDialog, showCloseDialog, setShowCloseDialog,
+        isDeactivating, isClosing, handleConfirmDeactivate, handleConfirmClose,
+    } = businessTabModelState;
 
     if (isLoading && !isFetched) {
         return (
@@ -121,8 +76,8 @@ export function BusinessTab({
                             <div>
                                 <p className="text-body font-semibold capitalize text-foreground">{status}</p>
                                 <p className="text-caption text-foreground-secondary mt-0.5">
-                                    {status === "deactivated" 
-                                        ? "Your business is currently inactive. Re-activate to resume listings and services." 
+                                    {status === "deactivated"
+                                        ? "Your business is currently inactive. Re-activate to resume listings and services."
                                         : status === "expired"
                                         ? "Your subscription has lapsed. Renew to restore premium benefits."
                                         : "Your business is currently suspended."}
@@ -130,13 +85,13 @@ export function BusinessTab({
                             </div>
                             {status === "deactivated" && onReactivate && (
                                 <Button onClick={onReactivate} size="sm" className="h-9 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-caption px-4 cursor-pointer">
-                                    <Power className="mr-1.5 h-3.5 w-3.5" />
+                                    <Power className="mr-1.5 size-[theme(spacing[3.5])]" />
                                     Reactivate Now
                                 </Button>
                             )}
                             {status === "expired" && onRenew && (
                                 <Button onClick={() => onRenew(businessData.id)} size="sm" className="h-9 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-caption px-4 cursor-pointer">
-                                    <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                                    <RefreshCw className="mr-1.5 size-[theme(spacing[3.5])]" />
                                     Renew Subscription
                                 </Button>
                             )}

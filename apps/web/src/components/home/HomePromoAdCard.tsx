@@ -14,10 +14,10 @@ export function HomePromoAdCard({ className }: { className?: string }) {
             aria-label="Sell on Esparex - Promotional Listing"
         >
             {/* Top Cover Section — exact same aspect-[4/3] as AdCardCover */}
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-primary/20 via-primary/10 to-emerald-500/10 p-3 sm:p-4 flex flex-col items-center justify-center text-center select-none">
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-primary/20 via-primary/10 to-success/10 p-3 sm:p-4 flex flex-col items-center justify-center text-center select-none">
                 {/* Ambient glow accent */}
                 <div className="pointer-events-none absolute -right-6 -top-6 h-28 w-28 rounded-full bg-primary/20 blur-xl" aria-hidden="true" />
-                <div className="pointer-events-none absolute -bottom-6 -left-6 h-24 w-24 rounded-full bg-emerald-500/15 blur-lg" aria-hidden="true" />
+                <div className="pointer-events-none absolute -bottom-6 -left-6 h-24 w-24 rounded-full bg-success/10 blur-lg" aria-hidden="true" />
 
                 {/* Badge without sparkle symbol */}
                 <div className="relative z-10 inline-flex items-center px-2.5 py-0.5 rounded-full text-tiny font-bold bg-primary text-primary-foreground shadow-sm mb-2">
@@ -50,7 +50,7 @@ export function HomePromoAdCard({ className }: { className?: string }) {
                     className="inline-flex items-center justify-center gap-1.5 w-full h-8 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-caption font-bold shadow-sm transition-all active:scale-98 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                     <span>Post Free Ad</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ArrowRight className="size-[theme(spacing[3.5])]" aria-hidden="true" />
                 </Link>
             </div>
         </article>

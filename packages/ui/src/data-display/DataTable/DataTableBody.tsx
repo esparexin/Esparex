@@ -19,15 +19,20 @@ export interface DataTableBodyProps<T extends { id: string | number }> {
 export function DataTableBody<T extends { id: string | number }>({
     data, virtualItems, firstVirtualItem, lastVirtualItem, visibleColumns, rowVirtualizer, emptyMessage, emptyState, onRowClick
 }: DataTableBodyProps<T>) {
+    const spacerRow = (height: number) => {
+        if (height <= 0) return null;
+        const measuredSpace: React.CSSProperties = { height };
+        return (
+            <tr aria-hidden="true">
+                <td colSpan={visibleColumns.length} style={measuredSpace} />
+            </tr>
+        );
+    };
     return (
-        <tbody className="divide-y divide-slate-100 bg-white">
+        <tbody className="divide-y divide-border bg-card">
             {data.length > 0 ? (
                 <>
-                    {firstVirtualItem && firstVirtualItem.start > 0 && (
-                        <tr>
-                            <td colSpan={visibleColumns.length} style={{ height: firstVirtualItem.start }} />
-                        </tr>
-                    )}
+                    {firstVirtualItem && spacerRow(firstVirtualItem.start)}
                     {virtualItems.map((virtualRow) => {
                         const item = data[virtualRow.index];
                         if (!item) return null;
@@ -42,11 +47,7 @@ export function DataTableBody<T extends { id: string | number }>({
                             />
                         );
                     })}
-                    {lastVirtualItem && lastVirtualItem.end < rowVirtualizer.getTotalSize() && (
-                        <tr>
-                            <td colSpan={visibleColumns.length} style={{ height: rowVirtualizer.getTotalSize() - lastVirtualItem.end }} />
-                        </tr>
-                    )}
+                    {lastVirtualItem && spacerRow(rowVirtualizer.getTotalSize() - lastVirtualItem.end)}
                 </>
             ) : (
                 <tr>

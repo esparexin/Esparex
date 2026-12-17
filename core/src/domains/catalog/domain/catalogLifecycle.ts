@@ -28,6 +28,17 @@ export const marketplaceTrustDefinition = {
     variantTrustScore: { type: Number, default: 0.66, min: 0, max: 1 },
 };
 
+// Return fresh schema options and array defaults for each Mongoose model.
+export const catalogIdentityFields = () => ({
+    name: { type: String, required: true, trim: true },
+    displayName: { type: String, required: true, trim: true },
+    canonicalName: { type: String, required: true, trim: true },
+    slug: { type: String, required: true, trim: true, lowercase: true },
+    aliases: { type: [String], default: [] },
+    synonyms: { type: [String], default: [] },
+    marketplaceTrust: marketplaceTrustDefinition,
+});
+
 export interface IMarketplaceTrustBase {
     catalogTrustScore?: number;
     aliasTrustScore?: number;

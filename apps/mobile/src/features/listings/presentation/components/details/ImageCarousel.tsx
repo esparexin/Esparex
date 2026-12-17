@@ -36,7 +36,7 @@ export const ImageCarousel = ({
   }
 
   return (
-    <View className="w-full h-72 bg-slate-100 dark:bg-slate-900 relative">
+    <View className="w-full h-72 bg-muted relative">
       <FlatList
         data={images}
         keyExtractor={(item, index) => `${item}-${index}`}
@@ -108,8 +108,8 @@ export const ImageCarousel = ({
               key={i}
               className={`rounded-full ${
                 i === activeIndex
-                  ? 'w-4 h-1.5 bg-white shadow-sm'
-                  : 'w-1.5 h-1.5 bg-white/50'
+                  ? 'w-4 h-[theme(spacing[1.5])] bg-card shadow-sm'
+                  : 'w-[theme(spacing[1.5])] h-[theme(spacing[1.5])] bg-card/50'
               }`}
             />
           ))}

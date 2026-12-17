@@ -1,3 +1,4 @@
+import { readComponentSource } from './typographySources';
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -36,7 +37,7 @@ describe("Dropdown Navigation & Viewport Constraint Regression Suite", () => {
             __dirname,
             "../components/user/EntitySearchCombobox.tsx"
         );
-        const fileContent = fs.readFileSync(comboboxPath, "utf-8");
+        const fileContent = readComponentSource(comboboxPath);
 
         expect(fileContent).toContain("scrollIntoView({ block: \"nearest\", behavior: \"smooth\" })");
         expect(fileContent).toContain("select-option-");
@@ -47,7 +48,7 @@ describe("Dropdown Navigation & Viewport Constraint Regression Suite", () => {
             __dirname,
             "../components/layout/BusinessPostFAB.tsx"
         );
-        const fileContent = fs.readFileSync(fabPath, "utf-8");
+        const fileContent = readComponentSource(fabPath);
 
         expect(fileContent).toContain("openSmartAlertModal({ autoFocusCategory: true })");
         expect(fileContent).toContain("setIsOpen(false)");
@@ -58,7 +59,7 @@ describe("Dropdown Navigation & Viewport Constraint Regression Suite", () => {
             __dirname,
             "../components/user/profile/tabs/SmartAlertsTab.tsx"
         );
-        const fileContent = fs.readFileSync(tabPath, "utf-8");
+        const fileContent = readComponentSource(tabPath);
 
         expect(fileContent).toContain('searchParams?.get("action") === "create"');
         expect(fileContent).toContain("resetAlertForm()");
@@ -71,7 +72,7 @@ describe("Dropdown Navigation & Viewport Constraint Regression Suite", () => {
             __dirname,
             "../components/user/NotificationBellDropdown.tsx"
         );
-        const fileContent = fs.readFileSync(notificationPath, "utf-8");
+        const fileContent = readComponentSource(notificationPath);
         const bodyContent = fs.readFileSync(
             path.resolve(__dirname, "../components/user/NotificationDropdownBody.tsx"),
             "utf-8"
@@ -107,7 +108,7 @@ describe("Dropdown Navigation & Viewport Constraint Regression Suite", () => {
             __dirname,
             "../components/user/NotificationDrawer.tsx"
         );
-        const fileContent = fs.readFileSync(drawerPath, "utf-8");
+        const fileContent = readComponentSource(drawerPath);
 
         expect(fileContent).toContain("NOTIFICATION_META");
         expect(fileContent).toContain("bg-muted/30");
@@ -120,7 +121,7 @@ describe("Dropdown Navigation & Viewport Constraint Regression Suite", () => {
             __dirname,
             "../components/user/EntitySearchCombobox.tsx"
         );
-        const fileContent = fs.readFileSync(comboboxPath, "utf-8");
+        const fileContent = readComponentSource(comboboxPath);
 
         expect(fileContent).toContain("if (!isListOpen || !value) return;");
         expect(fileContent).toContain("setActiveIndex(idx)");
@@ -160,7 +161,7 @@ describe("Dropdown Navigation & Viewport Constraint Regression Suite", () => {
             __dirname,
             "../components/user/EntitySearchCombobox.tsx"
         );
-        const fileContent = fs.readFileSync(comboboxPath, "utf-8");
+        const fileContent = readComponentSource(comboboxPath);
 
         expect(fileContent).toContain("select-options-list-${sanitizedTitle}");
         expect(fileContent).toContain("pr-14");
@@ -182,7 +183,7 @@ describe("Dropdown Navigation & Viewport Constraint Regression Suite", () => {
             __dirname,
             "../components/user/profile/dialogs/CreateSmartAlertDialog.tsx"
         );
-        const fileContent = fs.readFileSync(dialogPath, "utf-8");
+        const fileContent = readComponentSource(dialogPath);
 
         expect(fileContent).toContain('variant="bottomSheet"');
         expect(fileContent).toContain("max-w-[500px]");
@@ -196,7 +197,7 @@ describe("Dropdown Navigation & Viewport Constraint Regression Suite", () => {
             __dirname,
             "../components/user/EntitySearchCombobox.tsx"
         );
-        const fileContent = fs.readFileSync(comboboxPath, "utf-8");
+        const fileContent = readComponentSource(comboboxPath);
 
         // Must not have raw autoFocus in mobile Drawer branch
         const mobileDrawerSection = fileContent.slice(fileContent.indexOf("<Drawer title={title}"));
@@ -236,7 +237,7 @@ describe("Dropdown Navigation & Viewport Constraint Regression Suite", () => {
             __dirname,
             "../components/user/shared/useListingFormOrchestration.ts"
         );
-        const fileContent = fs.readFileSync(orchPath, "utf-8");
+        const fileContent = readComponentSource(orchPath);
 
         expect(fileContent).toContain("businessData?.location");
         expect(fileContent).toContain("LISTING_TYPE.SERVICE");
