@@ -196,7 +196,7 @@
     "ajv-formats": "^3.0.1",
     "concurrently": "^9.2.1",
     "cross-env": "^7.0.3",
-    "dependency-cruiser": "^18.0.0",
+    "dependency-cruiser": "^18.9.1",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
