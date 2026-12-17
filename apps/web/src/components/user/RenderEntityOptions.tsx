@@ -9,12 +9,13 @@ export function renderEntityOptions<T>(entitySelectionState: NonNullable<ReturnT
     const {
         loading, placeholder, title, emptyMessage, onSearchChange, onProposeCustom, proposeType,
         getLabel, getId, renderItem, search, setSearch, mobileInputRef, sanitizedTitle, listboxId,
-        filteredItems, handleItemSelect, handleProposeCustom, handleClose, activeIndex,
+        filteredItems, handleItemSelect, handleProposeCustom, handleClose, activeIndex, activeOptionId, handleKeyDown,
     } = entitySelectionState;
     return (
         <Sheet open={true} onOpenChange={(open) => { if (!open) handleClose(); }}>
             <SheetContent
                 side="bottom"
+                layer="selection"
                 className="max-h-[min(65vh,calc(var(--visual-viewport-height,100dvh)-6rem))] px-2 pb-2"
             >
                 <SheetTitle className="sr-only">{title}</SheetTitle>
@@ -24,6 +25,12 @@ export function renderEntityOptions<T>(entitySelectionState: NonNullable<ReturnT
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground-subtle" />
                         <Input
                             ref={mobileInputRef}
+                            role="combobox"
+                            aria-label={placeholder}
+                            aria-expanded={true}
+                            aria-controls={listboxId}
+                            aria-activedescendant={activeOptionId}
+                            onKeyDown={handleKeyDown}
                             id={`drawer-search-input-${sanitizedTitle}`}
                             value={search}
                             onChange={(e) => {
@@ -47,7 +54,7 @@ export function renderEntityOptions<T>(entitySelectionState: NonNullable<ReturnT
                         )}
                     </div>
                 </div>
-                <div id={listboxId} role="listbox" className="flex flex-col gap-1 overflow-y-auto flex-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                <div id={listboxId} role="listbox" aria-label={title} className="flex flex-col gap-1 overflow-y-auto flex-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                     <EntitySearchOptionsList
                         items={filteredItems}
                         loading={loading}

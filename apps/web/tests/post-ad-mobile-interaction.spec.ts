@@ -91,7 +91,6 @@ test.describe("Post Ad Responsive & Hit-Testing Interaction Matrix", () => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await installPostAdCatalogMocks(page);
 
-      console.log(`[E2E] Testing viewport: ${vp.name} (${vp.width}x${vp.height})`);
       await page.goto("/post-ad", { waitUntil: "domcontentloaded" });
 
       const heading = page.getByRole("heading", { name: "Post Ad" });
@@ -145,13 +144,14 @@ test.describe("Post Ad Responsive & Hit-Testing Interaction Matrix", () => {
       await modelOption.click();
 
       // Step 4: Spare parts & Condition selection (rendered as buttons with aria-pressed)
-      const batteryBtn = page.getByRole("button", { name: "Battery" });
-      await expect(batteryBtn).toBeVisible({ timeout: 10_000 });
-      await batteryBtn.click();
-
-      const conditionBtn = page.getByRole("button", { name: "Power On" });
-      await expect(conditionBtn).toBeVisible({ timeout: 10_000 });
-      await conditionBtn.click();
+      const parts = page.getByRole("button", { name: "Working Spare Parts" });
+      await parts.click();
+      await page.getByRole("option", { name: "Battery" }).click();
+      await expect(page.getByRole("button", { name: "Remove Battery" })).toBeVisible();
+      await parts.click();
+      const condition = page.getByRole("radio", { name: "Power On" });
+      await condition.click();
+      await expect(condition).toBeChecked();
 
       // Step 5: Advance to Step 2 via Continue button
       const continueBtn = page.getByRole("button", { name: /Continue/i });
@@ -163,4 +163,27 @@ test.describe("Post Ad Responsive & Hit-Testing Interaction Matrix", () => {
       await page.screenshot({ path: testInfo.outputPath(`success-${vp.width}px.png`), fullPage: true });
     });
   }
+});
+
+test("brand picker restores focus on Escape and accepts keyboard selection", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await installPostAdCatalogMocks(page);
+  await page.goto("/post-ad");
+  await page.getByRole("button", { name: /Mobiles/i }).click();
+  const trigger = page.getByTestId("step-one-fields").getByPlaceholder(/Search or select brand/i);
+  const search = page.getByRole("dialog").getByRole("combobox", { name: /Search or select brand/i });
+  await trigger.focus();
+  await trigger.press("Enter");
+  await expect(search).toBeFocused();
+  await search.press("Escape");
+  await expect(trigger).toBeFocused();
+  await trigger.press("ArrowDown");
+  await expect(search).toBeFocused();
+  const option = page.getByRole("option", { name: "Apple" });
+  await expect(option).toBeVisible();
+  await search.press("ArrowDown");
+  await expect(search).toHaveAttribute("aria-activedescendant", await option.getAttribute("id") ?? "");
+  await search.press("Enter");
+  await expect(trigger).toHaveValue("Apple");
+  await expect(trigger).toBeFocused();
 });

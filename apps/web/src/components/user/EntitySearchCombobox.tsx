@@ -45,7 +45,14 @@ export function EntitySearchCombobox<T>(props: EntitySearchComboboxProps<T>) {
                     onFocus={() => {
                         if (!isMobile && !disabled) setIsEditing(true);
                     }}
-                    onKeyDown={handleKeyDown}
+                    onKeyDown={(event) => {
+                        if (isMobile && !isListOpen && (event.key === "Enter" || event.key === "ArrowDown")) {
+                            event.preventDefault();
+                            setIsEditing(true);
+                            return;
+                        }
+                        handleKeyDown(event);
+                    }}
                     placeholder={loading ? "Loading options..." : placeholder}
                     disabled={disabled}
                     className={cn(

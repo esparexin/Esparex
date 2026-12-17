@@ -136,7 +136,10 @@ describe("Mobile Keyboard Audit & Viewport Governance Regression Suite", () => {
         const sheetPath = path.join(packagesUiSrc, "feedback", "Sheet.tsx");
         const fileContent = fs.readFileSync(sheetPath, "utf-8");
 
-        expect(fileContent).toContain("zIndex: Z_INDEX.sheetContent, ...style");
+        expect(fileContent).toContain('layer = "sheet"');
+        expect(fileContent).toContain('layer === "selection" ? "brandSearchBackdrop" : "sheetOverlay"');
+        expect(fileContent).toContain('...zIndexStyle(layer === "selection" ? "selectContent" : "sheetContent"), ...style');
+        expect(fileContent).toContain("style={contentStyle}");
         expect(fileContent).toContain("hideClose = false");
         expect(fileContent).toContain("!hideClose &&");
         expect(fileContent).not.toContain("!opacity-100");

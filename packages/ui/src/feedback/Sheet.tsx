@@ -5,7 +5,7 @@ import * as SheetPrimitive from "@radix-ui/react-dialog";
 import { XIcon } from "lucide-react";
 
 import { cn } from "../utils";
-import { Z_INDEX, zIndexStyle } from "../tokens/zIndex";
+import { zIndexStyle } from "../tokens/zIndex";
 import { OVERLAY_STYLES } from "../styles/overlay";
 import { useDialogFocusRestore } from "./useDialogFocusRestore";
 
@@ -56,25 +56,30 @@ function SheetContent({
   className,
   children,
   side = "right",
+  layer = "sheet",
   onOpenAutoFocus,
   onCloseAutoFocus,
   hideClose = false,
   style,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
+  layer?: "sheet" | "selection";
   side?: "top" | "right" | "bottom" | "left" | "none";
   onOpenAutoFocus?: (e: Event) => void;
   onCloseAutoFocus?: (e: Event) => void;
   hideClose?: boolean;
 }) {
   const { handleOpenAutoFocus, handleCloseAutoFocus } = useDialogFocusRestore();
+  const contentStyle = { ...zIndexStyle(layer === "selection" ? "selectContent" : "sheetContent"), ...style };
   return (
     <SheetPortal>
-      <SheetOverlay className={side === "none" ? "bg-card sm:bg-black/50" : undefined} />
+      <SheetOverlay
+        style={zIndexStyle(layer === "selection" ? "brandSearchBackdrop" : "sheetOverlay")}
+        className={side === "none" ? "bg-card sm:bg-black/50" : undefined}
+      />
       <SheetPrimitive.Content
         data-slot="sheet-content"
-        /* design-token-ignore: dynamic z-index layering */
-        style={{ zIndex: Z_INDEX.sheetContent, ...style }}
+        style={contentStyle}
         className={cn(
           "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed flex flex-col gap-4 shadow-2xl",
           side !== "none" &&
