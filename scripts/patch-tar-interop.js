@@ -67,7 +67,10 @@ for (const file of tarFiles) {
 // 2.x API exports imageSize and accepts byte arrays only. Retire this adapter
 // when the Expo SDK moves off Metro 0.81.
 function patchMetroImageReader() {
-  const manifest = require.resolve('metro/package.json', { paths: [path.join(rootDir, 'apps/mobile')] });
+  // npm links only installed workspaces. Web-only installs have no Expo toolchain.
+  const mobile = path.join(rootDir, 'node_modules', '@esparex', 'apps-mobile');
+  if (!fs.existsSync(path.join(mobile, 'package.json'))) return;
+  const manifest = require.resolve('metro/package.json', { paths: [fs.realpathSync(mobile)] });
   const version = JSON.parse(fs.readFileSync(manifest, 'utf8')).version;
   if (!version.startsWith('0.81.')) return;
 

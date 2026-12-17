@@ -3408,3 +3408,9 @@ The marketplace executor reports authentication and missing business registratio
 - 13వ మార్గం Admin.findByIdలో password మినహాయింపు నుంచి actor ID ద్వారా listing fingerprintకు వెళ్లింది. ఈ ID lookupలో అవసరమైన ప్రొఫైల్, హోదా, అనుమతులు మాత్రమే తీసుకుంటున్నాం. reset వివరాలు, రహస్యాలు రావు. ప్రకటన hash, చెల్లింపులు మార్చలేదు. Alerts దాచలేదు.
 - Core type-check, మారిన 9 TS ఫైళ్ల strict lint, whitespace పాస్. Category, admin సూట్లు 16/16 పాస్. పాత రెండు any తొలగించిన తర్వాత admin సూట్ 9/9 పాస్. సంఖ్యలు కలపలేదు. పాత audits విడిగా నడపలేదు.
 - GitHub తెలిపిన రెండు Vercel preview IDలకు CLIలో esparexins-projects scope అందలేదు. జాబితాలో Palnadu ఒక్కటే ఉంది. GitHub deployment statusలో build కారణం లేదు. Logs లేకుండా config మార్చలేదు. తదుపరి Hosted ఫలితాలు, Vercel ఆధారాలు అవసరం.
+
+#### P0.5 · CodeQL ఫలితం, Vercel install సవరణ
+
+- 1721413cd ప్రస్తుత శాఖకే push అయింది. తప్పనిసరి gate 100%, type-check, 2,008 స్థానిక పరీక్షలు పాస్. [GitHub CodeQL](https://github.com/esparexin/Esparex/runs/154029933517) PR మార్పుల్లో కొత్త alerts 13 నుంచి 0 అని నిర్ధారించింది. Alert dismissal, baseline పెంపు లేవు. ఇది మొత్తం repoలో alerts లేవని అర్థం కాదు. Hosted Playwright, Listing Edit పాస్.
+- Braveలో Esparex.in సెషన్ ద్వారా [Web](https://vercel.com/esparexins-projects/esparex-user_frontend/87VV4RfshHUDwVhZRSmGPwJK6BKe), [Admin](https://vercel.com/esparexins-projects/esparex-admin-frontend/AWszFRzsqHyBp3QqbiBHmD3W67Wf) logs చదివాం. రెండింటిలో npm install సమయంలో scripts/patch-tar-interop.js mobile లేని చోట metro/package.json వెతికింది. Postinstallలో npm లింక్ చేసిన mobile workspace ఉంటేనే Metro సవరణ నడుస్తుంది. Tar, glob పనులు యథాతథం.
+- ప్రత్యేక తాత్కాలిక ఫోల్డర్‌లో సవరణకు ముందు అదే లోపం వచ్చింది. తర్వాత Web-only పాస్, mobile ఉన్నా Metro లేకుంటే ఆశించిన విధంగా విఫలం, Metro 0.81.5లో మొదటి సవరణ, రెండోసారి మార్పులేకుండా నడవడం పాస్. Strict ESLint, whitespace పాస్. కొత్త ఫైళ్లు 0. తదుపరి automatic preview ఫలితాలు అవసరం.
