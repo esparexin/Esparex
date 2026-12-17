@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, FlatList, TouchableOpacity, RefreshControl, StyleSheet } from 'react-native';
+import { View, FlatList, TouchableOpacity, RefreshControl } from 'react-native';
 import { Screen, Container, AppText, AppButton, AppInput, AppIcon } from '@esparex/mobile-ui';
 import { base } from '@esparex/design-tokens';
 import { navigate } from '../../../../navigation/navigationRef';
@@ -110,7 +110,3 @@ export const ConversationListScreen: React.FC<ConversationListScreenProps> = (..
     </Screen>
   );
 }
-
-export const styles = StyleSheet.create({
-  thumbnail: { width: 48, height: 48, borderRadius: 8 },
-});

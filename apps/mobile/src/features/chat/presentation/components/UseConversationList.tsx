@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo } from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { AppText, Card, AppIcon } from '@esparex/mobile-ui';
 import { base } from '@esparex/design-tokens';
@@ -7,7 +7,10 @@ import { useAuth } from '../../../../providers/AuthProvider';
 import { useConversations } from '../hooks/useConversations';
 import { IConversationDTO } from '@esparex/contracts';
 import { formatAppDate } from '@esparex/shared';
-import { styles } from '../screens/ConversationListScreen';
+
+const styles = StyleSheet.create({
+  thumbnail: { width: 48, height: 48, borderRadius: 8 },
+});
 
 export interface ConversationListScreenProps {
   onSelectConversation?: (conversationId: string) => void;

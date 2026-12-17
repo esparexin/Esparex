@@ -22,3 +22,18 @@ it('keeps the internal conversation ID on creation while public JSON uses id', a
         insert.mockRestore();
     }
 });
+
+it('rejects malformed chat IDs before accessing MongoDB', async () => {
+    const repo = new MongoChatRepositoryAdapter();
+    const read = jest.spyOn(Conversation, 'findById');
+    const write = jest.spyOn(Conversation, 'updateOne');
+    try {
+        await expect(repo.findConversationById('invalid')).rejects.toThrow('Invalid format');
+        await expect(repo.updateConversationAdClosedStatus('', true)).rejects.toThrow('Invalid format');
+        expect(read).not.toHaveBeenCalled();
+        expect(write).not.toHaveBeenCalled();
+    } finally {
+        read.mockRestore();
+        write.mockRestore();
+    }
+});

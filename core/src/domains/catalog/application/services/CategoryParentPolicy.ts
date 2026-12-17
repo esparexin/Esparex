@@ -1,4 +1,4 @@
-import { isValidObjectId } from '../../../../utils/idUtils';
+import { toObjectId } from '../../../../utils/idUtils';
 import type mongoose from 'mongoose';
 import Category from '../../../../models/Category';
 
@@ -17,9 +17,10 @@ export const validateCategoryParentHierarchy = async (
     targetParentId: string | undefined
 ): Promise<boolean> => {
     if (!targetParentId) return true;
-    if (!isValidObjectId(targetParentId)) return false;
+    const parentId = toObjectId(targetParentId);
+    if (!parentId) return false;
 
-    const parentExists = await Category.exists({ _id: targetParentId, isDeleted: { $ne: true } });
+    const parentExists = await Category.exists({ _id: parentId, isDeleted: { $ne: true } });
     if (!parentExists) return false;
 
     if (categoryId && String(categoryId) === String(targetParentId)) {

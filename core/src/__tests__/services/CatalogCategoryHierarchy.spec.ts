@@ -1,8 +1,14 @@
+import { validateCategoryParentHierarchy } from '../../domains/catalog/application/services/CategoryParentPolicy';
 import mongoose from 'mongoose';
 import CategoryQueryBuilder from '../../utils/CategoryQueryBuilder';
 import { CatalogFacade } from '@esparex/shared';
 
 describe('CatalogCategoryHierarchy & CategoryQueryBuilder Safety', () => {
+    it('distinguishes an absent parent from an invalid parent ID', async () => {
+        await expect(validateCategoryParentHierarchy(undefined, undefined)).resolves.toBe(true);
+        await expect(validateCategoryParentHierarchy(undefined, 'invalid')).resolves.toBe(false);
+    });
+
     it('should canonicalize category slugs using CatalogFacade in @esparex/shared', () => {
         expect(CatalogFacade.category.normalize.canonicalizeCategorySlug('mobiles')).toBe('mobiles');
         expect(CatalogFacade.category.normalize.canonicalizeCategorySlug('smartphones')).toBe('mobiles');

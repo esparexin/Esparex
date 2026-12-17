@@ -2,11 +2,19 @@ import {
     DEFAULT_STATIC_ALLOWED_ORIGINS,
     getAllowedOriginList,
     inferCookieDomainFromEnv,
+    normalizeOrigin,
     isAllowedOrigin,
     requiresSharedCookieDomain,
 } from '@esparex/core';
 
 describe('originConfig', () => {
+    it('removes only trailing slashes when normalizing origins', () => {
+        expect(normalizeOrigin(' HTTPS://EXAMPLE.ORG/// ')).toBe('https://example.org');
+        expect(normalizeOrigin('///')).toBe('');
+        const internal = '/'.repeat(10000);
+        expect(normalizeOrigin('host' + internal + 'path/')).toBe('host' + internal + 'path');
+    });
+
     it('infers the shared cookie domain from split-subdomain first-party origins', () => {
         expect(
             inferCookieDomainFromEnv({

@@ -3,6 +3,7 @@
  * DB operations for Category management.
  */
 import mongoose from 'mongoose';
+import { toObjectId } from '../../../../utils/idUtils';
 import Category from '../../../../models/Category';
 import { CATALOG_STATUS, type CatalogStatusValue } from '@esparex/contracts';
 import { CatalogFacade } from '@esparex/shared';
@@ -201,6 +202,7 @@ export const findCategoryById = async (id: string | undefined, extraQuery: Recor
 };
 
 export const updateCategorySchemaById = async (id: string | undefined, filters: unknown[]) => {
-    if (!id) return null;
-    return Category.findByIdAndUpdate(id, { filters }, { new: true, runValidators: true });
+    const categoryId = toObjectId(id);
+    if (!categoryId) return null;
+    return Category.findByIdAndUpdate(categoryId, { filters }, { new: true, runValidators: true });
 };

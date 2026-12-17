@@ -12,7 +12,12 @@ const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
 
 const LOCAL_IPV4_PATTERN = /^(10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/;
 
-export const normalizeOrigin = (value: string): string => value.trim().replace(/\/+$/, '').toLowerCase();
+export const normalizeOrigin = (value: string): string => {
+    const trimmed = value.trim();
+    let end = trimmed.length;
+    while (end > 0 && trimmed[end - 1] === '/') end--;
+    return trimmed.slice(0, end).toLowerCase();
+};
 
 export const normalizeCookieDomainValue = (value: string | undefined): string | undefined => {
     const configured = value?.trim();
