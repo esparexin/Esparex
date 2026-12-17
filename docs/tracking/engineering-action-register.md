@@ -3479,3 +3479,73 @@ The marketplace executor reports authentication and missing business registratio
 - Webలో AuthModalకే aria-modal="true" జోడించాం. Shared Sheet బాధ్యతలు మారలేదు. తెరిచినప్పుడు Mobile Numberకు ఫోకస్, Tab/Shift+Tab డైలాగ్ లోపల, Escape లేదా టచ్‌తో మూసినప్పుడు Loginకు ఫోకస్ నిర్ధారించాం.
 - మొదట స్థానిక డమ్మీ API అందుబాటులో లేక error popup వచ్చింది. డమ్మీ APIతో mobileలో fade సమయంలో contrast 4.48:1గా వచ్చింది. Opacity 0.113 నుంచి 0.925, ఆపై 1కి మారడం కొలిచాం. పరిమిత animationలు ముగిశాక అదే axe నిబంధనలతో పరీక్షించాం. డెస్క్‌టాప్, mobile Chromiumలో 2/2 పాస్. Admin 1/1 పాస్. WebKit iPhone అనుకరణలో రెండు Admin పేర్లు, టచ్ ఫోకస్, 16px, అడ్డంగా overflow లేకపోవడం పాస్. భౌతిక పరికరం, VoiceOver, TalkBack ధృవీకరణ పెండింగ్.
 - సవరించిన UI, పరీక్ష ఫైళ్ల strict ESLint, git diff --check పాస్. P0.7 Core 6/6 ఆధారాలు కొనసాగుతాయి. స్థానిక సర్వర్లు ఆపాం. Next సృష్టించిన రెండు తాత్కాలిక ఫైళ్లు చేర్చలేదు. P0.7తో కలిపి తొమ్మిది ఫైళ్లు మాత్రమే. తదుపరి సాధారణ hooks, ఈ శాఖ push, PR #740 CI మరియు #218–221 స్థితులు.
+
+#### P0.8 · స్థానిక తనిఖీలు, push
+
+- బ్యాకప్ patch, [63034d30c](https://github.com/esparexin/Esparex/commit/63034d30cbd36fccdab4c6b316d3bb6f44b95530) మధ్య తేడా లేదు. Pre-commitలో 1,319 ఫైళ్లకు violations 0. సాధారణ pre-push repo:gate 100%, type-check పాస్. పాత SCOPE-001 సూచనలు రెండూ కొనసాగుతున్నాయి. RenderMobileForm, Sheet ఈ commitలో మారలేదు.
+- API 445, Core 589, Web 560, Admin 112, Mobile 310 కలిపి 2,016/2,016 పాస్. `codex/p0-2-token-ratchet` మాత్రమే push చేశాం. [Draft PR #740](https://github.com/esparexin/Esparex/pull/740) head సరిపోయింది. GitHub పరీక్షకు సృష్టించిన commit `66d7e0708`. Default branch Dependabot సంఖ్య 135గానే ఉంది. Dependency ఫైళ్లు మార్చలేదు.
+
+#### P0.8 · GitHub భద్రత, previews
+
+- [CodeQL analysis](https://github.com/esparexin/Esparex/actions/runs/50004958258)లో పెద్ద PR పూర్తి diff పొందలేదనే హెచ్చరిక ఉంది. అందుకే [check](https://github.com/esparexin/Esparex/runs/154141391952)తో పాటు `refs/pull/740/merge`పై GitHub APIలో ప్రతి alert చరిత్రను విడిగా చూశాం. గత `9440d7329`లోని GoogleAdsService [#218](https://github.com/esparexin/Esparex/security/code-scanning/218), [#219](https://github.com/esparexin/Esparex/security/code-scanning/219), MonetizationService [#220](https://github.com/esparexin/Esparex/security/code-scanning/220), [#221](https://github.com/esparexin/Esparex/security/code-scanning/221) నాలుగింటికీ PRలో `fixed`. తాజా విశ్లేషణ `66d7e0708`కు సరిపోయింది. ఈ PR refలో open alerts 4 నుంచి 0. Dismiss, suppression చేయలేదు. ఇది default branch స్థితిని మార్చదు.
+- [Admin preview](https://esparex-admin-frontend-gsj05koot-esparexins-projects.vercel.app)లో Email Address, Password పేర్లు సరిగ్గా కనిపించాయి. [Web preview](https://esparex-userfrontend-cnwp3xo8w-esparexins-projects.vercel.app)లో desktop, mobile Chromiumలో aria-modal=true, Tab/Shift+Tabలో ఫోకస్ లోపలే ఉంది. మూసిన తర్వాత Loginకి తిరిగొచ్చింది. Previewపై GET/HEAD/OPTIONS మాత్రమే అనుమతించాం. WebKit రెండు ప్రయత్నాల్లో URL తెరవకముందే newPage వద్ద స్పందించలేదు. పరీక్ష processes ఆపాం. WebKit ఫలితం స్థానికంగా మాత్రమే పాస్.
+
+#### P0.8 · తుది ఫలితం
+
+- [PR #740 checks](https://github.com/esparexin/Esparex/pull/740/checks)లో `63034d30c`కు 8/8 పాస్. [Hosted CI](https://github.com/esparexin/Esparex/actions/runs/50004958319)లో monorepo, Listing Edit, Expo Doctor, native bundles, backend startup పాస్. [Playwright](https://github.com/esparexin/Esparex/actions/runs/50004958097), CodeQL, రెండు Vercel previews, Preview Comments పాస్. Android APK దశలు ఈ runలో skip అయ్యాయి. పాత Node 20 action హెచ్చరిక కొనసాగుతోంది.
+- PR ఇంకా Draft. చెల్లింపుల కోడ్ మార్చలేదు. Merge, మాన్యువల్ deploy చేయలేదు. Push తర్వాతి ఫలితాలు మాత్రమే స్థానిక లెడ్జర్‌లో ఉన్నాయి. తదుపరి నిజమైన ఫోన్లు, VoiceOver, TalkBack, preview WebKit పరీక్షలు మిగిలాయి.
+
+### 20261217 · P1.0 · ప్రజలకు కనిపించే ప్రకటన నుంచి విక్రేత వరకు
+
+- ఆధారం `codex/p0-2-token-ratchet`, `63034d30c`. గత స్థానిక పరీక్షల్లో OTP నమోదు, లాగిన్, పోస్టింగ్, ఎడిట్, pending ప్రకటన గోప్యత, ఫోటో నిల్వ, ఇద్దరి చాట్ పాస్. ఆ పరీక్షలు, పూర్తి ఆడిట్లు మళ్లీ నడపలేదు. పబ్లిక్ APIలో GETకు total 0. అందువల్ల రిమోట్‌లో ఫోటో ఉన్న ప్రచురిత ప్రకటనతో పరీక్ష సాధ్యం కాలేదు. అక్కడ డేటా చేర్చలేదు.
+- స్థానిక పరీక్షకు మాత్రమే తాత్కాలిక stage:web కాపీలో ప్రస్తుత live డమ్మీ ప్రకటనకు ప్రాజెక్ట్ PNGని అసలు image processorతో WebPగా జత చేశాం. API build పాస్. MongoDB, Redis వేరుగా ఉన్నాయని runner నిర్ధారించింది. బ్రౌజర్ అభ్యర్థనలు రెండు loopback సర్వర్లకే పరిమితం చేశాం.
+- ముందు హోమ్ HTTP 500. స్థానిక ఫోటోకు ?file= అవసరం. Next Image డిఫాల్ట్ ఆ queryని తిరస్కరించింది. apps/web/nextImages.mjsలో developmentతో పాటు STAGE_PHOTO_DIR ఉన్నప్పుడే ప్రస్తుత shared STAGE_PHOTO_PREFIX నుంచి ఆ ఒక్క pathnameకి query అనుమతించాం. ఫైల్ పేరు తనిఖీ యథాతథం. ఇతర స్థానిక మార్గాలకు query అనుమతి లేదు. Production, S3, shared contracts మారలేదు. రెండు ప్రస్తుత ఫైళ్లలో సవరణ, కొత్త repo ఫైళ్లు 0.
+- ప్రస్తుత imageOptimizationConfig.spec.tsలో కొత్త staging పరీక్ష ముందు విఫలం. తర్వాత 5/5 పాస్. సాధారణ development, productionలో defaults అలాగే ఉన్నట్లు నిర్ధారించాం. Web type-check, strict ESLint, git diff --check పాస్.
+- తర్వాత హోమ్ 200, కార్డులో ఫోటో 320×168. అక్కడి నుంచి ప్రకటన తెరిచి 800×420 చిత్రం చూశాం. Reload 200తో అదే చిత్రం కనిపించింది. Smoke Seller లింకులో మూడు active ప్రకటనలు, ఫోటో కనిపించాయి. చెల్లని ఫోటో 404, వేరే local queryకి optimizer 400.
+- Guest Chatకు Login తెరుచుకుంది. Show number మొదటి క్లిక్‌లో మాస్క్ చేసిన నంబర్, రెండో క్లిక్‌లో Login. పూర్తి నంబర్ బయటపడలేదు. కాల్ లేదా OTP పంపలేదు. మొదటి runnerని Ctrl+Cతో ఆపినప్పుడు exit 1, చివరి shutdown exit 0. మిగిలిన తాత్కాలిక stage directories 0.
+- ఈ ఫలితాలు స్థానిక stagingకు మాత్రమే. పబ్లిక్ డేటా అందుబాటులో ఉన్నప్పుడు remote ప్రకటన, ఫోటో, విక్రేత ప్రవాహం నిర్ధారణ మిగిలింది. Remote S3 నిల్వ, అనుమతులు P1.1లో పరిశీలించాలి. ఈ మార్పులకు Hosted CI ఇంకా నడవలేదు. నిజమైన పరికరాలు పరీక్షించలేదు. Payments, commit, push, merge, deploy చేయలేదు.
+
+### 20261217 · P1.1 · Production మౌలిక సదుపాయాలు — విడుదల నిలిపి ఉంచాలి
+
+**నిర్ధారించిన అడ్డంకి · Admin చిరునామా, API అనుమతి**
+
+- [Admin](https://admin.esparex.in/) 308తో www.admin.esparex.inకు, అక్కడ 307తో /dashboardకు వెళ్లింది. HTML 200 వచ్చినా ఖాళీ Chromium సెషన్‌లో /api/v1/admin/csrf-token, /api/v1/admin/me అభ్యర్థనలను బ్రౌజర్ CORS కారణంగా అడ్డుకుంది. లాగిన్ వివరాలు ఇవ్వలేదు.
+- అదే API /api/v1/healthకు Origin https://esparex.in, https://admin.esparex.inతో విడిగా 200, సరైన Access-Control-Allow-Origin మరియు credentials అనుమతి వచ్చాయి. https://www.admin.esparex.inతో 500, ఆ అనుమతి header లేదు. ప్రస్తుత core/src/utils/originConfig.tsలో స్థిర జాబితాలో admin.esparex.in ఉంది. అసలు redirect చివరి hostname లేదు. Render runtime విలువలు చదవలేదు.
+- మొదటి సిఫార్సు — అనుమతితో Vercelలో admin.esparex.inనే ప్రధాన చిరునామాగా ఉంచి www.admin నుంచి దానికి మాత్రమే మళ్లించాలి. ముందు domain ownership, ఇతర redirects, cookie scope తనిఖీ చేయాలి. ఆపై కొత్త సెషన్‌లో redirect loop లేకుండా CSRF అభ్యర్థన విజయవంతం, /meకి ఆశించిన anonymous 401 బ్రౌజర్‌కు అందడం, Login పేజీ కనిపించడం పరీక్షించాలి. విస్తృత CORS అనుమతి అవసరం లేదు.
+
+**అందుబాటు, విడుదల సంస్కరణలు**
+
+- HTTPS ధృవీకరణ, HSTS పాస్. సర్టిఫికెట్ల గడువు UTCలో Web 2027-03-10, Admin మూల చిరునామా 2027-03-09, API 2027-02-01. [Web](https://esparex.in/) 200. [API health](https://api.esparex.in/health) 200, ok, MongoDB, Redis healthy. ఇది ప్రస్తుత కనెక్షన్ల ఆధారం మాత్రమే.
+- [GitHub deployments](https://github.com/esparexin/Esparex/deployments)లో Web, Admin చివరి production రికార్డులు 2026-12-04 main `9d2e6b0a2`. ప్రస్తుత main అదే. [PR #740](https://github.com/esparexin/Esparex/pull/740) `63034d30c`కు P0.8లో 8/8 పాస్. P1.0 స్థానిక మార్పులు అందులో లేవు. [Render API](https://dashboard.render.com/web/srv-d7t2ga50lvsc73d57teg) చివరి తెలిసిన SHA `2b0c65c4d`. ఈసారి healthలో SHA లేదు. విడుదలకు ముందు పనిచేస్తున్న API సంస్కరణ, లక్ష్య Web/API ఒప్పందాల అనుకూలత నిర్ధారించాలి.
+
+**ఇంకా ఆధారం కావాల్సినవి**
+
+- AWS, Atlas CLI profiles 0. Render CLIకి గత Esparex workspace కనిపించలేదు. Braveలో వేరే ప్రొఫైల్ చురుకుగా ఉంది. Esparex provider dashboards నిర్ధారించలేకపోయాం. వనరులు లేవని నిర్ధారణ కాలేదు.
+- Atlasలో user/admin DBల తాజా విజయవంతమైన backup, నిల్వ వ్యవధి, వేరుగా restore చేసిన ఆధారం కావాలి. గత restore స్థానిక నమూనాలకు మాత్రమే. mainతో పోలిస్తే మూడు పాత migration scripts మారాయి. Productionలో ఏవి అమలయ్యాయో, అవసరమైన data/index మార్పులు, rollback ప్రణాళిక సరిపోల్చాలి. పాత migrations మళ్లీ నడపలేదు.
+- S3లో production bucket, పరిమిత IAM, ఫోటో నిల్వ/చదవడం, recovery ఆధారం కావాలి. గత test సేవ అదే bucket వాడింది. P1.0 పరీక్ష స్థానిక నిల్వకు మాత్రమే. Production OTPకి MSG91, test override ఆఫ్, ఇటీవలి విజయవంతమైన delivery ఆధారం కావాలి. OTP పంపలేదు. Redis plan, పునరుద్ధరణ, alerting నిర్ధారణ కాలేదు.
+- ఈ దశలో లెడ్జర్ మాత్రమే మార్చాం. పాత P1.0 రెండు ఫైళ్ల మార్పులు అలాగే ఉన్నాయి. అదనపు ఆడిట్లు, పరికరాల పరీక్షలు, సెట్టింగుల మార్పులు, payments, commit, push, merge, deploy చేయలేదు.
+
+### 20261217 · P1.1.1 · Admin మళ్లింపు సవరణ, Production ఆధారాలు
+
+**Admin సమస్య పరిష్కారమైంది**
+
+- ఒకే Vercel DNS లక్ష్యం, [Esparex Admin domains](https://vercel.com/esparexins-projects/esparex-admin-frontend/settings/domains)లో రెండు పేర్లకు Valid Configuration నిర్ధారించాం. పాత admin.esparex.in → 308 www.admin.esparex.in వల్ల బ్రౌజర్ API అభ్యర్థనలు తిరస్కరించింది.
+- admin.esparex.inను అదే Productionకు నేరుగా అనుసంధానించాం. ముందుగా ఆ చిరునామా పనిచేస్తోందని చూశాక www.admin.esparex.in → 307 admin.esparex.in పెట్టాం. తిరిగి మార్చగల తాత్కాలిక మళ్లింపు. DNS, API అనుమతులు, cookies, deployment మార్చలేదు.
+- రెండు చిరునామాల నుంచీ కొత్త Chromium సెషన్లలో dashboard 200, csrf-token 200, admin/meకి లాగిన్ లేని కారణంగా ఆశించిన 401. రెండు API స్పందనల్లో సరైన origin వచ్చింది. /loginలో రెండు ఇన్‌పుట్లు కనిపించాయి. కొత్త సెషన్లలో redirect loop లేదు. పాత 308 cache ఉన్న సెషన్లు, credentialsతో login పరీక్షించలేదు.
+
+**API, OTP, చిత్రాల నిల్వ**
+
+- [Render API](https://dashboard.render.com/web/srv-d7t2ga50lvsc73d57teg) చివరి విజయవంతమైన deployment [2b0c65c4d](https://github.com/esparexin/Esparex/commit/2b0c65c4d91710a137f36c9024aea2dcf112cad8). ఇది main 9d2e6b0a2, PR 63034d30c కంటే పాతది. P1.1లోని MongoDB, Redis health ఆధారాలు కొనసాగుతాయి.
+- Renderలో NODE_ENV=production, OTP_PROVIDER=msg91, USE_DEFAULT_OTP=false, ENABLE_RATE_LIMITING=true. ప్రత్యక్ష environment జాబితాలో AUTH_BYPASS_OTP_LOCK లేదు. MSG91కి మూడు key పేర్లు ఉన్నాయి. రహస్య విలువలు చదవలేదు. PROD_RISK_OVERRIDE=true ఉండటంతో భవిష్యత్తులో ప్రమాదకర OTP flagsకి startup నిరోధం సడలుతుంది. ఇది ఒక్కటే static OTPని ప్రారంభించదు. విడుదలకు ముందు override ఆఫ్ చేసి startup ధృవీకరించాలని సిఫార్సు. ఈ దశలో Render మార్చలేదు. MSG91 delivery report అందుబాటులో లేదు. OTP పంపలేదు.
+- Renderలో S3 bucket పేరు, region అమర్చారు. AWS access key, secret key పేర్లు ఉన్నాయి. [AWS S3](https://s3.console.aws.amazon.com/s3/buckets) sign-in అవసరం. IAM పరిమితులు, public access విధానం, versioning, recovery, వాస్తవ upload/read ఇంకా నిర్ధారణ కాలేదు. Objectలను తాకలేదు.
+
+**బ్యాకప్, migration నిర్ణయం**
+
+- [Atlas](https://cloud.mongodb.com/) sign-in అవసరం. రెండు DBలకు తాజా విజయవంతమైన snapshot, అందులో ఉన్న DBలు, retention, restore ఆధారం, user DB changelog ఇంకా అందలేదు. పాత స్థానిక restoreను production ఆధారంగా తీసుకోలేదు.
+- main, HEADలో 19 తేదీతో ఉన్న migration పేర్లు ఒకేలా ఉన్నాయి. Render సంస్కరణ నుంచి mainకు migration తేడా లేదు. HEADలో మారిన మూడు scripts, నాలుగు helpersకు node --check పాస్. మూడు scriptsలో up, down లోడ్ అయ్యాయి. migrate-mongoలో useFileHash=false కాబట్టి changelogలో అదే పేరు ఉన్న scripts కేవలం విషయాలు మారినందుకు తిరిగి నడవవు. Master repairలో కొన్ని మార్పుల పూర్తి rollbackకు backup అవసరం. ఏ migration, restore నడపలేదు.
+- తదుపరి read-only ఆధారాలు వచ్చిన తర్వాతే backup, migration, S3, OTP delivery సిద్ధత నిర్ధారించాలి. Brave Esparex.inలో Atlas, AWS sign-in, MSG91లో నివేదికకు చేరలేకపోయాం. పూర్వ P1.0 మార్పులు అలాగే ఉన్నాయి. ఈ దశలో repoలో లెడ్జర్ మాత్రమే మార్చాం. పూర్తి audits, నిజమైన పరికరాల పరీక్షలు, payments, commit, push, merge, deploy చేయలేదు.
+
+### 20261217 · P1.2 · ప్రస్తుత శాఖ checkpoint
+
+- ప్రారంభ commit `63034d30c`. `codex/p0-2-token-ratchet`లో nextImages.mjs, imageOptimizationConfig.spec.ts, ఈ లెడ్జర్ మాత్రమే పెండింగ్. మూడు మార్పుల స్థానిక patch భద్రపరిచి తిరిగి వర్తించేలా ఉందని తనిఖీ చేశాం. రెండు Web ఫైళ్ల మార్పులు P1.0లో పరీక్షించిన వాటితో సరిపోయాయి. ఆ దశలో 5/5 పరీక్షలు, Web type-check, ESLint పాస్. పూర్తి ఆడిట్లు మళ్లీ ప్రారంభించలేదు.
+- స్థానిక stagingలో ఫోటో వల్ల హోమ్ 500 వచ్చిన సమస్యకు సవరణ, regression పరీక్షలు, గత దశల ఆధారాలు ఈ checkpointలో ఉన్నాయి. Production చిత్రం నియమాలు మారలేదు. తదుపరి సాధారణ Git hooks, ప్రస్తుత శాఖ push, కొత్త commitపై PR #740 Hosted CI ధృవీకరణ.

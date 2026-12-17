@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { createRequire } from 'node:module';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -82,7 +83,20 @@ const dynamicApiRemotePattern = (() => {
     }
 })();
 
+// Keep Next's query-free default. Only the local photo handler validates file queries.
+const stageImages = (() => {
+    if (process.env.NODE_ENV !== 'development' || !process.env.STAGE_PHOTO_DIR) return {};
+    const { STAGE_PHOTO_PREFIX } = createRequire(import.meta.url)('@esparex/shared');
+    return {
+        localPatterns: [
+            { pathname: '**', search: '' },
+            { pathname: STAGE_PHOTO_PREFIX.split('?')[0] },
+        ],
+    };
+})();
+
 export const images = {
+    ...stageImages,
     remotePatterns: [
         ...regionalS3RemotePatterns,
         ...dynamicS3BucketPattern,
