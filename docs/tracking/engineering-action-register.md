@@ -3441,3 +3441,8 @@ The marketplace executor reports authentication and missing business registratio
 #### P0.6 · Checkpoint సిద్ధత
 
 - ఏడు ఫైళ్ల మార్పులకు స్థానిక కాపీ తీసుకున్నాం. PR #740 draft, లక్ష్యం develop, ప్రస్తుత శాఖ codex/p0-2-token-ratchet. మూడు సవరణలు, వాటి regression పరీక్షలు, లెడ్జర్ మాత్రమే. గత పరీక్షల ఆధారాలు కొనసాగుతాయి. తదుపరి తప్పనిసరి Git hooks, ఈ శాఖ push, కొత్త commitపై Hosted CI, రెండు previews ధృవీకరణ.
+
+#### P0.6 · Checkpoint మరియు pre-push సవరణ
+
+- ఏడు ఫైళ్ల checkpoint `f49baa232`లో pre-commit పాస్. మొదటి pushకు ముందు Webలో 559/560 పాస్. Homepage title పరీక్షలో Next page లోడ్ అవుతుండగా 5 సెకన్ల గడువు దాటింది. విడిగా నడిపితే 12/12 పాస్, page మరియు layoutకు వరుసగా 2849 ms, 2961 ms పట్టాయి.
+- అదే public page, layout exportsని test file మొదట్లో import చేశాం. Assertions, timeout, app code మారలేదు. సవరణ తర్వాత 12/12 పాస్, రెండు title పరీక్షలు ఒక్కొక్కటి 1 ms లోపు ముగిశాయి. ESLint హెచ్చరికలు 0. తదుపరి సాధారణ hooks, push, Hosted CI మరియు previews.
