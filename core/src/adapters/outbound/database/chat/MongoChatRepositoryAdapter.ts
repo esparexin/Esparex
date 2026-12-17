@@ -1,5 +1,5 @@
 import { Types } from 'mongoose';
-import { requireObjectId } from '../../../../utils/idUtils';
+import { parseHexObjectId } from '../../../../utils/idUtils';
 import { Conversation } from '../../../../models/Conversation';
 import { ChatReport } from '../../../../models/ChatReport';
 import { ChatMessage } from '../../../../models/ChatMessage';
@@ -19,9 +19,15 @@ import type {
 } from '../../../../domains/communications/ports/ChatRepositoryPort';
 import { PAGE_SIZE_INBOX, PAGE_SIZE_MESSAGES } from '../../../../domains/communications/application/services/chat/ChatUtils';
 
+function requireChatId(value: string): Types.ObjectId {
+    const id = parseHexObjectId(value);
+    if (!id) throw new Error('Invalid format for id: Expected 24-character hex ID');
+    return id;
+}
+
 export class MongoChatRepositoryAdapter implements ChatRepositoryPort {
     public async findConversationById(conversationId: string): Promise<ChatConversationEntity | null> {
-        return await Conversation.findById(requireObjectId(conversationId)).lean<ChatConversationEntity | null>();
+        return await Conversation.findById(requireChatId(conversationId)).lean<ChatConversationEntity | null>();
     }
 
     public async createReport(data: CreateReportData): Promise<ChatReportEntity> {
@@ -37,7 +43,7 @@ export class MongoChatRepositoryAdapter implements ChatRepositoryPort {
     }
 
     public async getAdChatInfo(adId: string): Promise<ChatAdSummary | null> {
-        return await Ad.findById(requireObjectId(adId)).select('sellerId status isDeleted isChatLocked').lean<ChatAdSummary | null>();
+        return await Ad.findById(requireChatId(adId)).select('sellerId status isDeleted isChatLocked').lean<ChatAdSummary | null>();
     }
 
     public async checkBlockRelationship(buyerId: string, sellerId: string): Promise<boolean> {
@@ -51,11 +57,11 @@ export class MongoChatRepositoryAdapter implements ChatRepositoryPort {
     }
 
     public async findExistingConversation(adId: string, buyerId: string): Promise<ChatConversationEntity | null> {
-        return await Conversation.findOne({ adId: requireObjectId(adId), buyerId: requireObjectId(buyerId) }).lean<ChatConversationEntity | null>();
+        return await Conversation.findOne({ adId: requireChatId(adId), buyerId: requireChatId(buyerId) }).lean<ChatConversationEntity | null>();
     }
 
     public async removeUserFromDeleted(conversationId: string, userId: string): Promise<void> {
-        await Conversation.updateOne({ _id: requireObjectId(conversationId) }, { $pull: { deletedFor: new Types.ObjectId(userId) } });
+        await Conversation.updateOne({ _id: requireChatId(conversationId) }, { $pull: { deletedFor: new Types.ObjectId(userId) } });
     }
 
     public async createConversation(data: CreateConversationData): Promise<ChatConversationEntity> {
@@ -95,11 +101,11 @@ export class MongoChatRepositoryAdapter implements ChatRepositoryPort {
     }
 
     public async blockConversation(conversationId: string, userId: string): Promise<void> {
-        await Conversation.updateOne({ _id: requireObjectId(conversationId) }, { $set: { isBlocked: true, blockedBy: new Types.ObjectId(userId) } });
+        await Conversation.updateOne({ _id: requireChatId(conversationId) }, { $set: { isBlocked: true, blockedBy: new Types.ObjectId(userId) } });
     }
 
     public async addUserToDeleted(conversationId: string, userId: string): Promise<void> {
-        await Conversation.updateOne({ _id: requireObjectId(conversationId) }, { $addToSet: { deletedFor: new Types.ObjectId(userId) } });
+        await Conversation.updateOne({ _id: requireChatId(conversationId) }, { $addToSet: { deletedFor: new Types.ObjectId(userId) } });
     }
 
     public async findMessages(conversationId: string, userId: string, before?: string, after?: string): Promise<{ msgs: ChatMessageEntity[]; nextCursor?: string }> {
@@ -128,7 +134,7 @@ export class MongoChatRepositoryAdapter implements ChatRepositoryPort {
     }
 
     public async updateConversationAdClosedStatus(conversationId: string, isAdClosed: boolean): Promise<void> {
-        await Conversation.updateOne({ _id: requireObjectId(conversationId) }, { $set: { isAdClosed } });
+        await Conversation.updateOne({ _id: requireChatId(conversationId) }, { $set: { isAdClosed } });
     }
 
     public async createMessage(data: CreateMessageData): Promise<ChatMessageEntity> {
@@ -146,7 +152,7 @@ export class MongoChatRepositoryAdapter implements ChatRepositoryPort {
 
     public async updateConversationPreview(conversationId: string, unreadField: string, senderId: string, preview: string, messageDate: Date): Promise<void> {
         await Conversation.updateOne(
-            { _id: requireObjectId(conversationId) },
+            { _id: requireChatId(conversationId) },
             {
                 $set: { lastMessage: preview, lastMessageAt: messageDate },
                 $inc: { [unreadField]: 1 },
@@ -168,12 +174,12 @@ export class MongoChatRepositoryAdapter implements ChatRepositoryPort {
 
     public async markMessagesRead(conversationId: string, userId: string): Promise<void> {
         await ChatMessage.updateMany(
-            { conversationId: requireObjectId(conversationId), receiverId: new Types.ObjectId(userId), readAt: null },
+            { conversationId: requireChatId(conversationId), receiverId: new Types.ObjectId(userId), readAt: null },
             { $set: { readAt: new Date() } }
         );
     }
 
     public async resetUnreadCount(conversationId: string, unreadField: string): Promise<void> {
-        await Conversation.updateOne({ _id: requireObjectId(conversationId) }, { $set: { [unreadField]: 0 } });
+        await Conversation.updateOne({ _id: requireChatId(conversationId) }, { $set: { [unreadField]: 0 } });
     }
 }

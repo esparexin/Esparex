@@ -3385,3 +3385,26 @@ The marketplace executor reports authentication and missing business registratio
 - చాట్ thumbnail style దానిని వాడే ఫైల్‌కే తరలించాం. Screenకి తిరిగి import అవసరం లేదు. పరిమాణాలు, labels, చర్యలు మారలేదు. స్థానిక CIRC-001లో mobile పరిధి లేకపోవడంతో Hosted CI వాడే guard:circularనే పిలుస్తున్నాం. కొత్త ఫైళ్లు 0.
 - 10 chat, 2 catalog query హెచ్చరికలకు ఇప్పటికే ఉన్న idUtilsతో ObjectId మార్పిడి జోడించాం. Origin చివరి స్లాష్‌లను ఒకసారి వెనుకనుంచి చదివి తొలగిస్తున్నాం. DuplicateFingerprintలో hash ప్రకటన వివరాలపై ఉంది. password హెచ్చరిక కారణం ఇంకా నిర్ధారణ కాలేదు. fingerprint ప్రవర్తన మార్చలేదు, alert దాచలేదు.
 - CIRC-001 పాస్. లక్ష్య పరీక్షలు core 7, mobile 4, API 10 పాస్. ఫలితాలు నమోదైన తర్వాత shellలో status పేరు reserved కావడంతో wrapper error వచ్చింది. పైన సంఖ్యలు Jest నివేదికలవి. మళ్లీ Hosted CIలో నిర్ధారణ అవసరం.
+
+#### P0.4 · తుది Hosted CI స్థితి · fc7ab69a9
+
+- పని శాఖకు మాత్రమే push చేశాం. స్థానిక pre-push gate 100%, type-check, 357 సూట్లలో 2,005 పరీక్షలు పాస్ (445 API, 580 core, 558 web, 112 admin, 310 mobile). రెండు pushలలో తప్పనిసరి AUDIT-001 నడిచింది. ఇతర audits ప్రారంభించలేదు.
+- [Esparex CI](https://github.com/esparexin/Esparex/actions/runs/49960411659), [Playwright](https://github.com/esparexin/Esparex/actions/runs/49960411662) పాస్. Circular guard, Listing Edit, builds, iOS/Android exports, backend startup పాస్. PR క్రమంలో APK దశలు వర్తించలేదు. నిజమైన పరికరాలపై ఫలితం పెండింగ్.
+- [CodeQL workflow](https://github.com/esparexin/Esparex/actions/runs/49960411358) పూర్తయింది. ప్రత్యేక security check 153995329114 విఫలం. High alerts 14 నుంచి 13కి తగ్గాయి. Origin regex పరిష్కారమైంది. MongoChatRepositoryAdapter 10, CatalogCategoryService 1, CategoryParentPolicy 1, DuplicateFingerprint 1 ఇంకా పరిశీలించాలి. ID మార్పిడి తర్వాత కూడా హెచ్చరికలు ఉన్నాయి. తదుపరి ప్రతి alertలోని డేటా మార్గాన్ని నిర్ధారించాలి. ఏదీ dismiss చేయలేదు.
+- Vercel Admin, Web ఆటోమేటిక్ previews రెండూ విఫలమయ్యాయి. సరైన workspace logs అందేవరకు కారణం తెలియదు. PR #740 draft, mergeable, unmerged. విడుదలకు ఇంకా అనుమతి ఇవ్వకూడదు. Payments, baselines మార్చలేదు. PR merge, manual deploy చేయలేదు.
+
+### P0.5 · స్థానిక ID తనిఖీలు, Hosted నిర్ధారణ పెండింగ్
+
+- ఆధారం fc7ab69a9, PR #740, CodeQL check 153995329114. కొత్త audit ప్రారంభించలేదు. Chatలో 10, catalogలో 2 చోట్ల వాడిన సాధారణ ID మార్పిడి ఒక ID ఉన్న arrayను కూడా toString ద్వారా అంగీకరించగలదు. ఇదే 12 alertsకు కారణమని ఇంకా నిర్ధారణ కాలేదు.
+- idUtilsలో ఇప్పటికే ఉన్న 24 hex తనిఖీతో string మాత్రమే తీసుకుని కొత్త ObjectId తయారు చేస్తున్నాం. ఆ 12 చోట్ల మాత్రమే వాడాం. పాత సాధారణ helper, చెల్లింపులు, baselineలు మార్చలేదు. Chatలో తప్పు IDకి లోపం, catalogలో null లేదా false ఫలితం కొనసాగుతుంది. కొత్త ఫైళ్లు 0.
+- Array, object, ఖాళీతో మొదలయ్యే ID తిరస్కరణ, చెల్లే uppercase ID పరీక్షించాం. ప్రకటన fingerprintకు అదనంగా dummy password, email ఇచ్చినా ఫలితం మారలేదు. ఇది ఆ పరీక్షకు మాత్రమే ఆధారం. అసలు CodeQL మార్గం ఇంకా పరిశీలించాలి. Hash మార్చలేదు, alerts తొలగించలేదు.
+- Core type-check పాస్. మూడు సూట్లలో 10/10 పాస్. సాధారణ ESLintలో రెండు పరీక్ష ఫైళ్లు పక్కన పడ్డాయి. వాటినీ చేర్చినప్పుడు పాత any కనిపించింది. నేరుగా జాబితా పొడవును పరీక్షించేలా మార్చాక ఆ సూట్ 6/6, ఆరు ఫైళ్లపై --no-ignore --max-warnings=0 పాస్. ఫలితాలు రెండుసార్లు లెక్కించలేదు.
+- GitHubలో పాత analysis 2421821525 గుర్తించాం. CLIలో Palnadu మాత్రమే కనిపించింది. రెండు previews esparexins-projectsలో ఉన్నాయి. యాప్ network అనుమతి రద్దవడంతో SARIF, Vercel logs చదివే ఆదేశాన్ని automatic approval review అమలు చేయలేదు. సరైన workspace ప్రవేశం, network పునరుద్ధరణ తర్వాత పాత మార్గాలు చూసి ఈ స్థానిక మార్పులపై Hosted ఫలితాలు నిర్ధారించాలి. ప్రస్తుత 13 high alerts ఇంకా తెరిచే ఉన్నాయి. P0.5 commit, push, PR merge, deploy చేయలేదు.
+
+### 20261217 · P0.5 · GitHub మార్గాల ధృవీకరణ, సవరణలు
+
+- GitHub అనుమతి తిరిగి పనిచేసింది. పాత SARIF 2421821525 చదివాం. పాత అంచనా సవరణ — 10 chat, ఒక category parent మార్గం మాత్రమే ID helper గుండా వెళ్లాయి. పాత helper ObjectId instanceని యథాతథంగా పంపేది. ఈ చోట్ల string మాత్రమే తీసుకుని ధృవీకరించిన hex నుంచి కొత్త ObjectId తయారుచేస్తున్నాం.
+- 12వ queryలో సమస్య filters డేటా. గతంలో ఏ array అయినా తీసుకునేది. ఇప్పుడు create, update, schema సవరణల్లో ఉమ్మడి CategoryFilterSchemaతో తనిఖీ చేసి నిర్దిష్ట filters ఫీల్డ్‌నే మార్చుతున్నాం. ఖాళీ జాబితాతో తొలగింపు పనిచేస్తుంది. తప్పు ఆకృతి తిరస్కరిస్తాం. ఒప్పందంలో లేని అదనపు ఫీల్డులు నిల్వ కావు.
+- 13వ మార్గం Admin.findByIdలో password మినహాయింపు నుంచి actor ID ద్వారా listing fingerprintకు వెళ్లింది. ఈ ID lookupలో అవసరమైన ప్రొఫైల్, హోదా, అనుమతులు మాత్రమే తీసుకుంటున్నాం. reset వివరాలు, రహస్యాలు రావు. ప్రకటన hash, చెల్లింపులు మార్చలేదు. Alerts దాచలేదు.
+- Core type-check, మారిన 9 TS ఫైళ్ల strict lint, whitespace పాస్. Category, admin సూట్లు 16/16 పాస్. పాత రెండు any తొలగించిన తర్వాత admin సూట్ 9/9 పాస్. సంఖ్యలు కలపలేదు. పాత audits విడిగా నడపలేదు.
+- GitHub తెలిపిన రెండు Vercel preview IDలకు CLIలో esparexins-projects scope అందలేదు. జాబితాలో Palnadu ఒక్కటే ఉంది. GitHub deployment statusలో build కారణం లేదు. Logs లేకుండా config మార్చలేదు. తదుపరి Hosted ఫలితాలు, Vercel ఆధారాలు అవసరం.

@@ -45,6 +45,12 @@ export const validateObjectIdOrThrow = (fieldName: string, value: unknown): stri
 export const isObjectIdInstance = (value: unknown): value is mongoose.Types.ObjectId =>
     value instanceof mongoose.Types.ObjectId;
 
+// Request IDs must be scalar strings. Do not coerce arrays or populated documents.
+export const parseHexObjectId = (value: unknown): mongoose.Types.ObjectId | null =>
+    typeof value === 'string' && isValidObjectId(value)
+        ? mongoose.Types.ObjectId.createFromHexString(value)
+        : null;
+
 /**
  * Standard utility to convert a value to a Mongoose ObjectId or null.
  * Strictly checks for 24-character hex string format before constructing ObjectId.

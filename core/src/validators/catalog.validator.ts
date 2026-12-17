@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CATALOG_APPROVAL_STATUS } from '@esparex/contracts';
+import { CATALOG_APPROVAL_STATUS, CategoryFilterSchema } from '@esparex/contracts';
 
 import { LISTING_TYPE, LISTING_TYPE_VALUES } from '@esparex/contracts';
 import { objectIdSchema } from '@esparex/contracts';
@@ -59,6 +59,7 @@ const catalogTextFields = {
 // ==========================================
 // CATEGORIES
 // ==========================================
+const categoryFilters = z.array(CategoryFilterSchema);
 const categoryBaseSchema = z.object({
     ...catalogTextFields,
 
@@ -69,7 +70,7 @@ const categoryBaseSchema = z.object({
     isActive: z.boolean().optional(),
     hasScreenSizes: z.boolean().optional(),
     listingType: z.array(z.enum(LISTING_TYPE_VALUES)).optional(),
-    filters: z.array(z.unknown()).optional()
+    filters: categoryFilters.optional()
 });
 
 export const categoryCreateSchema = categoryBaseSchema
@@ -81,7 +82,7 @@ export const categoryUpdateSchema = categoryBaseSchema
     .refine((payload) => Object.keys(payload).length > 0, 'At least one field is required');
 
 export const categorySchemaUpdateBodySchema = z.object({
-    filters: z.array(z.unknown())
+    filters: categoryFilters
 }).strict();
 
 // ==========================================

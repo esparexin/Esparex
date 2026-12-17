@@ -3,9 +3,9 @@
  * DB operations for Category management.
  */
 import mongoose from 'mongoose';
-import { toObjectId } from '../../../../utils/idUtils';
+import { parseHexObjectId } from '../../../../utils/idUtils';
 import Category from '../../../../models/Category';
-import { CATALOG_STATUS, type CatalogStatusValue } from '@esparex/contracts';
+import { CATALOG_STATUS, type CatalogStatusValue, type CategoryFilter } from '@esparex/contracts';
 import { CatalogFacade } from '@esparex/shared';
 import { delCache, clearCachePattern } from '../../../../utils/redisCache';
 
@@ -201,8 +201,10 @@ export const findCategoryById = async (id: string | undefined, extraQuery: Recor
     return Category.findOne({ _id: id, ...extraQuery });
 };
 
-export const updateCategorySchemaById = async (id: string | undefined, filters: unknown[]) => {
-    const categoryId = toObjectId(id);
+export const updateCategorySchemaById = async (id: string | undefined, filters: CategoryFilter[]) => {
+    const categoryId = parseHexObjectId(id);
     if (!categoryId) return null;
-    return Category.findByIdAndUpdate(categoryId, { filters }, { new: true, runValidators: true });
+    return Category.findByIdAndUpdate(categoryId, { $set: { filters } }, {
+        returnDocument: 'after', runValidators: true,
+    });
 };

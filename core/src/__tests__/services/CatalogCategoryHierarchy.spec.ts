@@ -1,9 +1,28 @@
+import { categorySchemaUpdateBodySchema } from '../../validators/catalog.validator';
+import { parseHexObjectId } from '../../utils/idUtils';
 import { validateCategoryParentHierarchy } from '../../domains/catalog/application/services/CategoryParentPolicy';
 import mongoose from 'mongoose';
 import CategoryQueryBuilder from '../../utils/CategoryQueryBuilder';
 import { CatalogFacade } from '@esparex/shared';
 
 describe('CatalogCategoryHierarchy & CategoryQueryBuilder Safety', () => {
+    it('allows clearing filters and persists only contract fields for category options', () => {
+        const filter = { id: 'color', name: 'Color', type: 'select', options: [{ value: 'b', label: 'Blue' }] };
+        const parse = (filters: unknown[]) => categorySchemaUpdateBodySchema.safeParse({ filters });
+        expect(parse([]).success).toBe(true);
+        expect(parse([{ ...filter, extra: true }]).data).toEqual({ filters: [filter] });
+        expect(parse([{ ...filter, options: [{ value: {}, label: 'Blue' }] }]).success).toBe(false);
+        expect(parse([null]).success).toBe(false);
+    });
+
+    it('accepts only scalar hex IDs at the query boundary', () => {
+        const id = new mongoose.Types.ObjectId().toHexString();
+        expect(parseHexObjectId(id.toUpperCase())?.toHexString()).toBe(id);
+        expect(parseHexObjectId([id])).toBeNull();
+        expect(parseHexObjectId({ toString: () => id })).toBeNull();
+        expect(parseHexObjectId(' ' + id)).toBeNull();
+    });
+
     it('distinguishes an absent parent from an invalid parent ID', async () => {
         await expect(validateCategoryParentHierarchy(undefined, undefined)).resolves.toBe(true);
         await expect(validateCategoryParentHierarchy(undefined, 'invalid')).resolves.toBe(false);
@@ -30,8 +49,7 @@ describe('CatalogCategoryHierarchy & CategoryQueryBuilder Safety', () => {
         const query = CategoryQueryBuilder.forSingular()
             .withFilters({ categoryIds: [id1, id2] })
             .build();
-        expect(query).toHaveProperty('categoryId');
-        expect((query.categoryId as any).$in).toHaveLength(2);
+        expect(query).toHaveProperty(['categoryId', '$in', 'length'], 2);
     });
 
     it('should return empty string for null, undefined, or whitespace slug inputs', () => {
