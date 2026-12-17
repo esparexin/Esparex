@@ -56,7 +56,7 @@ const withQueryParams = (url: string, params: URLSearchParams): string => {
     return url.includes('?') ? `${url}&${query}` : `${url}?${query}`;
 };
 
-interface RawListingPayload {
+interface RawListingPayload extends Pick<HomeAdsPayload, 'isFallback'> {
     ads?: unknown[];
     nextCursor?: string | { createdAt: string; id?: string };
     hasMore?: boolean;
@@ -183,6 +183,7 @@ export const getHomeAds = async (
         if (!result) return { ads: [], nextCursor: fallbackCursor, hasMore: false };
 
         return {
+            ...(typeof result.isFallback === 'boolean' ? { isFallback: result.isFallback } : {}),
             ads: (result.ads || []).map((ad: unknown) => normalizeListing(ad as Record<string, unknown>)),
             nextCursor: (result.nextCursor && typeof result.nextCursor === 'object' && typeof (result.nextCursor as Record<string, unknown>).createdAt === 'string')
                 ? {

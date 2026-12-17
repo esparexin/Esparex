@@ -178,6 +178,25 @@ test.describe('WCAG 2.2 AA Runtime Accessibility Suite', () => {
   });
 });
 
+test('Login restores header focus when pointer activation does not focus the trigger', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('esparex_location_prompt_dismissed', 'true');
+    localStorage.setItem('esparex_cookie_consent', 'declined');
+  });
+  await page.goto('/');
+  const login = page.getByRole('button', { name: /^(Login|Log in to Esparex)$/ });
+  const dialog = page.getByRole('dialog', { name: 'Authentication' });
+  await expect(login).toBeVisible();
+  // Match WebKit tap behavior even in browsers that focus buttons on mouse down.
+  await login.evaluate(button => button.addEventListener('mousedown', event => event.preventDefault(), { once: true }));
+  await login.click();
+  await expect(dialog).toBeVisible();
+  await expectNoAxeViolations(page, { include: ['[role="dialog"]'] });
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(login).toBeFocused();
+});
+
 for (const isNewUser of [false, true]) {
   test(`Authentication follows the dialog heading hierarchy through OTP entry (new user ${isNewUser})`, async ({ page }) => {
     await page.route('**/api/v1/auth/send-otp', route => route.fulfill({

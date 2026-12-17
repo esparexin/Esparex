@@ -25,7 +25,7 @@ export function renderMobileForm(props: LoginMobileStepProps) {
                 >
                   <span
                     aria-hidden="true"
-                    className="flex items-center justify-center h-full px-3.5 bg-muted/30 border-r border-border/70 text-muted-foreground font-medium text-body shrink-0 select-none"
+                    className="flex items-center justify-center h-full px-3.5 bg-muted/30 border-r border-border/70 text-foreground font-medium text-body shrink-0 select-none"
                   >
                     +91
                   </span>

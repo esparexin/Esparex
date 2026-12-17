@@ -2,6 +2,7 @@
 import { Search, LogIn, Button, Input, zIndexStyle } from "@esparex/ui";
 import { LocationOverlayHost } from "../location/LocationOverlayHost";
 import { NotificationBellDropdown } from "@/components/user/NotificationBellDropdown";
+import { openLoginFromButton } from "./header/HeaderActions";
 import { HeaderTopBar } from "./header/HeaderTopBar";
 import { cn } from "@/lib/utils";
 import { type HeaderProps, useHeaderNavigation } from './useHeaderNavigation';
@@ -79,7 +80,7 @@ export function Header(props: HeaderProps) {
                   variant="ghost"
                   size="icon"
                   className="h-11 w-11 rounded-xl text-foreground hover:bg-muted cursor-pointer"
-                  onClick={onShowLogin}
+                  onClick={(event) => openLoginFromButton(event.currentTarget, onShowLogin)}
                   aria-label="Log in to Esparex"
                 >
                   <LogIn className="h-5 w-5" />
