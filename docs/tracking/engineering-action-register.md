@@ -3346,3 +3346,22 @@ The marketplace executor reports authentication and missing business registratio
 - codex/p0-2-token-ratchet శాఖలో 5a11f9041 ఆధారంగా 8 సవరణలు, కొత్త instrumentation-client.ts కలిపి 9 ఫైళ్లు. మొబైల్ ఎంపిక, కీబోర్డ్, CSPకు అనుకూలమైన Zod ప్రారంభం, Next.js entry గుర్తింపు, పరీక్షలు, వాడని re-export తొలగింపు, ఈ లెడ్జర్ ఇందులో ఉన్నాయి. చెల్లింపు లాజిక్, contracts, zero baselineలు, hooks మారలేదు.
 - ఈ నమోదుకు ముందు backups/release-20261217-a1y_h3tt/work.tar.gzను తిరిగి చదివి 9/9 ఫైళ్ల SHA-256 విలువలు manifest.jsonతో పోల్చాం. Credential నమూనాలు కనిపించలేదు. Git విస్మరించే ఈ బ్యాకప్ ఇదే కంప్యూటరులో ఉంది. ఈ నమోదుతో తుది మార్పులు checkpoint.patchలో ఉన్నాయి.
 - సాధారణ Git commit గుర్తింపు `chore: checkpoint mobile selection and browser validation fixes`. తుది patch పునరుద్ధరణ, whitespace, SEC-001, BIN-001, LOCK-001, pre-commit, commit-msg పాస్ అయితేనే checkpoint పూర్తి. సమగ్ర release gate, hosted CI, వాస్తవ పరికరాల ధృవీకరణ పెండింగ్. ఈ checkpoint దశలో పాత audits, push, merge, deploy చేయలేదు.
+
+### 20261217 · 9a0bfcfcb తర్వాత మిగిలిన విడుదల తనిఖీలు
+
+- ప్రారంభంలో codex/p0-2-token-ratchet పని కాపీ శుభ్రంగా ఉంది. HEAD 9a0bfcfcba4cb811a8d981f401e61306ae18bd27. GitHubలో ఈ SHA కోసం commit lookup 422, push, pull_request, workflow_dispatch runs ఒక్కొక్కటి 0. GitHubలో లేని స్థానిక కోడ్‌కు మరో శాఖ ఫలితం వర్తింపజేయలేదు. CI ప్రారంభించలేదు.
+- పరికరాలు — macOS USB జాబితాలో గుర్తించగల ఫోన్ లేదు. adb, devicectl అందుబాటులో లేవు. నిజమైన పరికరాలపై VoiceOver, TalkBack ధృవీకరణ పెండింగ్.
+- Shared Sheet మార్పు తర్వాత Node 22.22.3తో admin production build పాస్. tsx IPC sandboxలో ఆగి అనుమతితో పూర్తయింది. ఐదు static పేజీలు, required-server-files.json నిర్ధారణ. ప్రస్తుత web buildలో Chromium post-ad-progressive 2/2 పాస్. dummy sessionలో ఫొటో preview, ఫారం సమర్పణ, Device Submitted, ఒకే mock requestలో category, brand, model, ధర సరిపోయాయి. నిజమైన ప్రకటన ప్రచురించలేదు.
+- టచ్ ధృవీకరణ — తాత్కాలిక పరీక్షలో మొదట Mobiles కోసం వెతకగా ఈ fixtureలో Smartphones ఉండటంతో timeout వచ్చింది. అసలు fixtureలోని smokeCategory.name వాడాక Chromium Pixel 5 (393×727), WebKit iPhone 13 (390×664) అనుకరణల్లో tapతో category, brand, model, working spare part, condition ఎంపిక, picker search focus, రెండో దశకు వెళ్లడం పాస్. యాప్‌లో మార్పు అవసరం రాలేదు. తాత్కాలిక సర్వర్ ఆపాం.
+- స్థితి — ఈ దశలో లెడ్జర్ మాత్రమే మారింది. repo:gateలో AUDIT-001 ఐదు నిమిషాలకు మించిన నివేదికను మళ్లీ తయారు చేస్తుంది. ప్రస్తుత నివేదిక పాతది కాబట్టి పూర్తి gate నడపలేదు. పాత ఆధారాన్ని మార్చలేదు. తాజా సమగ్ర gate, అదే SHAపై hosted CI, వాస్తవ పరికరాల తనిఖీలు మిగిలాయి. ఈ దశలో పాత audits, payment మార్పులు, commit, push, merge, deploy చేయలేదు.
+
+### 20261217 · 9a0bfcfcb పూర్తి repo:gate ఫలితం
+
+- ఆమోదంతో codex/p0-2-token-ratchet శాఖలో 9a0bfcfcba4cb811a8d981f401e61306ae18bd27పై npm run repo:gate ఒక్కసారి నడిపాం. ప్రారంభానికి ముందు లెడ్జర్‌లో గత నమోదు మాత్రమే commit కాలేదు. Node 22.22.3, Java 17. ప్రారంభం 2026-12-17 01:14:55 UTC. తాజా audit-reports/repository-audit.json సమయం 01:15:39 UTC. Exit code 0, Repository Status PASS, Health Score 100%. మొత్తం 23 తనిఖీల్లో 22 PASS, 1 WARN, 0 FAIL. Governance 34/34, architecture platform 100/100.
+- AUDIT-001లో అడ్డుకునే ఉల్లంఘనలు 0. Policy health PASS_WITH_TRANSITIONAL_DEBT. ఇంకా మార్పిడి పూర్తికాని 60 మాడ్యూళ్లలో 55 services, 5 re-export shims ఉన్నాయి. ఇవి పూర్తి gateను ఆపలేదు. పాత నివేదిక వల్ల పెండింగ్‌లో ఉన్న స్థానిక gate పూర్తయింది.
+- SCOPE-001 హెచ్చరిక — packages/ui/src/feedback/Sheet.tsxను మూడు commitsలో మార్చాం. చరిత్రను పరిశీలించాం. 4a70e1e14లో overlay token helper, ef18ea6a1లో keyboard offset ఒకే చోట, 9a0bfcfcbలో ఎంపిక జాబితా పొర, shared style helper అమలయ్యాయి. ఇవి వేర్వేరు అవసరాలు. బాధ్యత packages/uiలోనే ఉంది. పాత మార్పులు వెనక్కి తిప్పలేదు. మరో కోడ్ సవరణ అవసరం కనిపించలేదు. హెచ్చరిక అలాగే ఉంచాం. భవిష్యత్ Sheet మార్పుకు ముందు ownership, మూలకారణం మళ్లీ పరిశీలించాలి.
+- ఫలితాన్ని exit code, తాజా నివేదిక, తనిఖీల సంఖ్యతో ధృవీకరించాం. ఇతర audits విడిగా నడపలేదు. లెడ్జర్ మాత్రమే మారింది. చెల్లింపులు, guards, baselineలు తాకలేదు. Commit, push, merge, deploy చేయలేదు. ఈ SHAపై hosted CI, నిజమైన Android/iOS పరికరాలు, VoiceOver/TalkBack తనిఖీలు పెండింగ్.
+
+### 20261217 · Hosted CI కోసం draft PR దశ
+
+- 9a0bfcfcb తర్వాత లెడ్జర్ మాత్రమే మారింది. GitHubలో develop 4d5bd7571, codex/p0-2-token-ratchet ఇంకా లేదు. యజమాని అనుమతి ఈ ఒక్క శాఖ push, developకు draft PR, CI తనిఖీలకు మాత్రమే. పూర్తి శాఖలో కోడ్ మార్పులు ఉండటం వల్ల తప్పనిసరి pre-push క్రమం వర్తిస్తుంది. స్థానిక gate PASS ఆధారం పైన ఉంది. GitHub ఫలితాలు PRలో వేరుగా నిర్ధారించాలి. Merge, deploy అనుమతి లేదు.
