@@ -8,6 +8,7 @@
 
 ## Key Highlights
 
+- **Location correction (pending deployment)**: Reverse geocoding matches administrative labels such as “Macherla Mandal” to the canonical nearby settlement before nearest-place fallback. The Web picker uses API location labels and IDs, removes hardcoded city shortcuts and fabricated coordinates, and improves keyboard navigation.
 - **Post Ad 2.0 Wizard**: 4-step streamlined listing creation flow with Zod validation, auto-draft recovery, and WebP image optimization.
 - **Single-Instance Responsive UI**: Unified responsive layouts across Web and Mobile with zero component duplication (`hidden md:flex`).
 - **Platform Reliability Probes**: Express `/health/liveness` and `/health/readiness` endpoints monitoring Redis & MongoDB connectivity.

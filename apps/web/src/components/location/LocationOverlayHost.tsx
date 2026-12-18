@@ -137,11 +137,9 @@ export function LocationOverlayHost({
                     locations={desktopSearchApi.locations}
                     isSearching={desktopSearchApi.isSearching}
                     selectedIndex={-1}
-                    selectedCityName={location?.city || location?.name}
+                    selectedLocation={location}
                     onRetry={desktopSearchApi.handleRetry}
                     onSelect={handleSelect}
-                    getLocationPrimaryLabel={(loc) => loc.name || loc.city || loc.displayName || ""}
-                    getLocationSecondaryLabel={(loc) => loc.state || ""}
                 />
             </div>
         </div>

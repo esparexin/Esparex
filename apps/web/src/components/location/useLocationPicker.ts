@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocationStatus, useLocationDispatch, useLocationData } from "@/context/LocationContext";
 import type { Location } from "@/lib/api/user/locations";
 import { normalizeLocationName } from "@/lib/location/locationService";
-import { type SelectorVariant, toFinalSelectedLocation } from "./locationSelectorCore.helpers";
+import { type SelectorVariant } from "./locationSelectorCore.helpers";
 import { useLocationSearch } from "./useLocationSearch";
 
 type SnappedLocation = Location & { isSnapped?: boolean };
@@ -95,8 +95,7 @@ export function useLocationPicker({
     const handleSelect = useCallback(async (loc: Location) => {
         searchApi.setIsSearching(true);
         try {
-            const finalLoc = toFinalSelectedLocation(loc);
-            applySelection(finalLoc, "manual");
+            applySelection(loc, "manual");
             if (isPanel) {
                 onClose?.();
             }

@@ -162,33 +162,29 @@ const findDbLocationByName = async (
     lng: number,
     maxDistanceMeters: number,
 ): Promise<LocationInputObject | null> => {
-    const normalizedName = normalizeLocationNameForSearch(name);
-    const nameRegex = new RegExp(`^${escapeRegExp(name)}$`, 'i');
-
-    // First: exact name match + nearby coordinates
-    const byNameAndProximity = await locationRepository
-        .findOne(withPublicCanonicalLocationFilter({
-            $or: [{ normalizedName }, { name: nameRegex }],
-            coordinates: {
-                $near: {
-                    $geometry: { type: 'Point', coordinates: [lng, lat] },
-                    $maxDistance: maxDistanceMeters,
+    // OSM administrative labels can include a suffix absent from our settlement name.
+    // Preserve exact-name precedence, then try the settlement name within the same radius.
+    const exactName = name.trim();
+    const settlementName = exactName.replace(/\s+(?:mandal|taluk|taluka|tehsil|tahsil|county|district)$/i, '').trim();
+    const candidates = [...new Set([exactName, settlementName])].filter(Boolean);
+    for (const candidate of candidates) {
+        const normalizedName = normalizeLocationNameForSearch(candidate);
+        const nameRegex = new RegExp(`^${escapeRegExp(candidate)}$`, 'i');
+        const match = await locationRepository
+            .findOne(withPublicCanonicalLocationFilter({
+                $or: [{ normalizedName }, { name: nameRegex }, { aliases: nameRegex }],
+                coordinates: {
+                    $near: {
+                        $geometry: { type: 'Point', coordinates: [lng, lat] },
+                        $maxDistance: maxDistanceMeters,
+                    },
                 },
-            },
-        }))
-        .select(SETTLEMENT_SELECT_FIELDS)
-        .lean<LocationInputObject | null>();
-
-    if (byNameAndProximity) return byNameAndProximity;
-
-    // Fallback: name match without proximity constraint
-    return locationRepository
-        .findOne(withPublicCanonicalLocationFilter({
-            $or: [{ normalizedName }, { name: nameRegex }],
-        }))
-        .select(SETTLEMENT_SELECT_FIELDS)
-        .sort({ isPopular: -1, priority: -1 })
-        .lean<LocationInputObject | null>();
+            }))
+            .select(SETTLEMENT_SELECT_FIELDS)
+            .lean<LocationInputObject | null>();
+        if (match) return match;
+    }
+    return null;
 };
 
 /* -------------------------------------------------------------------------- */

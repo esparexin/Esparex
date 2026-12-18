@@ -13,6 +13,7 @@ export function LocationSelectorPanel({
     detectFeedback,
     handlePanelDetect,
     location,
+    selectedIndex,
     query,
     setQuery,
     disabled,
@@ -27,7 +28,8 @@ export function LocationSelectorPanel({
     successFeedback?: string | null;
     detectFeedback?: string | null;
     handlePanelDetect: () => void;
-    location?: { source?: string; display?: string; city?: string; name?: string; state?: string } | null;
+    location?: import("@/types/location").AppLocation | null;
+    selectedIndex: number;
     query: string;
     setQuery: (val: string) => void;
     disabled?: boolean;
@@ -69,7 +71,12 @@ export function LocationSelectorPanel({
                         className="h-11 rounded-xl pl-9 pr-9 text-body-lg md:text-body bg-background border border-border shadow-sm hover:border-primary/50 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        onKeyDown={onKeyDown}
+                        role="combobox"
+                        aria-label="Search city, area or district"
+                        aria-expanded={true}
+                        aria-autocomplete="list"
+                        aria-controls="location-results-listbox"
+                        aria-activedescendant={selectedIndex >= 0 && query.trim().length >= 2 && !isSearching ? `location-option-${selectedIndex}` : undefined}
                         disabled={disabled}
                     />
                     {isSearching ? (
@@ -92,7 +99,7 @@ export function LocationSelectorPanel({
                         "h-auto min-h-11 w-full justify-between rounded-xl border-primary/25 bg-primary/5 px-3 py-2 text-body font-medium text-primary hover:bg-primary/10 transition-colors cursor-pointer",
                         isDetecting && "border-primary/50 bg-primary/10"
                     )}
-                    disabled={isDetecting || !!successFeedback}
+                    disabled={disabled || isDetecting || !!successFeedback}
                     onClick={handlePanelDetect}
                 >
                     <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -106,9 +113,9 @@ export function LocationSelectorPanel({
                                 <span className="text-success-dark dark:text-success font-semibold truncate w-full text-body">{successFeedback}</span>
                             ) : isDetecting ? (
                                 <span className="truncate w-full text-caption text-primary">{detectFeedback || "Detecting location..."}</span>
-                            ) : (location?.source === "auto" || location?.source === "ip") && location?.display && location?.display !== "India" ? (
+                            ) : (location?.source === "auto" || location?.source === "ip") && location?.display ? (
                                 <>
-                                    <span className="truncate w-full font-semibold text-foreground text-body">{location.city || location.name}{location.state ? `, ${location.state}` : ''}</span>
+                                    <span className="truncate w-full font-semibold text-foreground text-body">{location.display}</span>
                                     <span className="text-tiny font-medium text-success-dark dark:text-success mt-0.5 w-full truncate">Auto-Detected Location</span>
                                 </>
                             ) : (
@@ -130,8 +137,7 @@ export function LocationSelectorPanel({
             </div>
 
             {/* Scrollable Results Area */}
-            {/* design-token-ignore: safe area padding for mobile panel scroll bottom */}
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-2 pb-2" style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}>
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
                 <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain py-1.5 px-1 flex flex-col gap-0.5 focus:outline-none", isSearching && "opacity-60")}>
                     {children}
                 </div>

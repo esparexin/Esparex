@@ -26,6 +26,7 @@ export default function LocationSelector(props: LocationSelectorProps) {
                 detectFeedback={searchApi.detectFeedback}
                 handlePanelDetect={handlePanelDetect}
                 location={location}
+                selectedIndex={selectedIndex}
                 query={query}
                 setQuery={setQuery}
                 disabled={disabled}
