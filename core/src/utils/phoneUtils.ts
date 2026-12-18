@@ -34,7 +34,7 @@ export const normalizeTo10Digits = (phone: string): string => {
         return digits.slice(1);
     }
 
-    if (digits.length <= 10 && digits.startsWith('91')) {
+    if (digits.length < 10 && digits.startsWith('91')) {
         const stripped = digits.slice(2);
         if (stripped.length > 0 && /^[6-9]/.test(stripped)) {
             return stripped;

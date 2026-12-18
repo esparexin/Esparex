@@ -162,7 +162,7 @@ export function registerVerification() {
             if (!result.success) {
                 expect(result.code).toBe('OTP_EXPIRED');
             }
-            expect(mockOtpModel.deleteOne).toHaveBeenCalledWith({ _id: expiredOtp._id });
+            expect(mockOtpModel.deleteOne).toHaveBeenCalledWith({ _id: expiredOtp._id, expiresAt: { $lte: expect.any(Date) } });
         });
 
         it('should lock account after too many failed attempts', async () => {

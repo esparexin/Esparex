@@ -5,12 +5,9 @@ import { serializeDoc } from '../../../../utils/serialize';
 import logger from '../../../../utils/logger';
 import { normalizeBusinessStatus } from '../../../../utils/businessStatus';
 import { verifyOtpHash } from '../../../../utils/otpSecurity';
-import { env } from '../../../../config/env';
-import { OtpProvider } from '@esparex/contracts';
 import { getMobileVariants, normalizeTo10Digits } from '../../../../utils/phoneUtils';
 import { recordOtpAbuseSignal } from '../../../../utils/securityMonitoring';
 import { type VerifyOtpResult, OTP_MAX_ATTEMPTS, isLocalOtpLockBypass, isStaticOtpBypassMatch, createFailure, findUserByMobile, lockUserForOtpAbuse, getUserAuthFailure, handleOtpAttemptFailure } from './authOtpHelpers';
-import { verifyOtpWithProvider } from './authSmsDispatcher';
 import { provisionNewUser } from './authRegistrationHelper';
 
 export async function verifyLoginOtp(mobile: string, otp: string, name?: string): Promise<VerifyOtpResult> {
@@ -37,7 +34,7 @@ export async function verifyLoginOtp(mobile: string, otp: string, name?: string)
 
     if (staticOtpAccepted) {
         // Bypass validation and proceed
-    } else if (!otpRecord) {
+    } else if (!otpRecord?.otpHash) {
         recordOtpAbuseSignal({
             mobileSuffix: mobileDigits.slice(-4).padStart(4, '*'),
             reason: 'invalid_otp',
@@ -45,44 +42,16 @@ export async function verifyLoginOtp(mobile: string, otp: string, name?: string)
         });
         return createFailure(400, 'Invalid or already used OTP. Please request a new code.', { code: 'OTP_ALREADY_USED' });
     } else {
-        if (otpRecord.expiresAt < now) {
-            const isDefaultOtp = isStaticOtpBypassMatch(otp);
-
-            if (!isDefaultOtp) {
-                await Otp.deleteOne({ _id: otpRecord._id });
-                return createFailure(400, 'OTP expired', {
-                    code: 'OTP_EXPIRED'
-                });
-            }
-            logger.info('OTP grace: allowing verification of expired record for default OTP');
+        if (otpRecord.expiresAt <= now) {
+            await Otp.deleteOne({ _id: otpRecord._id, expiresAt: { $lte: now } });
+            return createFailure(400, 'OTP expired', { code: 'OTP_EXPIRED' });
         }
 
         if (!isLocalOtpLockBypass && otpRecord.attempts >= OTP_MAX_ATTEMPTS) {
             return await handleOtpAttemptFailure(mobileDigits, userFromMobile, now);
         }
 
-        let isOtpValid = false;
-
-        if (env.OTP_PROVIDER === OtpProvider.MSG91 && otpRecord.reqId) {
-            const providerResult = await verifyOtpWithProvider(otpRecord.reqId, otp);
-            if (providerResult.isExpired) {
-                await Otp.deleteOne({ _id: otpRecord._id });
-                return createFailure(400, 'OTP expired', {
-                    code: 'OTP_EXPIRED'
-                });
-            }
-            if (!providerResult.success && !providerResult.isInvalid) {
-                return createFailure(502, providerResult.error || 'Server-side OTP verification failed. Please try again.', {
-                    code: providerResult.providerCode || 'OTP_VERIFICATION_FAILED',
-                    providerStatus: providerResult.providerStatus
-                });
-            }
-            isOtpValid = providerResult.success;
-        } else {
-            isOtpValid = verifyOtpHash(otp, otpRecord.otpHash || '');
-        }
-
-        if (!isOtpValid) {
+        if (!verifyOtpHash(otp, otpRecord.otpHash)) {
             otpRecord.attempts += 1;
             let userLockedUntil: Date | null = null;
             recordOtpAbuseSignal({
@@ -123,7 +92,15 @@ export async function verifyLoginOtp(mobile: string, otp: string, name?: string)
             });
         }
 
-        await Otp.deleteMany({ mobile: { $in: mobileVariants } });
+        // Only the request that consumes this exact unexpired code may issue a token.
+        const consumed = await Otp.deleteOne({
+            _id: otpRecord._id,
+            otpHash: otpRecord.otpHash,
+            expiresAt: { $gt: new Date() },
+        });
+        if (consumed.deletedCount !== 1) {
+            return createFailure(400, 'Request a new OTP.', { code: 'OTP_ALREADY_USED' });
+        }
     }
 
     let user = (userFromMobile?.status === 'deleted') ? null : userFromMobile;

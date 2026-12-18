@@ -35,7 +35,7 @@ export const dbQueryDuration = new client.Histogram({
 
 /**
  * External API Latency Histogram
- * Tracks 3rd party services (Msg91, Razorpay, etc.)
+ * Tracks 3rd party services (Meta, Razorpay, etc.)
  */
 export const externalApiDuration = new client.Histogram({
     name: 'esparex_external_api_duration_seconds',

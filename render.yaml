@@ -87,15 +87,12 @@ services:
       - key: FIREBASE_SERVICE_ACCOUNT_JSON
         sync: false
 
-      # ── WhatsApp OTP (MSG91 Widget) ────────────────────────────────────────
-      - key: MSG91_AUTH_KEY
+      # Direct Meta Cloud API credentials belong only to the API.
+      - key: META_WHATSAPP_ACCESS_TOKEN
         sync: false
-      # MSG91_WIDGET_ID / MSG91_TOKEN_AUTH: required by the MSG91 OTP Widget
-      # (WhatsApp) dispatch path in core/src/domains/identity/.../authSmsDispatcher.ts.
-      # Production fails fast at startup if MSG91_WIDGET_ID is missing.
-      - key: MSG91_WIDGET_ID
+      - key: META_WHATSAPP_PHONE_NUMBER_ID
         sync: false
-      - key: MSG91_TOKEN_AUTH
+      - key: META_WHATSAPP_LANGUAGE_CODE
         sync: false
 
       # ── AI ─────────────────────────────────────────────────────────────────
@@ -111,7 +108,7 @@ services:
         sync: false
 
       # ── OTP ─────────────────────────────────────────────────────────────────
-      # OTP provider is managed in the Render dashboard (production runs msg91).
+      # OTP provider is managed in the Render dashboard (production requires meta).
       # sync: false keeps the blueprint from overwriting the dashboard value.
       - key: OTP_PROVIDER
         sync: false

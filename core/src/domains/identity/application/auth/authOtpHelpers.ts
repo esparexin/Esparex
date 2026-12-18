@@ -20,7 +20,7 @@ export type AuthFailure = {
     status: number;
     error: string;
     code?: string;
-    /** Raw provider HTTP status (e.g. 403 from MSG91) when the failure came from the OTP provider. */
+    /** Raw provider HTTP status (e.g. 403 from Meta) when the failure came from the OTP provider. */
     providerStatus?: number;
     attemptsLeft?: number;
     resendsLeft?: number;
@@ -58,7 +58,7 @@ export const isLocalOtpLockBypass =
     !env.CI &&
     env.AUTH_BYPASS_OTP_LOCK === 'true';
 export const isStaticOtpBypassEnabled = (): boolean =>
-    env.OTP_PROVIDER === OtpProvider.TEST || env.USE_DEFAULT_OTP === true;
+    env.NODE_ENV !== 'production' && env.OTP_PROVIDER === OtpProvider.TEST;
 
 export const isStaticOtpBypassMatch = (otp: string): boolean =>
     isStaticOtpBypassEnabled() && otp === env.DEV_STATIC_OTP;

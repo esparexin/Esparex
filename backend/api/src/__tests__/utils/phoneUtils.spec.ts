@@ -10,6 +10,12 @@ describe('Phone Utilities', () => {
             expect(normalizeTo10Digits('9876543210')).toBe('9876543210');
         });
 
+        it('keeps a ten-digit national number starting with 91 intact', () => {
+            expect(normalizeTo10Digits('9187654321')).toBe('9187654321');
+            expect(getMobileVariants('+919187654321')).toContain('9187654321');
+            expect(canonicalizeToIndian('9187654321')).toBe('+919187654321');
+        });
+
         it('should extract 10 digits from a number with +91 prefix', () => {
             expect(normalizeTo10Digits('+919876543210')).toBe('9876543210');
         });

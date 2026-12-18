@@ -38,13 +38,13 @@ export const envSchema = z.object({
     AUTH_LOCAL_RELAXED: z.string().transform(val => val === 'true').prefault('false'),
     ALLOW_DEFAULT_ADMIN_SEED: z.string().transform(val => val === 'true').prefault('false'),
 
-    // 5. OTP & SMS
+    // 5. WhatsApp OTP
     OTP_PROVIDER: z.nativeEnum(OtpProvider).default(OtpProvider.TEST),
     OTP_HASH_SECRET: z.string().optional(),
     HMAC_SECRET: z.string().min(32, 'HMAC_SECRET must be at least 32 characters').default('super_secret_fallback_key_for_dev_32char'),
-    MSG91_AUTH_KEY: z.string().optional(),
-    MSG91_WIDGET_ID: z.string().optional(),
-    MSG91_TOKEN_AUTH: z.string().optional(),
+    META_WHATSAPP_ACCESS_TOKEN: z.string().optional(),
+    META_WHATSAPP_PHONE_NUMBER_ID: z.string().optional(),
+    META_WHATSAPP_LANGUAGE_CODE: z.string().optional(),
     AUTH_BYPASS_OTP_LOCK: z.string().optional(),
     USE_DEFAULT_OTP: z.string().transform(val => val === 'true').prefault('false'),
     DEV_STATIC_OTP: z.string().default('123456'),
@@ -94,7 +94,6 @@ export const envSchema = z.object({
     AI_MAX_IMAGE_BYTES: z.string().transform(Number).pipe(z.number().positive()).optional(),
     FRAUD_DECISION_TIMEOUT_MS: z.string().default('1200').transform(Number).pipe(z.number().min(100)),
     FRAUD_AUTO_SUSPEND_THRESHOLD: z.string().transform(Number).pipe(z.number().positive()).prefault('81'),
-    PROD_RISK_OVERRIDE: z.string().transform(val => val === 'true').prefault('false'),
 
     // 12. Search & Feed
     ATLAS_LOCATION_SEARCH_INDEX: z.string().default('location_autocomplete'),

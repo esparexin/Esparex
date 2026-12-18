@@ -17,7 +17,7 @@ const VALID_SECRET_ACCESS_KEY = 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY';
 
 const baseProductionEnv: NodeJS.ProcessEnv = {
     NODE_ENV: 'production',
-    OTP_PROVIDER: 'msg91',
+    OTP_PROVIDER: 'meta',
     RAZORPAY_WEBHOOK_SECRET: 'webhook_secret',
     OTP_HASH_SECRET: 'otp_hash_secret',
     JWT_SECRET: 'jwt_secret_value_long_enough_for_tests',
@@ -41,17 +41,17 @@ describe('validateProductionEnvOrThrow', () => {
         );
     });
 
-    it('throws when OTP_PROVIDER is missing or not msg91 in production', () => {
+    it('throws when OTP_PROVIDER is missing or not meta in production', () => {
         const missingEnv = { ...baseProductionEnv };
         delete missingEnv.OTP_PROVIDER;
 
         expect(() => validateProductionEnvOrThrow(missingEnv)).toThrow(
-            /OTP_PROVIDER must be explicitly configured as "msg91" in production/
+            /OTP_PROVIDER must be explicitly configured as "meta" in production/
         );
 
         const testModeEnv = { ...baseProductionEnv, OTP_PROVIDER: 'test' };
         expect(() => validateProductionEnvOrThrow(testModeEnv)).toThrow(
-            /OTP_PROVIDER must be explicitly configured as "msg91" in production/
+            /OTP_PROVIDER must be explicitly configured as "meta" in production/
         );
     });
 
@@ -65,7 +65,7 @@ describe('validateProductionEnvOrThrow', () => {
     });
 
     it('throws when USE_DEFAULT_OTP is enabled in production', () => {
-        const env = { ...baseProductionEnv, USE_DEFAULT_OTP: 'true' };
+        const env = { ...baseProductionEnv, PROD_RISK_OVERRIDE: 'true', USE_DEFAULT_OTP: 'true' };
 
         expect(() => validateProductionEnvOrThrow(env)).toThrow(
             /USE_DEFAULT_OTP=true is not allowed in production/
@@ -73,7 +73,7 @@ describe('validateProductionEnvOrThrow', () => {
     });
 
     it('throws when AUTH_BYPASS_OTP_LOCK is enabled in production', () => {
-        const env = { ...baseProductionEnv, AUTH_BYPASS_OTP_LOCK: 'true' };
+        const env = { ...baseProductionEnv, PROD_RISK_OVERRIDE: 'true', AUTH_BYPASS_OTP_LOCK: 'true' };
 
         expect(() => validateProductionEnvOrThrow(env)).toThrow(
             /AUTH_BYPASS_OTP_LOCK=true is not allowed in production/

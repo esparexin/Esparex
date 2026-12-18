@@ -7,8 +7,8 @@
  * - Mobile Frontend (@esparex/apps-mobile)
  */
 export const OTP_TIMING = {
-    /** Total OTP validity window in seconds (15 minutes, matches MSG91 Widget minimum). */
-    EXPIRY_SECONDS: 900,
+    /** Total OTP validity window in seconds (5 minutes, matching the WhatsApp authentication template). */
+    EXPIRY_SECONDS: 300,
     /** Minimum delay required between consecutive OTP requests / resends in seconds. */
     RESEND_COOLDOWN_SECONDS: 30,
     /** Maximum number of OTP resend attempts allowed within a single OTP session. */

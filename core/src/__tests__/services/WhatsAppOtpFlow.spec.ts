@@ -1,190 +1,81 @@
-import { AuthService, mockUserModel, mockOtpModel, mockAxios, VALID_MOBILE, CANONICAL_MOBILE, mockUserRecord } from './whatsAppOtp.fixture';
+import { AuthService, mockOtpModel, mockAxios, VALID_MOBILE, CANONICAL_MOBILE, accepted, useSession, dispatchedCode } from './whatsAppOtp.fixture';
+import { hashOtp, verifyOtpHash } from '../../utils/otpSecurity';
+import { env } from '../../config/env';
+import { runWithDistributedJobLock } from '../../utils/distributedJobLock';
 
-describe('WhatsApp OTP Authentication Flow (MSG91 EsparexLogin Widget)', () => {
-    beforeEach(() => {
-        jest.clearAllMocks();
+describe('Direct WhatsApp login', () => {
+    it('maps a six-digit code to the body and copy button and verifies locally exactly once', async () => {
+        mockAxios.post.mockResolvedValueOnce(accepted);
+        const result = await AuthService.sendLoginOtp(VALID_MOBILE);
+        expect(result).toMatchObject({ success: true, otpExpiresIn: 300, isNewUser: false });
+        const [, payload, config] = mockAxios.post.mock.calls[0];
+        const code = dispatchedCode();
+        expect(code).toMatch(/^\d{6}$/);
+        const parameters = [{ type: 'text', text: code }];
+        expect(payload).toEqual({
+            messaging_product: 'whatsapp', to: '919876543210', type: 'template',
+            template: {
+                name: 'esparex_auth_otp', language: { code: 'en' },
+                components: [
+                    { type: 'body', parameters },
+                    { type: 'button', sub_type: 'url', index: '0', parameters },
+                ],
+            },
+        });
+        expect(config).toMatchObject({ headers: { Authorization: 'Bearer fixture-only' }, maxRedirects: 0 });
+        const record = mockOtpModel.create.mock.calls[0][0];
+        expect(record).toMatchObject({ mobile: CANONICAL_MOBILE, channel: 'whatsapp', attempts: 0, resendAttempts: 0 });
+        expect(record.expiresAt.getTime() - record.lastSentAt.getTime()).toBe(300000);
+        expect(verifyOtpHash(code, record.otpHash)).toBe(true);
+        expect(record).not.toHaveProperty('otp');
+        expect(result).not.toHaveProperty('otpHash');
+        useSession({ ...record, _id: 'session' });
+        mockOtpModel.deleteOne.mockResolvedValueOnce({ deletedCount: 1 }).mockResolvedValueOnce({ deletedCount: 0 });
+        await expect(AuthService.verifyLoginOtp(VALID_MOBILE, code)).resolves.toMatchObject({
+            success: true, token: 'mock-jwt-whatsapp-token',
+        });
+        expect(mockOtpModel.deleteOne).toHaveBeenCalledWith({
+            _id: 'session', otpHash: record.otpHash, expiresAt: { $gt: expect.any(Date) },
+        });
+        await expect(AuthService.verifyLoginOtp(VALID_MOBILE, code)).resolves.toMatchObject({ code: 'OTP_ALREADY_USED' });
+        expect(mockAxios.post).toHaveBeenCalledTimes(1);
     });
 
-    describe('1. WhatsApp OTP Request & Delivery via MSG91 Widget', () => {
-        it('should dispatch OTP via WhatsApp using MSG91 widget sendOtp endpoint', async () => {
-            mockUserModel.findOne.mockResolvedValue(mockUserRecord);
-            mockOtpModel.findOne.mockReturnValue({
-                sort: jest.fn().mockResolvedValue(null)
-            });
-
-            mockAxios.post.mockResolvedValueOnce({
-                status: 200,
-                data: {
-                    type: 'success',
-                    message: 'OTP sent successfully',
-                    reqId: 'msg91-req-12345'
-                }
-            });
-
-            const result = await AuthService.sendLoginOtp(VALID_MOBILE);
-
-            expect(result.success).toBe(true);
-            if (result.success) {
-                expect(result.otpExpiresIn).toBe(900); // 15 minutes
-                expect(result.name).toBe('WhatsApp Tester');
-            }
-
-            // Verify the exact MSG91 OTP Widget sendOtp endpoint was called
-            expect(mockAxios.post).toHaveBeenCalledWith(
-                'https://control.msg91.com/api/v5/widget/sendOtp',
-                expect.objectContaining({
-                    widgetId: 'test-widget-id-3461',
-                    identifier: '919876543210'
-                }),
-                expect.objectContaining({
-                    headers: expect.objectContaining({
-                        authkey: 'test-msg91-auth-key',
-                        'Content-Type': 'application/json',
-                        Accept: 'application/json'
-                    })
-                })
-            );
-
-            // Verify payload adheres strictly to account-level authkey strategy without tokenAuth collision
-            expect(mockAxios.post.mock.calls[0][1]).not.toHaveProperty('tokenAuth');
-
-            // Verify Otp model stores reqId and channel: whatsapp
-            expect(mockOtpModel.create).toHaveBeenCalledWith(expect.objectContaining({
-                mobile: CANONICAL_MOBILE,
-                reqId: 'msg91-req-12345',
-                channel: 'whatsapp',
-                attempts: 0,
-                resendAttempts: 0
-            }));
-        });
+    it('rejects incorrect, expired and legacy widget codes without network verification', async () => {
+        const session = { otpHash: hashOtp('384576'), attempts: 0, save: jest.fn(), expiresAt: new Date(Date.now() + 5000) };
+        useSession(session);
+        await expect(AuthService.verifyLoginOtp(VALID_MOBILE, '123456')).resolves.toMatchObject({ code: 'OTP_INVALID', attemptsLeft: 4 });
+        expect(session.save).toHaveBeenCalled();
+        useSession({ ...session, expiresAt: new Date() });
+        await expect(AuthService.verifyLoginOtp(VALID_MOBILE, '384576')).resolves.toMatchObject({ code: 'OTP_EXPIRED' });
+        useSession({ reqId: 'legacy' });
+        await expect(AuthService.verifyLoginOtp(VALID_MOBILE, '384576')).resolves.toMatchObject({ code: 'OTP_ALREADY_USED' });
+        expect(mockAxios.post).not.toHaveBeenCalled();
     });
 
-    describe('2. WhatsApp OTP Verification via MSG91 Widget', () => {
-        it('should verify correct OTP server-side with MSG91 widget and return token', async () => {
-            const activeOtp = {
-                _id: 'otp-id-whatsapp',
-                mobile: CANONICAL_MOBILE,
-                reqId: 'msg91-req-12345',
-                channel: 'whatsapp',
-                attempts: 0,
-                expiresAt: new Date(Date.now() + 800000),
-                save: jest.fn().mockResolvedValue(true)
-            };
+    it('addresses the full international number under the production lock using mocked transport', async () => {
+        const previous = env.NODE_ENV;
+        try {
+            env.NODE_ENV = 'production';
+            jest.mocked(runWithDistributedJobLock).mockImplementationOnce((_job, _options, run) => run());
+            mockAxios.post.mockResolvedValueOnce(accepted);
+            await expect(AuthService.sendLoginOtp('9187654321')).resolves.toMatchObject({ success: true });
+            expect(mockAxios.post.mock.calls[0][1]).toMatchObject({ to: '919187654321' });
+        } finally {
+            env.NODE_ENV = previous;
+        }
+    });
 
-            mockUserModel.findOne.mockResolvedValue(mockUserRecord);
-            mockOtpModel.findOne.mockReturnValue({
-                sort: jest.fn().mockResolvedValue(activeOtp)
-            });
-
-            mockAxios.post.mockResolvedValueOnce({
-                status: 200,
-                data: {
-                    type: 'success',
-                    message: 'OTP verified successfully'
-                }
-            });
-
-            const result = await AuthService.verifyLoginOtp(VALID_MOBILE, '482910');
-
-            expect(result.success).toBe(true);
-            if (result.success) {
-                expect(result.token).toBe('mock-jwt-whatsapp-token');
-            }
-
-            // Verify server-side MSG91 verifyOtp call
-            expect(mockAxios.post).toHaveBeenCalledWith(
-                'https://control.msg91.com/api/v5/widget/verifyOtp',
-                expect.objectContaining({
-                    widgetId: 'test-widget-id-3461',
-                    reqId: 'msg91-req-12345',
-                    otp: '482910'
-                }),
-                expect.objectContaining({
-                    headers: expect.objectContaining({
-                        authkey: 'test-msg91-auth-key',
-                        'Content-Type': 'application/json',
-                        Accept: 'application/json'
-                    })
-                })
-            );
-
-            // Verify record deleted to prevent replay attacks
-            expect(mockOtpModel.deleteMany).toHaveBeenCalled();
-        });
-
-        it('should handle incorrect OTP from MSG91 and decrement remaining attempts', async () => {
-            const activeOtp = {
-                _id: 'otp-id-whatsapp',
-                mobile: CANONICAL_MOBILE,
-                reqId: 'msg91-req-12345',
-                channel: 'whatsapp',
-                attempts: 1,
-                expiresAt: new Date(Date.now() + 800000),
-                save: jest.fn().mockResolvedValue(true)
-            };
-
-            mockUserModel.findOne.mockResolvedValue(mockUserRecord);
-            mockOtpModel.findOne.mockReturnValue({
-                sort: jest.fn().mockResolvedValue(activeOtp)
-            });
-
-            mockAxios.post.mockResolvedValueOnce({
-                status: 200,
-                data: {
-                    type: 'error',
-                    message: 'OTP not match'
-                }
-            });
-
-            const result = await AuthService.verifyLoginOtp(VALID_MOBILE, '000000');
-
-            expect(result.success).toBe(false);
-            if (!result.success) {
-                expect(result.code).toBe('OTP_INVALID');
-                expect(result.attemptsLeft).toBe(3); // 5 - (1 + 1)
-            }
-            expect(activeOtp.attempts).toBe(2);
-            expect(activeOtp.save).toHaveBeenCalled();
-        });
-
-        it('should reject already used OTP with OTP_ALREADY_USED', async () => {
-            mockUserModel.findOne.mockResolvedValue(mockUserRecord);
-            mockOtpModel.findOne.mockReturnValue({
-                sort: jest.fn().mockResolvedValue(null)
-            });
-
-            const result = await AuthService.verifyLoginOtp(VALID_MOBILE, '482910');
-
-            expect(result.success).toBe(false);
-            if (!result.success) {
-                expect(result.code).toBe('OTP_ALREADY_USED');
-                expect(result.status).toBe(400);
-            }
-        });
-
-        it('should reject expired OTP with OTP_EXPIRED', async () => {
-            const expiredOtp = {
-                _id: 'otp-expired-id',
-                mobile: CANONICAL_MOBILE,
-                reqId: 'msg91-req-expired',
-                channel: 'whatsapp',
-                attempts: 0,
-                expiresAt: new Date(Date.now() - 5000), // Expired 5 seconds ago
-                save: jest.fn().mockResolvedValue(true)
-            };
-
-            mockUserModel.findOne.mockResolvedValue(mockUserRecord);
-            mockOtpModel.findOne.mockReturnValue({
-                sort: jest.fn().mockResolvedValue(expiredOtp)
-            });
-
-            const result = await AuthService.verifyLoginOtp(VALID_MOBILE, '482910');
-
-            expect(result.success).toBe(false);
-            if (!result.success) {
-                expect(result.code).toBe('OTP_EXPIRED');
-            }
-            expect(mockOtpModel.deleteOne).toHaveBeenCalledWith({ _id: 'otp-expired-id' });
-        });
+    it('blocks concurrent production requests when the distributed lock cannot be acquired', async () => {
+        const previous = env.NODE_ENV;
+        try {
+            env.NODE_ENV = 'production';
+            await expect(AuthService.sendLoginOtp(VALID_MOBILE)).resolves.toMatchObject({ status: 429 });
+            expect(runWithDistributedJobLock).toHaveBeenCalledWith('login_otp',
+                expect.objectContaining({ failOpen: false, lockKey: expect.not.stringContaining(VALID_MOBILE) }), expect.any(Function));
+            expect(mockAxios.post).not.toHaveBeenCalled();
+        } finally {
+            env.NODE_ENV = previous;
+        }
     });
 });
