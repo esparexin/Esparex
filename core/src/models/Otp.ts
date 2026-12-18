@@ -4,7 +4,8 @@ import { applyToJSONTransform } from '../utils/schemaOptions';
 
 export interface IOtp extends Document {
     mobile: string;
-    otpHash: string;
+    otpHash?: string;
+    reqId?: string;
     channel?: string;
     attempts: number;
     resendAttempts: number;
@@ -15,7 +16,8 @@ export interface IOtp extends Document {
 
 const OtpSchema = new Schema<IOtp>({
     mobile: { type: String, required: true },
-    otpHash: { type: String, required: true },
+    otpHash: { type: String, required: false },
+    reqId: { type: String, required: false },
     channel: { type: String, default: 'whatsapp' },
     attempts: { type: Number, default: 0, min: 0 },
     resendAttempts: { type: Number, default: 0, min: 0 },
