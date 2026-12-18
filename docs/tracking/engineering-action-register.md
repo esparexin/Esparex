@@ -3626,3 +3626,21 @@ The marketplace executor reports authentication and missing business registratio
 
 - Meta OTP శాఖ మాత్రమే push చేసి developకు Draft PR #744 తెరిచాం. ఈ శాఖ #742 నుంచి మొదలైంది కాబట్టి developతో పోలికలో ముందే పరీక్షించిన Expo tar సవరణ, release రికార్డులు కూడా ఉంటాయని PRలో వివరించాం. #742, main మార్చలేదు.
 - 60e65dd05కి CodeQL, Playwright, Listing Edit, రెండు Vercel previews పాస్. CI run 50209456435లో C-16 schema migration guard Otp model మార్పును ఆపింది. కొత్త OTP నిల్వకు పాత schemaలో hash ఇప్పటికే ఉంది. అందువల్ల database మార్పు అవసరం లేదు. Modelని develop రూపంలోనే ఉంచాం. కొత్త sessionsలో HMAC నిల్వ, hash లేని widget sessions తిరస్కరణ auth serviceలోనే కొనసాగుతుంది. Migration జోడించలేదు, guard లేదా baseline మార్చలేదు.
+- సవరణ 8071f52adను అదే auth శాఖకు push చేశాం. సాధారణ pre-pushలో repository gate 100%, పూర్తి type-check, 2,025 పరీక్షలు పాస్. Local schema guardలో developతో model తేడా లేదని పాస్ అయింది. [తాజా Hosted CI](https://github.com/esparexin/Esparex/actions/runs/50210758983)లో C-16, type-check, tests, builds విజయవంతం. [Draft PR #744](https://github.com/esparexin/Esparex/pull/744)లో 8/8 చెక్‌లు SUCCESS, CLEAN, MERGEABLE, auto-merge ఆఫ్. రెండు Vercel previews పాస్. ఇది live OTP deliveryకి ఆధారం కాదు. ఏ OTP పంపలేదు. Payments, main, develop, #742లో విలీనం, Render settings, deployment మార్చలేదు. కొత్త CI మళ్లీ మొదలవకుండా ఈ push అనంతర ఫలితాలు స్థానిక లెడ్జర్‌లో ఉంచాం.
+
+#### 20261218 · Production Meta token నిర్ధారణ · యజమాని నమోదు పెండింగ్
+
+- మిగిలిన token తనిఖీకి మాత్రమే పరిమితమయ్యాం. ప్రాజెక్టు environment ఫైళ్లలో, ప్రస్తుత processలో META_WHATSAPP_ACCESS_TOKEN అమర్చలేదు. విలువలు చూపలేదు. Braveలో Palnadu Messaging Explorerలో User Token కనిపించింది. అది భద్రపరిచిన production System User token అనడానికి ఆధారం లేదు.
+- Meta అధికారిక Access Token Debugger తెరిచి, token నమోదు ఫీల్డ్ ఖాళీగా ఉందని నిర్ధారించాం. యజమాని password managerలో భద్రపరిచిన System User tokenని ఆ అధికారిక పేజీలో నమోదు చేయాలి. దాని App ID 2391146831668216, validity, expiry, permissions తనిఖీ ఇంకా పెండింగ్. User Token ఆధారాన్ని production tokenకు వర్తింపజేయలేదు. OTP పంపలేదు, audits లేదా tests మళ్లీ నడపలేదు. కోడ్, permissions, payments, merge, deployment మార్పులు చేయలేదు.
+
+#### 20261218 · System User token permissions, expiry నిర్ధారణ పూర్తయింది
+
+- యజమాని ఇచ్చిన Meta Access Token Debugger ఫలితంలో App ID 2391146831668216 (Palnadu Messaging), Type System User, Valid=True నిర్ధారించాం. Expires=Never, Data Access Expires=Never కనిపించాయి. ఇది ఆ సమయంలో చూపిన స్థితి, token రద్దు కాకుండా శాశ్వత హామీ కాదు.
+- whatsapp_business_messaging, whatsapp_business_management రెండు scopes ఉన్నాయి. business_management, public_profile కూడా ఉన్నాయి. మూడు business/WhatsApp granular scopesకు Applies to all objects చూపింది. ముందు ఇచ్చిన System User assigned-assets ఆధారంలో Palnadu Messaging App, Palnadu Dev messaging account ఉన్నాయి. Token విలువ తీసుకోలేదు, repositoryలో భద్రపరచలేదు. కొత్త permissions ఇవ్వలేదు.
+- Token రకం, validity, expiry, scope వివరాల అడ్డంకి పరిష్కారమైంది. ఖచ్చితంగా అదే tokenతో live phone/template API access, OTP delivery/login ఇంకా పరీక్షించలేదు. పాత User Token ఫలితాన్ని ఈ కొత్త System User tokenతో చేసిన API పరీక్షగా పరిగణించలేదు. Release సమయంలో secret అమరిక, code/config సమన్వయం అవసరం. ఈ దశలో audits, tests మళ్లీ నడపలేదు. OTP, payments, merge, deploy, Render అమరిక మార్పులు చేయలేదు.
+
+### 20261218 · అనుమతించిన production విడుదల · కొనసాగుతోంది
+
+- యజమాని #744 develop merge, #742 main merge, Render అమరిక, deployment, తన నంబరుపై OTP, public flows తర్వాత betaకు స్పష్టమైన అనుమతి ఇచ్చారు. #744కు 8/8 checks, సరైన head 8071f52ad నిర్ధారించి సాధారణ merge చేశాం. develop commit 3227b2b022ad391da4e8161f4ee0d978d9ab7a14. Release శాఖను అదే commitకు fast-forward చేశాం. Source conflicts లేవు.
+- Main merge ఇంకా చేయలేదు. Renderలో పాత provider అమరికను కొత్త code/configతో కలిపి మార్చాలి. Atlas backup ఆధారం ఇంకా పెండింగ్. Browserలో Render environment, Atlas project పేజీలు blankగా ఉండటంతో reload ప్రయత్నించాం. Atlas CLIలో లాగిన్ లేదు. స్థానిక development MongoDB URIsను production backup ఆధారంగా తీసుకోలేదు. Meta secret స్థానిక environmentలో లేదు. Token విలువ అడగలేదు.
+- OTP స్వీకరించే వ్యక్తిగత నంబర్ అడిగాం. సంస్థ sender నంబర్‌ను స్వీకర్తగా ఊహించలేదు. Backups, Render ప్రవేశం, secret అమరిక నిర్ధారణ అనంతరం main merge, deployment కొనసాగాలి. Payments మార్చలేదు.
