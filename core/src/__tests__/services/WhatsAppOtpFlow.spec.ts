@@ -41,14 +41,14 @@ describe('Direct WhatsApp login', () => {
         expect(mockAxios.post).toHaveBeenCalledTimes(1);
     });
 
-    it('rejects incorrect, expired and legacy widget codes without network verification', async () => {
+    it('rejects incorrect, expired and provider-managed codes without network verification', async () => {
         const session = { otpHash: hashOtp('384576'), attempts: 0, save: jest.fn(), expiresAt: new Date(Date.now() + 5000) };
         useSession(session);
         await expect(AuthService.verifyLoginOtp(VALID_MOBILE, '123456')).resolves.toMatchObject({ code: 'OTP_INVALID', attemptsLeft: 4 });
         expect(session.save).toHaveBeenCalled();
         useSession({ ...session, expiresAt: new Date() });
         await expect(AuthService.verifyLoginOtp(VALID_MOBILE, '384576')).resolves.toMatchObject({ code: 'OTP_EXPIRED' });
-        useSession({ reqId: 'legacy' });
+        useSession({ reqId: 'widget-session' });
         await expect(AuthService.verifyLoginOtp(VALID_MOBILE, '384576')).resolves.toMatchObject({ code: 'OTP_ALREADY_USED' });
         expect(mockAxios.post).not.toHaveBeenCalled();
     });

@@ -133,4 +133,4 @@ afterEach(() => {
     }
 });
 
-export { AuthService, mockUserModel, mockOtpModel, mockAxios, VALID_MOBILE, CANONICAL_MOBILE, mockUserRecord };
+export { AuthService, mockOtpModel, mockAxios, VALID_MOBILE, CANONICAL_MOBILE };

@@ -57,7 +57,7 @@ export const isLocalOtpLockBypass =
     env.NODE_ENV === 'development' &&
     !env.CI &&
     env.AUTH_BYPASS_OTP_LOCK === 'true';
-export const isStaticOtpBypassEnabled = (): boolean =>
+const isStaticOtpBypassEnabled = (): boolean =>
     env.NODE_ENV !== 'production' && env.OTP_PROVIDER === OtpProvider.TEST;
 
 export const isStaticOtpBypassMatch = (otp: string): boolean =>
