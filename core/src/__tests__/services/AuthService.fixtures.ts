@@ -10,14 +10,16 @@
 
 // ── Mocks ────────────────────────────────────────────────────────────────────
 
-jest.mock('axios');
+jest.mock('../../domains/identity/application/auth/metaWhatsApp', () => ({
+    dispatchOtpWhatsApp: jest.fn().mockResolvedValue(null),
+}));
 
 jest.mock('../../config/env', () => ({
     env: {
         NODE_ENV: 'test',
         JWT_SECRET: 'test-secret',
         JWT_EXPIRES_IN: '15m',
-        OTP_PROVIDER: 'msg91',
+        OTP_PROVIDER: 'meta',
         USE_DEFAULT_OTP: false,
         DEV_STATIC_OTP: '123456'
     }
@@ -36,7 +38,7 @@ jest.mock('../../models/User', () => ({
 
 jest.mock('../../models/Otp', () => ({
     __esModule: true,
-    default: { findOne: jest.fn(), create: jest.fn(), deleteMany: jest.fn(), deleteOne: jest.fn() }
+    default: { findOne: jest.fn(), create: jest.fn(), deleteMany: jest.fn(), deleteOne: jest.fn().mockResolvedValue({ deletedCount: 1 }) }
 }));
 jest.mock('../../models/Plan', () => ({ __esModule: true, default: { findOne: jest.fn() } }));
 jest.mock('../../models/UserPlan', () => ({ __esModule: true, default: { findOneAndUpdate: jest.fn() } }));
@@ -65,7 +67,6 @@ jest.mock('../../utils/securityMonitoring', () => ({
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import axios from 'axios';
 import { env } from '../../config/env';
 import { AuthService } from '../../domains/identity/application/auth/AuthService';
 import User from '../../models/User';
@@ -80,7 +81,6 @@ import { USER_STATUS } from '@esparex/contracts';
 
 // ── Typed Mocks ──────────────────────────────────────────────────────────────
 
-const mockAxios = axios as jest.Mocked<typeof axios>;
 const mockUserModel = User as any;
 const mockOtpModel = Otp as any;
 const mockPlanModel = Plan as any;

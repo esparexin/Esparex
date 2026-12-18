@@ -27,11 +27,9 @@ initSentry();
 // Initialize OTP Guard with configuration validation
 validateOtpConfiguration({
     isProduction: env.NODE_ENV === 'production',
-    isDevelopment: env.NODE_ENV === 'development',
-    isTest: env.NODE_ENV === 'test',
-    msg91AuthKey: env.MSG91_AUTH_KEY,
-    msg91WidgetId: env.MSG91_WIDGET_ID,
-    authBypassOtpLock: env.AUTH_BYPASS_OTP_LOCK,
+    accessToken: env.META_WHATSAPP_ACCESS_TOKEN,
+    phoneNumberId: env.META_WHATSAPP_PHONE_NUMBER_ID,
+    languageCode: env.META_WHATSAPP_LANGUAGE_CODE,
     otpProvider: env.OTP_PROVIDER,
 });
 

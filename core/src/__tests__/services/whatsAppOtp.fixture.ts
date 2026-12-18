@@ -1,25 +1,5 @@
-/**
- * WhatsApp OTP Flow & MSG91 Widget Integration Tests
- *
- * Requirements covered:
- * 1. Valid Indian mobile number
- * 2. WhatsApp OTP request (POST https://control.msg91.com/api/v5/widget/sendOtp)
- * 3. OTP delivery returns reqId
- * 4. Correct OTP verification (POST https://control.msg91.com/api/v5/widget/verifyOtp)
- * 5. Incorrect OTP
- * 6. Expired OTP
- * 7. Reused OTP
- * 8. Resend before 30 seconds (cooldown)
- * 9. Resend after 30 seconds (retryOtp with retryChannel 12)
- * 10. Maximum resend attempts (3)
- * 11. Provider failure handling
- * 12. Invalid mobile number
- * 13. Authentication / session creation
- * 14. Session cancellation
- * 15. Verify that NO SMS API is called anywhere in this flow
- */
-
 import axios from 'axios';
+import { z } from 'zod';
 
 jest.mock('axios');
 const mockAxios = axios as jest.Mocked<typeof axios>;
@@ -29,10 +9,11 @@ jest.mock('../../config/env', () => ({
         NODE_ENV: 'test',
         JWT_SECRET: 'test-jwt-secret-min-32-chars-long-for-testing!!',
         JWT_EXPIRES_IN: '7d',
-        OTP_PROVIDER: 'msg91',
-        MSG91_AUTH_KEY: 'test-msg91-auth-key',
-        MSG91_WIDGET_ID: 'test-widget-id-3461',
-        MSG91_TOKEN_AUTH: 'test-widget-client-token',
+        OTP_PROVIDER: 'meta',
+        META_WHATSAPP_ACCESS_TOKEN: 'fixture-only',
+        META_WHATSAPP_PHONE_NUMBER_ID: '100000000000001',
+        META_WHATSAPP_LANGUAGE_CODE: 'en',
+        OTP_HASH_SECRET: 'local-test-hmac',
         USE_DEFAULT_OTP: false,
         DEV_STATIC_OTP: '123456',
         AUTH_BYPASS_OTP_LOCK: 'false',
@@ -93,10 +74,7 @@ jest.mock('../../domains/identity/application/auth/auth', () => ({
     generateToken: jest.fn().mockReturnValue('mock-jwt-whatsapp-token'),
 }));
 
-jest.mock('../../utils/otpSecurity', () => ({
-    hashOtp: jest.fn((otp) => `hashed-${otp}`),
-    verifyOtpHash: jest.fn((otp, hash) => hash === `hashed-${otp}`),
-}));
+jest.mock('../../utils/distributedJobLock', () => ({ runWithDistributedJobLock: jest.fn() }));
 
 jest.mock('../../utils/serialize', () => ({
     serializeDoc: jest.fn((doc) => doc),
@@ -128,11 +106,31 @@ const mockUserRecord = {
     toObject: function () { return this; }
 };
 
+export function dispatchedCode() {
+    const parameter = z.object({ text: z.string().regex(/^\d{6}$/) });
+    const body = z.object({ parameters: z.array(parameter) });
+    const payload = z.object({ template: z.object({ components: z.array(body) }) });
+    return payload.parse(mockAxios.post.mock.calls[0][1]).template.components[0].parameters[0].text;
+}
+
+export function useSession(session: object | null) {
+    mockOtpModel.findOne.mockReturnValue({ sort: jest.fn().mockResolvedValue(session) });
+}
+
+export const accepted = { status: 200, data: { messages: [{ id: 'wamid.fixture', message_status: 'accepted' }] } };
+
+beforeEach(() => {
+    jest.clearAllMocks();
+    mockAxios.post.mockReset();
+    mockUserModel.findOne.mockResolvedValue({ ...mockUserRecord });
+    mockOtpModel.deleteOne.mockResolvedValue({ deletedCount: 1 });
+    useSession(null);
+});
+
 afterEach(() => {
     for (const [url] of mockAxios.post.mock.calls) {
-        expect(url).not.toBe('https://api.msg91.com/api/v5/otp');
-        expect(url).not.toBe('https://control.msg91.com/api/v5/otp');
+        expect(url).toBe('https://graph.facebook.com/v25.0/100000000000001/messages');
     }
 });
 
-export { AuthService, mockUserModel, mockOtpModel, mockAxios, VALID_MOBILE, CANONICAL_MOBILE, mockUserRecord };
+export { AuthService, mockOtpModel, mockAxios, VALID_MOBILE, CANONICAL_MOBILE };

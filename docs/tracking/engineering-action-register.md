@@ -3549,3 +3549,80 @@ The marketplace executor reports authentication and missing business registratio
 
 - ప్రారంభ commit `63034d30c`. `codex/p0-2-token-ratchet`లో nextImages.mjs, imageOptimizationConfig.spec.ts, ఈ లెడ్జర్ మాత్రమే పెండింగ్. మూడు మార్పుల స్థానిక patch భద్రపరిచి తిరిగి వర్తించేలా ఉందని తనిఖీ చేశాం. రెండు Web ఫైళ్ల మార్పులు P1.0లో పరీక్షించిన వాటితో సరిపోయాయి. ఆ దశలో 5/5 పరీక్షలు, Web type-check, ESLint పాస్. పూర్తి ఆడిట్లు మళ్లీ ప్రారంభించలేదు.
 - స్థానిక stagingలో ఫోటో వల్ల హోమ్ 500 వచ్చిన సమస్యకు సవరణ, regression పరీక్షలు, గత దశల ఆధారాలు ఈ checkpointలో ఉన్నాయి. Production చిత్రం నియమాలు మారలేదు. తదుపరి సాధారణ Git hooks, ప్రస్తుత శాఖ push, కొత్త commitపై PR #740 Hosted CI ధృవీకరణ.
+
+#### P1.2 · స్థానిక ధృవీకరణ, push
+
+- [eedc8ef13](https://github.com/esparexin/Esparex/commit/eedc8ef13050c5cb2489d6675533ded545a53203)లో మూడు ఫైళ్లు మాత్రమే. Commitకు ముందు తీసిన patchతో తేడా లేదు. Pre-commitలో 1,320 ఫైళ్లకు ఉల్లంఘనలు 0. Pre-push repo:gate 100%, type-check పాస్. RenderMobileForm, Sheetపై పాత SCOPE-001 సూచనలు రెండు అలాగే ఉన్నాయి. ఆ ఫైళ్లు ఈ దశలో మారలేదు.
+- API 445, Core 589, Web 563, Admin 112, Mobile 310 కలిపి 2,019/2,019 పాస్. `codex/p0-2-token-ratchet` మాత్రమే push చేశాం. [Draft PR #740](https://github.com/esparexin/Esparex/pull/740)లో లక్ష్యం develop, head సరిపోయింది. Default branchపై GitHub మళ్లీ 135 Dependabot హెచ్చరికలు చూపింది. ఈ commitలో dependencies మారలేదు.
+
+#### P1.2 · Hosted CI పూర్తయింది
+
+- [PR #740 checks](https://github.com/esparexin/Esparex/pull/740/checks)లో `eedc8ef13`కు 8/8 పాస్. [Monorepo, Listing Edit](https://github.com/esparexin/Esparex/actions/runs/50029132267), [Playwright](https://github.com/esparexin/Esparex/actions/runs/50029132376), [Analyze](https://github.com/esparexin/Esparex/actions/runs/50029132450), [CodeQL](https://github.com/esparexin/Esparex/runs/154223159899), Vercel Web, Admin preview builds, Preview Comments విజయవంతం. Expo Doctor, native bundles, backend startup పాస్. ఈ PR runలో Android APK దశలు skip అయ్యాయి.
+- ఈ commitకు కొత్త CI అడ్డంకి లేదు. అదనపు కోడ్ సవరణలు అవసరం రాలేదు. PR Draftగానే ఉంది. Payments మార్చలేదు. Merge, మాన్యువల్ deploy చేయలేదు. Push తర్వాతి ధృవీకరణ ఫలితాలు మాత్రమే స్థానికంగా నమోదయ్యాయి. P1.1.1లోని production ఆధారాల స్థితి మారలేదు.
+
+### 20261217 · PR #740 విలీనం, Production విడుదల సిద్ధత
+
+- [PR #740](https://github.com/esparexin/Esparex/pull/740)లో head eedc8ef13, base develop 4d5bd7571, 8/8 checks, GitHub CLEAN స్థితి నిర్ధారించి Draft నుంచి తీసి సాధారణ merge చేశాం. [77daef783](https://github.com/esparexin/Esparex/commit/77daef783e1a59b0d11cb1d6702724b5dc17cdba) merge commitలో ఆ రెండు parent commits సరిపోయాయి. పరీక్షించిన head, develop ఫైళ్ల Git tree ఒకటే. GitHub default developలో open Dependabot హెచ్చరికల సంఖ్య 135 నుంచి 0 అయింది. మళ్లీ audit నడపలేదు.
+- main 9d2e6b0a2తో ఉమ్మడి commit 2b0c65c4d తర్వాత mainలో ప్రత్యేకంగా 20, developలో 46 commits. ముందస్తు పోలికలో 12 conflicts. mainకు రాయకుండా స్థానిక codex/public-launch-releaseలో develop నుంచి మొదలుపెట్టి main చరిత్రను కలిపాం. పాత లెడ్జర్ మార్పుల కాపీ భద్రపరిచాం.
+- P0.2లో సమన్వయం చేసిన Admin settings, ప్రకటన కార్డులు, cookie banner, listing actions, navigation పరీక్షలు, Java 17తో పాటు native bundle CI తనిఖీ ఉంచాం. AdCardMetaలో రెండోసారి చేరే title కోడ్ తొలగించాం. డిసెంబరు 1, 4 నిర్ణయాలు రెండూ నిలిపాం. మిగిలిన conflict entries 0. developతో పోల్చితే ఈ లెడ్జర్, నిర్ణయాల చరిత్ర మాత్రమే మారాయి. Payments, ఉత్పత్తి కోడ్, CI, baselines మారలేదు.
+
+#### విడుదల అభ్యర్థి · mainకు [Draft PR #742](https://github.com/esparexin/Esparex/pull/742)
+
+- యజమాని అనుమతితో `codex/public-launch-release` శాఖను మాత్రమే push చేశాం. [e9eb13e9d](https://github.com/esparexin/Esparex/commit/e9eb13e9d2c2ca3359784b7cd2efc3cfe0e9ed85)లో develop 77daef783, main 9d2e6b0a2 రెండూ ఉన్నాయి. developతో తేడా రెండు Markdown ఫైళ్లు మాత్రమే. సాధారణ pre-push hookలో డాక్యుమెంట్ల నియమం ప్రకారం repo:gate 100% పాస్. mainతో git diff --check పాస్. PRకి conflicts లేవు. Draft, auto-merge ఆఫ్.
+- [develop Playwright](https://github.com/esparexin/Esparex/actions/runs/50048720024), [CodeQL](https://github.com/esparexin/Esparex/actions/runs/50048719983), Listing Edit పాస్. GitHubలో developకి తెరిచి ఉన్న CodeQL, Dependabot హెచ్చరికలు విడివిడిగా 0. GitHub కనెక్షన్ మధ్యలో ఆగినప్పుడు నడుస్తున్న అదే run స్థితి మాత్రమే చదివాం.
+
+#### Android విడుదల బిల్డ్ · PR #742
+
+- [develop CI](https://github.com/esparexin/Esparex/actions/runs/50048719960)లో Expo bundles పాస్ అయినా Android native ఫైళ్లు తయారయ్యే దశలో `extract` లోపం వచ్చింది. ఆ తర్వాత Gradle నడవలేదు. PRలో APK దశ నడవదు.
+- కారణం — పాత postinstall స్క్రిప్ట్ tar 7 ఫైల్ స్థానం ఆధారంగా పనిచేసింది. tar 8.1.8లో ఆ స్థానం, stream API రెండూ మారాయి. Expo CLI 0.22.28 ఆశించిన default export లేదు. ఉన్న `scripts/patch-tar-interop.js`లో Expo వాడే రెండు readersకి మాత్రమే named export, npm streamకు input అందించాం. తెలిసిన కోడ్ సరిపోకపోతే installలోనే లోపం తెలుస్తుంది. వెర్షన్లు, CI, baselines, payments మారలేదు. కొత్త ఫైళ్లు లేవు.
+- వేరే కాపీలో అసలు లోపం, import మాత్రమే మార్చినప్పుడు వచ్చిన `extract needs input or file` నిర్ధారించాం. పూర్తి సవరణతో Expo Android prebuild, gradlew, app/build.gradle తనిఖీలు పాస్. SHA-256, filter, .gitignore పేరు, కంటెంట్, stream error పరీక్షలు పాస్. అసలు CLI కాపీలో రెండుసార్లు postinstall చేసినా ఒకే ఫలితం. Mobile లేని install కూడా పాస్.
+- స్థానికంగా Android SDK కనిపించలేదు. డిఫాల్ట్ Java 25తో పాటు Homebrew Java 17.0.20 కూడా ఉంది. పూర్తి APKకి Java 17, Android SDK ఉన్న runner అవసరం. developపై నేరుగా మార్పు చేయలేదు. main merge, deployment అనుమతి లేదు.
+- మొదటి [PR CI](https://github.com/esparexin/Esparex/actions/runs/50050106024)లో e9eb13e9dకి backend smoke సహా 8/8 checks పాస్. APK దశను PR workflow నడపలేదు.
+- [88acd8299](https://github.com/esparexin/Esparex/commit/88acd82999652f0a296538362b785fe30e29d8d0) సాధారణ commit, pre-push తనిఖీలు పాస్. repo:gate 100%, type-check, Backend 445, Core 589, Web 563, Admin 112, Mobile 310 కలిపి 2,019 పరీక్షలు పాస్. mainతో git diff --check పాస్. విడుదల శాఖకు మాత్రమే push చేసి #742 వివరణలో సవరణ నమోదు చేశాం.
+- తాజా 88acd8299కి [GitHub CI](https://github.com/esparexin/Esparex/actions/runs/50053688575), [CodeQL](https://github.com/esparexin/Esparex/actions/runs/50053688571), [Playwright](https://github.com/esparexin/Esparex/actions/runs/50053688379), Listing Edit, రెండు Vercel previews సహా 8/8 పాస్. Expo Doctor, native bundles, backend startup పాస్. APK compile, artifact తనిఖీలు PRలో skip అయ్యాయి. #742 Draft, CLEAN, MERGEABLE, auto-merge ఆఫ్. main 9d2e6b0a2 అలాగే ఉంది.
+- విడుదలకు ముందు మిగిలినవి — Atlasలో రెండు DBల snapshot, restore ఆధారం, migration changelog సరిపోలిక, S3 అనుమతులు మరియు ఫోటో నిల్వ, MSG91 delivery ఆధారం, PROD_RISK_OVERRIDE సమీక్ష. పాత migrations మళ్లీ నడపలేదు. Android APK నిర్ధారణ వేరు. వెనక్కి వెళ్లాల్సి వస్తే frontend main 9d2e6b0a2, Render API 2b0c65c4d సూచనలుగా ఉంచాలి. Productionకి యజమాని అనుమతి వచ్చేవరకు mainలో విలీనం, deploy నిలిపాం. కొత్త CI మళ్లీ మొదలవకుండా push అనంతర ఫలితాలను స్థానిక లెడ్జర్‌లో ఉంచాం.
+
+### 20261217 · తుది production సిద్ధత · విడుదల నిలిపి ఉంచాలి
+
+- విడుదల శాఖ `codex/public-launch-release` వద్ద `88acd8299`. Renderలో చివరి విజయవంతమైన API commit `2b0c65c4d`. గత PR చెక్‌ల ఆధారాలు అలాగే ఉంచాం. Render CLI లాగ్‌లకు Forbidden రావడంతో Braveలో Esparex.in ఖాతా నుంచి సరైన API dashboard చదివాం.
+- **MongoDB** — Atlas నుంచి లాగౌట్ అయింది. CLIలో కూడా లాగిన్ లేదు. గత ఏడు రోజుల Render API లాగ్‌లలో కనిపించిన backup ప్రస్తావనలు 404 అభ్యర్థనలు. రెండు DBల విజయవంతమైన బ్యాకప్‌కు అవి ఆధారం కావు. యాప్ backup job రెండు DBలను తీసేలా ఉంది. డిఫాల్ట్ నిల్వ స్థానిక backups ఫోల్డర్. తాజా Atlas snapshot, రెండు DBల పరిధి, నిల్వ గడువు, restore ఆధారం ఇంకా కావాలి.
+- **Migrations** — P1.1.1లో పరిశీలించిన 63034d30c నుంచి విడుదల commit వరకు migrations, migrate-mongo-config.js తేడా సున్నా. అప్పటి 19 పేర్ల ఆధారం వర్తిస్తుంది. Production user DBలో changelog ఫైల్ పేర్లను పోల్చేవరకు ఎన్ని పెండింగ్‌లో ఉన్నాయో తెలియదు. Migration, restore నడపలేదు.
+- **S3, MSG91** — AWS sign-in అవసరం, CLI profiles సున్నా. MSG91 dashboard మళ్లీ లాగిన్ కోరింది. ఏడు రోజుల API లాగ్‌లలో S3, MSG91 శోధనలకు సరిపోలిన ఫలితాలు లేవు. గత S3 సెట్టింగ్‌లు, ప్రస్తుతం ఉన్న MSG91 కీ పేర్లు మాత్రమే సేవలు పనిచేస్తున్నాయని నిరూపించవు. IAM, bucket రక్షణ, versioning, గత upload/read ఆధారం, OTP delivery report పెండింగ్. ఫోటో అప్‌లోడ్ చేయలేదు, OTP పంపలేదు.
+- **భద్రత** — Renderలో NODE_ENV=production, OTP_PROVIDER=msg91, ENABLE_RATE_LIMITING=true, USE_DEFAULT_OTP=false, PROD_RISK_OVERRIDE=true ప్రత్యక్షంగా నిర్ధారించాం. కనిపించిన environment జాబితాలో AUTH_BYPASS_OTP_LOCK లేదు. Override ఒక్కటే స్థిర OTPని ఆన్ చేయదు. అయితే రెండు ప్రమాదకర OTP ఫ్లాగ్‌లు తర్వాత ఆన్ అయితే startup ఆగదు.
+- **లక్ష్య పరీక్షలు** — విడుదల కోడ్‌లోని validators, ఉన్న పరీక్ష డేటాతో 12/12 స్థానిక తనిఖీలు పాస్. Override ఆఫ్ చేసినా ప్రస్తుత OTP కలయిక ఆమోదించబడింది. స్థిర OTP, lock bypass విడివిడిగా నిరోధించబడ్డాయి. Override ఆన్ చేస్తే అవే అనుమతించబడ్డాయి. test provider, మూడు అసురక్షిత flags, region లేదా bucket లేని రెండు సందర్భాలు నిరోధించబడ్డాయి. ఇవి నిజమైన సేవల కనెక్షన్ పరీక్షలు కావు.
+- **తదుపరి** — Atlas, AWS, MSG91లో Esparex ఖాతాతో లాగిన్ అయిన తర్వాత పై రికార్డులు మాత్రమే చూడాలి. అనుమతించిన విడుదల సమయంలో Renderలో override ఆఫ్ చేసి startup నిర్ధారించాలి. ఈ దశలో ప్రత్యక్ష సెట్టింగ్‌లు, payments, కోడ్ మార్చలేదు. Audit, merge, deploy చేయలేదు.
+
+### 20261217 · P0 · Direct Meta WhatsApp OTP
+
+- నిర్ణయం — Metaలో Activeగా ఉన్న English `esparex_auth_otp`కు నేరుగా పంపాలి. పాత widget request IDతో ధృవీకరణ ముగుస్తుంది. AuthService, OTP generator, HMAC, Otp model, API guard, shared contracts యథాతథ బాధ్యతలతో కొనసాగుతాయి. కొత్త API, UI, డేటాబేస్ లేదా మరో OTP వ్యవస్థ అవసరం లేదు.
+- ప్రభావం — provider ఎంపిక మారుతుంది. Web, Mobile అభ్యర్థన, సమాధాన ఆకృతి మారదు. గడువు 900 నుంచి 300 సెకన్లు. పాత widget సెషన్లకు కొత్త కోడ్ కోరాలి. ఈ మార్పు అమలు చేసే ముందు APIకి Meta వివరాలు అవసరం. వెనక్కి మార్చాల్సి వస్తే పాత API, దానికి సరిపోయే provider అమరికలను కలిపి పునరుద్ధరించాలి.
+
+#### 20261218 · అమలు, పరీక్షలు, విడుదలకు మిగిలిన పనులు
+
+- `75e0ea1b6` నుంచి స్థానిక `codex/direct-meta-whatsapp-otp` శాఖలో పని చేశాం. #742లో ఈ మార్పులు లేవు. ఇంతకుముందు MSG91 నివేదిక కోసం ఉన్న పెండింగ్ పని ఈ శాఖలో Direct Meta నిర్ధారణకు మారింది.
+- **పంపడం** — పాత widget dispatcher, provider స్థానంలో అదే core auth విభాగంలో `metaWhatsApp.ts` ఒక్కటే ఉంది. [Meta messages API](https://www.postman.com/meta/whatsapp-business-platform/request/o65u5m5/send-message-template-text)కి Graph v25.0, Phone Number ID, `esparex_auth_otp`, ఒకే ఆరు అంకెల కోడ్‌ను body, Copy code బటన్‌కు పంపేలా అమలు చేశాం. సందేశానికి ID వచ్చినా ఫోన్‌కు చేరినట్టు చెప్పలేం. తప్పు సమాధానం, timeout, అనుమతి సమస్య వచ్చినప్పుడు రహస్యాలు బయటకు పంపకుండా లోపం ఇస్తాం.
+- **ధృవీకరణ** — క్రిప్టోగ్రాఫిక్ యాదృచ్ఛిక కోడ్, HMAC-SHA256, సమయ భేదం లేకుండా hash పోలిక, ఒకసారి మాత్రమే వాడేలా MongoDBలో అదే రికార్డు, hash, గడువుతో కలిపి తొలగింపు. Productionలో Redis ద్వారా ఒకే నంబరుకు ఏకకాల అభ్యర్థనలను నియంత్రించాం. 30 సెకన్ల విరామం, 3 resends, 5 తప్పు ప్రయత్నాల పరిమితి కొనసాగుతాయి. మళ్లీ పంపినప్పుడు విఫల ప్రయత్నాలు సున్నా కావు. పంపడం విఫలమైతే మునుపటి కోడ్ అలాగే ఉంటుంది. పాత widget IDతో లాగిన్ కుదరదు.
+- **భద్రత** — Productionలో `OTP_PROVIDER=meta` తప్పనిసరి. పాత risk overrideతో కూడా static OTP, lock bypass అనుమతించబడవు. డెవలపర్ అమరికలు పొరపాటున Jestలోకి రాకుండా పరీక్షలకు test provider ప్రత్యేకంగా పెట్టాం. 91తో మొదలయ్యే కొన్ని పది అంకెల నంబర్లలో తొలి రెండు అంకెలు పోయే సమస్యను గుర్తించి phone helperలో సరిచేశాం.
+- **ఆధారం** — 12 suitesలో 96 లక్ష్య పరీక్షలు పాస్. Core 32, API configuration మరియు validation 32, phone utilities 9, Web 13, Mobile 10. నకిలీ transportతో template, బటన్, గడువు, resend, replay, లాక్, తప్పుల నిర్వహణ పరీక్షించాం. వాస్తవ Meta, Redis, MongoDBతో end-to-end పరీక్ష జరగలేదు. Contracts, Core, API builds, API type-check, environment contract, ENV-001, Render YAML, hygiene, diff తనిఖీలు పాస్. మారిన సోర్స్‌పై ESLint లోపాలు లేవు. ప్రస్తుత ignore నియమాల వల్ల 12 test/setup ఫైళ్లపై హెచ్చరికలు వచ్చాయి. పాత providerకి మిగిలిన నాలుగు generated ఫైళ్లను తాత్కాలిక ఫోల్డర్‌కు తరలించాం. కొత్త buildలో పాత provider ప్రస్తావనలు లేవు.
+- **విడుదల నిలిపి ఉంచాలి** — స్థానిక backend/api/.env, చివరిగా చూసిన Render సెట్టింగ్‌లో పాత provider ఉంది. ఈ కోడ్‌తో ఆ అమరిక startupలో తిరస్కరించబడుతుంది. ఖాతా వివరాలు, ప్రైవేట్ ఫైళ్లు మార్చలేదు. APIకి `META_WHATSAPP_PHONE_NUMBER_ID`, `META_WHATSAPP_ACCESS_TOKEN`, `META_WHATSAPP_LANGUAGE_CODE` అవసరం. సరైన పంపే నంబర్, అదే WhatsApp Business ఖాతాలో template, ఖచ్చితమైన English locale, tokenకు సందేశ అనుమతి, OTP_HASH_SECRET, Redis సిద్ధత నిర్ధారించాలి. Tokenను client లేదా workerలో ఉంచకూడదు. మీ అనుమతితో భవిష్యత్తులో పరీక్ష నంబరుపై delivery, login నిర్ధారణ కావాలి. నిజమైన OTP, payments మార్పులు, push, merge, deploy ఏవీ చేయలేదు.
+
+#### 20261218 · Meta ఖాతా, template నిర్ధారణ
+
+- యజమాని ఇచ్చిన screenshotsలో Palnadu Dev WABA 1125584980154944, Registered నంబర్ +91 7901546167, Phone Number ID 1336950769512073 నిర్ధారించాం. అదే WABAలో Graph API GET సమాధానంలో esparex_auth_otp, language=en, status=APPROVED, template ID 1708435637299141 వచ్చాయి. పూర్వ language, template ఖాతా అనుమానాలు పరిష్కారమయ్యాయి. ఈ తనిఖీలో సందేశం పంపలేదు.
+- యజమాని System User token భద్రపరిచినట్టు చెప్పారు. Explorerలో User Tokenతో template చదివారు. భద్రపరిచిన production tokenకు ఈ WABAపై అనుమతి, expiry ఇంకా విడిగా నిర్ధారించాలి. Token విలువ తీసుకోలేదు, నమోదు చేయలేదు. విడుదల అమరికకు OTP_PROVIDER=meta, META_WHATSAPP_PHONE_NUMBER_ID=1336950769512073, META_WHATSAPP_LANGUAGE_CODE=en నిర్ధారిత విలువలు. స్థానిక లేదా Render environment మార్చలేదు. Delivery ఇంకా పరీక్షించలేదు.
+
+#### 20261218 · Meta OTP checkpoint సిద్ధత
+
+- అమలు సమీక్షలో గత 96 లక్ష్య పరీక్షల ఆధారాలను కొనసాగించాం. కొత్త provider adapter పాత రెండు MSG91 transports స్థానాన్ని భర్తీ చేస్తుంది. కొత్త ఫైల్‌కు కారణం అదే auth విభాగంలో Meta HTTP బాధ్యతను ఉంచడం. వేరే OTP సేవ, DTO లేదా UI తయారు చేయలేదు. Public response ఆకృతి అలాగే ఉంది. Provider enumలో msg91 స్థానంలో meta, 300 సెకన్ల గడువు మార్పులు ఈ నిర్ణయంలో ఆమోదించినవి. పాత OTP sessionలపై compatibility పరిమితి పైన నమోదు చేశాం.
+- ఈ దశలో ఖాతా నుంచి token తీసుకోలేదు. Meta templateకి en, APPROVED వచ్చిన యజమాని ఆధారం మాత్రమే నమోదు చేశాం. నిజమైన System User tokenతో read-only అనుమతి, expiry నిర్ధారణ, తర్వాత అనుమతించిన delivery పరీక్ష ఇంకా అవసరం. Live అమరికలు మార్చకుండా checkpoint సిద్ధం చేస్తున్నాం.
+
+#### 20261218 · Meta OTP తుది స్థానిక gate
+
+- మొదటి checkpoint 347c39166లో సాధారణ pre-commit guards పాస్. కొత్త composite gateలో మూడు unused exports, పరీక్షలో widget సెషన్‌ను సూచించే పదాలపై compatibility marker వచ్చాయి. వాడని రెండు fixture exports, ఒక internal helper export తీసేశాం. request IDతో codeను తిరస్కరించే పరీక్ష ఉంచి దాని వివరణ స్పష్టంచేశాం. Baseline పెంచలేదు, guard మార్చలేదు. Sandboxలో tsx pipe EPERM వల్ల ఆగిన build, architecture తనిఖీలు అనుమతించిన అమలులో పూర్తయ్యాయి.
+- తుది repo:gate 100% PASS. Secret scan, architecture, governance, contracts పాస్. DUP-001 0%, Knip exports 167/167, types 77/77, duplicate exports 41/41, unused files 0. ఇవి ఉన్న baselines, కొత్త మినహాయింపులు కావు. పూర్తి monorepo type-check పాస్. సాధారణ npm testలో Backend 449, Core 591, Web 563, Admin 112, Mobile 310 కలిపి 2,025 పరీక్షలు పాస్.
+- తుది సవరణలు, ఫలితాల రికార్డును సాధారణ checkpoint commitలో భద్రపరుస్తున్నాం. ఈ శాఖ GitHubకి push కాలేదు. #742 పాత release commitపైనే ఉంది. Render values సిద్ధమైనా OTP_PROVIDER మార్చడం, deployment ఈ పనిలో చేయలేదు. నిల్వ చేసిన System User tokenకు వాస్తవ అనుమతి, expiry, Meta delivery, live login ఇంకా నిర్ధారించాలి. తరువాత ఈ ప్రత్యేక auth శాఖకు CI/PR అనుసంధానం అవసరం.
+
+#### 20261218 · Draft PR #744 · Hosted CI సవరణ
+
+- Meta OTP శాఖ మాత్రమే push చేసి developకు Draft PR #744 తెరిచాం. ఈ శాఖ #742 నుంచి మొదలైంది కాబట్టి developతో పోలికలో ముందే పరీక్షించిన Expo tar సవరణ, release రికార్డులు కూడా ఉంటాయని PRలో వివరించాం. #742, main మార్చలేదు.
+- 60e65dd05కి CodeQL, Playwright, Listing Edit, రెండు Vercel previews పాస్. CI run 50209456435లో C-16 schema migration guard Otp model మార్పును ఆపింది. కొత్త OTP నిల్వకు పాత schemaలో hash ఇప్పటికే ఉంది. అందువల్ల database మార్పు అవసరం లేదు. Modelని develop రూపంలోనే ఉంచాం. కొత్త sessionsలో HMAC నిల్వ, hash లేని widget sessions తిరస్కరణ auth serviceలోనే కొనసాగుతుంది. Migration జోడించలేదు, guard లేదా baseline మార్చలేదు.

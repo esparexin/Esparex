@@ -32,7 +32,7 @@ describe('AuthService', () => {
             }
             expect(mockOtpModel.create).toHaveBeenCalledWith(expect.objectContaining({
                 mobile: CANONICAL_MOBILE,
-                reqId: 'dev-mock-req-id',
+                otpHash: 'hashed-123456',
                 channel: 'whatsapp'
             }));
         });

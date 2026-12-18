@@ -1,5 +1,7 @@
 // Force test semantics before any application modules read process.env.
 process.env.NODE_ENV = 'test';
+// Never inherit a real delivery provider from developer credentials.
+process.env.OTP_PROVIDER = 'test';
 process.env.ALLOW_REDIS = 'false';
 
 // Fallbacks for core/src/config/env.ts validation in test environment
