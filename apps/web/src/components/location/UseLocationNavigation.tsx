@@ -1,7 +1,7 @@
 "use client";
 import { useCallback } from "react";
-import { getLocationPrimaryLabel, getLocationSecondaryLabel } from "./locationSelectorCore.helpers";
-import { LocationResultsList, POPULAR_CITIES } from "./components/LocationResultsList";
+import { MAX_DROPDOWN_RESULTS } from "./locationSelectorCore.helpers";
+import { LocationResultsList } from "./components/LocationResultsList";
 import { useLocationPicker } from './useLocationPicker';
 
 export function useLocationNavigation(locationPickerState: ReturnType<typeof useLocationPicker>) {
@@ -12,9 +12,17 @@ export function useLocationNavigation(locationPickerState: ReturnType<typeof use
     } = locationPickerState;
 
     const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-        const activeList = query.trim() ? searchApi.locations : POPULAR_CITIES;
+        const activeList = query.trim().length >= 2 && !searchApi.isSearching && !searchApi.searchError
+            ? searchApi.locations.slice(0, MAX_DROPDOWN_RESULTS) : [];
         const isInteractionActive = isPanel || (isOpen && !hasSelection);
-        if (!isInteractionActive || activeList.length === 0) return;
+        if (!isInteractionActive) return;
+        if (e.key === "Escape") {
+            e.preventDefault();
+            if (isPanel) onClose?.();
+            else setIsOpen(false);
+            return;
+        }
+        if (activeList.length === 0) return;
 
         switch (e.key) {
             case "ArrowDown":
@@ -39,16 +47,9 @@ export function useLocationNavigation(locationPickerState: ReturnType<typeof use
                     void handleSelect(activeList[selectedIndex]);
                 }
                 break;
-            case "Escape":
-                e.preventDefault();
-                if (isPanel) {
-                    onClose?.();
-                } else {
-                    setIsOpen(false);
-                }
-                break;
+
         }
-    }, [setIsOpen, setSelectedIndex, handleSelect, isPanel, isOpen, hasSelection, onClose, query, searchApi.locations, selectedIndex]);
+    }, [setIsOpen, setSelectedIndex, handleSelect, isPanel, isOpen, hasSelection, onClose, query, searchApi.locations, searchApi.isSearching, searchApi.searchError, selectedIndex]);
 
     const handleClear = useCallback(() => {
         manuallyClearedRef.current = true;
@@ -79,11 +80,9 @@ export function useLocationNavigation(locationPickerState: ReturnType<typeof use
             locations={searchApi.locations}
             isSearching={searchApi.isSearching}
             selectedIndex={selectedIndex}
-            selectedCityName={location?.city || location?.name}
+            selectedLocation={location}
             onRetry={searchApi.handleRetry}
             onSelect={(loc) => void handleSelect(loc)}
-            getLocationPrimaryLabel={getLocationPrimaryLabel}
-            getLocationSecondaryLabel={getLocationSecondaryLabel}
         />
     );
 

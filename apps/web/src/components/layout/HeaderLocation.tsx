@@ -1,6 +1,6 @@
 "use client";
-import { ChevronDown, MapPin, Target, X } from "@esparex/ui";
-import { Spinner } from "@esparex/ui";
+import { ChevronDown, MapPin, Target } from "@esparex/ui";
+import { Input, Spinner } from "@esparex/ui";
 import { DEFAULT_APP_LOCATION } from "@/types/location";
 import { cn } from "@/lib/utils";
 import { useHeaderLocationModel } from './useHeaderLocationModel';
@@ -9,7 +9,7 @@ export function HeaderLocation(...args: Parameters<typeof useHeaderLocationModel
     const headerLocationModelState = useHeaderLocationModel(...args);
     const {
         isOpen, onOpenChange, onQueryChange, isDetecting, mounted, inputRef, tooltipText,
-        resolvedHeaderText, shouldShowX, handleActionClick, handleFocus, handleBlur,
+        resolvedHeaderText, handleActionClick, handleFocus, handleBlur,
         handleContainerClick, handleKeyDown, displayValue,
     } = headerLocationModelState;
 
@@ -26,7 +26,7 @@ export function HeaderLocation(...args: Parameters<typeof useHeaderLocationModel
         >
             <MapPin className="h-4 w-4 text-primary shrink-0 transition-transform group-hover:scale-105" />
 
-            <input
+            <Input
                 ref={inputRef}
                 type="text"
                 value={displayValue}
@@ -38,27 +38,26 @@ export function HeaderLocation(...args: Parameters<typeof useHeaderLocationModel
                 onFocus={handleFocus}
                 onBlur={handleBlur}
                 onKeyDown={handleKeyDown}
-                className="min-w-0 flex-1 bg-transparent border-0 p-0 text-body-lg md:text-body font-medium text-foreground placeholder:text-foreground-subtle focus:outline-none truncate cursor-text"
+                className="min-w-0 flex-1 bg-transparent border-0 p-0 h-auto shadow-none focus-visible:ring-0 text-body-lg md:text-body font-medium text-foreground placeholder:text-foreground-subtle focus:outline-none truncate cursor-text"
                 role="combobox"
                 aria-autocomplete="list"
                 aria-haspopup="listbox"
                 aria-label="Location search and selection"
                 aria-expanded={isOpen}
+                aria-controls={isOpen ? "location-results-listbox" : undefined}
             />
 
-            {/* GPS Auto-Detect / Clear Button inside the Header Field */}
+            {/* GPS action has one consistent purpose. */}
             <button
                 type="button"
                 onClick={handleActionClick}
                 disabled={isDetecting}
-                title={shouldShowX ? "Change location" : "Detect current location using GPS"}
-                aria-label={shouldShowX ? "Change location" : "Detect current location using GPS"}
+                title="Detect current location using GPS"
+                aria-label="Detect current location using GPS"
                 className="flex items-center justify-center h-7 w-7 rounded-lg hover:bg-muted text-muted-foreground hover:text-primary transition-colors shrink-0 cursor-pointer p-0.5"
             >
                 {isDetecting ? (
                     <Spinner size="sm" className="size-[theme(spacing[3.5])] text-primary" />
-                ) : shouldShowX ? (
-                    <X className="h-4 w-4 text-muted-foreground hover:text-foreground shrink-0" />
                 ) : (
                     <Target className="h-4 w-4 text-primary shrink-0" />
                 )}

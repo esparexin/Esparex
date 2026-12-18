@@ -49,34 +49,10 @@ export function useLocationActionHandlers({
         logSelectionAnalytics?: boolean;
         source?: AppLocationSource;
     }) => {
-        const { state, name, coordinates, level, country } = location;
-        const city = location.city || name;
-        const id = location.locationId || location.id;
-        const resolvedName = name || city;
-        const resolvedState = state || city;
-        let resolvedDisplay =
-            resolvedState && resolvedState.trim().length > 0 && resolvedState !== resolvedName
-                ? `${resolvedName}, ${resolvedState}`
-                : resolvedName;
-
-        if ((level === "area" || level === "village") && city && city.toLowerCase() !== resolvedName.toLowerCase()) {
-            resolvedDisplay = `${resolvedName}, ${city}, ${resolvedState}`;
-        }
-
         const targetSource = options?.source || "manual";
 
         const normalized = normalizeLocation(
-            {
-                city,
-                state: resolvedState,
-                country,
-                level,
-                name: resolvedName,
-                display: resolvedDisplay,
-                locationId: id,
-                coordinates,
-                source: targetSource,
-            },
+            location,
             targetSource
         );
 
