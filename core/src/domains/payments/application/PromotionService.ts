@@ -14,13 +14,16 @@ export interface ApplyBoostParams {
     session?: ClientSession;
 }
 
-export interface ApplySpotlightParams {
-    userId: string;
-    listingId: string;
-    entityType?: 'ad' | 'service' | 'part';
+export interface ApplySpotlightParams extends ApplyBoostParams {
     spotlightType?: 'spotlight_hp' | 'spotlight_cat';
-    durationDays?: number;
-    session?: ClientSession;
+}
+
+function promotionIdentity({ userId, listingId }: ApplyBoostParams) {
+    if (!mongoose.Types.ObjectId.isValid(userId) || !mongoose.Types.ObjectId.isValid(listingId)) {
+        throw new AppError('Invalid user or listing ID', 400, 'INVALID_ID');
+    }
+    const userObjId = new mongoose.Types.ObjectId(userId);
+    return { userObjId, idFilter: { $in: [userObjId, userId] } };
 }
 
 export class PromotionService {
@@ -28,19 +31,12 @@ export class PromotionService {
      * @deprecated P0-1 (DECISION-GATE §1/§3): superseded by boosts-domain `applyPromotion`.
      * Kept only as the flag-OFF legacy branch; payments now exposes the credit-debit
      * port only. Do not call from new code. Deletion in Phase 4.
-     */
-    /**
      * Applies a Boost promotion to a listing using 1 credit from Entitlement ledger or UserWallet.
      */
     static async applyBoost(params: ApplyBoostParams): Promise<IBoost> {
         const { userId, listingId, entityType = 'ad', durationDays = 30 } = params;
 
-        if (!mongoose.Types.ObjectId.isValid(userId) || !mongoose.Types.ObjectId.isValid(listingId)) {
-            throw new AppError('Invalid user or listing ID', 400, 'INVALID_ID');
-        }
-
-        const userObjId = new mongoose.Types.ObjectId(userId);
-        const idFilter = { $in: [userObjId, userId] };
+        const { userObjId, idFilter } = promotionIdentity(params);
 
         const session = await mongoose.startSession();
         session.startTransaction();
@@ -149,9 +145,7 @@ export class PromotionService {
     static async applySpotlight(params: ApplySpotlightParams): Promise<IBoost> {
         const { userId, listingId, entityType = 'ad', spotlightType = 'spotlight_hp', durationDays = 30 } = params;
 
-        if (!mongoose.Types.ObjectId.isValid(userId) || !mongoose.Types.ObjectId.isValid(listingId)) {
-            throw new AppError('Invalid user or listing ID', 400, 'INVALID_ID');
-        }
+        const { userObjId, idFilter } = promotionIdentity(params);
 
         const AdModel = (await import('../../../models/Ad')).default;
         const adDoc = await AdModel.findById(listingId).lean();
@@ -162,9 +156,6 @@ export class PromotionService {
         if (adDoc.status === 'expired' || (adDoc.expiresAt && new Date(adDoc.expiresAt).getTime() <= now.getTime())) {
             throw new AppError('Cannot apply Spotlight to an expired listing. Please renew the ad first.', 400, 'AD_EXPIRED');
         }
-
-        const userObjId = new mongoose.Types.ObjectId(userId);
-        const idFilter = { $in: [userObjId, userId] };
 
         const entitlement = await (await import('../../../models/Entitlement')).default.findOne({
             userId: idFilter,

@@ -1,40 +1,13 @@
 import Otp from '../../../../models/Otp';
-import Business from '../../../../models/Business';
-import { generateToken } from './auth';
-import { serializeDoc } from '../../../../utils/serialize';
 import logger from '../../../../utils/logger';
 import { generateSecureOtp } from '../../../../utils/otpGenerator';
-import { normalizeBusinessStatus } from '../../../../utils/businessStatus';
-import { hashOtp, verifyOtpHash } from '../../../../utils/otpSecurity';
+import { hashOtp } from '../../../../utils/otpSecurity';
 import { env } from '../../../../config/env';
 import { OtpProvider } from '@esparex/contracts';
-import { 
-    canonicalizeToIndian, 
-    getMobileVariants, 
-    normalizeTo10Digits 
-} from '../../../../utils/phoneUtils';
-import { recordOtpAbuseSignal } from '../../../../utils/securityMonitoring';
-import {
-    type SendOtpResult,
-    type VerifyOtpResult,
-    OTP_EXPIRY_SECONDS,
-    OTP_MAX_ATTEMPTS,
-    OTP_RESEND_COOLDOWN_SECONDS,
-    OTP_MAX_RESEND_ATTEMPTS,
-    isLocalOtpLockBypass,
-    isStaticOtpBypassMatch,
-    createFailure,
-    findUserByMobile,
-    lockUserForOtpAbuse,
-    getUserAuthFailure,
-    handleOtpAttemptFailure,
-} from './authOtpHelpers';
-import {
-    dispatchOtpWhatsApp,
-    retryOtpWhatsApp,
-    verifyOtpWithProvider
-} from './authSmsDispatcher';
-import { provisionNewUser } from './authRegistrationHelper';
+import { canonicalizeToIndian, getMobileVariants, normalizeTo10Digits } from '../../../../utils/phoneUtils';
+import { type SendOtpResult, type VerifyOtpResult, OTP_EXPIRY_SECONDS, OTP_RESEND_COOLDOWN_SECONDS, OTP_MAX_RESEND_ATTEMPTS, createFailure, findUserByMobile, getUserAuthFailure } from './authOtpHelpers';
+import { dispatchOtpWhatsApp } from './metaWhatsApp';
+import { verifyLoginOtp } from './LoginVerification';
 
 export type { SendOtpResult, VerifyOtpResult };
 
@@ -55,6 +28,10 @@ export class AuthService {
     }
 
     static async sendLoginOtp(mobile: string): Promise<SendOtpResult> {
+        return withOtpLock(mobile, () => AuthService.issueLoginOtp(mobile));
+    }
+
+    private static async issueLoginOtp(mobile: string): Promise<SendOtpResult> {
         const canonicalMobile = canonicalizeToIndian(mobile);
         const mobileDigits = normalizeTo10Digits(mobile);
         const mobileVariants = getMobileVariants(mobileDigits);
@@ -71,17 +48,18 @@ export class AuthService {
             return userFailure;
         }
 
-        if (effectiveUser && (effectiveUser.failedLoginAttempts || effectiveUser.lockUntil)) {
+        // An expired lock starts a new attempt window. Resends must not reset failures.
+        if (effectiveUser?.lockUntil && effectiveUser.lockUntil <= now) {
             effectiveUser.failedLoginAttempts = 0;
             effectiveUser.lockUntil = undefined;
             await effectiveUser.save();
         }
 
-        // Check if there is an active OTP session eligible for resend
-        if (existingOtp && existingOtp.expiresAt > now) {
-            const lastSentTime = existingOtp.lastSentAt
-                ? existingOtp.lastSentAt.getTime()
-                : existingOtp.createdAt.getTime();
+        const active = existingOtp && existingOtp.expiresAt > now && existingOtp.otpHash ? existingOtp : null;
+        if (active) {
+            const lastSentTime = active.lastSentAt
+                ? active.lastSentAt.getTime()
+                : active.createdAt.getTime();
             const elapsedMs = now.getTime() - lastSentTime;
             const cooldownMs = OTP_RESEND_COOLDOWN_SECONDS * 1000;
 
@@ -92,77 +70,41 @@ export class AuthService {
                 });
             }
 
-            if (existingOtp.resendAttempts >= OTP_MAX_RESEND_ATTEMPTS) {
+            if (active.resendAttempts >= OTP_MAX_RESEND_ATTEMPTS) {
                 return createFailure(429, 'Maximum resend attempts reached. Please try again later.', {
                     code: 'OTP_RESEND_LIMIT_REACHED'
                 });
             }
-
-            // Perform WhatsApp OTP resend
-            existingOtp.resendAttempts += 1;
-            existingOtp.lastSentAt = now;
-
-            if (env.OTP_PROVIDER === OtpProvider.MSG91) {
-                const retryResult = await retryOtpWhatsApp(canonicalMobile, existingOtp.reqId);
-                if (!retryResult.success) {
-                    return createFailure(502, retryResult.error || 'Failed to deliver OTP via WhatsApp. Please try again.', {
-                        code: retryResult.providerCode || 'OTP_DELIVERY_FAILED',
-                        providerStatus: retryResult.providerStatus
-                    });
-                }
-                if (retryResult.reqId && retryResult.reqId !== existingOtp.reqId) {
-                    existingOtp.reqId = retryResult.reqId;
-                }
-            }
-
-            await existingOtp.save();
-            logger.info('WhatsApp OTP resent for login', {
-                phone: canonicalMobile.slice(-4),
-                resendAttempts: existingOtp.resendAttempts
-            });
-
-            return {
-                success: true,
-                isNewUser: !effectiveUser,
-                otpExpiresIn: Math.max(0, Math.floor((existingOtp.expiresAt.getTime() - now.getTime()) / 1000)),
-                name: effectiveUser?.name || undefined
-            };
         }
 
-        // New OTP session
-        const expiresAt = new Date(now.getTime() + OTP_EXPIRY_SECONDS * 1000);
-        let reqId: string | undefined;
-
-        let otpHash: string | undefined;
-
-        if (env.OTP_PROVIDER === OtpProvider.MSG91) {
-            const dispatchResult = await dispatchOtpWhatsApp(canonicalMobile);
-            if (!dispatchResult.success) {
-                return createFailure(502, dispatchResult.error || 'Failed to deliver OTP via WhatsApp. Please try again.', {
-                    code: dispatchResult.providerCode || 'OTP_DELIVERY_FAILED',
-                    providerStatus: dispatchResult.providerStatus
-                });
-            }
-            reqId = dispatchResult.reqId;
-        } else {
-            const otpValue = generateSecureOtp();
-            otpHash = hashOtp(otpValue);
+        const otp = generateSecureOtp();
+        const otpHash = hashOtp(otp);
+        if (env.OTP_PROVIDER === OtpProvider.META) {
+            const failure = await dispatchOtpWhatsApp({ mobile: canonicalMobile, otp });
+            if (failure) return failure;
         }
 
-        await Otp.deleteMany({ mobile: { $in: mobileVariants } });
-        await Otp.create({
-            mobile: canonicalMobile,
+        const sentAt = new Date();
+        const session = {
             otpHash,
-            reqId,
-            channel: 'whatsapp',
-            attempts: 0,
-            resendAttempts: 0,
-            lastSentAt: now,
-            expiresAt,
-            createdAt: now
-        });
-
-        logger.info('WhatsApp OTP generated for login', { phone: canonicalMobile.slice(-4) });
+            lastSentAt: sentAt,
+            expiresAt: new Date(sentAt.getTime() + OTP_EXPIRY_SECONDS * 1000),
+        };
+        if (active) {
+            Object.assign(active, session);
+            active.resendAttempts += 1;
+            await active.save();
+        } else {
+            await Otp.deleteMany({ mobile: { $in: mobileVariants } });
+            await Otp.create({
+                ...session,
+                mobile: canonicalMobile,
+                channel: 'whatsapp',
+                attempts: 0,
+                resendAttempts: 0,
+                createdAt: sentAt,
+            });
+        }
 
         return {
             success: true,
@@ -173,170 +115,19 @@ export class AuthService {
     }
 
     static async verifyLoginOtp(mobile: string, otp: string, name?: string): Promise<VerifyOtpResult> {
-        const mobileDigits = normalizeTo10Digits(mobile);
-        const mobileVariants = getMobileVariants(mobileDigits);
-        const now = new Date();
-        const normalizedName = name?.trim();
-
-        const [userFromMobile, otpRecord] = await Promise.all([
-            findUserByMobile(mobileDigits),
-            Otp.findOne({ mobile: { $in: mobileVariants } }).sort({ createdAt: -1 })
-        ]);
-
-        const userFailure = getUserAuthFailure(userFromMobile, now);
-        if (userFailure) {
-            return userFailure;
-        }
-
-        const staticOtpAccepted = isStaticOtpBypassMatch(otp);
-        if (staticOtpAccepted) {
-            logger.info('Static OTP bypass: accepting configured static code before stored OTP validation');
-            await Otp.deleteMany({ mobile: { $in: mobileVariants } });
-        }
-
-        if (staticOtpAccepted) {
-            // Bypass validation and proceed
-        } else if (!otpRecord) {
-            recordOtpAbuseSignal({
-                mobileSuffix: mobileDigits.slice(-4).padStart(4, '*'),
-                reason: 'invalid_otp',
-                userId: userFromMobile?._id ? String(userFromMobile._id) : undefined,
-            });
-            return createFailure(400, 'Invalid or already used OTP. Please request a new code.', { code: 'OTP_ALREADY_USED' });
-        } else {
-            if (otpRecord.expiresAt < now) {
-                const isDefaultOtp = isStaticOtpBypassMatch(otp);
-
-                if (!isDefaultOtp) {
-                    await Otp.deleteOne({ _id: otpRecord._id });
-                    return createFailure(400, 'OTP expired', {
-                        code: 'OTP_EXPIRED'
-                    });
-                }
-                logger.info('OTP grace: allowing verification of expired record for default OTP');
-            }
-
-            if (!isLocalOtpLockBypass && otpRecord.attempts >= OTP_MAX_ATTEMPTS) {
-                return await handleOtpAttemptFailure(mobileDigits, userFromMobile, now);
-            }
-
-            let isOtpValid = false;
-
-            if (env.OTP_PROVIDER === OtpProvider.MSG91 && otpRecord.reqId) {
-                const providerResult = await verifyOtpWithProvider(otpRecord.reqId, otp);
-                if (providerResult.isExpired) {
-                    await Otp.deleteOne({ _id: otpRecord._id });
-                    return createFailure(400, 'OTP expired', {
-                        code: 'OTP_EXPIRED'
-                    });
-                }
-                if (!providerResult.success && !providerResult.isInvalid) {
-                    return createFailure(502, providerResult.error || 'Server-side OTP verification failed. Please try again.', {
-                        code: providerResult.providerCode || 'OTP_VERIFICATION_FAILED',
-                        providerStatus: providerResult.providerStatus
-                    });
-                }
-                isOtpValid = providerResult.success;
-            } else {
-                isOtpValid = verifyOtpHash(otp, otpRecord.otpHash || '');
-            }
-
-            if (!isOtpValid) {
-                otpRecord.attempts += 1;
-                let userLockedUntil: Date | null = null;
-                recordOtpAbuseSignal({
-                    mobileSuffix: mobileDigits.slice(-4).padStart(4, '*'),
-                    reason: 'invalid_otp',
-                    userId: userFromMobile?._id ? String(userFromMobile._id) : undefined,
-                });
-
-                if (userFromMobile) {
-                    userFromMobile.failedLoginAttempts = (userFromMobile.failedLoginAttempts || 0) + 1;
-
-                    if (!isLocalOtpLockBypass && userFromMobile.failedLoginAttempts >= OTP_MAX_ATTEMPTS) {
-                        userLockedUntil = await lockUserForOtpAbuse(userFromMobile, now);
-                    }
-
-                    if (!userLockedUntil) {
-                        await userFromMobile.save();
-                    }
-                }
-
-                if (userLockedUntil) {
-                    await Otp.deleteMany({ mobile: { $in: mobileVariants } });
-                    return createFailure(423, 'Too many invalid OTP attempts. Account locked temporarily.', {
-                        code: 'OTP_LOCKED',
-                        lockUntil: userLockedUntil.toISOString()
-                    });
-                }
-
-                if (!isLocalOtpLockBypass && otpRecord.attempts >= OTP_MAX_ATTEMPTS) {
-                    return await handleOtpAttemptFailure(mobileDigits, userFromMobile, now);
-                }
-
-                await otpRecord.save();
-
-                return createFailure(400, 'Invalid OTP', {
-                    code: 'OTP_INVALID',
-                    attemptsLeft: Math.max(0, OTP_MAX_ATTEMPTS - otpRecord.attempts)
-                });
-            }
-
-            await Otp.deleteMany({ mobile: { $in: mobileVariants } });
-        }
-
-        let user = (userFromMobile?.status === 'deleted') ? null : userFromMobile;
-
-        if (!user) {
-            if (!normalizedName) {
-                return createFailure(400, 'Name is required for new user registration.', {
-                    code: 'NAME_REQUIRED'
-                });
-            }
-
-            user = await provisionNewUser(mobile, normalizedName, now);
-        } else {
-            if (!user.isPhoneVerified) user.isPhoneVerified = true;
-            if (!user.isVerified) user.isVerified = true;
-            user.lastLoginAt = now;
-            user.failedLoginAttempts = 0;
-            user.lockUntil = undefined;
-            await user.save();
-        }
-
-        const verifiedUserFailure = getUserAuthFailure(user, now);
-        if (verifiedUserFailure) {
-            return verifiedUserFailure;
-        }
-
-        const business = await Business.findOne({ userId: user._id });
-        let businessStatus: 'none' | 'pending' | 'live' | 'rejected' | 'suspended' = 'none';
-        let businessId: string | undefined;
-
-        if (business) {
-            businessId = business._id.toString();
-            const normalizedStatus = normalizeBusinessStatus(business.status);
-            businessStatus =
-                normalizedStatus === 'live' ? 'live'
-                    : normalizedStatus === 'pending' ? 'pending'
-                        : normalizedStatus === 'rejected' ? 'rejected'
-                            : normalizedStatus === 'suspended' ? 'suspended'
-                                : 'none';
-        }
-
-        const token = generateToken({ id: user._id, role: user.role, tokenVersion: user.tokenVersion ?? 0 });
-        const rawUser: unknown = serializeDoc(user);
-        const serializedUser = rawUser as Record<string, unknown>;
-
-        return {
-            success: true,
-            user: {
-                ...serializedUser,
-                businessId,
-                businessStatus,
-                accessToken: token
-            },
-            token
-        };
+        return withOtpLock(mobile, () => verifyLoginOtp(mobile, otp, name));
     }
+}
+
+// Serialize concurrent sends and guesses across API replicas without logging a phone number.
+async function withOtpLock<T extends SendOtpResult | VerifyOtpResult>(mobile: string, run: () => Promise<T>) {
+    if (env.NODE_ENV !== 'production') return run();
+    const { runWithDistributedJobLock } = await import('../../../../utils/distributedJobLock');
+    const key = hashOtp('login:' + canonicalizeToIndian(mobile));
+    const result = await runWithDistributedJobLock('login_otp', {
+        lockKey: 'lock:login_otp:' + key,
+        ttlMs: OTP_RESEND_COOLDOWN_SECONDS * 1000,
+        failOpen: false,
+    }, run);
+    return result ?? createFailure(429, 'Please retry shortly.', { code: 'OTP_RESEND_COOLDOWN' });
 }

@@ -1,16 +1,13 @@
-import "@esparex/core";
-import { logger } from "@esparex/core";
-import { waitForRedisReady } from '@esparex/core';
+import { connectDB, env, logger, shouldDisableRedis, startWorkers, waitForRedisReady } from '@esparex/core';
 
-const role = process.env.PROCESS_ROLE || 'api';
-
-if (role === 'worker') {
+if (env.PROCESS_ROLE === 'worker') {
     logger.info("Initializing BullMQ Worker Process...");
     void (async () => {
-        await waitForRedisReady({
-            context: 'worker-bootstrap',
-        });
-        const { startWorkers } = await import("@esparex/core");
+        if (shouldDisableRedis) throw new Error('Worker role requires Redis queues');
+        await Promise.all([
+            waitForRedisReady({ context: 'worker-bootstrap' }),
+            connectDB(),
+        ]);
         startWorkers();
     })().catch(err => {
         logger.error("Failed to start workers", { error: err instanceof Error ? err.message : String(err) });

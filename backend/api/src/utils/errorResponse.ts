@@ -96,11 +96,11 @@ export function sendCatalogError(
 
 // isDuplicateKeyError imported from errorHelpers (SSOT)
 
-type ZodIssueLike = { path: Array<string | number>; message: string; };
+type ZodIssueLike = { path: PropertyKey[]; message: string; };
 
 function normalizeZodIssues(error: { issues: ZodIssueLike[] }) {
     return error.issues.map((issue) => ({
-        field: issue.path.join('.'),
+        field: issue.path.map(String).join('.'),
         message: issue.message
     }));
 }

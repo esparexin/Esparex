@@ -1,105 +1,28 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Button } from '@esparex/ui';
-import { usePlansWalletDashboard } from '@/hooks/usePlansWalletDashboard';
 import { ActiveSubscriptionCard } from '../cards/ActiveSubscriptionCard';
 import { WalletOverviewCard } from '../cards/WalletOverviewCard';
 import { CreditLedgerHistoryCard } from '../cards/CreditLedgerHistoryCard';
 import { RecentPaymentsCard } from '../cards/RecentPaymentsCard';
 import { PlanPurchaseDialog } from '../dialogs/PlanPurchaseDialog';
-import { BuyPlansSection, type PlanCard } from './BuyPlansSection';
+import { BuyPlansSection } from './BuyPlansSection';
 import { formatPrice } from '@/lib/formatters';
-import { trackPlansWalletEvent } from '@/lib/analytics/plansWalletTelemetry';
+import { type PlansTabProps, usePlanDashboard } from './usePlanDashboard';
+import { renderPlanOverview } from './RenderPlanOverview';
 
-import type { LedgerFilterType } from '../cards/CreditLedgerFormatters';
-
-interface PlansTabProps {
-  dynamicPlans: PlanCard[];
-  currentPlan: string;
-  initialTab?: DashboardHubTab;
-}
-
-type DashboardHubTab = 'OVERVIEW' | 'CREDIT_HISTORY' | 'INVOICES' | 'BUY_PLANS';
-
-export const PlansTab: React.FC<PlansTabProps> = ({
-  dynamicPlans,
-  currentPlan,
-  initialTab = 'OVERVIEW',
-}) => {
-  const [activeTab, setActiveTab] = useState<DashboardHubTab>(initialTab);
-  const [historyFilter, setHistoryFilter] = useState<LedgerFilterType>('ALL');
-  const [dialogSelectedPlan, setDialogSelectedPlan] = useState<string | null>(null);
-  const [isPurchaseDialogOpen, setIsPurchaseDialogOpen] = useState<boolean>(false);
-  const { dashboardData, isLoading, isError, refetch } = usePlansWalletDashboard();
-
-  const handleTabSwitch = (tab: DashboardHubTab) => {
-    setActiveTab(tab);
-    trackPlansWalletEvent('plans_tab_switched', { tabName: tab });
-  };
-
-  const handleNavigateToHistory = (filterType?: string) => {
-    let mapped: LedgerFilterType = 'ALL';
-    if (filterType) {
-      const lower = filterType.toLowerCase();
-      if (lower.includes('more ads') || lower.includes('ad_posting')) mapped = 'MORE_ADS';
-      else if (lower.includes('spotlight')) mapped = 'SPOTLIGHT';
-      else if (lower.includes('top ad') || lower.includes('boost')) mapped = 'TOP_AD';
-      else if (lower.includes('alert')) mapped = 'SMART_ALERT';
-    }
-    setHistoryFilter(mapped);
-    setActiveTab('CREDIT_HISTORY');
-    trackPlansWalletEvent('plans_tab_switched', { tabName: 'CREDIT_HISTORY', metadata: { filter: mapped } });
-  };
+export const PlansTab: React.FC<PlansTabProps> = (...args: Parameters<typeof usePlanDashboard>) => {
+    const planDashboardState = usePlanDashboard(...args);
+    const {
+        dynamicPlans, currentPlan, initialTab, activeTab, historyFilter, dialogSelectedPlan,
+        setDialogSelectedPlan, isPurchaseDialogOpen, setIsPurchaseDialogOpen, dashboardData, isLoading,
+        isError, refetch, handleTabSwitch, handleNavigateToHistory,
+    } = planDashboardState;
 
   return (
     <div className="w-full space-y-4 sm:space-y-6">
       {/* Clean Underline Sub-Tabs (Esparex Design System SSOT) */}
       {initialTab !== 'BUY_PLANS' && (
-        <div className="flex gap-4 sm:gap-6 border-b border-border overflow-x-auto scrollbar-hide pb-px mb-1" role="tablist" aria-label="Wallet Navigation">
-          <button
-            id="tab-overview"
-            role="tab"
-            aria-selected={activeTab === 'OVERVIEW'}
-            aria-controls="panel-overview"
-            onClick={() => handleTabSwitch('OVERVIEW')}
-            className={`pb-2.5 sm:pb-3 text-small sm:text-body font-semibold border-b-2 transition-colors -mb-px whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-              activeTab === 'OVERVIEW'
-                ? 'border-primary text-primary'
-                : 'border-transparent text-foreground-secondary hover:text-primary'
-            }`}
-          >
-            <span>Wallet & Balances</span>
-          </button>
-
-          <button
-            id="tab-credit-history"
-            role="tab"
-            aria-selected={activeTab === 'CREDIT_HISTORY'}
-            aria-controls="panel-credit-history"
-            onClick={() => handleTabSwitch('CREDIT_HISTORY')}
-            className={`pb-2.5 sm:pb-3 text-small sm:text-body font-semibold border-b-2 transition-colors -mb-px whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-              activeTab === 'CREDIT_HISTORY'
-                ? 'border-primary text-primary'
-                : 'border-transparent text-foreground-secondary hover:text-primary'
-            }`}
-          >
-            <span>My Usage</span>
-          </button>
-
-          <button
-            id="tab-invoices"
-            role="tab"
-            aria-selected={activeTab === 'INVOICES'}
-            aria-controls="panel-invoices"
-            onClick={() => handleTabSwitch('INVOICES')}
-            className={`pb-2.5 sm:pb-3 text-small sm:text-body font-semibold border-b-2 transition-colors -mb-px whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-              activeTab === 'INVOICES'
-                ? 'border-primary text-primary'
-                : 'border-transparent text-foreground-secondary hover:text-primary'
-            }`}
-          >
-            <span>Invoices</span>
-          </button>
-        </div>
+        renderPlanOverview(planDashboardState)
       )}
 
       {/* Loading Skeletons */}
@@ -119,7 +42,7 @@ export const PlansTab: React.FC<PlansTabProps> = ({
             variant="destructive"
             size="sm"
             onClick={() => void refetch()}
-            className="h-8 px-3 rounded-lg text-caption font-semibold cursor-pointer"
+            className="h-11 md:h-8 px-3 rounded-lg text-caption font-semibold cursor-pointer"
           >
             Retry
           </Button>
@@ -127,7 +50,7 @@ export const PlansTab: React.FC<PlansTabProps> = ({
       )}
 
       {/* TAB 1: CONSOLIDATED PLAN & ALLOWANCES OVERVIEW */}
-      {activeTab === 'OVERVIEW' && !isLoading && (
+      {activeTab === 'OVERVIEW' && !isLoading && !isError && (
         <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" className="flex flex-col gap-3 sm:gap-4">
           <ActiveSubscriptionCard
             subscription={dashboardData?.subscription ?? null}
@@ -145,7 +68,7 @@ export const PlansTab: React.FC<PlansTabProps> = ({
       )}
 
       {/* TAB 2: DE-BOXED CREDIT HISTORY WITH DYNAMIC FILTERS */}
-      {activeTab === 'CREDIT_HISTORY' && !isLoading && (
+      {activeTab === 'CREDIT_HISTORY' && !isLoading && !isError && (
         <div id="panel-credit-history" role="tabpanel" aria-labelledby="tab-credit-history" className="flex flex-col gap-3 sm:gap-4">
           <CreditLedgerHistoryCard
             creditPacks={dashboardData?.creditPacks || []}
@@ -155,7 +78,7 @@ export const PlansTab: React.FC<PlansTabProps> = ({
       )}
 
       {/* TAB 3: INVOICES & PAYMENT HISTORY */}
-      {activeTab === 'INVOICES' && !isLoading && (
+      {activeTab === 'INVOICES' && !isLoading && !isError && (
         <div id="panel-invoices" role="tabpanel" aria-labelledby="tab-invoices" className="flex flex-col gap-3 sm:gap-4">
           <RecentPaymentsCard
             payments={dashboardData?.recentPayments || []}
@@ -192,5 +115,4 @@ export const PlansTab: React.FC<PlansTabProps> = ({
       />
     </div>
   );
-};
-
+}

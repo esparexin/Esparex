@@ -1,15 +1,11 @@
+import { loadPublicBrowsePage } from '@/lib/browse/loadPublicBrowsePage';
 import { Suspense } from 'react';
 import { BrowseAds } from '@/components/user/BrowseAds';
 import { AdCardSkeleton } from "@/components/user/ad-card/AdCardSkeleton";
 import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { getAdsPage, type ListingPageResult } from "@/lib/api/user/listings";
-import { API_ROUTES } from "@/lib/api/routes";
-import { getCategories, type Category } from "@/lib/api/user/categories";
-import { resolveBrowseCategorySelection } from "@/lib/browse/browseFilterNormalization";
 import { toCanonicalUrl } from "@/lib/seo/canonicalHost";
 import { buildPublicBrowseRoute, normalizePublicBrowseType, parsePublicBrowseParams } from "@/lib/publicBrowseRoutes";
-import { PUBLIC_BROWSE_SORT_MAP, type SortOption } from "@/lib/publicBrowseSort";
 
 export const revalidate = 60;
 
@@ -53,27 +49,6 @@ export async function generateMetadata(
     };
 }
 
-const buildBrowseFilters = (
-    parsed: ReturnType<typeof parsePublicBrowseParams>,
-    resolvedCategoryId?: string
-) => {
-    return {
-        status: 'live' as const,
-        type: parsed.type,
-        page: parsed.page ?? 1,
-        limit: 20,
-        ...(parsed.q ? { search: parsed.q } : {}),
-        ...(resolvedCategoryId ? { categoryId: resolvedCategoryId } : {}),
-        ...(parsed.modelId ? { modelId: parsed.modelId } : {}),
-        ...(parsed.sort ? { sortBy: PUBLIC_BROWSE_SORT_MAP[parsed.sort as SortOption] } : {}),
-        ...(typeof parsed.minPrice === "number" ? { minPrice: parsed.minPrice } : {}),
-        ...(typeof parsed.maxPrice === "number" ? { maxPrice: parsed.maxPrice } : {}),
-        ...(parsed.locationId ? { locationId: parsed.locationId } : {}),
-        ...(parsed.brands ? { brandId: parsed.brands } : {}),
-        ...(typeof parsed.radiusKm === "number" && parsed.locationId ? { radiusKm: parsed.radiusKm } : {}),
-    };
-};
-
 export default async function SearchPage(props: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
     const searchParams = await props.searchParams;
     const parsed = parsePublicBrowseParams(searchParams);
@@ -83,37 +58,7 @@ export default async function SearchPage(props: { searchParams: Promise<{ [key: 
         redirect(buildPublicBrowseRoute(parsed));
     }
 
-    const endpoint = API_ROUTES.USER.LISTINGS;
-
-    const rawCategoryInput = parsed.categoryId ?? parsed.category;
-    const isCategorySlug = Boolean(rawCategoryInput && !/^[0-9a-fA-F]{24}$/.test(rawCategoryInput));
-
-    let initialCategories: Category[] = [];
-    let initialResults: Awaited<ReturnType<typeof getAdsPage>>;
-
-    if (isCategorySlug) {
-        initialCategories = await getCategories({ fetchOptions: { next: { revalidate: 3600 } } });
-        const resolvedCategory = resolveBrowseCategorySelection(rawCategoryInput, initialCategories);
-        initialResults = await getAdsPage(
-            buildBrowseFilters(parsed, resolvedCategory.categoryId),
-            {
-                endpoint,
-                fetchOptions: { next: { revalidate: 60 } }
-            }
-        );
-    } else {
-        const directCategoryId = rawCategoryInput && /^[0-9a-fA-F]{24}$/.test(rawCategoryInput) ? rawCategoryInput : undefined;
-        [initialCategories, initialResults] = await Promise.all([
-            getCategories({ fetchOptions: { next: { revalidate: 3600 } } }),
-            getAdsPage(
-                buildBrowseFilters(parsed, directCategoryId),
-                {
-                    endpoint,
-                    fetchOptions: { next: { revalidate: 60 } }
-                }
-            ),
-        ]);
-    }
+    const { initialCategories, initialResults } = await loadPublicBrowsePage(parsed, 'search');
 
     const h1Map: Record<string, string> = {
         service: 'Find Mobile Repair Services Near You',
@@ -130,7 +75,7 @@ export default async function SearchPage(props: { searchParams: Promise<{ [key: 
                     browseType={parsed.type}
                     initialCategory={parsed.categoryId ?? parsed.category}
                     initialSearchQuery={parsed.q}
-                    initialResults={initialResults as ListingPageResult}
+                    initialResults={initialResults}
                     initialCategories={initialCategories}
                 />
             </Suspense>

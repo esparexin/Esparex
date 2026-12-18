@@ -1,4 +1,5 @@
-import type { ZodTypeAny } from "zod";
+import type { FieldValues } from "react-hook-form";
+import type { ZodType } from "zod";
 import type { LISTING_TYPE } from "@esparex/contracts";
 import type { AccountListingSection } from "@/lib/accountListingRoutes";
 import type { LucideIcon } from "@esparex/ui";
@@ -8,7 +9,7 @@ export interface ListingFormConfig {
     listingType: typeof LISTING_TYPE.SERVICE | typeof LISTING_TYPE.SPARE_PART;
 
     /** Zod validation schema */
-    schema: ZodTypeAny;
+    schema: ZodType<FieldValues, FieldValues>;
 
     /** Display name of entity (e.g. "Service", "Spare Part") */
     entityLabel: string;

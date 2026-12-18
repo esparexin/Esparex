@@ -5,11 +5,17 @@
 // Do not delete as dead code; audit Phase 3 confirmed active.
 interface BusinessListingPageBackdropProps {
     listingType?: string;
+    searchHint?: string;
 }
 
-export function BusinessListingPageBackdrop({ listingType = "listing" }: BusinessListingPageBackdropProps) {
+// React 18 drops the boolean inert attribute. Set the DOM property on mount.
+function isolateBackdrop(element: HTMLDivElement | null) {
+    if (element) element.inert = true;
+}
+
+export function BusinessListingPageBackdrop({ listingType = "listing", searchHint }: BusinessListingPageBackdropProps) {
     return (
-        <div className="fixed inset-0 overflow-hidden bg-muted/90 pointer-events-none select-none z-0" inert>
+        <div className="fixed inset-0 overflow-hidden bg-muted/90 pointer-events-none select-none z-0" aria-hidden="true" ref={isolateBackdrop}>
             {/* Header Shell */}
             <header className="w-full bg-card border-b border-border px-4 py-3 sm:px-6 flex items-center justify-between shadow-sm">
                 <div className="flex items-center gap-3">
@@ -20,7 +26,7 @@ export function BusinessListingPageBackdrop({ listingType = "listing" }: Busines
                 </div>
                 <div className="hidden sm:flex items-center gap-2 max-w-md w-full mx-8">
                     <div className="w-full h-9 rounded-full bg-muted border border-border px-4 flex items-center text-foreground-subtle text-body">
-                        Search {listingType}, spare parts, devices...
+                        {searchHint ?? `Search ${listingType}, spare parts, devices...`}
                     </div>
                 </div>
                 <div className="flex items-center gap-3">

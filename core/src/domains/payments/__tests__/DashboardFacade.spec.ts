@@ -1,7 +1,20 @@
+import { plansWalletV1Schema } from '@esparex/contracts';
 import { DashboardFacade } from '../application/DashboardFacade';
+import redis from '../../../config/redis';
 import { PlansWalletMapper } from '../mappers/PlansWalletMapper';
 
+jest.mock('../../../config/redis', () => ({ __esModule: true, default: { get: jest.fn() } }));
+
 describe('DashboardFacade', () => {
+  it('ignores incompatible cached values and preserves valid empty histories', async () => {
+    const get = jest.mocked(redis.get);
+    get.mockResolvedValueOnce(JSON.stringify({ wallet: null }));
+    expect(await DashboardFacade.getCachedSnapshot('user_123')).toBeNull();
+    const snapshot = PlansWalletMapper.mapToV1DTO({ userWallet: { userId: 'user_123', adCredits: 0 } });
+    get.mockResolvedValueOnce(JSON.stringify(snapshot));
+    expect(await DashboardFacade.getDashboardSnapshot('user_123')).toEqual(snapshot);
+  });
+
   it('should project raw domain data into a valid PlansWalletV1DTO shape', () => {
     const rawData = {
       userPlan: {
@@ -37,7 +50,7 @@ describe('DashboardFacade', () => {
           _id: 'boost_1',
           entityId: 'ad_999',
           entityTitle: 'MacBook Pro',
-          type: 'SPOTLIGHT_CAT',
+          boostType: 'spotlight_cat',
           startsAt: new Date('2026-08-01'),
           endsAt: new Date('2026-08-08'),
         },
@@ -47,7 +60,7 @@ describe('DashboardFacade', () => {
           _id: 'ctx_1',
           type: 'DEBIT',
           creditPool: 'PURCHASED',
-          amount: 1,
+          amount: 0,
           reason: 'Post Ad Listing',
           createdAt: new Date('2026-08-05'),
         },
@@ -67,6 +80,10 @@ describe('DashboardFacade', () => {
     const dto = PlansWalletMapper.mapToV1DTO(rawData);
 
     expect(dto).toBeDefined();
+    expect(plansWalletV1Schema.parse(dto)).toEqual(dto);
+    expect(dto.activePromotions[0].type).toBe('SPOTLIGHT_CAT');
+    expect(dto.recentUsage[0].amount).toBe(0);
+    expect(plansWalletV1Schema.safeParse({ ...dto, recentUsage: [{ ...dto.recentUsage[0], adPostedAt: null }] }).success).toBe(false);
     expect(dto.subscription?.planName).toBe('Pro Seller Tier');
     expect(dto.subscription?.category).toBe('PRO');
     expect(dto.wallet.monthlyFreeAdsRemaining).toBe(7);
@@ -84,7 +101,7 @@ describe('DashboardFacade', () => {
     });
 
     expect(dto).toBeDefined();
-    expect(dto.subscription).toBeNull();
+    expect(plansWalletV1Schema.parse(dto).subscription).toBeNull();
     expect(dto.wallet.userId).toBe('user_123');
     expect(dto.creditPacks).toEqual([]);
     expect(dto.activePromotions).toEqual([]);

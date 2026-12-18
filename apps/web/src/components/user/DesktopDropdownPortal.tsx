@@ -1,5 +1,6 @@
 "use client";
 
+import { zIndexStyle } from "@esparex/ui";
 import { createPortal } from "react-dom";
 import type { ReactNode } from "react";
 import { EntitySearchOptionsList } from "./EntitySearchOptionsList";
@@ -42,18 +43,13 @@ export function DesktopDropdownPortal<T>({
   renderItem,
   onSelect,
 }: DesktopDropdownPortalProps<T>) {
+  const position = { ...dropdownRect, ...zIndexStyle("selectContent") };
   return createPortal(
     <div
       id={listboxId}
       role="listbox"
-      style={{
-        position: "fixed",
-        top: dropdownRect.top,
-        left: dropdownRect.left,
-        width: dropdownRect.width,
-        zIndex: 99999,
-      }}
-      className="max-h-60 bg-popover border border-border rounded-xl shadow-xl overflow-y-auto p-1.5 overscroll-contain touch-pan-y"
+      style={position}
+      className="fixed pointer-events-auto max-h-60 bg-popover border border-border rounded-xl shadow-xl overflow-y-auto p-1.5 overscroll-contain touch-pan-y"
     >
       <EntitySearchOptionsList
         items={items}

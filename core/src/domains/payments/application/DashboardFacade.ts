@@ -6,7 +6,7 @@ import Ad from '../../../models/Ad';
 import CreditTransaction from '../../../models/CreditTransaction';
 import Transaction from '../../../models/Transaction';
 import { PlansWalletMapper, type RawAdMetadata } from '../mappers/PlansWalletMapper';
-import type { PlansWalletV1DTO } from '@esparex/contracts';
+import { plansWalletV1Schema, type PlansWalletV1DTO } from '@esparex/contracts';
 import redis from '../../../config/redis';
 
 export class DashboardFacade {
@@ -64,6 +64,10 @@ export class DashboardFacade {
       Transaction.find({ userId }).sort({ createdAt: -1 }).limit(20).lean(),
     ]);
 
+    // A failed read must never become a cached zero balance or empty history.
+    for (const result of [userPlanResult, userWalletResult, entitlementsResult, boostsResult, creditTxResult, paymentTxResult]) {
+      if (result.status === 'rejected') throw result.reason;
+    }
     const userPlan = userPlanResult.status === 'fulfilled' ? userPlanResult.value : undefined;
     const userWallet = userWalletResult.status === 'fulfilled' ? userWalletResult.value : undefined;
     const rawEntitlements = entitlementsResult.status === 'fulfilled' ? entitlementsResult.value || [] : [];
@@ -109,7 +113,7 @@ export class DashboardFacade {
     const creditTransactions = creditTxResult.status === 'fulfilled' ? creditTxResult.value || [] : [];
     const paymentTransactions = paymentTxResult.status === 'fulfilled' ? paymentTxResult.value || [] : [];
 
-    const snapshot = PlansWalletMapper.mapToV1DTO({
+    const snapshot = plansWalletV1Schema.parse(PlansWalletMapper.mapToV1DTO({
       userPlan: userPlan || undefined,
       userWallet: userWallet || undefined,
       entitlements,
@@ -117,7 +121,7 @@ export class DashboardFacade {
       creditTransactions,
       paymentTransactions,
       adMap,
-    });
+    }));
 
     // Cache the snapshot asynchronously
     void this.cacheSnapshot(userId, snapshot);
@@ -134,7 +138,7 @@ export class DashboardFacade {
       const key = `cache:plans_wallet:${userId}`;
       const data = await redis.get(key);
       if (!data) return null;
-      return JSON.parse(data) as PlansWalletV1DTO;
+      return plansWalletV1Schema.parse(JSON.parse(data));
     } catch {
       return null;
     }

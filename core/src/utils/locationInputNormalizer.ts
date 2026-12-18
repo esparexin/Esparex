@@ -1,14 +1,13 @@
 import mongoose from 'mongoose';
-import { hasValidCoordinateArray } from '@esparex/shared';
 import { asString } from '../services/location/LocationService.helpers';
 import { toTitleCase } from './stringUtils';
 import { toObjectId } from './idUtils';
 import { buildHierarchyPath } from './locationHierarchy';
-
 import { locationRepository } from '../composition/location';
 import { resolveParentLocation } from './locationHierarchy';
 import { LOCATION_LEVELS, normalizeLocationLevel, normalizeLocationNameForSearch, buildLocationSlug } from '@esparex/shared';
 import type { LocationLevel } from '@esparex/contracts';
+import { extractCoordinates, normalizeAliases } from './locationInputFields';
 
 export { LOCATION_LEVELS, type LocationLevel, normalizeLocationLevel, normalizeLocationNameForSearch, buildLocationSlug };
 
@@ -50,39 +49,6 @@ export type NormalizedLocationPersistenceInput = {
     };
     parentId: mongoose.Types.ObjectId | null;
     path: mongoose.Types.ObjectId[];
-};
-
-const extractCoordinates = (value: unknown): [number, number] => {
-    if (
-        value &&
-        typeof value === 'object' &&
-        (value as { type?: unknown }).type === 'Point' &&
-        hasValidCoordinateArray((value as { coordinates?: unknown }).coordinates)
-    ) {
-        return [...(value as { coordinates: [number, number] }).coordinates];
-    }
-
-    if (
-        value &&
-        typeof value === 'object' &&
-        'coordinates' in (value as Record<string, unknown>) &&
-        hasValidCoordinateArray((value as { coordinates?: unknown }).coordinates)
-    ) {
-        return [...((value as { coordinates: [number, number] }).coordinates)];
-    }
-
-    throw new Error('Invalid coordinates');
-};
-
-const normalizeAliases = (value: unknown): string[] => {
-    if (!Array.isArray(value)) return [];
-    return Array.from(
-        new Set(
-            value
-                .map((entry) => toTitleCase(asString(entry)))
-                .filter((entry): entry is string => Boolean(entry))
-        )
-    );
 };
 
 export const normalizeLocationInput = async (

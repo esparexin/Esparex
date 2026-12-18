@@ -36,32 +36,19 @@ export const extractLocationIdFromAd = (ad: Record<string, unknown>): string | n
 };
 
 export const buildAdSortStage = (filters: { sortBy?: string }): SortStage => {
-    const sort: SortStage = {};
-    const sb = (filters.sortBy || '').trim().toLowerCase();
-
-    if (sb === 'distance') {
-        sort.distance = 1;
-        sort.createdAt = -1;
-    } else if (sb === 'newest') {
-        sort.createdAt = -1;
-    } else if (sb === 'oldest') {
-        sort.createdAt = 1;
-    } else if (sb === 'price-low' || sb === 'price_low') {
-        sort.price = 1;
-    } else if (sb === 'price-high' || sb === 'price_high') {
-        sort.price = -1;
-    } else if (sb === 'trending') {
-        sort.rankScore = -1;
-    } else if (sb === 'risk_desc' || sb === 'risk-desc') {
-        sort.fraudScore = -1;
-        sort.createdAt = -1;
-    } else if (sb === 'most_viewed' || sb === 'most-viewed') {
-        sort.viewsCount = -1;
-        sort.createdAt = -1;
-    } else {
-        sort.listingQualityScore = -1;
-        sort.createdAt = -1;
+    switch (filters.sortBy?.trim().toLowerCase()) {
+        case 'distance': return { distance: 1, createdAt: -1 };
+        case 'newest': return { createdAt: -1 };
+        case 'oldest': return { createdAt: 1 };
+        case 'price-low':
+        case 'price_low': return { price: 1 };
+        case 'price-high':
+        case 'price_high': return { price: -1 };
+        case 'trending': return { rankScore: -1 };
+        case 'risk_desc':
+        case 'risk-desc': return { fraudScore: -1, createdAt: -1 };
+        case 'most_viewed':
+        case 'most-viewed': return { viewsCount: -1, createdAt: -1 };
+        default: return { listingQualityScore: -1, createdAt: -1 };
     }
-
-    return sort;
 };

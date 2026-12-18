@@ -6,7 +6,9 @@ import type { ListingFilter } from '../../domains/listings/ports/ListingReposito
 import User from '../../models/User';
 import { LOCATION_STATUS, type LocationLevel } from '@esparex/contracts';
 import logger from '../../utils/logger';
-import { mapLocationDocsToResponses, type LocationInputObject, normalizeLocationLevel } from './_shared/locationServiceBase';
+import {
+    Location, formatLocationResponse, withPublicCanonicalLocationFilter, type NormalizedLocationResponse,
+    mapLocationDocsToResponses, type LocationInputObject, normalizeLocationLevel } from './_shared/locationServiceBase';
 
 const LOCATION_LIST_HINT = { isActive: 1, createdAt: -1 } as const;
 let hasWarnedLocationListHintFailure = false;
@@ -189,3 +191,51 @@ export const countAdsForLocation = async (query: Record<string, unknown>) =>
 
 export const countUsersForLocation = async (query: Record<string, unknown>) =>
     User.countDocuments(query);
+
+export const getDefaultCenterLocation = async (
+    configuredCenter?: { lat?: number; lng?: number }
+): Promise<(NormalizedLocationResponse & { source: 'default' }) | null> => {
+    const configuredLat = Number(configuredCenter?.lat);
+    const configuredLng = Number(configuredCenter?.lng);
+    const hasConfiguredCenter =
+        Number.isFinite(configuredLat) &&
+        Number.isFinite(configuredLng) &&
+        (configuredLat !== 0 || configuredLng !== 0);
+
+    const projection = 'name country level coordinates isPopular isActive verificationStatus parentId path';
+    const order = { priority: -1, name: 1 } as const;
+    let selected;
+    if (hasConfiguredCenter) {
+        const point: [number, number] = [configuredLng, configuredLat];
+        const coordinates = { type: 'Point' as const, coordinates: point };
+        selected = await Location.findOne(withPublicCanonicalLocationFilter({
+            coordinates: { $near: { $geometry: coordinates, $maxDistance: 250000 } },
+        })).select(projection).lean();
+
+        if (!selected) {
+            return {
+                ...formatLocationResponse({
+                    name: 'Default Center',
+                    display: 'Default Center',
+                    city: 'Default Center',
+                    state: '',
+                    country: 'Unknown',
+                    level: 'city',
+                    coordinates,
+                }),
+                source: 'default',
+            };
+        }
+    } else {
+        selected = await Location.findOne(
+            withPublicCanonicalLocationFilter({ level: 'city' as const, isPopular: true })
+        ).select(projection).sort(order).lean();
+        if (!selected) {
+            selected = await Location.findOne({ isActive: true, level: 'city' })
+                .select(projection).sort(order).lean();
+        }
+    }
+    if (!selected) return null;
+    const [mapped] = await mapLocationDocsToResponses([selected]);
+    return mapped ? { ...mapped, source: 'default' } : null;
+};

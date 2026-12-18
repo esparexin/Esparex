@@ -19,7 +19,11 @@ export const getAdmins = async (pagination: { skip?: number; limit?: number } = 
     ]);
     return { data: admins, total };
 };
-export const getAdminByIdForAdmin = async (id: string) => Admin.findById(id).select('-password');
+export const getAdminByIdForAdmin = async (id: string) => Admin.findById(id).select({
+    _id: 1, firstName: 1, lastName: 1, email: 1, mobile: 1, role: 1, permissions: 1,
+    lastLogin: 1, status: 1, createdAt: 1, updatedAt: 1, twoFactorEnabled: 1,
+    failedLoginAttempts: 1, lockUntil: 1, isDeleted: 1, deletedAt: 1,
+});
 export const getUserByIdForAdmin = async (id: string) => User.findById(id).select('-password');
 
 /** Phase 3b: live-admin id for audit attribution (fraud-escalation cron). */

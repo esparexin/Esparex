@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
 import { useNavigation } from "@/context/NavigationContext";
-import { UserPage, getPageRoute, SellerType } from "@/lib/routeUtils";
+import { resolveDetailNavigation, type AdDetailNavigateFn } from "@/lib/routeUtils";
 
 export function useAppNavigation() {
     const router = useRouter();
@@ -23,26 +23,8 @@ export function useAppNavigation() {
      * 
      * Signature matches the legacy prop structure used in HeaderWrapper and AdDetail
      */
-    const navigateTo = useCallback((
-        page: UserPage,
-        adId?: string | number,
-        category?: string,
-        businessId?: string,
-        serviceId?: string,
-        sellerId?: string,
-        sellerType?: SellerType
-    ) => {
-        const routeParams = {
-            adId,
-            serviceId,
-            category,
-            businessId,
-            businessSlug: businessId,
-            sellerId,
-            sellerType,
-        };
-
-        const path = getPageRoute(page, routeParams);
+    const navigateTo = useCallback<AdDetailNavigateFn>((...args) => {
+        const path = resolveDetailNavigation(args);
 
         if (pathname === path || navigatingRef.current) {
             return;

@@ -1,54 +1,13 @@
 "use client";
-
-import { useEffect, useMemo } from "react";
-import { useForm, Controller, type Resolver } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import type { z } from "zod";
-import { Button, type LucideIcon } from "@esparex/ui";
+import { Controller } from "react-hook-form";
+import { Button } from "@esparex/ui";
 import { USER_STATUS, Role } from "@esparex/contracts";
-import type {
-    AdminStatus,
-    AdminRole,
-    AdminCreateFormState,
-    AdminEditFormState,
-} from "@/components/system/adminUsers/adminUsers";
-import {
-    adminCreateUserFormSchema,
-    adminEditUserFormSchema,
-    type AdminCreateUserFormValues,
-    type AdminEditUserFormValues,
-} from "@/schemas/admin.schemas";
+import type { AdminStatus, AdminRole } from "@/components/system/adminUsers/adminUsers";
 import { AdminPermissionScopeSelector } from "./AdminPermissionScopeSelector";
-
-type AdminUserFormCardProps =
-    | {
-        mode: "create";
-        title?: string;
-        values: AdminCreateFormState;
-        submitLabel: string;
-        secondaryLabel: string;
-        submitIcon: LucideIcon;
-        secondaryIcon: LucideIcon;
-        isSubmitting: boolean;
-        permissionsPlaceholder?: string;
-        onSubmit: (values: AdminCreateUserFormValues) => void | Promise<void>;
-        onSecondary: () => void;
-    }
-    | {
-        mode: "edit";
-        title?: string;
-        values: AdminEditFormState;
-        submitLabel: string;
-        secondaryLabel: string;
-        submitIcon: LucideIcon;
-        secondaryIcon: LucideIcon;
-        isSubmitting: boolean;
-        permissionsPlaceholder?: string;
-        onSubmit: (values: AdminEditUserFormValues) => void | Promise<void>;
-        onSecondary: () => void;
-    };
+import { useAdminUserFormCardModel } from './useAdminUserFormCardModel';
 
 const ROLE_OPTIONS: AdminRole[] = [Role.MODERATOR, Role.ADMIN, Role.SUPER_ADMIN];
+
 const STATUS_OPTIONS: AdminStatus[] = [
     USER_STATUS.LIVE,
     USER_STATUS.INACTIVE,
@@ -56,68 +15,17 @@ const STATUS_OPTIONS: AdminStatus[] = [
     USER_STATUS.BANNED,
 ];
 
-type AdminUserFormValues = {
-    firstName: string;
-    lastName: string;
-    email: string;
-    role: AdminRole;
-    permissionsText: string;
-    password?: string;
-    status?: AdminStatus;
-};
-
 function FieldError({ message }: { message?: string }) {
     if (!message) return null;
     return <p className="mt-1 text-caption text-destructive">{message}</p>;
 }
 
-export function AdminUserFormCard(props: AdminUserFormCardProps) {
+export function AdminUserFormCard(...args: Parameters<typeof useAdminUserFormCardModel>) {
+    const adminUserFormCardModelState = useAdminUserFormCardModel(...args);
     const {
-        title,
-        submitLabel,
-        secondaryLabel,
-        submitIcon: SubmitIcon,
-        secondaryIcon: SecondaryIcon,
-        isSubmitting,
-        onSecondary,
-        mode,
-        values
-    } = props;
-
-    const { firstName, lastName, email, role, permissionsText } = values;
-    const password = "password" in values ? values.password : undefined;
-    const status = "status" in values ? values.status : undefined;
-
-    const normalizedValues = useMemo<AdminUserFormValues>(() => (
-        mode === "create"
-            ? { firstName, lastName, email, password, role, permissionsText }
-            : { firstName, lastName, email, role, status, permissionsText }
-    ), [mode, firstName, lastName, email, password, role, status, permissionsText]);
-
-    const validationSchema = mode === "create" ? adminCreateUserFormSchema : adminEditUserFormSchema;
-
-    const {
-        register,
-        control,
-        handleSubmit,
-        reset,
-        formState: { errors },
-    } = useForm<AdminUserFormValues>({
-        resolver: zodResolver(validationSchema as z.ZodType<AdminUserFormValues>) as Resolver<AdminUserFormValues>,
-        defaultValues: normalizedValues,
-    });
-
-    useEffect(() => {
-        reset(normalizedValues);
-    }, [normalizedValues, reset]);
-
-    const inputClassName = "w-full rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground px-3 py-2 text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
-
-    const onValidSubmit = handleSubmit((formValues) => {
-        return mode === "create"
-            ? props.onSubmit(formValues as AdminCreateUserFormValues)
-            : props.onSubmit(formValues as AdminEditUserFormValues);
-    });
+        title, submitLabel, secondaryLabel, SubmitIcon, SecondaryIcon, isSubmitting, onSecondary, mode,
+        normalizedValues, register, control, reset, errors, inputClassName, onValidSubmit,
+    } = adminUserFormCardModelState;
 
     return (
         <div className="rounded-xl border border-border bg-card p-6 shadow-sm">

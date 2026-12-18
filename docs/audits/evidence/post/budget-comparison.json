@@ -1,0 +1,69 @@
+{
+  "base": 394,
+  "orig": 379,
+  "now": 382,
+  "oldPolicy": 367,
+  "reduced": [
+    [
+      "core/src/__tests__/services/PaymentProcessingService.spec.ts",
+      283,
+      250
+    ],
+    [
+      "core/src/__tests__/services/WhatsAppOtpFlow.spec.ts",
+      512,
+      190
+    ],
+    [
+      "core/src/config/db.ts",
+      297,
+      240
+    ],
+    [
+      "core/src/domains/identity/application/auth/authSmsDispatcher.ts",
+      338,
+      184
+    ],
+    [
+      "core/src/domains/payments/application/InvoiceService.ts",
+      322,
+      160
+    ],
+    [
+      "scripts/guard-pr-quality.js",
+      509,
+      192
+    ],
+    [
+      "tests/plans-purchase.spec.ts",
+      297,
+      185
+    ],
+    [
+      "core/src/domains/entitlements/application/EntitlementWalletWriter.ts",
+      253,
+      245
+    ],
+    [
+      "core/src/domains/payments/application/InvoicePdfService.ts",
+      498,
+      183
+    ],
+    [
+      "core/src/domains/payments/application/PaymentProcessingService.ts",
+      391,
+      242
+    ],
+    [
+      "core/src/domains/payments/application/PromotionService.ts",
+      256,
+      247
+    ],
+    [
+      "core/src/domains/payments/application/WalletService.ts",
+      349,
+      224
+    ]
+  ],
+  "added": []
+}

@@ -34,11 +34,14 @@ Before resolution begins, the AI must collect:
 4. **Change Type**: Categorization of the change (e.g., UI, Database, API, CI, Security).
 
 ## Outputs
-Using the inputs and the mappings defined in `RESOLVER.json`, the Resolver dictates:
-- **Required Skills**: e.g., `react`, `ui-audit`
-- **Required Rules**: e.g., `rules/ui/accessibility`
-- **Required Verification**: e.g., `verification/ui`, `verification/code`
-- **Priority**: e.g., High, Medium, Low
+[`POLICY_ENGINE.json`](POLICY_ENGINE.json) owns workspace and risk mappings,
+change rules, verification profiles, `verification_matrix`, and
+`scope_contract`. The
+[Skill Orchestrator](../skills/skill-orchestrator/SKILL.md) classifies the task.
+The [AI Workflow](../workflow/AI_WORKFLOW.md) owns skill resolution, policy
+application, and verification in Phases 2.5, 8, and 16.
 
 ## Execution
-The AI must cross-reference the change type with the `RESOLVER.json` map and load *only* the returned modules before proceeding to the Planning phase.
+In Phase 8, apply the policy data to the classified change and live repository
+evidence. Resolve the applicable rules, verification, and risk and load only the
+task-specific context required by the workflow.

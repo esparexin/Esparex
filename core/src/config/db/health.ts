@@ -87,11 +87,7 @@ const probeConnection = async (conn: Connection | null, label: 'user' | 'admin')
 
     const startedAt = Date.now();
     try {
-        await withTimeout(
-            conn.db.admin().ping().then(() => undefined),
-            DB_OPERATION_TIMEOUT_MS,
-            `Mongo ${label} health ping`
-        );
+        await pingConnection(conn, label);
         const latencyMs = Date.now() - startedAt;
         getRecordDbResponseSample()(latencyMs);
         dbConnectionStatus.labels(label).set(1);
@@ -166,4 +162,15 @@ export const getDatabaseHealthProbeImpl = async (
         user: userHealth,
         admin: adminHealth,
     };
+};
+
+export const pingConnection = async (conn: Connection, label: 'user' | 'admin'): Promise<void> => {
+    if (!conn.db) {
+        throw new Error(`${label} connection has no database handle`);
+    }
+    await withTimeout(
+        conn.db.admin().ping().then(() => undefined),
+        DB_OPERATION_TIMEOUT_MS,
+        `Mongo ${label} ping`
+    );
 };

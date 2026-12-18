@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { API_ROUTES } from "@/lib/api/routes";
+import { apiClient } from "@/lib/api/client";
 import { resolveRuntimeApiBaseUrl } from "@/lib/api/runtimeApiBase";
 
 type BackendStatus = {
@@ -31,31 +31,16 @@ export function BackendStatusProvider({
     const [isBackendUp, setIsBackendUp] = useState(true);
     const [checked, setChecked] = useState(false);
 
-    const recheckHealth = useCallback(async () => {
-        try {
-            // ui-guard-ignore: raw-fetch-ui — health probe must bypass apiClient to avoid 401/refresh loops; URL built via API_ROUTES SSOT.
-            const res = await fetch(`${apiBaseUrl}/${API_ROUTES.USER.HEALTH}`, { method: "GET" });
-            setIsBackendUp(res.ok);
-        } catch {
-            setIsBackendUp(false);
-        } finally {
-            setChecked(true);
-        }
-    }, [apiBaseUrl]);
+    const recheckHealth = useCallback(() => apiClient.checkHealth().then(healthy => {
+        setIsBackendUp(healthy);
+        setChecked(true);
+    }), []);
 
     useEffect(() => {
-        const check = () => {
-            // ui-guard-ignore: raw-fetch-ui — interval health probe bypasses apiClient interceptors intentionally; uses API_ROUTES SSOT.
-            fetch(`${apiBaseUrl}/${API_ROUTES.USER.HEALTH}`, { method: "GET" })
-                .then((res) => setIsBackendUp(res.ok))
-                .catch(() => setIsBackendUp(false))
-                .finally(() => setChecked(true));
-        };
-
-        check();
-        const interval = setInterval(check, HEALTH_CHECK_INTERVAL_MS);
+        void recheckHealth();
+        const interval = setInterval(recheckHealth, HEALTH_CHECK_INTERVAL_MS);
         return () => clearInterval(interval);
-    }, [apiBaseUrl]);
+    }, [recheckHealth]);
 
     const value = useMemo(
         () => ({ isBackendUp, checked, apiBaseUrl, recheckHealth }),

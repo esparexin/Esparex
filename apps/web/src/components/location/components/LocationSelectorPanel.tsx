@@ -79,7 +79,7 @@ export function LocationSelectorPanel({
                         />
                     ) : query ? (
                         <button onClick={handleClearQuery} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer p-1 rounded-md" type="button" aria-label="Clear search">
-                            <X className="h-3.5 w-3.5" />
+                            <X className="size-[theme(spacing[3.5])]" />
                         </button>
                     ) : null}
                 </div>
@@ -97,19 +97,19 @@ export function LocationSelectorPanel({
                 >
                     <div className="flex min-w-0 flex-1 items-center gap-2.5">
                         {successFeedback ? (
-                            <Target className="h-4 w-4 shrink-0 text-emerald-600" />
+                            <Target className="h-4 w-4 shrink-0 text-success-dark dark:text-success" />
                         ) : (
                             <Target className={cn("h-4 w-4 shrink-0 text-primary", isDetecting && "animate-spin")} />
                         )}
                         <div className="flex flex-col items-start leading-tight min-w-0 flex-1 text-left">
                             {successFeedback ? (
-                                <span className="text-emerald-600 font-semibold truncate w-full text-body">{successFeedback}</span>
+                                <span className="text-success-dark dark:text-success font-semibold truncate w-full text-body">{successFeedback}</span>
                             ) : isDetecting ? (
                                 <span className="truncate w-full text-caption text-primary">{detectFeedback || "Detecting location..."}</span>
                             ) : (location?.source === "auto" || location?.source === "ip") && location?.display && location?.display !== "India" ? (
                                 <>
                                     <span className="truncate w-full font-semibold text-foreground text-body">{location.city || location.name}{location.state ? `, ${location.state}` : ''}</span>
-                                    <span className="text-tiny font-medium text-emerald-600 mt-0.5 w-full truncate">Auto-Detected Location</span>
+                                    <span className="text-tiny font-medium text-success-dark dark:text-success mt-0.5 w-full truncate">Auto-Detected Location</span>
                                 </>
                             ) : (
                                 <span className="truncate w-full font-semibold text-foreground text-body">Use Current Location</span>
@@ -122,7 +122,7 @@ export function LocationSelectorPanel({
                 {detectFeedback && !isDetecting && (
                     <div className="rounded-xl border border-destructive/20 bg-destructive/5 px-2.5 py-1.5">
                         <div className="flex items-start gap-2">
-                            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-destructive" />
+                            <AlertCircle className="mt-0.5 size-[theme(spacing[3.5])] shrink-0 text-destructive" />
                             <p className="text-caption font-medium leading-4 text-destructive">{detectFeedback}</p>
                         </div>
                     </div>

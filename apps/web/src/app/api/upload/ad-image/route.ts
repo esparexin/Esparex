@@ -1,3 +1,6 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { isStagePhotoName } from '@esparex/shared';
 import { NextResponse } from "next/server";
 import {
     API_ROUTES,
@@ -37,6 +40,19 @@ const handleUploadResponse = async (response: Response) => {
     }
     return NextResponse.json({ success: true, url, hash: payload?.data?.hash });
 };
+
+export async function GET(req: Request) {
+    const dir = process.env.STAGE_PHOTO_DIR;
+    const name = new URL(req.url).searchParams.get("file");
+    if (process.env.NODE_ENV !== "development" || !dir || !name || !isStagePhotoName(name)) {
+        return new Response(null, { status: 404 });
+    }
+    const bytes = await readFile(join(dir, name)).catch(() => null);
+    if (!bytes) return new Response(null, { status: 404 });
+    return new Response(new Uint8Array(bytes), {
+        headers: { "Content-Type": "image/webp", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" },
+    });
+}
 
 export async function POST(req: Request) {
     try {

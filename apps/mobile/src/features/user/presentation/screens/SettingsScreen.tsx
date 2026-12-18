@@ -1,59 +1,17 @@
-import React, { useState, useCallback } from 'react';
-import { View, ScrollView, Switch, TouchableOpacity, Alert, StyleSheet } from 'react-native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { View, ScrollView, Switch, TouchableOpacity, StyleSheet } from 'react-native';
 import { Screen, Container, AppText, Card, AppIcon, AppButton } from '@esparex/mobile-ui';
 import { base } from '@esparex/design-tokens';
-import { useProfile } from '../hooks/useProfile';
-import { useUpdateProfile } from '../hooks/useUpdateProfile';
-import { useAuth } from '../../../../providers/AuthProvider';
 import { EditProfileModal } from '../components/EditProfileModal';
 import { ErrorState } from '../../../common/components/ErrorState';
-import { ProfileStackParamList, ROUTES } from '../../../../navigation/routes';
+import { type Props, useAccountSettings } from '../hooks/useAccountSettings';
 
-type Props = NativeStackScreenProps<ProfileStackParamList, typeof ROUTES.PROFILE_SETTINGS>;
-
-export const SettingsScreen = ({ navigation }: Props) => {
-  const { data: profile, isError, refetch } = useProfile();
-  const updateProfileMutation = useUpdateProfile();
-  const { logout, status: authStatus } = useAuth();
-
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [notificationsEnabled, setNotificationsEnabled] = useState(
-    profile?.notificationSettings?.enabled ??
-      (profile?.notificationSettings?.pushNotifications !== false)
-  );
-
-  const handleToggleNotifications = useCallback(
-    (value: boolean) => {
-      setNotificationsEnabled(value);
-      updateProfileMutation.mutate({
-        notificationSettings: {
-          enabled: value,
-        },
-      });
-    },
-    [updateProfileMutation]
-  );
-
-  const handleUpdateProfile = useCallback(
-    (payload: { name?: string; email?: string }) => {
-      updateProfileMutation.mutate(payload, {
-        onSuccess: () => setIsEditModalOpen(false),
-      });
-    },
-    [updateProfileMutation]
-  );
-
-  const handleLogoutPress = useCallback(() => {
-    Alert.alert('Sign Out', 'Are you sure you want to sign out of your Esparex account?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Sign Out',
-        style: 'destructive',
-        onPress: () => logout(),
-      },
-    ]);
-  }, [logout]);
+export const SettingsScreen = (props: Props) => {
+    const accountSettingsState = useAccountSettings(props);
+    const {
+        navigation, profile, isError, refetch, updateProfileMutation, authStatus, isEditModalOpen,
+        setIsEditModalOpen, notificationsEnabled, handleToggleNotifications, handleUpdateProfile,
+        handleLogoutPress,
+    } = accountSettingsState;
 
   if (isError) {
     return (
@@ -169,10 +127,9 @@ export const SettingsScreen = ({ navigation }: Props) => {
       </Container>
     </Screen>
   );
-};
+}
 
 const styles = StyleSheet.create({
   // paddingBottom: 100 clears the bottom tab navigation bar (MainTabs height ~60px + safe area)
   scrollContent: { padding: 16, paddingBottom: 100 },
 });
-

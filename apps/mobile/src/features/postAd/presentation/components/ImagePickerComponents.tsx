@@ -30,7 +30,7 @@ export const ImageGrid = ({ images, onRemove }: ImageGridProps) => {
           />
           <TouchableOpacity
             onPress={() => onRemove(index)}
-            className="absolute top-1 right-1 w-6 h-6 rounded-full bg-slate-900/70 items-center justify-center"
+            className="absolute top-1 right-1 w-6 h-6 rounded-full bg-foreground/70 items-center justify-center"
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessible
             accessibilityRole="button"
@@ -65,7 +65,7 @@ export const AddPhotoButton = ({ onPress, disabled = false }: AddPhotoButtonProp
     className={[
       'w-24 h-24 rounded-xl border-2 border-dashed items-center justify-center',
       disabled
-        ? 'border-slate-200 dark:border-slate-700 opacity-50'
+        ? 'border-border opacity-50'
         : 'border-brand-400 dark:border-brand-600',
     ].join(' ')}
   >

@@ -25,30 +25,6 @@ interface AdCardGridProps {
   responsiveCompactList?: boolean;
 }
 
-function areAdCardGridPropsEqual(
-  prevProps: AdCardGridProps,
-  nextProps: AdCardGridProps
-): boolean {
-  const prevImg = (prevProps.ad as { image?: string }).image ?? (prevProps.ad as { images?: string[] }).images?.[0];
-  const nextImg = (nextProps.ad as { image?: string }).image ?? (nextProps.ad as { images?: string[] }).images?.[0];
-
-  return (
-    prevProps.ad.id === nextProps.ad.id &&
-    prevProps.isSaved === nextProps.isSaved &&
-    prevProps.href === nextProps.href &&
-    prevProps.onClick === nextProps.onClick &&
-    prevProps.onToggleSave === nextProps.onToggleSave &&
-    isSpotlightAd(prevProps.ad) === isSpotlightAd(nextProps.ad) &&
-    prevProps.ad.title === nextProps.ad.title &&
-    prevProps.ad.price === nextProps.ad.price &&
-    prevImg === nextImg &&
-    prevProps.responsiveCompactList === nextProps.responsiveCompactList &&
-    (prevProps.ad as Record<string, unknown>).listingType === (nextProps.ad as Record<string, unknown>).listingType &&
-    (prevProps.ad as Record<string, unknown>).deviceCondition === (nextProps.ad as Record<string, unknown>).deviceCondition &&
-    (prevProps.ad as Record<string, unknown>).condition === (nextProps.ad as Record<string, unknown>).condition
-  );
-}
-
 export const AdCardGrid = memo(function AdCardGrid({
   ad,
   isSaved = false,
@@ -60,9 +36,7 @@ export const AdCardGrid = memo(function AdCardGrid({
   className,
   responsiveCompactList = false,
 }: AdCardGridProps) {
-  const { adRecord, href: resolvedHref, imageUrl, adId } = getAdCardBase(ad, href);
-
-  const isBusiness = Boolean(adRecord.isBusiness);
+  const { href: resolvedHref, imageUrl, adId } = getAdCardBase(ad, href);
 
   return (
     <AdCardShell
@@ -73,7 +47,7 @@ export const AdCardGrid = memo(function AdCardGrid({
           ? "flex flex-row sm:flex-col items-stretch rounded-xl sm:rounded-2xl"
           : "flex flex-col rounded-2xl hover:-translate-y-0.5",
         isSpotlightAd(ad) &&
-          "ring-2 ring-amber-400/50 shadow-sm",
+          "ring-2 ring-warning/50 shadow-sm",
         className
       )}
     >
@@ -82,7 +56,7 @@ export const AdCardGrid = memo(function AdCardGrid({
         ad={ad}
         imageUrl={imageUrl}
         priority={priority}
-        showBusinessBadge={showBusinessBadge && isBusiness}
+        showBusinessBadge={showBusinessBadge}
         className={cn(
           responsiveCompactList
             ? "w-24 h-24 sm:w-full sm:aspect-[4/3] shrink-0 rounded-l-xl sm:rounded-t-2xl sm:rounded-l-none"
@@ -108,6 +82,6 @@ export const AdCardGrid = memo(function AdCardGrid({
       />
     </AdCardShell>
   );
-}, areAdCardGridPropsEqual);
+});
 
 AdCardGrid.displayName = "AdCardGrid";

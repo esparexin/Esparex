@@ -18,7 +18,7 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
           {items.map((item, index) => (
             <li key={index} className="flex items-center gap-2 group">
               {index > 0 && (
-                <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/60 flex-shrink-0" />
+                <ChevronRight className="size-[theme(spacing[3.5])] text-muted-foreground/60 flex-shrink-0" />
               )}
               {item.onClick ? (
                 <button

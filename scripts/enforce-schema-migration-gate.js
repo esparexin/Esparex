@@ -200,13 +200,10 @@ if (significantSchemaChanges.length === 0) {
     process.exit(0);
 }
 
-// Migration evidence pattern matches
-const migrationPatterns = [
-    /^backend\/api\/migrations\//
-];
-
-const hasMigrationEvidence = allFiles.some(file =>
-    migrationPatterns.some(pattern => pattern.test(file))
+// Only added or updated migrate-mongo entry points count, never helpers or deletions.
+const migrationPaths = runGit(`git diff --name-only --diff-filter=AM ${diffRange} -- backend/api/migrations/`);
+const hasMigrationEvidence = migrationPaths.split('\n').some(file =>
+    /^backend\/api\/migrations\/\d{14}-[^/]+\.js$/.test(file) && require('fs').existsSync(file)
 );
 
 if (hasMigrationEvidence) {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
     buildBrowseBrandOptions,
     parseBrowseTokenList,
@@ -7,6 +7,13 @@ import {
     resolveBrowseCategorySelection,
     serializeBrowseTokenList,
 } from "@/lib/browse/browseFilterNormalization";
+
+import { loadPublicBrowsePage } from "@/lib/browse/loadPublicBrowsePage";
+import { API_ROUTES } from "@/lib/api/routes";
+
+const api = vi.hoisted(() => ({ getCategories: vi.fn(), getAdsPage: vi.fn() }));
+vi.mock("@/lib/api/user/categories", () => ({ getCategories: api.getCategories }));
+vi.mock("@/lib/api/user/listings", () => ({ getAdsPage: api.getAdsPage }));
 
 const CATEGORY_ID = "507f1f77bcf86cd799439011";
 const BRAND_ID = "507f1f77bcf86cd799439012";
@@ -59,5 +66,40 @@ describe("browseFilterNormalization", () => {
         expect(
             resolveBrowseBrandLabels([BRAND_ID, "Samsung"], options)
         ).toEqual(["Apple", "Samsung"]);
+    });
+});
+
+describe("server browse queries", () => {
+    it.each([
+        { route: "search", category: "phones", expectedType: "ad", parallel: false },
+        { route: "search", category: CATEGORY_ID, expectedType: "ad", parallel: true },
+        { route: "services", category: CATEGORY_ID, expectedType: "service", parallel: false },
+    ] as const)("loads $route with $category", async ({ route, category, expectedType, parallel }) => {
+        vi.clearAllMocks();
+        const categories = [{ id: CATEGORY_ID, name: "Phones", slug: "phones" }];
+        const results = { data: [], pagination: { page: 2 } };
+        api.getCategories.mockResolvedValue(categories);
+        api.getAdsPage.mockResolvedValue(results);
+        const pending = loadPublicBrowsePage({
+            type: "ad", category, page: 2, q: "screen", brands: BRAND_ID, sort: "price_low_high",
+            locationId: "city", radiusKm: 10, minPrice: 0, maxPrice: 900,
+        }, route);
+        expect(api.getAdsPage).toHaveBeenCalledTimes(parallel ? 1 : 0);
+        await expect(pending).resolves.toEqual({ initialCategories: categories, initialResults: results });
+        expect(api.getCategories).toHaveBeenCalledWith({ fetchOptions: { next: { revalidate: 3600 } } });
+        expect(api.getAdsPage).toHaveBeenCalledTimes(1);
+        expect(api.getAdsPage).toHaveBeenCalledWith({
+            type: expectedType, categoryId: CATEGORY_ID, page: 2, limit: 20, status: "live",
+            search: "screen", brandId: BRAND_ID, sortBy: "price-low", locationId: "city",
+            radiusKm: 10, minPrice: 0, maxPrice: 900,
+        }, { endpoint: API_ROUTES.USER.LISTINGS, fetchOptions: { next: { revalidate: 60 } } });
+    });
+
+    it("omits radius without a location and leaves unresolved slugs out of the ID filter", async () => {
+        api.getCategories.mockResolvedValue([]);
+        await loadPublicBrowsePage({ type: "all", category: "unknown", radiusKm: 20 }, "search");
+        expect(api.getAdsPage).toHaveBeenLastCalledWith(
+            { type: "all", page: 1, limit: 20, status: "live" }, expect.anything()
+        );
     });
 });

@@ -199,4 +199,12 @@ export const buildUserStatusLogFn = (
     userAgent = ''
 ): AdminLogFn =>
     (action, targetType, targetId, metadata) =>
-        logAdminActionDirect(actorId, action, targetType, targetId, metadata, ip, userAgent);
+        logAdminActionDirect({
+            actorId,
+            action,
+            targetType,
+            targetId,
+            metadata,
+            ip,
+            userAgent,
+        });

@@ -94,7 +94,7 @@ export const ReportAdModal = ({ visible, adId, adTitle, onClose }: ReportAdModal
                         isSelected ? 'border-brand-600 bg-brand-600' : 'border-border'
                       }`}
                     >
-                      {isSelected && <View className="w-1.5 h-1.5 rounded-full bg-white" />}
+                      {isSelected && <View className="w-[theme(spacing[1.5])] h-[theme(spacing[1.5])] rounded-full bg-card" />}
                     </View>
                   </TouchableOpacity>
                 );

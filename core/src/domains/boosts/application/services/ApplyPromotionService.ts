@@ -35,48 +35,14 @@ import { FeatureFlag, isEnabled } from '../../../../config/featureFlags';
 import { PromotionPolicyService } from './PromotionPolicyService';
 import { isPromotionEligible } from '../../../trust';
 import { computeBoostWindow } from '../../shared/computeBoostWindow';
-import type { PromotionCreditType } from '../ports/PromotionCreditPort';
 import { paymentsPromotionCreditPort } from '../../../payments/application/PromotionCreditPortAdapter';
 import { applyPromotionLegacy } from './applyPromotionLegacy';
 import { getListingsCache } from '../../../../composition/listings';
-import type {
-    PromotionKind,
-    ApplyPromotionParams,
-    ApplyPromotionResult,
-} from './applyPromotionTypes';
+import type { ApplyPromotionParams, ApplyPromotionResult } from './applyPromotionTypes';
 import type { IBoost } from '../../../../models/Boost';
+import { type PromotionAdDoc, toRequestedType, BLOCKED_MODERATION_STATES, isSpotlightKind, toBoostType, toCreditType } from './PromotionKinds';
 
 const DEFAULT_DURATION_DAYS = 30;
-
-type CanonicalBoostType = 'push_to_top' | 'spotlight_hp' | 'spotlight_cat';
-
-/** Minimal structural view of the Ad document needed for promotion decisions. */
-interface PromotionAdDoc {
-    isDeleted?: boolean;
-    status?: string;
-    listingType?: string;
-    sellerId?: { toString(): string };
-    isSpotlight?: boolean;
-    spotlightExpiresAt?: Date | string | null;
-    isBoosted?: boolean;
-    boostExpiresAt?: Date | string | null;
-    moderationStatus?: string;
-    expiresAt?: Date | string | null;
-}
-
-const toBoostType = (kind: PromotionKind): CanonicalBoostType =>
-    kind === 'push_to_top' || kind === 'boost' ? 'push_to_top' : kind;
-
-const toCreditType = (kind: PromotionKind): PromotionCreditType =>
-    kind === 'push_to_top' || kind === 'boost' ? 'boostCredits' : 'spotlightCredits';
-
-const toRequestedType = (kind: PromotionKind): string =>
-    kind === 'boost' ? 'push_to_top' : kind;
-
-const BLOCKED_MODERATION_STATES = new Set(['auto_hidden', 'rejected', 'held_for_review']);
-
-const isSpotlightKind = (kind: PromotionKind): boolean =>
-    kind === 'spotlight_hp' || kind === 'spotlight_cat';
 
 /**
  * Applies a boost/spotlight promotion to a listing through the single canonical flow.

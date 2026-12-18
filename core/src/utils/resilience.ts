@@ -1,47 +1,9 @@
 import logger from './logger';
+import { withTimeout } from './operationTimeout';
+import { registeredCircuitBreakers, type CircuitState, type CircuitBreakerOptions } from './circuitRegistry';
 
-export class TimeoutError extends Error {
-    public readonly code = 'TIMEOUT_ERROR';
-    constructor(message: string) {
-        super(message);
-        this.name = 'TimeoutError';
-    }
-}
-
-export const sleep = async (ms: number): Promise<void> =>
-    new Promise((resolve) => setTimeout(resolve, ms));
-
-export async function withTimeout<T>(
-    operation: Promise<T> | (() => Promise<T>),
-    timeoutMs: number,
-    label: string
-): Promise<T> {
-    let timeoutHandle: NodeJS.Timeout | null = null;
-    const timeoutPromise = new Promise<T>((_, reject) => {
-        timeoutHandle = setTimeout(() => {
-            reject(new TimeoutError(`${label} timed out after ${timeoutMs}ms`));
-        }, timeoutMs);
-    });
-
-    try {
-        const runtimePromise = typeof operation === 'function' ? operation() : operation;
-        return await Promise.race([runtimePromise, timeoutPromise]);
-    } finally {
-        if (timeoutHandle) {
-            clearTimeout(timeoutHandle);
-        }
-    }
-}
-
-type CircuitState = 'closed' | 'open' | 'half-open';
-
-export interface CircuitBreakerOptions {
-    name: string;
-    failureThreshold?: number;
-    cooldownMs?: number;
-    halfOpenSuccessThreshold?: number;
-    timeoutMs?: number;
-}
+export { withTimeout, sleep, TimeoutError, isTimeoutError } from './operationTimeout';
+export { getCircuitBreakerSnapshot, resetAllOpenCircuitBreakers, type CircuitBreakerOptions } from './circuitRegistry';
 
 export class CircuitBreaker {
     private state: CircuitState = 'closed';
@@ -86,18 +48,14 @@ export class CircuitBreaker {
     private transitionTo(next: CircuitState): void {
         if (this.state === next) return;
         this.state = next;
+        this.halfOpenSuccessCount = 0;
+        if (next !== 'open') this.clearAutoProbeTimer();
         if (next === 'closed') {
-            this.clearAutoProbeTimer();
             this.failureCount = 0;
-            this.halfOpenSuccessCount = 0;
             this.openedAt = 0;
         } else if (next === 'open') {
             this.openedAt = Date.now();
-            this.halfOpenSuccessCount = 0;
             this.scheduleAutoProbe();
-        } else if (next === 'half-open') {
-            this.clearAutoProbeTimer();
-            this.halfOpenSuccessCount = 0;
         }
         logger.warn('[CircuitBreaker] state transition', {
             breaker: this.name,
@@ -106,13 +64,9 @@ export class CircuitBreaker {
         });
     }
 
-    private canProbeHalfOpen(): boolean {
-        return Date.now() - this.openedAt >= this.cooldownMs;
-    }
-
     private beforeExecute(): void {
         if (this.state !== 'open') return;
-        if (this.canProbeHalfOpen()) {
+        if (Date.now() - this.openedAt >= this.cooldownMs) {
             this.transitionTo('half-open');
             return;
         }
@@ -187,30 +141,3 @@ export class CircuitBreaker {
         this.transitionTo('closed');
     }
 }
-
-export const isTimeoutError = (error: unknown): boolean =>
-    error instanceof TimeoutError ||
-    (error instanceof Error && error.message.toLowerCase().includes('timed out'));
-
-const registeredCircuitBreakers = new Set<CircuitBreaker>();
-
-export const getCircuitBreakerSnapshot = (): Array<{
-    name: string;
-    state: CircuitState;
-}> => {
-    return Array.from(registeredCircuitBreakers.values()).map((breaker) => ({
-        name: breaker.getName(),
-        state: breaker.getState(),
-    }));
-};
-
-export const resetAllOpenCircuitBreakers = (reason = 'system_recovery'): number => {
-    let resetCount = 0;
-    for (const breaker of registeredCircuitBreakers.values()) {
-        if (breaker.getState() !== 'closed') {
-            breaker.forceReset(reason);
-            resetCount += 1;
-        }
-    }
-    return resetCount;
-};

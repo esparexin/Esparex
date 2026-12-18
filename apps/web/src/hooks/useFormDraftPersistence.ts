@@ -1,23 +1,10 @@
 "use client";
-
 import { useEffect, useState, useCallback, useRef } from "react";
 import type { UseFormReturn, FieldValues, Path, PathValue } from "react-hook-form";
 import { generateIdempotencyKey } from "@/lib/listings/submissionUtils";
+import { getBusinessDraftKey, type DraftStorageEnvelope, DRAFT_VERSION, DRAFT_TTL_MS } from './draftStorage';
 
-const DRAFT_VERSION = 1;
-const DRAFT_TTL_MS = 24 * 60 * 60 * 1000; // 24 Hours
-
-export interface DraftStorageEnvelope<T> {
-    version: number;
-    updatedAt: number;
-    idempotencyKey: string;
-    form: T;
-}
-
-export function getBusinessDraftKey(userId?: string | null): string {
-    return `esparex:draft:v1:business:${userId || "anonymous"}`;
-}
-
+export { type DraftStorageEnvelope, getBusinessDraftKey } from './draftStorage';
 export function useFormDraftPersistence<TFieldValues extends FieldValues>({
     form,
     userId,

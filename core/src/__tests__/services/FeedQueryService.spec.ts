@@ -28,14 +28,22 @@ jest.mock('../../models/Boost', () => ({
     }),
 }));
 
-jest.mock('../../models/Category', () => ({
-    findOne: jest.fn().mockReturnValue({
-        select: jest.fn().mockReturnValue({
-            lean: jest.fn().mockResolvedValue(null),
-        }),
+const mockFindCategory = jest.fn();
+jest.mock('../../composition/catalog', () => ({
+    getCategoryRepository: () => ({ findIdBySlugOrName: mockFindCategory }),
+}));
+
+jest.mock('../../utils/redisCache', () => ({ getCache: jest.fn(), setCache: jest.fn() }));
+jest.mock('../../models/AdMetrics', () => ({
+    find: () => ({
+        sort: jest.fn().mockReturnThis(),
+        skip: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockResolvedValue([]),
     }),
 }));
 
+import { getTrendingAds } from '../../domains/discovery/application/services/TrendingService';
 import { buildHomeFeed } from '../../domains/discovery/application/services/feed/FeedQueryService';
 
 describe('FeedQueryService - Country Level Query Guard', () => {
@@ -139,123 +147,53 @@ describe('FeedQueryService - Listing Type & Location Flow Protection', () => {
         mockResolveCanonical.mockResolvedValue(null);
     });
 
-    it('India + All: does not restrict listingType filter (allows Ads + Services + Spare Parts)', async () => {
-        await buildHomeFeed(
-            {
-                locationId: validObjectId,
-                level: 'country',
-                listingType: 'all',
-            },
-            12,
-            null
-        );
+    it.each([
+        ['country', 'all', undefined, undefined],
+        ['country', 'ad', undefined, 'ad'],
+        ['country', 'service', undefined, 'service'],
+        ['country', 'spare_part', undefined, 'spare_part'],
+        ['city', 'all', validObjectId, undefined],
+        ['city', 'service', validObjectId, 'service'],
+        ['city', 'spare_part', validObjectId, 'spare_part'],
+    ] as const)('%s + %s applies the expected geographic and listing filters', async (
+        level, listingType, expectedLocation, expectedType
+    ) => {
+        await buildHomeFeed({ locationId: validObjectId, level, listingType }, 12, null);
 
         expect(mockFindWithLimit).toHaveBeenCalled();
         const calledFilter = (mockFindWithLimit.mock.calls[0] as Record<string, unknown>[])[0];
-        expect(calledFilter.locationId).toBeUndefined();
-        expect(calledFilter.listingType).toBeUndefined();
-    });
-
-    it('India + Devices (ad): restricts listingType to ad', async () => {
-        await buildHomeFeed(
-            {
-                locationId: validObjectId,
-                level: 'country',
-                listingType: 'ad',
-            },
-            12,
-            null
-        );
-
-        expect(mockFindWithLimit).toHaveBeenCalled();
-        const calledFilter = (mockFindWithLimit.mock.calls[0] as Record<string, unknown>[])[0];
-        expect(calledFilter.locationId).toBeUndefined();
-        expect(calledFilter.listingType).toBe('ad');
-    });
-
-    it('India + Services: restricts listingType to service', async () => {
-        await buildHomeFeed(
-            {
-                locationId: validObjectId,
-                level: 'country',
-                listingType: 'service',
-            },
-            12,
-            null
-        );
-
-        expect(mockFindWithLimit).toHaveBeenCalled();
-        const calledFilter = (mockFindWithLimit.mock.calls[0] as Record<string, unknown>[])[0];
-        expect(calledFilter.locationId).toBeUndefined();
-        expect(calledFilter.listingType).toBe('service');
-    });
-
-    it('India + Spare Parts: restricts listingType to spare_part', async () => {
-        await buildHomeFeed(
-            {
-                locationId: validObjectId,
-                level: 'country',
-                listingType: 'spare_part',
-            },
-            12,
-            null
-        );
-
-        expect(mockFindWithLimit).toHaveBeenCalled();
-        const calledFilter = (mockFindWithLimit.mock.calls[0] as Record<string, unknown>[])[0];
-        expect(calledFilter.locationId).toBeUndefined();
-        expect(calledFilter.listingType).toBe('spare_part');
-    });
-
-    it('Specific location + All: scopes to locationId without restricting listingType', async () => {
-        await buildHomeFeed(
-            {
-                locationId: validObjectId,
-                level: 'city',
-                listingType: 'all',
-            },
-            12,
-            null
-        );
-
-        expect(mockFindWithLimit).toHaveBeenCalled();
-        const calledFilter = (mockFindWithLimit.mock.calls[0] as Record<string, unknown>[])[0];
-        expect(calledFilter.locationId).toBe(validObjectId);
-        expect(calledFilter.listingType).toBeUndefined();
-    });
-
-    it('Specific location + Services: scopes to locationId AND restricts listingType to service', async () => {
-        await buildHomeFeed(
-            {
-                locationId: validObjectId,
-                level: 'city',
-                listingType: 'service',
-            },
-            12,
-            null
-        );
-
-        expect(mockFindWithLimit).toHaveBeenCalled();
-        const calledFilter = (mockFindWithLimit.mock.calls[0] as Record<string, unknown>[])[0];
-        expect(calledFilter.locationId).toBe(validObjectId);
-        expect(calledFilter.listingType).toBe('service');
-    });
-
-    it('Specific location + Spare Parts: scopes to locationId AND restricts listingType to spare_part', async () => {
-        await buildHomeFeed(
-            {
-                locationId: validObjectId,
-                level: 'city',
-                listingType: 'spare_part',
-            },
-            12,
-            null
-        );
-
-        expect(mockFindWithLimit).toHaveBeenCalled();
-        const calledFilter = (mockFindWithLimit.mock.calls[0] as Record<string, unknown>[])[0];
-        expect(calledFilter.locationId).toBe(validObjectId);
-        expect(calledFilter.listingType).toBe('spare_part');
+        expect(calledFilter.locationId).toBe(expectedLocation);
+        expect(calledFilter.listingType).toBe(expectedType);
     });
 });
 
+describe('Discovery category filters', () => {
+    const categoryId = new mongoose.Types.ObjectId().toString();
+
+    beforeEach(() => {
+        jest.clearAllMocks();
+        mockFindWithLimit.mockResolvedValue([]);
+        mockFindCategory.mockResolvedValue(categoryId);
+    });
+
+    it.each(['home', 'trending'])('%s resolves a name through the category repository', async (feed) => {
+        const input = { category: 'Phones' };
+        if (feed === 'home') await buildHomeFeed(input, 12, null);
+        else await getTrendingAds(input);
+
+        expect(mockFindCategory).toHaveBeenCalledWith('Phones');
+        expect(mockFindWithLimit.mock.calls[0][0].categoryId).toBe(categoryId);
+    });
+
+    it('keeps the explicit trimmed home category instead of looking up the name', async () => {
+        await buildHomeFeed({ categoryId: ' preferred ', category: 'Phones' }, 12, null);
+        expect(mockFindCategory).not.toHaveBeenCalled();
+        expect(mockFindWithLimit.mock.calls[0][0].categoryId).toBe('preferred');
+    });
+
+    it('accepts an object ID in the trending category field without a name lookup', async () => {
+        await getTrendingAds({ category: categoryId });
+        expect(mockFindCategory).not.toHaveBeenCalled();
+        expect(mockFindWithLimit.mock.calls[0][0].categoryId).toBe(categoryId);
+    });
+});

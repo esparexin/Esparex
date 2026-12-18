@@ -1,94 +1,11 @@
 "use client";
-
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
-import {
-  Controller,
-  ControllerProps,
-  FieldPath,
-  FieldValues,
-  FormProvider,
-  useFormContext,
-} from "react-hook-form";
+import { FormProvider } from "react-hook-form";
 import { cn } from "../utils";
-import { Stack } from "../layout/Stack";
+import { useFormField, FormItem, FieldRoot } from './FormContext';
+
 const Form = FormProvider;
-
-type FieldContextValue = {
-  id: string;
-  name: string;
-};
-
-const FieldContext = React.createContext<FieldContextValue>({} as FieldContextValue);
-
-const FieldRoot = <
-  TFieldValues extends FieldValues = FieldValues,
-  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>
->({
-  ...props
-}: ControllerProps<TFieldValues, TName>) => {
-  return (
-    <FieldContext.Provider value={{ name: props.name, id: props.name }}>
-      <Controller {...props} />
-    </FieldContext.Provider>
-  );
-};
-
-const useFormField = () => {
-  const fieldContext = React.useContext(FieldContext);
-  const itemContext = React.useContext(FormItemContext);
-  const formContext = useFormContext();
-
-  if (!fieldContext) {
-    throw new Error("useFormField should be used within <FieldRoot>");
-  }
-
-  const { id } = itemContext;
-
-  const fieldState = formContext ? formContext.getFieldState(fieldContext.name, formContext.formState) : null;
-  const formState = formContext?.formState;
-
-  return {
-    id,
-    name: fieldContext.name,
-    formItemId: `${id}-form-item`,
-    formDescriptionId: `${id}-form-item-description`,
-    formMessageId: `${id}-form-item-message`,
-    error: fieldState?.error,
-    
-    // Extended validation states
-    pristine: formState?.isDirty === false,
-    dirty: fieldState?.isDirty,
-    touched: fieldState?.isTouched,
-    valid: fieldState && !fieldState.error,
-    invalid: fieldState && !!fieldState.error,
-    submitted: formState?.isSubmitted,
-    submitSuccessful: formState?.isSubmitSuccessful,
-    submitFailed: formState?.submitCount ? formState.submitCount > 0 && !formState.isSubmitSuccessful : false,
-    validating: formState?.isValidating,
-    pending: formState?.isLoading,
-  };
-};
-
-type FormItemContextValue = {
-  id: string;
-};
-
-const FormItemContext = React.createContext<FormItemContextValue>({} as FormItemContextValue);
-
-const FormItem = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => {
-  const id = React.useId();
-
-  return (
-    <FormItemContext.Provider value={{ id }}>
-      <Stack gap="sm" ref={ref} className={className} {...props} />
-    </FormItemContext.Provider>
-  );
-});
-FormItem.displayName = "FormItem";
 
 const FieldLabel = React.forwardRef<
   HTMLLabelElement,
@@ -111,6 +28,7 @@ const FieldLabel = React.forwardRef<
     </label>
   );
 });
+
 FieldLabel.displayName = "FieldLabel";
 
 const FieldControl = React.forwardRef<
@@ -135,6 +53,7 @@ const FieldControl = React.forwardRef<
     />
   );
 });
+
 FieldControl.displayName = "FieldControl";
 
 const FieldDescription = React.forwardRef<
@@ -152,10 +71,12 @@ const FieldDescription = React.forwardRef<
     />
   );
 });
+
 FieldDescription.displayName = "FieldDescription";
 
-const FieldHint = FieldDescription; // Alias for description
+const FieldHint = FieldDescription;
 
+// Alias for description
 const FieldMessage = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
@@ -179,6 +100,7 @@ const FieldMessage = React.forwardRef<
     </p>
   );
 });
+
 FieldMessage.displayName = "FieldMessage";
 
 const FieldCounter = React.forwardRef<
@@ -189,7 +111,7 @@ const FieldCounter = React.forwardRef<
     <p
       ref={ref}
       className={cn(
-        "text-xs text-right mt-1",
+        "text-caption text-right mt-1",
         current > max ? "text-destructive" : "text-foreground-subtle",
         className
       )}
@@ -199,6 +121,7 @@ const FieldCounter = React.forwardRef<
     </p>
   );
 });
+
 FieldCounter.displayName = "FieldCounter";
 
 export {

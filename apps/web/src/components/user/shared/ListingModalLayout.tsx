@@ -7,7 +7,7 @@ import {
   DialogContent,
   DialogTitle,
   Spinner,
-  Z_INDEX,
+  zIndexStyle,
 } from "@esparex/ui";
 
 interface ListingModalLayoutProps {
@@ -26,7 +26,7 @@ export function ListingModalLayout({ title, subtitle, onClose, fullScreen, class
                 <DialogContent
                     hideClose
                     className="fixed inset-0 top-0 left-0 translate-x-0 translate-y-0 w-full max-w-none h-[var(--visual-viewport-height,100dvh)] max-h-none rounded-none border-none p-0 bg-background text-foreground flex flex-col overflow-hidden"
-                    style={{ zIndex: Z_INDEX.listingModal }}
+                    style={zIndexStyle("listingModal")}
                 >
                     <header className="shrink-0 bg-background border-b border-border flex items-center px-4 h-14 sm:px-6">
                         <div className="flex items-center w-full max-w-2xl mx-auto">
@@ -69,7 +69,7 @@ export function ListingModalLayout({ title, subtitle, onClose, fullScreen, class
                 // Was fixed h-[88dvh]: on iOS keyboard-open the dialog kept
                 // layout-viewport height and pushed its header off-screen.
                 className={cn("h-[var(--visual-viewport-height,100dvh)] sm:h-[82dvh] sm:max-h-[760px] sm:min-h-[580px]", className)}
-                style={{ zIndex: Z_INDEX.listingModal }}
+                style={zIndexStyle("listingModal")}
             >
                 <header className="shrink-0 bg-card border-b border-border flex items-center gap-3 px-4 py-3 sm:px-5 sm:py-3.5">
                     <Button
@@ -130,7 +130,7 @@ export function ListingModalLoading() {
             <DialogContent
                 hideClose
                 className="fixed inset-0 top-0 left-0 translate-x-0 translate-y-0 w-full max-w-none h-full max-h-none border-none p-0 bg-card flex flex-col overflow-hidden sm:fixed sm:left-[50%] sm:top-[50%] sm:translate-x-[-50%] sm:translate-y-[-50%] sm:w-full sm:max-w-md md:max-w-[540px] sm:h-auto sm:max-h-[min(85dvh,calc(var(--visual-viewport-height,100dvh)-3rem))] sm:rounded-2xl sm:shadow-2xl sm:border sm:border-border"
-                style={{ zIndex: Z_INDEX.listingModal }}
+                style={zIndexStyle("listingModal")}
             >
                 <DialogTitle className="sr-only">Loading modal</DialogTitle>
                 <div className="flex-1 flex items-center justify-center text-muted-foreground text-body gap-2 min-h-[200px]">

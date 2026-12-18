@@ -1,80 +1,16 @@
 import { Request, Response } from 'express';
-import {
-    EMAIL_TEMPLATE_KEY,
-    sendTestEmailTemplateSchema,
-    updateEmailTemplateSchema,
-    type EmailTemplateCustomization,
-    type EmailTemplateKey,
-} from '@esparex/contracts';
+import { sendTestEmailTemplateSchema, updateEmailTemplateSchema, type EmailTemplateCustomization } from '@esparex/contracts';
 import { emailTemplateCatalogService } from '@esparex/core/domains/notifications';
 import { emailService } from '@esparex/core/domains/notifications';
-import {
-    getSystemConfigForRead,
-    updateSystemConfigSections,
-} from '@esparex/core';
-
-import { getActorId, sendAdminError, sendSuccessResponse } from '../../utils/adminBaseController';
+import { getSystemConfigForRead, updateSystemConfigSections } from '@esparex/core';
+import { sendAdminError, sendSuccessResponse } from '../../utils/adminBaseController';
 import { logAdminAction } from '../../utils/adminLogger';
+import { isValidTemplateKey, getAdminIdentifier, getAdminUserId } from './emailTemplateIdentity';
 
-const getAdminIdentifier = (req: Request): string =>
-    (req.user as { email?: string })?.email || getActorId(req) || 'admin';
-
-const isValidTemplateKey = (key: unknown): key is EmailTemplateKey =>
-    typeof key === 'string' && Object.values(EMAIL_TEMPLATE_KEY).includes(key as EmailTemplateKey);
-
-/** Lists all registered canonical email templates with merged system customizations. */
-export const listEmailTemplates = async (req: Request, res: Response) => {
-    try {
-        const config = await getSystemConfigForRead();
-        const customizations = (config.emailTemplates || []) as EmailTemplateCustomization[];
-        const templates = emailTemplateCatalogService.getAllTemplates(customizations);
-
-        sendSuccessResponse(res, templates);
-    } catch (error) {
-        return sendAdminError(req, res, error);
-    }
-};
-
-/** Retrieves a single email template by key. */
-export const getEmailTemplate = async (req: Request, res: Response) => {
-    try {
-        const { key } = req.params;
-        if (!isValidTemplateKey(key)) {
-            return sendAdminError(req, res, `Invalid email template key: ${String(key)}`, 404);
-        }
-
-        const config = await getSystemConfigForRead();
-        const customizations = (config.emailTemplates || []) as EmailTemplateCustomization[];
-        const template = emailTemplateCatalogService.getTemplateByKey(key, customizations);
-
-        if (!template) {
-            return sendAdminError(req, res, `Email template not found: ${key}`, 404);
-        }
-
-        sendSuccessResponse(res, template);
-    } catch (error) {
-        return sendAdminError(req, res, error);
-    }
-};
-
-/** Generates an HTML live preview for an email template, optionally with live customization overrides. */
-export const getEmailTemplatePreview = async (req: Request, res: Response) => {
-    try {
-        const { key } = req.params;
-        if (!isValidTemplateKey(key)) {
-            return sendAdminError(req, res, `Invalid email template key: ${String(key)}`, 404);
-        }
-
-        const overrides = (req.body && typeof req.body === 'object' ? req.body : {}) as Partial<EmailTemplateCustomization>;
-        const preview = emailTemplateCatalogService.generatePreview(key, overrides);
-
-        sendSuccessResponse(res, preview);
-    } catch (error) {
-        return sendAdminError(req, res, error);
-    }
-};
-
-/** Saves customizations (subject, headline, note) for a canonical email template. */
+export { listEmailTemplates, getEmailTemplate, getEmailTemplatePreview } from './emailTemplateQueries';
+/**
+ * Saves customizations (subject, headline, note) for a canonical email template.
+ */
 export const updateEmailTemplate = async (req: Request, res: Response) => {
     try {
         const { key } = req.params;
@@ -98,7 +34,7 @@ export const updateEmailTemplate = async (req: Request, res: Response) => {
         };
 
         const nextCustomizations = [...existingCustomizations, updatedCustomization];
-        await updateSystemConfigSections({ emailTemplates: nextCustomizations }, getActorId(req) || undefined);
+        await updateSystemConfigSections({ emailTemplates: nextCustomizations }, getAdminUserId(req));
 
         await logAdminAction({
             req,
@@ -115,7 +51,9 @@ export const updateEmailTemplate = async (req: Request, res: Response) => {
     }
 };
 
-/** Resets customizations for an email template back to default system layout. */
+/**
+ * Resets customizations for an email template back to default system layout.
+ */
 export const resetEmailTemplate = async (req: Request, res: Response) => {
     try {
         const { key } = req.params;
@@ -128,7 +66,7 @@ export const resetEmailTemplate = async (req: Request, res: Response) => {
             (c) => c.key !== key
         );
 
-        await updateSystemConfigSections({ emailTemplates: nextCustomizations }, getActorId(req) || undefined);
+        await updateSystemConfigSections({ emailTemplates: nextCustomizations }, getAdminUserId(req));
 
         await logAdminAction({
             req,
@@ -145,7 +83,9 @@ export const resetEmailTemplate = async (req: Request, res: Response) => {
     }
 };
 
-/** Dispatches a live test email rendered with the specified template & customizations. */
+/**
+ * Dispatches a live test email rendered with the specified template & customizations.
+ */
 export const sendTestEmailTemplate = async (req: Request, res: Response) => {
     try {
         const { key } = req.params;

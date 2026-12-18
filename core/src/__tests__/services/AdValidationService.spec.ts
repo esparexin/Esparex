@@ -36,6 +36,8 @@ describe('buildDuplicateFingerprint', () => {
 
         expect(fp1).toBeDefined();
         expect(fp1).toBe(fp2);
+        const withUnrelatedFields = { ...payloadB, password: 'dummy', email: 'test@example.invalid' };
+        expect(buildDuplicateFingerprint(withUnrelatedFields, 'seller001')).toBe(fp2);
     });
 
     it('returns undefined when required duplicate dimensions are missing', () => {

@@ -118,7 +118,10 @@ function run(val) {
     const isScriptOrConfig = relPath.includes('scripts/') || relPath.includes('seeds/') || relPath.includes('cron/') || relPath.includes('migrations/') || relPath.includes('/jobs/') || relPath.includes('.eslintrc') || relPath.endsWith('config.ts') || relPath.endsWith('config.js') || relPath.endsWith('config.mjs') || relPath.endsWith('config.json') || relPath.endsWith('index.ts') || relPath.endsWith('index.tsx') || relPath.endsWith('index.js') || relPath.includes('App.tsx') || relPath.includes('smoke.ts') || relPath.includes('jest.setup');
 
     if (isTest || isScriptOrConfig) return;
-    if (NEXTJS_CONVENTIONS.has(cleanName) || KNOWN_ALLOWLIST.has(cleanName)) return;
+    // Next resolves the client entry before hydration, without a source import.
+    const clientEntry = /^apps\/[^/]+\/src\/instrumentation-client\.[jt]sx?$/.test(relPath)
+      && fs.existsSync(path.resolve(path.dirname(file), '..', 'next.config.mjs'));
+    if (NEXTJS_CONVENTIONS.has(cleanName) || clientEntry || KNOWN_ALLOWLIST.has(cleanName)) return;
 
     const hasProd = prodReferences.has(cleanName) || prodReferences.has(fileName);
     const hasTest = testReferences.has(cleanName) || testReferences.has(fileName);

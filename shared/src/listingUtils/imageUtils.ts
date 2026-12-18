@@ -13,6 +13,11 @@ const nextRemotePatterns = Array.isArray(imageDomainRegistry.nextRemotePatterns)
     ? imageDomainRegistry.nextRemotePatterns
     : [];
 
+// Local staging uses opaque filenames, never paths supplied by the uploader.
+export const STAGE_PHOTO_PREFIX = '/api/upload/ad-image?file=';
+export const isStagePhotoName = (name: string): boolean =>
+    /^(?:thumb-)?[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.webp$/.test(name);
+
 const allowedHostPatterns: string[] = nextRemotePatterns
     .map((pattern: NextRemotePattern) => pattern?.hostname)
     .filter((hostname): hostname is string =>

@@ -57,10 +57,10 @@ export function ListingItemMeta({
                 <span
                   className={cn(
                     "font-medium shrink-0 flex items-center gap-0.5",
-                    past ? "text-destructive" : "text-amber-700"
+                    past ? "text-destructive" : "text-warning-dark dark:text-warning"
                   )}
                 >
-                  <Clock className="h-2.5 w-2.5 shrink-0" />
+                  <Clock className="size-[theme(spacing[2.5])] shrink-0" />
                   <span className="truncate">
                     {past ? (
                       <>

@@ -3,7 +3,9 @@ import { OtpProvider } from '@esparex/contracts';
 import bootstrapLogger from '../utils/bootstrapLogger';
 import { inferCookieDomainFromEnv, requiresSharedCookieDomain } from '../utils/originConfig';
 import { isLocalRedisHost, resolveRedisConfig } from './redisConfig';
+import { hasValue, validateS3BucketEnvAliasOrThrow } from './storageEnvironment';
 
+export { validateS3BucketEnvAliasOrThrow, validateS3RuntimeEnvOrThrow } from './storageEnvironment';
 const REQUIRED_PRODUCTION_ENV_VARS = [
     'RAZORPAY_WEBHOOK_SECRET',
     'OTP_HASH_SECRET',
@@ -22,16 +24,6 @@ const REQUIRED_RUNTIME_CRITICAL_ENV_VARS = [
     'JWT_SECRET',
 ] as const;
 
-const REQUIRED_S3_RUNTIME_ENV_VARS = [
-    'AWS_ACCESS_KEY_ID',
-    'AWS_SECRET_ACCESS_KEY',
-    'AWS_REGION',
-    'S3_BUCKET_NAME',
-] as const;
-
-const AWS_ACCESS_KEY_ID_PATTERN = /^(AKIA|ASIA|AIDA|AROA)[A-Z0-9]{16}$/;
-const AWS_SECRET_ACCESS_KEY_PATTERN = /^[A-Za-z0-9/+=]{40}$/;
-
 const BLOCKED_PRODUCTION_FLAGS = [
     'AUTH_LOCAL_RELAXED',
     'ALLOW_DEFAULT_ADMIN_SEED',
@@ -43,76 +35,8 @@ const BLOCKED_PRODUCTION_FLAGS = [
     'ENABLE_LOCAL_AUTO_APPROVE',
 ] as const;
 
-const hasValue = (value: string | undefined): boolean =>
-    typeof value === 'string' && value.trim().length > 0;
-
 const isEnabledFlag = (value: string | undefined): boolean =>
     (value || '').trim().toLowerCase() === 'true';
-
-export function validateS3BucketEnvAliasOrThrow(sourceEnv: NodeJS.ProcessEnv): void {
-    const legacyBucket = sourceEnv.AWS_S3_BUCKET?.trim();
-    const canonicalBucket = sourceEnv.S3_BUCKET_NAME?.trim();
-
-    if (legacyBucket && !canonicalBucket) {
-        bootstrapLogger.warn(
-            '⚠️  DEPRECATION: AWS_S3_BUCKET is deprecated. Please rename it to S3_BUCKET_NAME in your environment configuration.'
-        );
-        sourceEnv.S3_BUCKET_NAME = legacyBucket;
-        return;
-    }
-
-    if (legacyBucket && canonicalBucket && legacyBucket !== canonicalBucket) {
-        bootstrapLogger.info(
-            'ℹ️  S3 CONFIG: Both AWS_S3_BUCKET and S3_BUCKET_NAME are set. Using S3_BUCKET_NAME.'
-        );
-    }
-}
-
-export function validateS3RuntimeEnvOrThrow(sourceEnv: NodeJS.ProcessEnv): void {
-    const nodeEnv = sourceEnv.NODE_ENV || 'development';
-
-    if (nodeEnv === 'test') {
-        return;
-    }
-
-    const anyS3RuntimeVarProvided = REQUIRED_S3_RUNTIME_ENV_VARS.some((key) => hasValue(sourceEnv[key]));
-    const shouldEnforceRuntimeS3Validation = nodeEnv === 'production' || anyS3RuntimeVarProvided;
-
-    if (!shouldEnforceRuntimeS3Validation) {
-        return;
-    }
-
-    const missingVars = REQUIRED_S3_RUNTIME_ENV_VARS.filter((key) => !hasValue(sourceEnv[key]));
-    if (missingVars.length > 0) {
-        throw new Error(
-            `Missing required S3 environment variables: ${missingVars.join(', ')}`
-        );
-    }
-
-    const accessKeyId = (sourceEnv.AWS_ACCESS_KEY_ID || '').trim();
-    const secretAccessKey = (sourceEnv.AWS_SECRET_ACCESS_KEY || '').trim();
-
-    const accessKeyLooksValid = AWS_ACCESS_KEY_ID_PATTERN.test(accessKeyId);
-    const secretKeyLooksValid = AWS_SECRET_ACCESS_KEY_PATTERN.test(secretAccessKey);
-
-    if (!accessKeyLooksValid && AWS_ACCESS_KEY_ID_PATTERN.test(secretAccessKey) && AWS_SECRET_ACCESS_KEY_PATTERN.test(accessKeyId)) {
-        throw new Error(
-            'Invalid S3 configuration: AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY appear swapped.'
-        );
-    }
-
-    if (!accessKeyLooksValid) {
-        throw new Error(
-            'Invalid S3 configuration: AWS_ACCESS_KEY_ID format is invalid.'
-        );
-    }
-
-    if (!secretKeyLooksValid) {
-        throw new Error(
-            'Invalid S3 configuration: AWS_SECRET_ACCESS_KEY format is invalid.'
-        );
-    }
-}
 
 export function validateRuntimeCriticalEnvOrThrow(sourceEnv: NodeJS.ProcessEnv): void {
     if ((sourceEnv.NODE_ENV || 'development') === 'test') {
@@ -224,41 +148,14 @@ export function validateProductionEnvOrThrow(sourceEnv: NodeJS.ProcessEnv): void
         }
     }
 
-    const otpProvider = (sourceEnv.OTP_PROVIDER || '').trim().toLowerCase();
-    if (otpProvider !== OtpProvider.MSG91) {
-        throw new Error(
-            '🚨 SECURITY BLOCK: OTP_PROVIDER must be explicitly configured as "msg91" in production. ' +
-            'Silently falling back to "test" static OTP mode in production is prohibited.'
-        );
+    if (sourceEnv.OTP_PROVIDER !== OtpProvider.META) {
+        throw new Error('OTP_PROVIDER must be explicitly configured as "meta" in production');
     }
-
-    const rawUseDefaultOtp = (sourceEnv.USE_DEFAULT_OTP || '').trim().toLowerCase();
-    const isRiskOverrideActive = (sourceEnv.PROD_RISK_OVERRIDE || '').trim().toLowerCase() === 'true';
-
-    if (rawUseDefaultOtp === 'true') {
-        if (isRiskOverrideActive) {
-            bootstrapLogger.warn('⚠️  SECURITY WARNING: USE_DEFAULT_OTP is enabled in production via PROD_RISK_OVERRIDE. Static OTPs are active!');
-        } else {
-            throw new Error(
-                '🚨 SECURITY BLOCK: USE_DEFAULT_OTP=true is not allowed in production. ' +
-                'This flag enables authentication bypass with a static OTP for every user. ' +
-                'Remove it from your production environment or set PROD_RISK_OVERRIDE=true if this is intentional for pre-launch testing.'
-            );
+    for (const key of ['USE_DEFAULT_OTP', 'AUTH_BYPASS_OTP_LOCK']) {
+        if (isEnabledFlag(sourceEnv[key])) {
+            throw new Error(`${key}=true is not allowed in production`);
         }
     }
-
-    if ((sourceEnv.AUTH_BYPASS_OTP_LOCK || '').trim().toLowerCase() === 'true') {
-        if (isRiskOverrideActive) {
-            bootstrapLogger.warn('⚠️  SECURITY WARNING: AUTH_BYPASS_OTP_LOCK is enabled in production via PROD_RISK_OVERRIDE. Brute-force protection is disabled!');
-        } else {
-            throw new Error(
-                '🚨 SECURITY BLOCK: AUTH_BYPASS_OTP_LOCK=true is not allowed in production. ' +
-                'This flag disables OTP attempt-count locking, enabling brute-force attacks. ' +
-                'Remove it from your production environment or set PROD_RISK_OVERRIDE=true if this is intentional for pre-launch testing.'
-            );
-        }
-    }
-
     bootstrapLogger.info('✅ Production environment secrets and origin constraints validated');
 }
 

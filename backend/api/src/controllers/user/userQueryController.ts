@@ -1,3 +1,4 @@
+import { getSingleParam } from '../../utils/requestParams';
 import { Request, Response, NextFunction } from 'express';
 import { respond } from "../../utils/respond";
 import { ApiResponse, User as SharedUser } from "@esparex/contracts";
@@ -13,14 +14,8 @@ import {
 import { getUserWithBusiness } from '@esparex/core/domains/identity';
 import type { AuthUser } from '../../types/auth.types';
 
-const resolveUserId = (req: Request, res: Response): string | null => {
-  const userId = typeof req.params.id === 'string' ? req.params.id : '';
-  if (!userId) {
-    sendErrorResponse(req, res, 400, 'Invalid user id');
-    return null;
-  }
-  return userId;
-};
+const resolveUserId = (req: Request, res: Response) =>
+  getSingleParam(req, res, 'id', { error: 'Invalid user id' });
 
 export const getMe = async (
   req: Request & { user?: AuthUser },

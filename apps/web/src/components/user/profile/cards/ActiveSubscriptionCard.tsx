@@ -42,14 +42,14 @@ export const ActiveSubscriptionCard: React.FC<ActiveSubscriptionCardProps> = ({
               <Crown className="w-3 h-3 text-primary shrink-0" />
               <span>{subscription.category || 'Standard'}</span>
             </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-tiny font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
-              <CheckCircle2 className="w-3 h-3 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-tiny font-semibold bg-success/10 text-success-dark dark:text-success border border-success/30">
+              <CheckCircle2 className="w-3 h-3 shrink-0 text-success-dark dark:text-success" />
               <span>Active Plan</span>
             </span>
             {!isExpired && daysLeft !== null && (
               <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-tiny font-semibold ${
                 daysLeft <= 5
-                  ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
+                  ? 'bg-warning/10 text-warning-dark dark:text-warning border border-warning/30'
                   : 'bg-muted/70 text-foreground-secondary border border-border/40'
               }`}>
                 <Clock className="w-3 h-3 shrink-0" />
@@ -72,18 +72,18 @@ export const ActiveSubscriptionCard: React.FC<ActiveSubscriptionCardProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-tiny text-muted-foreground pt-0.5">
             {startDateFormatted && !isExpired && (
               <div className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-muted-foreground/70 shrink-0" />
+                <Calendar className="size-[theme(spacing[3.5])] text-muted-foreground/70 shrink-0" />
                 <span>Purchased: <strong className="text-foreground">{startDateFormatted}</strong></span>
               </div>
             )}
             {endDateFormatted && !isExpired ? (
               <div className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-muted-foreground/70 shrink-0" />
+                <Clock className="size-[theme(spacing[3.5])] text-muted-foreground/70 shrink-0" />
                 <span>Valid until: <strong className="text-foreground">{endDateFormatted}</strong></span>
               </div>
             ) : (
               <div className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-muted-foreground/70 shrink-0" />
+                <Clock className="size-[theme(spacing[3.5])] text-muted-foreground/70 shrink-0" />
                 <span>Free monthly quota resets: <strong className="text-foreground">{nextMonthlyResetDate ? formatStableDate(nextMonthlyResetDate) : '1st of every month'}</strong></span>
               </div>
             )}

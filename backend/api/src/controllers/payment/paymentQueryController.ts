@@ -3,7 +3,7 @@ import { renderInvoiceHtml } from '@esparex/core/domains/payments';
 import { Request, Response } from 'express';
 import { Types } from 'mongoose';
 import { respond } from "../../utils/respond";
-import { ApiResponse } from "@esparex/contracts";
+import { ApiResponse, plansWalletV1Schema } from "@esparex/contracts";
 import { normalizeRole, isAdminRole } from '@esparex/core';
 import { formatAppDate } from '@esparex/shared';
 import { sendErrorResponse } from "../../utils/errorResponse";
@@ -183,7 +183,7 @@ export const getPlansWalletDashboard = async (req: Request, res: Response) => {
 
         res.json(respond<ApiResponse<unknown>>({
             success: true,
-            data: snapshot,
+            data: plansWalletV1Schema.parse(snapshot),
         }));
     } catch (error: unknown) {
         const err = error as Error;

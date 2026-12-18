@@ -77,8 +77,7 @@ export function GoogleAdUnit({
     >
       <ins
         ref={adRef}
-        className="adsbygoogle"
-        style={{ display: "block" }}
+        className="adsbygoogle block"
         data-ad-client={client}
         data-ad-slot={slot}
         data-ad-format={format}

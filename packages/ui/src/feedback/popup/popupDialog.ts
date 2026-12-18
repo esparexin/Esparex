@@ -27,8 +27,8 @@ export const popupTypeConfig: Record<PopupType, PopupStyleConfig> = {
     icon: TriangleAlert,
     titleClass: "text-foreground font-bold",
     cardClass: "border-border bg-card text-foreground",
-    iconWrapClass: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20",
-    buttonClass: "bg-amber-600 hover:bg-amber-700 text-white",
+    iconWrapClass: "bg-warning/10 text-warning border border-warning/20",
+    buttonClass: "bg-primary hover:bg-primary/90 text-primary-foreground",
   },
   info: {
     icon: Info,
@@ -41,8 +41,8 @@ export const popupTypeConfig: Record<PopupType, PopupStyleConfig> = {
     icon: CheckCircle2,
     titleClass: "text-foreground font-bold",
     cardClass: "border-border bg-card text-foreground",
-    iconWrapClass: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20",
-    buttonClass: "bg-emerald-600 hover:bg-emerald-700 text-white",
+    iconWrapClass: "bg-success/10 text-success border border-success/20",
+    buttonClass: "bg-primary hover:bg-primary/90 text-primary-foreground",
   },
   confirm: {
     icon: AlertTriangle,

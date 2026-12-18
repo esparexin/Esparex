@@ -1,105 +1,14 @@
 "use client";
 /* ui-guard-ignore: parallel-responsive-dom [Single-instance shell footer with responsive link wrap / 4-column layout] */
-
-import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Badge } from "@esparex/ui";
-import {
-    CheckCircle,
-} from "@esparex/ui";
-import { getMobileChromePolicy } from "@/lib/mobile/chromePolicy";
-import { isWizardPathname } from "@/lib/routeUtils";
+import { CheckCircle } from "@esparex/ui";
 import { cn } from "@/lib/utils";
+import { type FooterProps, useFooterLinks, FOOTER_LINK_SECTIONS } from './UseFooterLinks';
 
-interface FooterProps {
-    theme?: "light" | "dark";
-    onNavigate?: (page: string) => void;
-    className?: string;
-    currentYear: number;
-}
-
-type FooterLinkSection = {
-    title: string;
-    links: Array<{
-        label: string;
-        href: string;
-        pageKey: string;
-    }>;
-};
-
-const FOOTER_LINK_SECTIONS: FooterLinkSection[] = [
-    {
-        title: "Company",
-        links: [
-            { label: "About Us", href: "/about", pageKey: "about" },
-            { label: "Contact", href: "/contact", pageKey: "contact" },
-            { label: "Sitemap", href: "/site-map", pageKey: "site-map" },
-        ],
-    },
-    {
-        title: "Support",
-        links: [
-            { label: "Help Center", href: "/faq", pageKey: "faq" },
-            { label: "Safety Tips", href: "/safety-tips", pageKey: "safety-tips" },
-            { label: "How It Works", href: "/how-it-works", pageKey: "how-it-works" },
-        ],
-    },
-    {
-        title: "Legal",
-        links: [
-            { label: "Terms of Service", href: "/terms", pageKey: "terms" },
-            { label: "Privacy Policy", href: "/privacy", pageKey: "privacy" },
-        ],
-    },
-];
-
-export function Footer({ theme = "light", onNavigate, className, currentYear }: FooterProps) {
-    const pathname = usePathname();
-    const hasAnyBottomNav = getMobileChromePolicy(pathname).hasAnyBottomNav;
-
-    // Hide footer on Post Ad wizard to prevent sticky CTA conflicts
-    if (isWizardPathname(pathname)) return null;
-
-    const isDark = theme === "dark";
-
-    const renderLink = (label: string, href: string, pageKey: string, compact = false) => {
-        const baseClassName = cn(
-            compact
-                ? "inline-flex items-center text-caption transition-colors leading-relaxed"
-                : "inline-flex min-h-8 items-center text-left text-caption transition-colors md:min-h-0 leading-relaxed",
-            isDark ? "hover:text-primary text-foreground-subtle" : "hover:text-primary text-foreground-tertiary"
-        );
-
-        if (onNavigate) {
-            return (
-                <button
-                    onClick={() => onNavigate(pageKey)}
-                    className={cn(baseClassName, compact && "text-left")}
-                >
-                    {label}
-                </button>
-            );
-        }
-        return (
-            <Link
-                href={href}
-                prefetch={false}
-                title={label}
-                className={baseClassName}
-            >
-                {label}
-            </Link>
-        );
-    };
-
-    const renderBrandBlock = () => (
-        <div className="text-left">
-            <Link href="/" className="inline-block">
-                <Image src="/icons/logo.png" alt="Esparex" width={495} height={112} unoptimized style={{ height: '26px', width: 'auto' }} />
-            </Link>
-        </div>
-    );
+export function Footer(props: FooterProps) {
+    const footerLinksState = useFooterLinks(props);
+    if (!footerLinksState) return null;
+    const { className, currentYear, hasAnyBottomNav, isDark, renderLink, renderBrandBlock } = footerLinksState;
 
     return (
         <footer
@@ -155,7 +64,7 @@ export function Footer({ theme = "light", onNavigate, className, currentYear }: 
                     <div className="flex flex-col items-start gap-2 md:flex-row md:items-center md:gap-4">
                         <Badge className={cn(
                             "border px-2.5 py-0.5 text-tiny md:text-caption",
-                            isDark ? "bg-muted text-primary border-border" : "bg-primary/10 text-primary border-primary/20"
+                            isDark ? "bg-muted text-primary border-border" : "bg-primary/10 text-link-dark border-primary/20"
                         )}>
                             <CheckCircle className="h-3 w-3 mr-1.5" />
                             Verified Safe Marketplace

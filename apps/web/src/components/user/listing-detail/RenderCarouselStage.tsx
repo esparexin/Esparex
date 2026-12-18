@@ -1,0 +1,114 @@
+"use client";
+import { SafeImage } from "@/components/common/SafeImage";
+import { Button } from "@esparex/ui";
+import { Share2, Heart, ChevronLeft, ChevronRight } from "@esparex/ui";
+import { MARKETPLACE_CARD_FILL_SIZES } from "@/lib/imageSizes";
+import { useCarouselNavigation } from './useCarouselNavigation';
+
+export function renderCarouselStage(carouselNavigationState: NonNullable<ReturnType<typeof useCarouselNavigation>>) {
+    const {
+        title, isFavorited, onFavorite, onShare, showActionButtons, currentImageIndex,
+        setIsLightboxOpen, safeImages, nextImage, prevImage, handleTouchStart, handleTouchEnd,
+    } = carouselNavigationState;
+    return (
+        <div
+            className="relative w-full aspect-[4/3] sm:aspect-[16/10] max-h-[440px] bg-muted/60 dark:bg-card/80 rounded-2xl overflow-hidden group/main cursor-pointer flex items-center justify-center border border-border/80 shadow-sm select-none"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            onClick={() => setIsLightboxOpen(true)}
+            role="button"
+            aria-label={`View fullscreen photo ${currentImageIndex + 1} of ${safeImages.length} for ${title}`}
+            tabIndex={0}
+            onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setIsLightboxOpen(true);
+                }
+            }}
+        >
+            {/* Ambient Blurred Background (Ensures portrait/irregular images blend smoothly without black bars) */}
+            <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+                <SafeImage
+                    src={safeImages[currentImageIndex]!}
+                    alt=""
+                    fill
+                    sizes="100vw"
+                    className="w-full h-full object-cover scale-110 blur-2xl opacity-35 dark:opacity-20 transition-all duration-300"
+                />
+            </div>
+
+            {/* Primary Sharp Uncropped Foreground Image */}
+            <div className="relative z-1 w-full h-full p-2 sm:p-3 flex items-center justify-center">
+                <SafeImage
+                    src={safeImages[currentImageIndex]!}
+                    alt={`Listing image ${currentImageIndex + 1} of ${safeImages.length}: ${title}`}
+                    fill
+                    sizes={MARKETPLACE_CARD_FILL_SIZES}
+                    priority
+                    className="w-full h-full object-contain drop-shadow-sm transition-transform duration-300 group-hover/main:scale-[1.01]"
+                />
+            </div>
+
+            {/* Top Action Buttons (Share & Favorite) */}
+            {showActionButtons && (
+                <div className="absolute top-2.5 right-2.5 z-10 flex gap-1.5" onClick={(e) => e.stopPropagation()}>
+                    <Button
+                        size="icon"
+                        variant="secondary"
+                        className="h-9 w-9 rounded-full bg-white/90 dark:bg-black/75 backdrop-blur-md hover:bg-white dark:hover:bg-black shadow-sm border border-border/40 transition-all active:scale-90 cursor-pointer focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                        onClick={onShare}
+                        aria-label="Share this listing"
+                    >
+                        <Share2 className="h-4 w-4 text-foreground" />
+                    </Button>
+                    <Button
+                        size="icon"
+                        variant="secondary"
+                        className="h-9 w-9 rounded-full bg-white/90 dark:bg-black/75 backdrop-blur-md hover:bg-white dark:hover:bg-black shadow-sm border border-border/40 transition-all active:scale-90 cursor-pointer focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                        onClick={onFavorite}
+                        aria-label={isFavorited ? "Remove from saved ads" : "Save this listing"}
+                    >
+                        <Heart
+                            className={`h-4 w-4 transition-colors ${
+                                isFavorited ? "fill-destructive text-destructive" : "text-foreground"
+                            }`}
+                        />
+                    </Button>
+                </div>
+            )}
+
+            {/* Counter & Swipe Dots Overlay */}
+            <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 bg-black/60 backdrop-blur-md text-white text-tiny px-3 py-1 rounded-full font-medium pointer-events-none">
+                <span>{currentImageIndex + 1} / {safeImages.length}</span>
+            </div>
+
+            {/* Persistent Navigation Chevrons */}
+            {safeImages.length > 1 && (
+                <>
+                    <button
+                        type="button"
+                        className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-black/40 hover:bg-black/65 active:bg-black/80 text-white backdrop-blur-md flex items-center justify-center transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            prevImage();
+                        }}
+                        aria-label="Previous photo"
+                    >
+                        <ChevronLeft className="h-5 w-5" />
+                    </button>
+                    <button
+                        type="button"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-black/40 hover:bg-black/65 active:bg-black/80 text-white backdrop-blur-md flex items-center justify-center transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            nextImage();
+                        }}
+                        aria-label="Next photo"
+                    >
+                        <ChevronRight className="h-5 w-5" />
+                    </button>
+                </>
+            )}
+        </div>
+    );
+}

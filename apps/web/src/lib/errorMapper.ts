@@ -97,12 +97,6 @@ export function mapErrorToMessage(error: unknown, fallback?: string): string {
         return fallback || 'An unexpected error occurred';
     }
 
-    // If the error already carries a user-friendly message (e.g. EsparexError), return it directly.
-    if (typeof error === 'object' && error !== undefined && typeof (error as { userMessage?: unknown }).userMessage === 'string') {
-        const msg = ((error as { userMessage: string }).userMessage).trim();
-        if (msg.length > 0) return msg;
-    }
-
     // Handle ApiError with code
     if (typeof error === 'object' && error !== undefined) {
         const apiError = error as ApiError;
@@ -120,6 +114,9 @@ export function mapErrorToMessage(error: unknown, fallback?: string): string {
             typeof apiError.userMessage === 'string' && apiError.userMessage.trim().length > 0
                 ? apiError.userMessage.trim()
                 : undefined;
+        // Transport exceptions can populate userMessage with the HTTP status string.
+        if (status === 429) return ERROR_MESSAGES.RATE_LIMIT_EXCEEDED!;
+        if (normalizedUserMessage) return normalizedUserMessage;
         const nestedCode = (() => {
             const direct = (apiError as { code?: unknown }).code;
             if (typeof direct === 'string' && direct.trim().length > 0) return direct;
@@ -143,16 +140,6 @@ export function mapErrorToMessage(error: unknown, fallback?: string): string {
             return ERROR_MESSAGES[nestedCode]!;
         }
 
-        // Prefer curated API user messages for expected client/business errors.
-        if (normalizedUserMessage && typeof status === 'number' && status >= 400 && status < 500) {
-            return normalizedUserMessage;
-        }
-
-        // Check for error code mapping
-        if (apiError.code && ERROR_MESSAGES[apiError.code]) {
-            return ERROR_MESSAGES[apiError.code]!;
-        }
-
         // Check for HTTP status code
         if (status) {
             switch (status) {
@@ -168,8 +155,6 @@ export function mapErrorToMessage(error: unknown, fallback?: string): string {
                     return 'This item already exists';
                 case 413:
                     return 'Uploaded images are too large. Please use smaller images or fewer photos.';
-                case 429:
-                    return "You're trying too quickly. Please wait a moment before trying again.";
                 case 500:
                 case 502:
                 case 503:

@@ -91,7 +91,7 @@ export function renderAttributeField(filter: ExtendedCategoryFilter, value: unkn
                 {filter.options.map((opt) => {
                     const checked = selectedValues.includes(opt.value);
                     return <label key={opt.value} className={cn("flex h-8 sm:h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-caption sm:text-small font-medium transition-all", checked ? "border-primary bg-primary text-primary-foreground font-medium" : "border-border bg-card text-foreground-secondary hover:border-primary/40")}>
-                        <Checkbox checked={checked} onCheckedChange={() => updateAttribute(filter.id, checked ? selectedValues.filter((i) => i !== opt.value) : [...selectedValues, opt.value])} className="h-3.5 w-3.5" />{opt.label}
+                        <Checkbox checked={checked} onCheckedChange={() => updateAttribute(filter.id, checked ? selectedValues.filter((i) => i !== opt.value) : [...selectedValues, opt.value])} className="size-[theme(spacing[3.5])]" />{opt.label}
                     </label>;
                 })}
             </div>

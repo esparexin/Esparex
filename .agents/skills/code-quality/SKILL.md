@@ -10,8 +10,7 @@ Your primary objective is NOT just to make the feature work.
 Your objective is to build production-grade, enterprise-quality, maintainable, scalable, and clean software.
 
 > Scope: strict TypeScript, performance, modularity, and review standards.
-> Pre-implementation gate checklist owned by `.agents/verification/pre_implementation.md`;
-> discovery/hygiene audit owned by `clean-code/SKILL.md`. This file never restates those gates.
+> Apply [Workflow Gate 0](../../workflow/AI_WORKFLOW.md#workflow-gate-0--repository-discovery--reuse) for discovery and reuse, [Phase 11](../../workflow/AI_WORKFLOW.md#phase-11--pre-implementation-quality-validation) before implementation, and [Phase 15](../../workflow/AI_WORKFLOW.md#phase-15--repository-hygiene-validation) for hygiene.
 
 Every line of code must improve the repository—not increase technical debt.
 

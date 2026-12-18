@@ -1,3 +1,4 @@
+import { escapeRegExp } from '../../../../../utils/stringUtils';
 import type { ClientSession } from 'mongoose';
 import {
     Category,
@@ -52,6 +53,19 @@ export class MongoCategoryRepositoryAdapter implements CategoryRepositoryPort {
         if (tx) query.session(tx as ClientSession);
         const doc = await query.exec();
         return doc ? this.toDomain(doc) : null;
+    }
+
+    async findIdBySlugOrName(value: string): Promise<CategoryId | undefined> {
+        const lookup = value.trim();
+        if (!lookup) return undefined;
+
+        const found = await CategoryModel.findOne({
+            $or: [
+                { slug: lookup.toLowerCase() },
+                { name: { $regex: `^${escapeRegExp(lookup)}$`, $options: 'i' } },
+            ],
+        }).select('_id').lean<Pick<DbCategory, '_id'> | null>();
+        return found ? String(found._id) : undefined;
     }
 
     async findBySlug(slug: string, tx?: unknown): Promise<Category | null> {

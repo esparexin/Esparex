@@ -22,11 +22,11 @@ export const Avatar: React.FC<AvatarProps> = ({
   switch (size) {
     case 'sm': 
       sizeStyles = 'w-8 h-8'; 
-      textStyles = 'text-xs';
+      textStyles = 'text-caption';
       break;
     case 'lg': 
       sizeStyles = 'w-12 h-12'; 
-      textStyles = 'text-lg';
+      textStyles = 'text-h4';
       break;
     case 'xl': 
       sizeStyles = 'w-16 h-16'; 
@@ -35,7 +35,7 @@ export const Avatar: React.FC<AvatarProps> = ({
     case 'md':
     default: 
       sizeStyles = 'w-10 h-10'; 
-      textStyles = 'text-base';
+      textStyles = 'text-body-lg';
       break;
   }
 

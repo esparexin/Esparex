@@ -1,67 +1,21 @@
-import React, { useState } from 'react';
 import { View, FlatList, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
 import { Screen, Container, Card, AppButton, AppText, AppIcon } from '@esparex/mobile-ui';
 import { base } from '@esparex/design-tokens';
-import { useAuth } from '../../../../providers/AuthProvider';
-import { navigate } from '../../../../navigation/navigationRef';
-import { ROUTES } from '../../../../navigation/routes';
-import { useSmartAlertsList } from '../hooks/useSmartAlertsList';
-import { useDeleteSmartAlert } from '../hooks/useDeleteSmartAlert';
 import { CreateSmartAlertModal } from '../components/CreateSmartAlertModal';
 import { SmartAlert } from '../../domain/SmartAlert';
+import { type SmartAlertsScreenProps, useAlertList } from '../hooks/useAlertList';
+import { renderAlertSignIn } from '../components/RenderAlertSignIn';
 
-interface SmartAlertsScreenProps {
-  onUpgradePlan?: () => void;
-  onBack?: () => void;
-}
-
-export function SmartAlertsScreen({ onUpgradePlan, onBack }: SmartAlertsScreenProps) {
-  const { status: authStatus } = useAuth();
-  const { data: alerts, isLoading } = useSmartAlertsList();
-  const deleteMutation = useDeleteSmartAlert();
-  const [modalVisible, setModalVisible] = useState(false);
-  const [editingAlert, setEditingAlert] = useState<SmartAlert | null>(null);
+export function SmartAlertsScreen(props: SmartAlertsScreenProps) {
+    const alertListState = useAlertList(props);
+    const {
+        onUpgradePlan, onBack, authStatus, alerts, isLoading, deleteMutation, modalVisible,
+        setModalVisible, editingAlert, setEditingAlert,
+    } = alertListState;
 
   if (authStatus === 'anonymous') {
     return (
-      <Screen className="flex-1 bg-muted">
-        <View className="flex-row items-center justify-between px-4 py-3.5 bg-card border-b border-border">
-          <View className="flex-row items-center">
-            {onBack && (
-              <TouchableOpacity
-                onPress={onBack}
-                accessibilityLabel="Back to profile"
-                accessibilityRole="button"
-                className="mr-3 p-1"
-              >
-                <AppIcon name="ArrowLeft" size={20} color={base.brand[500]} />
-              </TouchableOpacity>
-            )}
-            <AppText variant="h3" className="font-bold text-foreground">
-              Smart Search Alerts
-            </AppText>
-          </View>
-        </View>
-        <Container className="flex-1 p-4">
-          <Card className="p-6 items-center mt-4">
-            <View className="w-16 h-16 rounded-full bg-muted items-center justify-center mb-4">
-              <AppIcon name="Bell" size={28} color={base.slate[400]} />
-            </View>
-            <AppText variant="h3" className="font-bold text-foreground text-center mb-1">
-              Sign in to manage smart alerts
-            </AppText>
-            <AppText variant="body" className="text-foreground-subtle text-center mb-5">
-              Create instant push alerts when matching spare parts and listings are posted.
-            </AppText>
-            <AppButton
-              label="Sign In / Register"
-              onPress={() => navigate(ROUTES.AUTH_STACK)}
-              className="w-full"
-              accessibilityLabel="Sign in to manage smart alerts"
-            />
-          </Card>
-        </Container>
-      </Screen>
+      renderAlertSignIn(alertListState)
     );
   }
 
@@ -77,7 +31,7 @@ export function SmartAlertsScreen({ onUpgradePlan, onBack }: SmartAlertsScreenPr
   };
 
   const renderAlertItem = ({ item }: { item: SmartAlert }) => (
-    <Card className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mb-3">
+    <Card className="p-4 rounded-2xl bg-card border border-border mb-3">
       <View className="flex-row justify-between items-center mb-1.5">
         <AppText variant="body-lg" className="font-bold text-foreground">
           {item.name}
@@ -88,29 +42,29 @@ export function SmartAlertsScreen({ onUpgradePlan, onBack }: SmartAlertsScreenPr
           accessibilityLabel={`Delete smart alert ${item.name}`}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
-          <AppText variant="caption" className="font-semibold text-rose-600 dark:text-rose-400">
+          <AppText variant="caption" className="font-semibold text-destructive-dark">
             Delete
           </AppText>
         </TouchableOpacity>
       </View>
 
       {item.criteria?.keywords && (
-        <AppText variant="caption" className="text-slate-600 dark:text-slate-400 mb-0.5">
+        <AppText variant="caption" className="text-foreground-secondary mb-0.5">
           Keywords: {item.criteria.keywords}
         </AppText>
       )}
       {item.criteria?.category && (
-        <AppText variant="caption" className="text-slate-600 dark:text-slate-400 mb-0.5">
+        <AppText variant="caption" className="text-foreground-secondary mb-0.5">
           Category: {item.criteria.category}
         </AppText>
       )}
       {item.criteria?.location && (
-        <AppText variant="caption" className="text-slate-600 dark:text-slate-400 mb-0.5">
+        <AppText variant="caption" className="text-foreground-secondary mb-0.5">
           Location: {item.criteria.location}
         </AppText>
       )}
 
-      <View className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+      <View className="mt-2 pt-2 border-t border-border">
         <AppText variant="caption" className="font-semibold text-brand-600 dark:text-brand-400">
           🔔 {item.frequency === 'instant' ? 'Instant Push' : 'Daily Digest'}
         </AppText>
@@ -119,8 +73,8 @@ export function SmartAlertsScreen({ onUpgradePlan, onBack }: SmartAlertsScreenPr
   );
 
   return (
-    <Screen className="flex-1 bg-slate-50 dark:bg-slate-950">
-      <View className="flex-row items-center justify-between px-4 py-3.5 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+    <Screen className="flex-1 bg-background">
+      <View className="flex-row items-center justify-between px-4 py-3.5 bg-card border-b border-border">
         <View className="flex-row items-center">
           {onBack && (
             <TouchableOpacity
@@ -132,7 +86,7 @@ export function SmartAlertsScreen({ onUpgradePlan, onBack }: SmartAlertsScreenPr
               <AppIcon name="ArrowLeft" size={20} color={base.brand[500]} />
             </TouchableOpacity>
           )}
-          <AppText variant="h3" className="font-bold text-slate-900 dark:text-slate-100">
+          <AppText variant="h3" className="font-bold text-foreground">
             Smart Search Alerts
           </AppText>
         </View>
@@ -158,11 +112,11 @@ export function SmartAlertsScreen({ onUpgradePlan, onBack }: SmartAlertsScreenPr
             keyExtractor={(item) => item.id}
             renderItem={renderAlertItem}
             ListEmptyComponent={
-              <Card className="p-6 rounded-2xl bg-white dark:bg-slate-900 items-center border border-slate-200 dark:border-slate-800">
-                <AppText variant="h3" className="font-bold text-slate-900 dark:text-slate-100 mb-1.5 text-center">
+              <Card className="p-6 rounded-2xl bg-card items-center border border-border">
+                <AppText variant="h3" className="font-bold text-foreground mb-1.5 text-center">
                   No Active Smart Alerts
                 </AppText>
-                <AppText variant="body" className="text-slate-500 dark:text-slate-400 text-center mb-4 leading-5">
+                <AppText variant="body" className="text-foreground-secondary text-center mb-4 leading-5">
                   Create a smart alert to receive instant push notifications when matching spare parts or listings are posted.
                 </AppText>
                 <AppButton
@@ -188,4 +142,3 @@ export function SmartAlertsScreen({ onUpgradePlan, onBack }: SmartAlertsScreenPr
     </Screen>
   );
 }
-

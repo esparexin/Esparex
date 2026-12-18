@@ -1,15 +1,6 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { View, ScrollView, ActivityIndicator } from 'react-native';
-import { useRoute, RouteProp } from '@react-navigation/native';
 import { AppText, Center, Screen } from '@esparex/mobile-ui';
 import { base } from '@esparex/design-tokens';
-import { MainStackParamList, ROUTES } from '../../../../navigation/routes';
-import { useAuth } from '../../../../providers/AuthProvider';
-import { useListingDetails } from '../hooks/useListingDetails';
-import { useToggleSaveListing } from '../hooks/useToggleSaveListing';
-import { useSavedListings } from '../hooks/useSavedListings';
-import { useProfile } from '../../../user/presentation/hooks/useProfile';
-import { useListingActions } from '../hooks/useListingActions';
 import { ImageCarousel } from '../components/details/ImageCarousel';
 import { PriceSection } from '../components/details/PriceSection';
 import { SellerSection } from '../components/details/SellerSection';
@@ -17,62 +8,14 @@ import { ListingContentTabs } from '../components/details/ListingContentTabs';
 import { SafetyTipsSection } from '../components/details/SafetyTipsSection';
 import { ReportAdModal } from '../components/details/ReportAdModal';
 import { ActionBar } from '../components/details/ActionBar';
-
-import { services } from '../../../../bootstrap';
-
-type ListingDetailsRouteProp = RouteProp<MainStackParamList, typeof ROUTES.LISTING_DETAILS>;
+import { useListingDetailsScreen } from '../hooks/useListingDetailsScreen';
 
 export const ListingDetailsScreen = () => {
-  const route = useRoute<ListingDetailsRouteProp>();
-  const [showReportModal, setShowReportModal] = useState(false);
-  const { status: authStatus } = useAuth();
-  const { id } = route.params;
-
-  const scrollViewRef = useRef<ScrollView>(null);
-  const tabSectionY = useRef<number>(0);
-
-  const handleTabChange = useCallback(() => {
-    if (tabSectionY.current > 0) {
-      scrollViewRef.current?.scrollTo({
-        y: Math.max(0, tabSectionY.current - 12),
-        animated: true,
-      });
-    }
-  }, []);
-
-  const { data: listing, isLoading, error } = useListingDetails(id);
-  const { mutate: toggleSave } = useToggleSaveListing();
-  const { data: savedListings } = useSavedListings(authStatus === 'authenticated');
-  const { data: userProfile } = useProfile(authStatus === 'authenticated');
-
-  const isSaved = (savedListings || []).some((item) => String(item.id) === String(id));
-  const isOwner =
-    authStatus === 'authenticated' &&
-    Boolean(userProfile?.id && String(userProfile.id) === String(listing?.seller.id));
-
-  // View tracking: increment view count once when viewed by a non-owner
-  useEffect(() => {
-    if (id && listing && !isOwner) {
-      services.listingService.incrementListingView(id).catch(() => {
-        // Non-blocking telemetry
-      });
-    }
-  }, [id, isOwner, listing]);
-
-  const {
-    handleToggleFavorite,
-    handleShare,
-    handleReportPress,
-    actions,
-  } = useListingActions({
-    id,
-    listing,
-    isSaved,
-    isOwner,
-    authStatus,
-    toggleSave,
-    onOpenReportModal: () => setShowReportModal(true),
-  });
+    const listingDetailsScreenState = useListingDetailsScreen();
+    const {
+        showReportModal, setShowReportModal, scrollViewRef, recordTabOffset, handleTabChange, listing,
+        isLoading, error, isSaved, handleToggleFavorite, handleShare, handleReportPress, actions,
+    } = listingDetailsScreenState;
 
   if (isLoading) {
     return (
@@ -125,7 +68,7 @@ export const ListingDetailsScreen = () => {
 
         <View
           onLayout={(e) => {
-            tabSectionY.current = e.nativeEvent.layout.y;
+            recordTabOffset(e.nativeEvent.layout.y);
           }}
         >
           <ListingContentTabs
@@ -159,4 +102,4 @@ export const ListingDetailsScreen = () => {
       />
     </Screen>
   );
-};
+}

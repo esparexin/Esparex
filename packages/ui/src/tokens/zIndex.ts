@@ -7,7 +7,7 @@
  * Usage:
  *   - Avoid hardcoding z-index values in components
  *   - Always reference Z_INDEX constants instead
- *   - For Tailwind: use inline style={{ zIndex: Z_INDEX.X }} or CSS modules
+ *   - For Tailwind: use zIndexStyle with a layer key or CSS modules
  */
 
 export const Z_INDEX = {
@@ -104,6 +104,6 @@ export function getZIndex(key: ZIndexKey): number {
  * Helper for creating z-index inline styles
  * Usage: <div style={zIndexStyle('dialogContent')} />
  */
-export function zIndexStyle(key: ZIndexKey): React.CSSProperties {
-  return { zIndex: Z_INDEX[key] };
+export function zIndexStyle(key: ZIndexKey, override?: number): React.CSSProperties {
+  return { zIndex: override ?? Z_INDEX[key] };
 }

@@ -1,32 +1,11 @@
 "use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import {
-    Badge,
-    Button,
-    Card,
-    CardContent,
-    Container,
-    Calendar,
-    Check,
-    ChevronRight,
-    LayoutGrid,
-    MapPin,
-    Share2,
-    ShieldCheck,
-} from "@esparex/ui";
+import { Badge, Button, Card, CardContent, Container, Calendar, Check, ChevronRight, LayoutGrid, MapPin, Share2, ShieldCheck } from "@esparex/ui";
 import { AdCardGrid } from "@/components/user/ad-card";
 import { type UserListing as Ad } from "@/lib/api/user/listings";
-import type { SellerProfilePayload } from "@/lib/api/user/users";
-import { formatStableDate } from "@/lib/formatters";
-import { LocationFacade } from "@esparex/shared";
 import { buildPublicListingDetailRoute } from "@/lib/publicListingRoutes";
 import { SafeImage } from "@/components/common/SafeImage";
-
-interface SellerProfilePageProps {
-    profile: SellerProfilePayload;
-}
+import { useSellerProfilePageModel } from './useSellerProfilePageModel';
 
 const buildAdHref = (ad: Ad): string => {
     return buildPublicListingDetailRoute({
@@ -37,30 +16,9 @@ const buildAdHref = (ad: Ad): string => {
     });
 };
 
-export function SellerProfilePage({ profile }: SellerProfilePageProps) {
-    const [copied, setCopied] = useState(false);
-
-    const sellerName = profile.user.name || "Seller";
-    const joinDate = profile.user.createdAt ? formatStableDate(profile.user.createdAt) : "N/A";
-    const initials = sellerName.trim().charAt(0).toUpperCase() || "S";
-    const locationLabel = LocationFacade.format(profile.user.location);
-    const ads = profile.ads || [];
-
-    const handleShare = async () => {
-        const url = typeof window !== "undefined" ? window.location.href : "";
-        if (!url) return;
-        try {
-            if (navigator.share) {
-                await navigator.share({ title: `${sellerName} on Esparex`, url });
-            } else if (navigator.clipboard) {
-                await navigator.clipboard.writeText(url);
-                setCopied(true);
-                setTimeout(() => setCopied(false), 2000);
-            }
-        } catch {
-            setCopied(false);
-        }
-    };
+export function SellerProfilePage(...args: Parameters<typeof useSellerProfilePageModel>) {
+    const sellerProfilePageModelState = useSellerProfilePageModel(...args);
+    const { profile, copied, sellerName, joinDate, initials, locationLabel, ads, handleShare } = sellerProfilePageModelState;
 
     return (
         <div className="bg-background pb-12 min-h-screen">
@@ -87,7 +45,7 @@ export function SellerProfilePage({ profile }: SellerProfilePageProps) {
                             title={copied ? "Link copied!" : "Share Profile"}
                             className="size-8 sm:size-[34px] rounded-full bg-card/85 backdrop-blur-md border border-border/80 text-foreground hover:bg-card hover:text-primary transition-colors shadow-sm cursor-pointer focus-visible:ring-2 focus-visible:ring-primary"
                         >
-                            {copied ? <Check className="size-3.5 text-primary" /> : <Share2 className="size-3.5" />}
+                            {copied ? <Check className="size-[theme(spacing[3.5])] text-primary" /> : <Share2 className="size-[theme(spacing[3.5])]" />}
                         </Button>
                     </div>
 
@@ -119,7 +77,7 @@ export function SellerProfilePage({ profile }: SellerProfilePageProps) {
                                             title="Verified Seller"
                                             aria-label="Verified Seller"
                                         >
-                                            <ShieldCheck className="size-3 sm:size-3.5" />
+                                            <ShieldCheck className="size-3 sm:size-[theme(spacing[3.5])]" />
                                         </div>
                                     )}
                                 </div>
@@ -132,11 +90,11 @@ export function SellerProfilePage({ profile }: SellerProfilePageProps) {
                                 </h1>
                                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3 text-tiny sm:text-caption text-foreground-secondary font-medium mt-1">
                                     <span className="inline-flex items-center gap-1">
-                                        <Calendar className="size-3 sm:size-3.5 text-foreground-subtle" /> Active since {joinDate}
+                                        <Calendar className="size-3 sm:size-[theme(spacing[3.5])] text-foreground-subtle" /> Active since {joinDate}
                                     </span>
                                     {locationLabel && (
                                         <span className="inline-flex items-center gap-1">
-                                            <MapPin className="size-3 sm:size-3.5 text-foreground-subtle" /> {locationLabel}
+                                            <MapPin className="size-3 sm:size-[theme(spacing[3.5])] text-foreground-subtle" /> {locationLabel}
                                         </span>
                                     )}
                                 </div>
@@ -180,4 +138,3 @@ export function SellerProfilePage({ profile }: SellerProfilePageProps) {
         </div>
     );
 }
-

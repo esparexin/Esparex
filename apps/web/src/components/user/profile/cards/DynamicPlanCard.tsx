@@ -24,14 +24,14 @@ export function DynamicPlanCard({ plan, isCurrent, onSelect }: DynamicPlanCardPr
         isCurrent
           ? 'border-primary ring-2 ring-primary/20'
           : isSpotlight
-          ? 'border-amber-200 hover:border-amber-400 hover:shadow-md'
+          ? 'border-warning/30 hover:border-warning hover:shadow-md'
           : isTopAd
           ? 'border-primary/20 hover:border-primary/40 hover:shadow-md'
           : 'border-border hover:border-border/80 hover:shadow-md'
       }`}
     >
       {plan.popular && !isCurrent && (
-        <div className="absolute top-0 right-0 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold text-tiny uppercase tracking-wider px-2.5 py-0.5 rounded-bl-xl shadow-sm">
+        <div className="absolute top-0 right-0 bg-gradient-to-r from-warning-dark to-destructive-dark text-white font-semibold text-tiny uppercase tracking-wider px-2.5 py-0.5 rounded-bl-xl shadow-sm">
           Popular
         </div>
       )}
@@ -41,23 +41,23 @@ export function DynamicPlanCard({ plan, isCurrent, onSelect }: DynamicPlanCardPr
           <span
             className={`inline-flex items-center gap-1.5 text-tiny font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full border ${
               isSpotlight
-                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                ? 'bg-warning/10 text-warning-dark dark:text-warning border-warning/30'
                 : isTopAd
                 ? 'bg-primary/10 text-primary border-primary/20'
                 : isMoreAds
-                ? 'bg-indigo-50 text-indigo-800 border-indigo-200'
-                : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                ? 'bg-info/10 text-foreground border-info/30'
+                : 'bg-success/10 text-success-dark dark:text-success border-success/30'
             }`}
           >
-            {isSpotlight && <Sparkles className="h-3 w-3 text-amber-500 fill-amber-400" />}
+            {isSpotlight && <Sparkles className="h-3 w-3 text-warning-dark dark:text-warning fill-current" />}
             {isTopAd && <Zap className="h-3 w-3 text-primary" />}
-            {isMoreAds && <Package className="h-3 w-3 text-indigo-600" />}
-            {isAlertSlots && <BellRing className="h-3 w-3 text-emerald-600" />}
+            {isMoreAds && <Package className="h-3 w-3 text-info" />}
+            {isAlertSlots && <BellRing className="h-3 w-3 text-success-dark dark:text-success" />}
             <span>{plan.type}</span>
           </span>
 
           {isCurrent && (
-            <span className="px-2.5 py-0.5 rounded-full text-tiny font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span className="px-2.5 py-0.5 rounded-full text-tiny font-semibold bg-success/10 text-success-dark dark:text-success border border-success/30">
               Active
             </span>
           )}
@@ -73,7 +73,7 @@ export function DynamicPlanCard({ plan, isCurrent, onSelect }: DynamicPlanCardPr
           <ul className="mt-4 space-y-2 text-caption text-foreground-secondary border-t border-border pt-3">
             {plan.features.map((feat, idx) => (
               <li key={idx} className="flex items-start gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                <CheckCircle2 className="size-[theme(spacing[3.5])] text-success-dark dark:text-success shrink-0 mt-0.5" />
                 <span className="leading-snug font-medium">{feat}</span>
               </li>
             ))}
@@ -87,7 +87,7 @@ export function DynamicPlanCard({ plan, isCurrent, onSelect }: DynamicPlanCardPr
           isCurrent
             ? 'bg-muted text-foreground-subtle cursor-default border border-border'
             : isSpotlight
-            ? 'bg-amber-500 hover:bg-amber-600 text-white'
+            ? 'bg-warning-dark hover:brightness-95 text-white'
             : 'bg-primary hover:bg-primary/90 text-primary-foreground'
         }`}
         disabled={isCurrent}

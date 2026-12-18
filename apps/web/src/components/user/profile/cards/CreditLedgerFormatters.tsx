@@ -56,7 +56,7 @@ export const renderTransactionStatus = (tx: CreditLedgerDTO): React.ReactNode =>
   if (isSpotlight) {
     if (tx.spotlightStatus === 'ACTIVE') {
       return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded text-tiny font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400">
+        <span className="inline-flex items-center px-2 py-0.5 rounded text-tiny font-semibold bg-success/10 text-success-dark dark:text-success border border-success/30">
           Spotlight Active
         </span>
       );
@@ -71,7 +71,7 @@ export const renderTransactionStatus = (tx: CreditLedgerDTO): React.ReactNode =>
   if (isBoost) {
     if (tx.spotlightStatus === 'ACTIVE') {
       return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded text-tiny font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400">
+        <span className="inline-flex items-center px-2 py-0.5 rounded text-tiny font-semibold bg-success/10 text-success-dark dark:text-success border border-success/30">
           Boost Active
         </span>
       );
@@ -88,7 +88,7 @@ export const renderTransactionStatus = (tx: CreditLedgerDTO): React.ReactNode =>
     const isLive = !isPastExpiry && (tx.adStatus === 'ACTIVE' || tx.adStatus === 'active' || tx.adStatus === 'live');
     if (isLive) {
       return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded text-tiny font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400">
+        <span className="inline-flex items-center px-2 py-0.5 rounded text-tiny font-semibold bg-success/10 text-success-dark dark:text-success border border-success/30">
           Ad Live
         </span>
       );

@@ -41,6 +41,7 @@ export interface Listing {
     readonly isSpotlight?: boolean;
 
     readonly spotlightExpiresAt?: Date;
+    readonly boostExpiresAt?: Date;
     readonly expiresAt?: Date;
     readonly views?: {
         readonly total?: number;
@@ -48,6 +49,14 @@ export interface Listing {
         readonly favorites?: number;
         readonly lastViewedAt?: Date;
     };
+    readonly categoryName?: string;
+    readonly brandName?: string;
+    readonly modelName?: string;
+    readonly isBusiness?: boolean;
+    readonly verified?: boolean;
+    readonly businessName?: string;
+    readonly sellerName?: string;
+    readonly isBoosted?: boolean;
     readonly reviewVersion?: number;
     readonly createdAt: Date;
     readonly updatedAt: Date;
@@ -64,6 +73,7 @@ export interface ActiveListingCountFilter {
 }
 
 export interface ListingFilter {
+    seoSlug?: string;
     session?: unknown;
     _id?: string | { $ne: string } | unknown;
     sellerId?: string | { $ne: string };
@@ -186,13 +196,15 @@ export interface ListingRepositoryPort {
     /**
      * Search listings within a geographic radius (uses $near or equivalent spatial query)
      */
-    findWithinRadius(
-        lng: number,
-        lat: number,
-        radiusKm: number,
-        filter: ListingFilter,
-        sort?: Record<string, 1 | -1>,
-        limit?: number,
-        skip?: number
-    ): Promise<Listing[]>;
+    findWithinRadius(query: ListingRadiusQuery): Promise<Listing[]>;
+}
+
+export interface ListingRadiusQuery {
+    lng: number;
+    lat: number;
+    radiusKm: number;
+    filter: ListingFilter;
+    sort?: Record<string, 1 | -1>;
+    limit?: number;
+    skip?: number;
 }

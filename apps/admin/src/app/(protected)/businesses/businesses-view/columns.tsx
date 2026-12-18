@@ -50,18 +50,19 @@ export function buildColumns(opts: { onView: (b: Business) => void; onEdit: (b: 
             header: "Trust",
             cell: (biz) => {
                 const score = biz.trustScore ?? 0;
-                const hue = Math.round((score / 100) * 120);
-                const color = `hsl(${hue}, 84%, 45%)`;
+                const isHighTrust = score > 85;
                 return (
                     <div className="flex flex-col gap-1.5 w-16 group cursor-default">
                         <div className="flex items-center justify-between">
-                            {/* design-token-ignore: dynamic trust score hue color calculation */}
-                            <div className="text-tiny font-bold tracking-tighter tabular-nums" style={{ color }}>{score}%</div>
-                            {score > 85 && <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_4px_theme(colors.emerald.400)]" />}
+                            <div className="text-tiny font-bold tracking-tighter tabular-nums text-foreground">{score}%</div>
+                            {isHighTrust && <div className="size-[theme(spacing[1.5])] rounded-full bg-success animate-pulse shadow-sm" />}
                         </div>
-                        <div className="h-1.5 bg-muted rounded-full overflow-hidden border border-border/50 shadow-inner">
-                            <div className="h-full transition-all duration-700 ease-out shadow-[0_0_8px_rgba(0,0,0,0.1)]" style={{ width: `${score}%`, backgroundColor: color, backgroundImage: `linear-gradient(to right, transparent, rgba(255,255,255,0.3))` }} />
-                        </div>
+                        <progress
+                            aria-hidden="true"
+                            max={100}
+                            value={score}
+                            className={`block w-full h-[theme(spacing[1.5])] overflow-hidden rounded-full border border-border/50 bg-muted shadow-inner ${isHighTrust ? "accent-success" : "accent-primary"}`}
+                        />
                     </div>
                 );
             },

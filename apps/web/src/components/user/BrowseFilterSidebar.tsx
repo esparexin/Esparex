@@ -1,67 +1,21 @@
 "use client";
-
-import { useState } from "react";
-import { SlidersHorizontal, ChevronDown, ChevronRight, RotateCcw } from "@esparex/ui";
+import { SlidersHorizontal, ChevronDown, RotateCcw } from "@esparex/ui";
 import { Button } from "@esparex/ui";
 import { Checkbox } from "@esparex/ui";
-import { Input } from "@esparex/ui";
 import { Label } from "@esparex/ui";
 import { cn } from "@/lib/utils";
-import type { Category } from "@/lib/api/user/categories";
-import type { PublicBrowseType } from "@/lib/publicBrowseRoutes";
 import { LISTING_TYPE_TABS } from "./ListingTypeTabs";
+import { type BrowseFilterSidebarProps, useFilterSidebar, CONDITION_OPTIONS } from './useFilterSidebar';
+import { renderBrowsePricing } from './RenderBrowsePricing';
+import { renderBrowseCondition } from './RenderBrowseCondition';
 
-export interface BrowseFilterSidebarProps {
-  categories: Category[];
-  selectedCategory: string;
-  onCategoryChange: (categorySlugOrId: string) => void;
-  brandId?: string;
-  onBrandChange?: (brandId: string) => void;
-  browseType?: PublicBrowseType;
-  onTypeChange?: (type: PublicBrowseType) => void;
-  minPrice?: number;
-  maxPrice?: number;
-  onPriceChange?: (min?: number, max?: number) => void;
-  deviceCondition?: string;
-  onDeviceConditionChange?: (condition: string) => void;
-  onReset: () => void;
-  activeFilterCount?: number;
-  className?: string;
-}
-
-export const CONDITION_OPTIONS = [
-  { id: "power_on", label: "Powers On" },
-  { id: "power_off", label: "Powers Off" },
-] as const;
-
-export function BrowseFilterSidebar({
-  categories,
-  selectedCategory,
-  onCategoryChange,
-  browseType,
-  onTypeChange,
-  deviceCondition,
-  onDeviceConditionChange,
-  minPrice,
-  maxPrice,
-  onPriceChange,
-  onReset,
-  activeFilterCount = 0,
-  className,
-}: BrowseFilterSidebarProps) {
-  const [minInput, setMinInput] = useState<string>(minPrice ? String(minPrice) : "");
-  const [maxInput, setMaxInput] = useState<string>(maxPrice ? String(maxPrice) : "");
-  const [categoryExpanded, setCategoryExpanded] = useState(true);
-  const [conditionExpanded, setConditionExpanded] = useState(true);
-  const [priceExpanded, setPriceExpanded] = useState(true);
-
-  const handleApplyPrice = () => {
-    const min = minInput ? Number.parseInt(minInput, 10) : undefined;
-    const max = maxInput ? Number.parseInt(maxInput, 10) : undefined;
-    if (onPriceChange) {
-      onPriceChange(min, max);
-    }
-  };
+export { type BrowseFilterSidebarProps, CONDITION_OPTIONS } from './useFilterSidebar';
+export function BrowseFilterSidebar(props: BrowseFilterSidebarProps) {
+    const filterSidebarState = useFilterSidebar(props);
+    const {
+        browseType, onTypeChange, deviceCondition, onDeviceConditionChange, onReset, activeFilterCount,
+        className, conditionExpanded, setConditionExpanded,
+    } = filterSidebarState;
 
   return (
     <div
@@ -118,101 +72,10 @@ export function BrowseFilterSidebar({
       )}
 
       {/* 1. Category Tree Section */}
-      <div className="space-y-2.5 border-b border-border/60 pb-4">
-        <button
-          type="button"
-          aria-expanded={categoryExpanded}
-          aria-controls="filter-categories-section"
-          onClick={() => setCategoryExpanded(!categoryExpanded)}
-          className="flex w-full items-center justify-between text-caption font-bold uppercase tracking-wider text-foreground hover:text-primary transition-colors cursor-pointer"
-        >
-          <span>Categories</span>
-          <ChevronDown className={cn("size-4 transition-transform text-foreground-subtle", !categoryExpanded && "-rotate-90")} />
-        </button>
-
-        {categoryExpanded && (
-          <nav id="filter-categories-section" aria-label="Category Tree Navigation" className="pt-1 space-y-1">
-            <button
-              type="button"
-              onClick={() => onCategoryChange("all")}
-              className={cn(
-                "flex w-full items-center justify-between rounded-xl px-3 py-2 text-small font-medium transition-all cursor-pointer",
-                !selectedCategory || selectedCategory === "all"
-                  ? "bg-primary text-primary-foreground font-semibold shadow-sm"
-                  : "text-foreground hover:bg-muted/80 hover:text-primary"
-              )}
-            >
-              <span>All Categories</span>
-            </button>
-            {categories.map((cat) => {
-              const isSelected = selectedCategory === cat.slug || selectedCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => onCategoryChange(cat.slug || cat.id)}
-                  className={cn(
-                    "flex w-full items-center justify-between rounded-xl px-3 py-2 text-small font-medium transition-all cursor-pointer",
-                    isSelected
-                      ? "bg-primary text-primary-foreground font-semibold shadow-sm"
-                      : "text-foreground hover:bg-muted/80 hover:text-primary"
-                  )}
-                >
-                  <span className="truncate">{cat.name}</span>
-                  {isSelected && <ChevronRight className="size-3.5 shrink-0" />}
-                </button>
-              );
-            })}
-          </nav>
-        )}
-      </div>
+      {renderBrowsePricing(filterSidebarState)}
 
       {/* 2. Price Range Section */}
-      <div className="space-y-3 border-b border-border/60 pb-4">
-        <button
-          type="button"
-          aria-expanded={priceExpanded}
-          aria-controls="filter-price-section"
-          onClick={() => setPriceExpanded(!priceExpanded)}
-          className="flex w-full items-center justify-between text-caption font-bold uppercase tracking-wider text-foreground hover:text-primary transition-colors cursor-pointer"
-        >
-          <span>Price Range (₹)</span>
-          <ChevronDown className={cn("size-4 transition-transform text-foreground-subtle", !priceExpanded && "-rotate-90")} />
-        </button>
-
-        {priceExpanded && (
-          <div id="filter-price-section" className="space-y-3 pt-1">
-            <div className="flex items-center gap-2">
-              <div className="space-y-1 flex-1">
-                <Label htmlFor="sidebar-min-price" className="text-caption text-foreground font-medium">Min</Label>
-                <Input
-                  id="sidebar-min-price"
-                  type="number"
-                  placeholder="₹ Min"
-                  value={minInput}
-                  onChange={(e) => setMinInput(e.target.value)}
-                  className="h-10 text-body-lg md:text-body font-normal rounded-xl border-border bg-background"
-                />
-              </div>
-              <span className="text-foreground pt-4">-</span>
-              <div className="space-y-1 flex-1">
-                <Label htmlFor="sidebar-max-price" className="text-caption text-foreground font-medium">Max</Label>
-                <Input
-                  id="sidebar-max-price"
-                  type="number"
-                  placeholder="₹ Max"
-                  value={maxInput}
-                  onChange={(e) => setMaxInput(e.target.value)}
-                  className="h-10 text-body-lg md:text-body font-normal rounded-xl border-border bg-background"
-                />
-              </div>
-            </div>
-            <Button size="sm" variant="outline" onClick={handleApplyPrice} className="w-full h-9 text-small font-semibold rounded-xl border-border bg-secondary hover:bg-secondary/80 min-h-[36px] cursor-pointer">
-              Apply Price
-            </Button>
-          </div>
-        )}
-      </div>
+      {renderBrowseCondition(filterSidebarState)}
 
       {/* 3. Condition Section */}
       <div className="space-y-3">

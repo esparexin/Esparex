@@ -1,28 +1,11 @@
 "use client";
-
-import type { UseFormRegister, FieldErrors, UseFormSetValue } from "react-hook-form";
-import type { PlanFormValues } from "./planForm.schema";
 import { FieldError } from "./PlanFormHelpers";
+import { renderPlanLimits } from './RenderPlanLimits';
+import { type PlanTypeLimitsSectionProps } from './planTypeLimitsSectionTypes';
 
-interface PlanTypeLimitsSectionProps {
-  formType: PlanFormValues["type"];
-  register: UseFormRegister<PlanFormValues>;
-  errors: FieldErrors<PlanFormValues>;
-  setValue: UseFormSetValue<PlanFormValues>;
-  notificationChannels: string[];
-  inputCls: string;
-  labelCls: string;
-}
+export function PlanTypeLimitsSection(props: PlanTypeLimitsSectionProps) {
+    const { formType, register, errors, inputCls, labelCls } = props;
 
-export function PlanTypeLimitsSection({
-  formType,
-  register,
-  errors,
-  setValue,
-  notificationChannels,
-  inputCls,
-  labelCls,
-}: PlanTypeLimitsSectionProps) {
   return (
     <div className="rounded-xl border border-border bg-muted/40 p-4">
       <p className="mb-3 text-caption font-semibold uppercase tracking-widest text-foreground-subtle">
@@ -114,63 +97,7 @@ export function PlanTypeLimitsSection({
         </div>
       )}
       {formType === "SMART_ALERT" && (
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className={labelCls}>Alert Slots</label>
-            <input
-              type="number"
-              min={1}
-              {...register("smartAlerts", { valueAsNumber: true })}
-              className={inputCls}
-              aria-invalid={Boolean(errors.smartAlerts)}
-            />
-            <FieldError message={errors.smartAlerts?.message} />
-          </div>
-          <div>
-            <label className={labelCls}>Match Frequency</label>
-            <select {...register("matchFrequency")} className={inputCls}>
-              <option value="instant">Instant (Realtime)</option>
-              <option value="hourly">Hourly</option>
-              <option value="daily">Daily</option>
-            </select>
-          </div>
-          <div>
-            <label className={labelCls}>Radius Limit (km)</label>
-            <input
-              type="number"
-              min={1}
-              {...register("radiusLimitKm", { valueAsNumber: true })}
-              className={inputCls}
-              aria-invalid={Boolean(errors.radiusLimitKm)}
-            />
-            <FieldError message={errors.radiusLimitKm?.message} />
-          </div>
-          <div>
-            <label className={labelCls}>Notification Channels</label>
-            <div className="flex gap-3 pt-1">
-              {["push", "email", "sms"].map((ch) => (
-                <label
-                  key={ch}
-                  className="flex items-center gap-1.5 text-caption font-medium text-foreground-secondary cursor-pointer"
-                >
-                  <input
-                    type="checkbox"
-                    checked={notificationChannels.includes(ch)}
-                    onChange={(e) => {
-                      const updated = e.target.checked
-                        ? [...notificationChannels, ch]
-                        : notificationChannels.filter((c) => c !== ch);
-                      setValue("notificationChannels", updated, { shouldValidate: true });
-                    }}
-                    className="accent-primary"
-                  />
-                  {ch === "sms" ? "SMS" : ch.charAt(0).toUpperCase() + ch.slice(1)}
-                </label>
-              ))}
-            </div>
-            <FieldError message={errors.notificationChannels?.message} />
-          </div>
-        </div>
+        renderPlanLimits(props)
       )}
     </div>
   );

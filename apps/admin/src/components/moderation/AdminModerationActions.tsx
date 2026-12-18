@@ -1,6 +1,6 @@
 import { Ban, Check, Eye, Pause, Trash2, X, ExternalLink } from "@esparex/ui";
-import type { ReactNode } from "react";
 import type { ModerationStatus } from "./moderationTypes";
+import { ActionButton } from './ModerationActionButton';
 
 type AdminModerationActionsProps = {
     status: ModerationStatus;
@@ -13,32 +13,6 @@ type AdminModerationActionsProps = {
     onBlockSeller?: () => void;
     publicUrl?: string;
 };
-
-type ActionButtonProps = {
-    label: string;
-    ariaLabel: string;
-    className: string;
-    onClick: () => void;
-    children: ReactNode;
-};
-
-function ActionButton({ label, ariaLabel, className, onClick, children }: ActionButtonProps) {
-    return (
-        <div className="group/btn relative">
-            <button
-                type="button"
-                onClick={onClick}
-                className={`rounded-md p-2 transition-colors ${className}`}
-                aria-label={ariaLabel}
-            >
-                {children}
-            </button>
-            <span className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-foreground px-2 py-1 text-tiny font-medium text-background opacity-0 transition-opacity group-hover/btn:opacity-100">
-                {label}
-            </span>
-        </div>
-    );
-}
 
 export function AdminModerationActions({
     status,

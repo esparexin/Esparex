@@ -1,8 +1,7 @@
 // Boundary (Phase 7): ad posting keeps its 2-step wizard (context/steps/quota)
 // while service/spare-part use ListingForm configs. Shared SSOT consumed here:
 // ListingModalLayout, ListingSubmissionSuccessModal, EntitlementExhaustedShell.
-import { useCallback } from "react";
-import { PostAdProvider, usePostAdFlow, usePostAdImages, usePostAdAction } from "./context";
+import { PostAdProvider } from "./context";
 import { StepOne } from "./steps/listing-information";
 import { StepTwo } from "./steps/listing-details";
 import { PostAdShell } from "./PostAdShell";
@@ -10,35 +9,20 @@ import { ListingModalLayout, ListingModalBody, ListingModalFooter } from "@/comp
 import { ListingSubmissionSuccessModal } from "@/components/user/shared/ListingSubmissionSuccessModal";
 import { EditAdWrapper } from "./EditAdWrapper";
 import { cn } from "@/lib/utils";
-import {
-  Button,
-  Spinner,
-  FormError,
-} from "@esparex/ui";
+import { Button, Spinner, FormError } from "@esparex/ui";
 import { usePostAdForm } from "@/hooks/usePostAdForm";
 import { FormProvider } from "react-hook-form";
-import { usePostingEntitlement } from "@/hooks/usePostingEntitlement";
 import { EntitlementExhaustedShell } from "@/components/user/shared/EntitlementExhaustedShell";
 import type { PostAdWizardProps } from "./types";
+import { usePostAdWizardContentModel } from './usePostAdWizardContentModel';
 
-
-function PostAdWizardContent({ navigateTo }: { navigateTo: PostAdWizardProps["navigateTo"] }) {
-  const { currentStep, isEditMode, isSubmitting, submittedAd, formError } = usePostAdFlow();
-  const { isUploadingImages } = usePostAdImages();
-  const { prevStep, nextStep, submitAd } = usePostAdAction();
-  const { entitlement, isAllowed, isLoading: isLoadingEntitlement } = usePostingEntitlement("ads");
-
-  const handleGoHome = useCallback(() => navigateTo("home"), [navigateTo]);
-  const handleGoMyAds = useCallback(() => navigateTo("my-ads"), [navigateTo]);
-  const handleGoPlans = useCallback(() => {
-    navigateTo("plans-payments");
-  }, [navigateTo]);
-
-  const handleClose = useCallback(() => {
-    handleGoHome();
-  }, [handleGoHome]);
-
-  const isButtonDisabled = isSubmitting || isUploadingImages;
+function PostAdWizardContent(...args: Parameters<typeof usePostAdWizardContentModel>) {
+    const postAdWizardContentModelState = usePostAdWizardContentModel(...args);
+    const {
+        currentStep, isEditMode, isSubmitting, submittedAd, formError, prevStep, nextStep, submitAd,
+        entitlement, isAllowed, isLoadingEntitlement, handleGoHome, handleGoMyAds, handleGoPlans,
+        handleClose, isButtonDisabled,
+    } = postAdWizardContentModelState;
 
   if (!isEditMode && !isLoadingEntitlement && !isAllowed && entitlement) {
     return (
@@ -77,8 +61,8 @@ function PostAdWizardContent({ navigateTo }: { navigateTo: PostAdWizardProps["na
       >
         Skip to Post Ad form
       </a>
-      <ListingModalLayout 
-        title={isEditMode ? "Edit Ad" : "Post Ad"} 
+      <ListingModalLayout
+        title={isEditMode ? "Edit Ad" : "Post Ad"}
         onClose={handleClose}
       >
         <ListingModalBody id="post-ad-content" data-post-ad-scroll className="space-y-4">

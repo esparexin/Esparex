@@ -20,6 +20,12 @@ import { toSafeImageSrc } from "@/lib/image/imageUrl";
 import type { NotificationResponse } from "@/lib/api/user/notifications";
 import type { UserPage } from "@/lib/routeUtils";
 
+// WebKit does not focus tapped buttons. Sheet restores the active element on close.
+export function openLoginFromButton(button: HTMLButtonElement, showLogin?: () => void) {
+  button.focus({ preventScroll: true });
+  showLogin?.();
+}
+
 export interface HeaderActionsProps {
   isMounted: boolean;
   isAuthLoading: boolean;
@@ -117,7 +123,7 @@ export function HeaderActions({
           />
         </>
       ) : (
-        <Button variant="ghost" size="sm" onClick={onShowLogin} className="cursor-pointer">
+        <Button variant="ghost" size="sm" onClick={(event) => openLoginFromButton(event.currentTarget, onShowLogin)} className="cursor-pointer">
           Login
         </Button>
       )}

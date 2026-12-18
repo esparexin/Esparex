@@ -65,6 +65,16 @@ describe("Services location filters regression", () => {
         expect(String(endpoint)).not.toContain("location=Pune");
     });
 
+    it.each([true, false])("keeps the home feed fallback flag %s on empty pages", async (isFallback) => {
+        vi.stubGlobal("window", {});
+        vi.mocked(apiClient.get).mockResolvedValueOnce({
+            success: true,
+            data: { ads: [], nextCursor: null, hasMore: false, isFallback },
+        });
+        const page = await getHomeAds({ level: "city", locationId: "65f0a1b2c3d4e5f607182930" });
+        expect(page).toMatchObject({ ads: [], isFallback });
+    });
+
     it("serializes only canonical home/trending discovery filters", async () => {
         vi.stubGlobal("window", {});
         vi.mocked(apiClient.get)

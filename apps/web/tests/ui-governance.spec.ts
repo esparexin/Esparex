@@ -48,7 +48,6 @@ test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
 
     for (const { name, path } of publicPages) {
         test(`[Public] ${name} (${path}) must follow strict UI rules`, async ({ page }) => {
-            console.log(`Testing ${name} at ${path}`);
             await page.goto(path);
 
             // ✅ Rule 1: One Primary Section

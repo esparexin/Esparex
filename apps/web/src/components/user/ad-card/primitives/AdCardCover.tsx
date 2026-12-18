@@ -1,7 +1,7 @@
 "use client";
 
 import { memo } from "react";
-import { Image as ImageIcon } from "@esparex/ui";
+import { Badge, Image as ImageIcon } from "@esparex/ui";
 import { SafeImage } from "@/components/common/SafeImage";
 import { cn } from "@/lib/utils";
 import { getPlanBadge, ListingTypeBadge, type AdCardData } from "../shared";
@@ -21,7 +21,7 @@ export const AdCardCover = memo(function AdCardCover({
   imageUrl,
   priority = false,
   className,
-  showBusinessBadge: _showBusinessBadge = true,
+  showBusinessBadge = true,
   customStatus,
   children,
 }: AdCardCoverProps) {
@@ -54,7 +54,7 @@ export const AdCardCover = memo(function AdCardCover({
       ) : (
         /* Empty / error state */
         <div
-          className="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200"
+          className="w-full h-full flex items-center justify-center bg-gradient-to-br from-muted to-border"
           aria-hidden="true"
         >
           <div className="flex flex-col items-center gap-1.5 text-foreground-subtle/40">
@@ -72,8 +72,14 @@ export const AdCardCover = memo(function AdCardCover({
       )}
 
       {/* Bottom-Left Overlay Badge (Listing Type: Ad / Service / Parts) */}
-      <div className="absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 z-10 flex items-center pointer-events-none">
+      <div className="absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 z-10 flex items-center gap-1 pointer-events-none">
         <ListingTypeBadge ad={ad} />
+        {showBusinessBadge && (adRecord.isBusiness === true || adRecord.verified === true) && (
+          <Badge
+            className="border text-tiny font-bold px-1.5 h-[18px] rounded-md uppercase tracking-wide flex items-center shadow-sm select-none backdrop-blur-xs bg-primary/90 text-primary-foreground border-primary/20"
+            aria-label={adRecord.isBusiness ? "Business Seller" : "Verified Seller"}
+          >{adRecord.isBusiness ? "Business" : "Verified"}</Badge>
+        )}
       </div>
 
       {children}

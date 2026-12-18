@@ -1,66 +1,17 @@
-import { useCallback, useEffect, useRef, type MutableRefObject, type Dispatch, type SetStateAction } from "react";
-import type { useRouter } from "next/navigation";
-import type { User } from "@esparex/contracts";
-import type { AuthStatus } from "./authTypes";
+import { useCallback } from "react";
 import { normalizeError } from "@/lib/api/normalizeError";
 import { authApi } from "@/lib/api/auth";
 import logger from "@/lib/logger";
-import {
-  AUTH_SESSION_STORAGE_KEY,
-  isValidUser,
-  getDevUser,
-  cleanupUnauthorizedSession,
-} from "./authHelpers";
+import { AUTH_SESSION_STORAGE_KEY, isValidUser, getDevUser, cleanupUnauthorizedSession } from "./authHelpers";
+import { useUserRequestState } from './useUserRequestState';
 
-type RouterInstance = ReturnType<typeof useRouter>;
-
-interface UseUserFetcherParams {
-  backendReady: boolean;
-  setBackendReady: (ready: boolean) => void;
-  setHasAuthHint: (hint: boolean) => void;
-  user: User | null;
-  setUser: Dispatch<SetStateAction<User | null>>;
-  setStatus: Dispatch<SetStateAction<AuthStatus>>;
-  setError: Dispatch<SetStateAction<Error | null>>;
-  routerRef: MutableRefObject<RouterInstance>;
-  fetchingRef: MutableRefObject<boolean>;
-  authBannerShownRef: MutableRefObject<boolean>;
-  wasAuthenticatedRef: MutableRefObject<boolean>;
-  staleSessionCleanupRef: MutableRefObject<boolean>;
-  networkRetryTimerRef: MutableRefObject<ReturnType<typeof setTimeout> | null>;
-  networkRetryCountRef: MutableRefObject<number>;
-}
-
-export function useUserFetcher({
-  backendReady,
-  setBackendReady,
-  setHasAuthHint,
-  user,
-  setUser,
-  setStatus,
-  setError,
-  routerRef,
-  fetchingRef,
-  authBannerShownRef,
-  wasAuthenticatedRef,
-  staleSessionCleanupRef,
-  networkRetryTimerRef,
-  networkRetryCountRef,
-}: UseUserFetcherParams) {
-  const userRef = useRef(user);
-  useEffect(() => {
-    userRef.current = user;
-  }, [user]);
-
-  const abortControllerRef = useRef<AbortController | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
-    };
-  }, []);
+export function useUserFetcher(...args: Parameters<typeof useUserRequestState>) {
+    const userRequestStateState = useUserRequestState(...args);
+    const {
+        backendReady, setBackendReady, setHasAuthHint, setUser, setStatus, setError, routerRef,
+        fetchingRef, authBannerShownRef, wasAuthenticatedRef, staleSessionCleanupRef,
+        networkRetryTimerRef, networkRetryCountRef, userRef, abortControllerRef,
+    } = userRequestStateState;
 
   const fetchUser = useCallback(async function doFetch(): Promise<void> {
     if (!backendReady) {
@@ -167,7 +118,7 @@ export function useUserFetcher({
         fetchingRef.current = false;
       }
     }
-  }, [
+  }, [abortControllerRef, userRef,
     backendReady, setBackendReady, setHasAuthHint, setUser, setStatus, setError,
     routerRef, fetchingRef, authBannerShownRef, wasAuthenticatedRef,
     staleSessionCleanupRef, networkRetryTimerRef, networkRetryCountRef,

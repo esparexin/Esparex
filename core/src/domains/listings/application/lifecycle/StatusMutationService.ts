@@ -1,27 +1,15 @@
-import mongoose, { type ClientSession } from 'mongoose';
+import type mongoose from 'mongoose';
+import type { ClientSession } from 'mongoose';
 import type { ListingUpdate } from '../../ports/ListingRepositoryPort';
-import { 
-    validateTransition as validateLifecycleTransition, 
-    resolveLifecycleDomain,
-    type ValidDomain 
-} from './LifecycleGuard';
+import { validateTransition as validateLifecycleTransition, resolveLifecycleDomain, type ValidDomain } from './LifecycleGuard';
 import { enforceLifecycleMutationPolicy } from './LifecyclePolicyGuard';
 import logger from '../../../../utils/logger';
 import { ActorMetadata, BusinessErrorCode } from '@esparex/contracts';
 import { AppError } from '../../../../shared-kernel/errors/AppError';
-import {
-    isListingLifecycleDomain,
-    canBypassInvalidTransition,
-    createHistoryRecord,
-    recordMutationMetric,
-} from './StatusMutationTelemetry';
+import { isListingLifecycleDomain, canBypassInvalidTransition, createHistoryRecord, recordMutationMetric } from './StatusMutationTelemetry';
 import { dispatchStatusMutationEvents } from './StatusMutationEvents';
 import { createStatusMutationBulkHandler } from './statusMutationBulk';
-
-// Import domain models
-import Ad from '../../../../models/Ad';
-import User from '../../../../models/User';
-import Business from '../../../../models/Business';
+import { findEntityDoc } from './StatusMutationTarget';
 
 export type { ValidDomain };
 
@@ -34,35 +22,6 @@ export interface MutationRequest {
     patch?: Record<string, unknown>;
     metadata?: Record<string, unknown>;
     session?: unknown;
-}
-
-interface IStatusable {
-    status: string;
-    statusChangedAt?: Date;
-    statusReason?: string;
-    moderationStatus?: string;
-    listingType?: string;
-    save: (options?: { session?: ClientSession }) => Promise<mongoose.Document>;
-    toObject: () => Record<string, unknown>;
-    [key: string]: unknown;
-}
-
-async function findEntityDoc(domain: ValidDomain, entityId: string | mongoose.Types.ObjectId, session?: unknown): Promise<(mongoose.Document & IStatusable) | null> {
-    const s = (session || null) as ClientSession | null;
-    switch (domain) {
-        case 'ad':
-        case 'service':
-        case 'spare_part_listing':
-            return Ad.findById(entityId).setOptions({ withDeleted: true }).session(s).exec() as Promise<(mongoose.Document & IStatusable) | null>;
-        case 'user':
-            return User.findById(entityId).setOptions({ withDeleted: true }).session(s).exec() as Promise<(mongoose.Document & IStatusable) | null>;
-        case 'business':
-            return Business.findById(entityId).setOptions({ withDeleted: true }).session(s).exec() as Promise<(mongoose.Document & IStatusable) | null>;
-        case 'catalog_part':
-            throw new Error('Domain \'catalog_part\' uses CatalogStatus — route through admin catalog service, not statusMutationService');
-        default:
-            throw new Error(`Unsupported domain: ${domain as string}`);
-    }
 }
 
 /**
@@ -83,7 +42,7 @@ export const mutateStatus = async (request: MutationRequest): Promise<Record<str
             if (isListingLifecycleDomain(domain)) {
                 return executeListingOperations(activeSession);
             }
-            
+
             const doc = await findEntityDoc(domain, entityId, activeSession);
             if (!doc) {
                 throw new AppError(`Entity ${String(entityId)} not found in domain ${domain}`, 404, BusinessErrorCode.RESOURCE_NOT_FOUND);
@@ -153,7 +112,7 @@ export const mutateStatus = async (request: MutationRequest): Promise<Record<str
                     }
                 }
             }
-            
+
             await doc.save({ session: (activeSession || undefined) as ClientSession | undefined });
 
             await createHistoryRecord({ domain, entityId, fromStatus, toStatus, actor, reason, metadata, session: activeSession });
@@ -165,7 +124,7 @@ export const mutateStatus = async (request: MutationRequest): Promise<Record<str
             const { getListingRepository } = await import('../../../../composition/listings');
             const repo = getListingRepository();
             const listing = await repo.findOne({ ids: [entityId.toString()], isDeleted: { $in: [true, false] }, session: activeSession });
-            
+
             if (!listing) {
                 throw new AppError(`Entity ${String(entityId)} not found in domain ${domain}`, 404, BusinessErrorCode.RESOURCE_NOT_FOUND);
             }
@@ -218,7 +177,7 @@ export const mutateStatus = async (request: MutationRequest): Promise<Record<str
         }
 
         const duration = Date.now() - startTime;
-        
+
         setImmediate(() => {
             recordMutationMetric('success', domain, fromStatus, toStatus, actor.type).catch(err => {
                 logger.error('Telemetry Error (Success Path):', err);
@@ -230,7 +189,7 @@ export const mutateStatus = async (request: MutationRequest): Promise<Record<str
             actorType: actor.type,
             actorId: actor.id
         });
-        
+
         await dispatchStatusMutationEvents({
             domain,
             entityId: entityId.toString(),
@@ -242,28 +201,28 @@ export const mutateStatus = async (request: MutationRequest): Promise<Record<str
             metadata,
             resolvedListingType,
         });
-        
+
         return result;
     } catch (error: unknown) {
         const duration = Date.now() - startTime;
         const err = error as { message?: string; code?: string };
-        
+
         const isValidationFailure = err.code === 'INVALID_LIFECYCLE_TRANSITION' || err.code === 'LIFECYCLE_LOCKED';
         const metricStatus = isValidationFailure ? 'rejection' : 'failure';
-        
+
         setImmediate(() => {
             recordMutationMetric(metricStatus as 'success' | 'rejection' | 'failure', domain, fromStatus, toStatus, actor.type).catch(err => {
                 logger.error('Telemetry Error (Error Path):', err);
             });
         });
-        
+
         logger.error(`Status Mutation FAILED: ${domain} ${String(entityId)} -> ${toStatus}`, {
             error: err.message,
             code: err.code,
             durationMs: duration,
             actorType: actor.type
         });
-        
+
         throw error;
     }
 };
@@ -271,4 +230,5 @@ export const mutateStatus = async (request: MutationRequest): Promise<Record<str
 const bulkHandler = createStatusMutationBulkHandler(mutateStatus);
 
 export const mutateStatuses = bulkHandler.mutateStatuses;
+
 export const mutateStatusesBulk = bulkHandler.mutateStatusesBulk;

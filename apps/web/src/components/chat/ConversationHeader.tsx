@@ -66,21 +66,21 @@ export function ConversationHeader({
               {otherPartyName.charAt(0).toUpperCase()}
             </div>
             {isCounterpartyOnline && (
-              <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-card" title="Online" />
+              <span className="absolute bottom-0 right-0 size-[theme(spacing[2.5])] rounded-full bg-success ring-2 ring-card" title="Online" />
             )}
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h3 className="text-body font-semibold text-foreground truncate">{otherPartyName}</h3>
               {isCounterpartyOnline && (
-                <span className="text-tiny font-medium text-emerald-600">Online</span>
+                <span className="text-tiny font-medium text-success-dark dark:text-success">Online</span>
               )}
               {isOtherTyping && (
                 <span className="text-tiny font-medium text-primary animate-pulse">typing…</span>
               )}
             </div>
             {isArchived && (
-              <p className="text-tiny text-amber-600 font-medium">Archived conversation</p>
+              <p className="text-tiny text-warning-dark dark:text-warning font-medium">Archived conversation</p>
             )}
           </div>
         </div>
@@ -106,7 +106,7 @@ export function ConversationHeader({
                 <p className="text-caption font-semibold text-foreground truncate">{cleanAdTitle}</p>
               )}
               {typeof conversation.ad.price === 'number' && (
-                <p className="text-tiny font-bold text-emerald-700">₹{formatStableNumber(conversation.ad.price)}</p>
+                <p className="text-tiny font-bold text-success-dark dark:text-success">₹{formatStableNumber(conversation.ad.price)}</p>
               )}
             </div>
           </div>

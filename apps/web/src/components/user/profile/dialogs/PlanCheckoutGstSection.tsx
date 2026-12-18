@@ -49,8 +49,8 @@ export function PlanCheckoutGstSection({
                         <p className="text-caption font-medium text-destructive">Please enter a valid 15-character GSTIN (e.g. 27AAAAA0000A1Z5)</p>
                     )}
                     {isGstValid && (
-                        <p className="text-caption font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" /> Valid GSTIN. B2B Tax Invoice enabled.
+                        <p className="text-caption font-medium text-success-dark dark:text-success flex items-center gap-1.5">
+                            <CheckCircle2 className="size-[theme(spacing[3.5])] shrink-0" /> Valid GSTIN. B2B Tax Invoice enabled.
                         </p>
                     )}
                 </div>

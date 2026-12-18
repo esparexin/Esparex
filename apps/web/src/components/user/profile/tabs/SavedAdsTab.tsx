@@ -1,47 +1,17 @@
 "use client";
-
-import React, { useState } from "react";
 import { SafeImage } from "@/components/common/SafeImage";
 import Link from "next/link";
-import { useSavedAdsQuery } from "@/hooks/queries/useListingsQuery";
-import { unsaveAd, type SavedAd } from "@/lib/api/user/users";
 import { formatPrice, formatDate } from "@/lib/formatters";
 import { toSafeImageSrc } from "@/lib/image/imageUrl";
 import { resolveListingLocationLabel } from "@/lib/listings/listingPresentation";
 import { buildPublicListingDetailRoute } from "@/lib/publicListingRoutes";
 import { Button, Card, Spinner, EmptyState } from "@esparex/ui";
 import { Heart, MapPin, Calendar, ArrowRight } from "@esparex/ui";
-import { notify } from "@/lib/feedback";
-import { useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/hooks/queries/queryKeys";
+import { useSavedAdsTabModel } from './useSavedAdsTabModel';
 
-interface SavedAdsTabProps {
-  navigateTo: (page: string) => void;
-}
-
-export function SavedAdsTab({ navigateTo }: SavedAdsTabProps) {
-  const queryClient = useQueryClient();
-  const { data: savedAds = [], isLoading, isError } = useSavedAdsQuery();
-  const [removingId, setRemovingId] = useState<string | null>(null);
-
-  const handleUnsave = async (adId: string | number, e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const idStr = String(adId);
-    setRemovingId(idStr);
-
-    try {
-      await unsaveAd(idStr);
-      queryClient.setQueryData<SavedAd[]>(queryKeys.ads.saved(), (prev = []) =>
-        prev.filter((ad) => String(ad.id) !== idStr)
-      );
-      notify.success("Ad removed from saved");
-    } catch {
-      notify.error("Failed to remove ad");
-    } finally {
-      setRemovingId(null);
-    }
-  };
+export function SavedAdsTab(...args: Parameters<typeof useSavedAdsTabModel>) {
+    const savedAdsTabModelState = useSavedAdsTabModel(...args);
+    const { navigateTo, savedAds, isLoading, isError, removingId, handleUnsave } = savedAdsTabModelState;
 
   if (isLoading) {
     return (
@@ -120,7 +90,7 @@ export function SavedAdsTab({ navigateTo }: SavedAdsTabProps) {
 
                 {/* Middle Content */}
                 <div className="flex-1 min-w-0">
-                  <p className="text-body sm:text-body-lg font-bold text-emerald-700 dark:text-emerald-400 tracking-tight tabular-nums">
+                  <p className="text-body sm:text-body-lg font-bold text-success-dark dark:text-success tracking-tight tabular-nums">
                     {formatPrice(ad.price)}
                   </p>
                   <h4 className="text-body font-medium text-foreground truncate mt-0.5 group-hover:text-primary transition-colors">
@@ -155,7 +125,7 @@ export function SavedAdsTab({ navigateTo }: SavedAdsTabProps) {
                     disabled={isRemoving}
                     aria-label="Remove from saved"
                     title="Remove from saved"
-                    className="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-pink-500/10 hover:bg-pink-500/20 text-pink-600 dark:text-pink-400 flex items-center justify-center shrink-0 border border-pink-500/20 transition-transform active:scale-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none cursor-pointer"
+                    className="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-destructive/10 hover:bg-destructive/20 text-destructive flex items-center justify-center shrink-0 border border-destructive/30 transition-transform active:scale-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none cursor-pointer"
                   >
                     <Heart className="h-4 w-4 fill-pink-600 dark:fill-pink-400" />
                   </button>

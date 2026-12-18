@@ -1,70 +1,17 @@
-import React, { useState, useMemo } from 'react';
-import type { PaymentSummaryDTO } from '@esparex/contracts';
+import React from 'react';
 import { downloadInvoiceFile } from '@/lib/api/user/payments';
 import { Eye, Download, FileText, Button, Card, EmptyState } from "@esparex/ui";
 import { InvoicePreviewDialog } from '../dialogs/InvoicePreviewDialog';
-import { formatStableDate, formatStableNumber } from '@/lib/formatters';
+import { formatStableNumber } from '@/lib/formatters';
+import { type RecentPaymentsCardProps, formatInvoiceDate, formatOrderDescription } from './paymentLabels';
+import { usePaymentHistory } from './UsePaymentHistory';
 
-interface RecentPaymentsCardProps {
-  payments: PaymentSummaryDTO[];
-  onBrowsePlans?: () => void;
-}
-
-const formatOrderDescription = (desc?: string): string => {
-  if (!desc) return 'Plan & Credit Purchase';
-  // Strip internal pipe metadata like "| Credit: smartAlertSlots=+1" or "| Debit: smartAlertSlots=-1"
-  const cleaned = (desc.split('|')[0] ?? '').trim();
-
-  if (!cleaned) return 'Plan & Credit Purchase';
-  if (cleaned.includes('New_user_Plan_10')) return 'Smart Alert 5-Pack';
-  if (cleaned.includes('New_user_Plan')) return 'Plan & Credit Top-up';
-
-  return cleaned.replace(/_/g, ' ');
-};
-
-const formatInvoiceDate = (dateStr?: string): string => {
-  if (!dateStr) return '—';
-  try {
-    return formatStableDate(dateStr);
-  } catch {
-    return String(dateStr);
-  }
-};
-
-export const RecentPaymentsCard: React.FC<RecentPaymentsCardProps> = ({ payments, onBrowsePlans }) => {
-  const [selectedInvoice, setSelectedInvoice] = useState<PaymentSummaryDTO | null>(null);
-  const [isPreviewOpen, setIsPreviewOpen] = useState<boolean>(false);
-
-  const validPayments = useMemo(() => {
-    return (payments || []).filter((pay) => {
-      // Invoices & Receipts represent actual financial transactions.
-      // Free plan top-ups (₹0) and internal quota adjustments belong in My Usage.
-      return pay.amount > 0;
-    });
-  }, [payments]);
-
-  const handleOpenPreview = (pay: PaymentSummaryDTO) => {
-    setSelectedInvoice(pay);
-    setIsPreviewOpen(true);
-  };
-
-  const renderStatusBadge = (status: string) => {
-    const isPaid = status === 'SUCCESS';
-    const isFailed = status === 'FAILED';
-    return (
-      <span
-        className={`inline-flex items-center px-2 py-0.5 rounded text-tiny font-bold ${
-          isPaid
-            ? 'bg-success/10 text-success'
-            : isFailed
-            ? 'bg-destructive/10 text-destructive'
-            : 'bg-warning/10 text-warning'
-        }`}
-      >
-        {isPaid ? 'PAID' : status}
-      </span>
-    );
-  };
+export const RecentPaymentsCard: React.FC<RecentPaymentsCardProps> = (...args: Parameters<typeof usePaymentHistory>) => {
+    const paymentHistoryState = usePaymentHistory(...args);
+    const {
+        onBrowsePlans, selectedInvoice, isPreviewOpen, setIsPreviewOpen, validPayments,
+        handleOpenPreview, renderStatusBadge,
+    } = paymentHistoryState;
 
   if (validPayments.length === 0) {
     return (
@@ -155,7 +102,7 @@ export const RecentPaymentsCard: React.FC<RecentPaymentsCardProps> = ({ payments
                           aria-label={`Preview invoice for order ${pay.orderId}`}
                           title="Preview Invoice"
                         >
-                          <Eye className="w-3.5 h-3.5 shrink-0" />
+                          <Eye className="size-[theme(spacing[3.5])] shrink-0" />
                           <span className="hidden sm:inline">Preview</span>
                         </button>
                         <button
@@ -165,7 +112,7 @@ export const RecentPaymentsCard: React.FC<RecentPaymentsCardProps> = ({ payments
                           aria-label={`Download invoice file for order ${pay.orderId}`}
                           title="Download Invoice PDF"
                         >
-                          <Download className="w-3.5 h-3.5 shrink-0" />
+                          <Download className="size-[theme(spacing[3.5])] shrink-0" />
                           <span>PDF</span>
                         </button>
                       </div>
@@ -193,4 +140,4 @@ export const RecentPaymentsCard: React.FC<RecentPaymentsCardProps> = ({ payments
       )}
     </>
   );
-};
+}

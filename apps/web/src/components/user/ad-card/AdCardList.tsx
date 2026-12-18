@@ -29,28 +29,6 @@ export interface AdCardListProps {
   className?: string;
 }
 
-function areAdCardListPropsEqual(
-  prevProps: AdCardListProps,
-  nextProps: AdCardListProps
-): boolean {
-  return (
-    prevProps.ad.id === nextProps.ad.id &&
-    prevProps.ad.price === nextProps.ad.price &&
-    prevProps.ad.title === nextProps.ad.title &&
-    isSpotlightAd(prevProps.ad) === isSpotlightAd(nextProps.ad) &&
-    (prevProps.ad as Record<string, unknown>).isFeatured === (nextProps.ad as Record<string, unknown>).isFeatured &&
-    (prevProps.ad as Record<string, unknown>).isPremium === (nextProps.ad as Record<string, unknown>).isPremium &&
-    (prevProps.ad as Record<string, unknown>).isBoosted === (nextProps.ad as Record<string, unknown>).isBoosted &&
-    prevProps.isSaved === nextProps.isSaved &&
-    prevProps.priority === nextProps.priority &&
-    prevProps.href === nextProps.href &&
-    prevProps.onClick === nextProps.onClick &&
-    prevProps.onToggleSave === nextProps.onToggleSave &&
-    prevProps.className === nextProps.className &&
-    (prevProps.ad as Record<string, unknown>).listingType === (nextProps.ad as Record<string, unknown>).listingType
-  );
-}
-
 export const AdCardList = memo(function AdCardList({
   ad,
   isSaved = false,
@@ -72,7 +50,7 @@ export const AdCardList = memo(function AdCardList({
       ad={ad}
       className={cn(
         "hover:shadow-md hover:-translate-y-0.5 border border-border rounded-xl bg-card text-card-foreground",
-        isSpotlightAd(ad) ? "ring-2 ring-amber-400/50 shadow-[0_8px_30px_rgba(245,158,11,0.2)]" : "",
+        isSpotlightAd(ad) ? "ring-2 ring-warning/50 shadow-sm" : "",
         className
       )}
     >
@@ -138,6 +116,6 @@ export const AdCardList = memo(function AdCardList({
       </CardContent>
     </AdCardShell>
   );
-}, areAdCardListPropsEqual);
+});
 
 AdCardList.displayName = "AdCardList";

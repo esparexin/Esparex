@@ -29,9 +29,7 @@ const EMPTY_FACADE_ALLOWLIST = new Map([
 
 // Allowlist: domains without an application/ layer, with gate-grounded reasons.
 const NO_APPLICATION_ALLOWLIST = new Map([
-  ['admin', 'DECISION-GATE §3: short-term RETAIN shell (ports only); long-term extract admin/application/'],
   ['idempotency', 'ports + adapters only; application logic lives in the composition root'],
-  ['location', 'ports only; location logic consolidated in core services'],
   ['moderation', 'pipeline/classifiers/policy live at domain root by design; no application/ layer'],
 ]);
 

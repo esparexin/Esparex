@@ -1,64 +1,24 @@
 "use client";
-
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@esparex/ui";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@esparex/ui";
 import dynamic from "next/dynamic";
 import { TrendingUp } from "@esparex/ui";
-
-import { type Ad } from "@/schemas/ad.schema";
-
-
 import { formatAppDateTime } from "@/lib/formatters";
+import { type ListingDetailDialogsProps } from './listingDialogProps';
 
 const ReportAdDialog = dynamic(
   () => import("../ReportAdDialog").then((mod) => mod.ReportAdDialog),
   { ssr: false }
 );
+
 const BoostPlanDialog = dynamic(
   () => import("../BoostPlanDialog").then((mod) => mod.BoostPlanDialog),
   { ssr: false }
 );
+
 const MarkAsSoldDialog = dynamic(
   () => import("../shared/MarkAsSoldDialog").then((mod) => mod.MarkAsSoldDialog),
   { ssr: false }
 );
-
-interface ListingDetailDialogsProps {
-  ad: Ad;
-  showReportDialog: boolean;
-  setShowReportDialog: (value: boolean) => void;
-  showBoostDialog: boolean;
-  setShowBoostDialog: (value: boolean) => void;
-  showSoldDialog: boolean;
-  setShowSoldDialog: (value: boolean) => void;
-  showDeleteDialog: boolean;
-  setShowDeleteDialog: (value: boolean) => void;
-  showAnalyticsDialog: boolean;
-  setShowAnalyticsDialog: (value: boolean) => void;
-  analyticsSummary: {
-    total: number;
-    unique: number;
-    lastViewedAt?: string | null;
-  } | null;
-  isAnalyticsLoading: boolean;
-  isDeleting: boolean;
-  onDeleteConfirm: () => void | Promise<void>;
-  onSoldConfirm: (platform: string) => Promise<boolean>;
-  onListingUnavailable: () => void;
-}
 
 export function ListingDetailDialogs({
   ad,

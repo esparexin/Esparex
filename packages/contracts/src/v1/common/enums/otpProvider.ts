@@ -1,6 +1,6 @@
 export enum OtpProvider {
     TEST = 'test',
-    MSG91 = 'msg91',
+    META = 'meta',
 }
 
 export enum OtpChannel {

@@ -26,7 +26,7 @@ export function ErrorFallback({ error, resetErrorBoundary }: ErrorFallbackProps)
                         onClick={resetErrorBoundary}
                         className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-caption font-semibold text-primary-foreground hover:bg-primary/90 active:scale-95"
                     >
-                        <RefreshCcw className="h-3.5 w-3.5" />
+                        <RefreshCcw className="size-[theme(spacing[3.5])]" />
                         <span>Try Again</span>
                     </Button>
                 ) : (
@@ -34,7 +34,7 @@ export function ErrorFallback({ error, resetErrorBoundary }: ErrorFallbackProps)
                         onClick={() => window.location.reload()}
                         className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-caption font-semibold text-primary-foreground hover:bg-primary/90 active:scale-95"
                     >
-                        <RefreshCcw className="h-3.5 w-3.5" />
+                        <RefreshCcw className="size-[theme(spacing[3.5])]" />
                         <span>Refresh Page</span>
                     </Button>
                 )}

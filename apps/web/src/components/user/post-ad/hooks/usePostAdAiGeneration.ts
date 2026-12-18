@@ -1,63 +1,32 @@
-import { useCallback, useState, useEffect } from "react";
-import { UseFormReturn } from "react-hook-form";
-import { AdPayload as PostAdFormData } from "@/schemas/adPayload.schema";
-import { generateAIContent, checkAiStatus } from "@/lib/api/user/ai";
+import { useCallback } from "react";
+import { generateAIContent } from "@/lib/api/user/ai";
 import { resolveCatalogEntityId } from "@/lib/listings/postingFormNormalization";
 import { MAX_AD_DESCRIPTION_CHARS } from "@esparex/contracts";
-import { ListingCategory } from "@/types/listing";
-import { SparePart } from "@/lib/api/user/masterData";
 import { trackPostAdEvent } from "@/lib/analytics/trackPostAd";
 import { AiErrorCode } from "@esparex/contracts/v1/common/enums";
-import type { AiCache } from "../context/types";
 import { createAiContextSignature, buildSmartTitle } from "./aiGenerationHelpers";
+import { useAiAvailability } from './useAiAvailability';
 
 export { createAiContextSignature, buildSmartTitle } from "./aiGenerationHelpers";
 
-export function usePostAdAiGeneration(
-    form: UseFormReturn<PostAdFormData>,
-    categoryMap: Record<string, ListingCategory>,
-    availableSpareParts: SparePart[],
-    setFormError: (error: string | null) => void
-) {
-    const [isGeneratingAI, setIsGeneratingAI] = useState<'title' | 'description' | null>(null);
-    const [isAiAvailable, setIsAiAvailable] = useState(true);
-    const [aiCache, setAiCache] = useState<AiCache | null>(null);
-    const [titleVariantIndex, setTitleVariantIndex] = useState(0);
-
-    useEffect(() => {
-        if (isAiAvailable) return;
-        
-        let timeoutId: NodeJS.Timeout;
-        const pollStatus = async () => {
-            try {
-                const status = await checkAiStatus();
-                if (status.available) {
-                    setIsAiAvailable(true);
-                } else if (status.retryAfter > 0) {
-                    timeoutId = setTimeout(pollStatus, status.retryAfter * 1000);
-                }
-            } catch {
-                // Ignore background polling errors
-            }
-        };
-
-        // Initial check after 30 seconds if backend didn't provide a specific retryAfter during the error
-        timeoutId = setTimeout(pollStatus, 30000);
-        
-        return () => clearTimeout(timeoutId);
-    }, [isAiAvailable]);
+export function usePostAdAiGeneration(...args: Parameters<typeof useAiAvailability>) {
+    const aiAvailabilityState = useAiAvailability(...args);
+    const {
+        form, categoryMap, availableSpareParts, setFormError, isGeneratingAI, setIsGeneratingAI,
+        isAiAvailable, setIsAiAvailable, aiCache, setAiCache, titleVariantIndex, setTitleVariantIndex,
+    } = aiAvailabilityState;
 
     const generateDescription = useCallback(async (targetField: 'title' | 'description', options?: { forceRegenerate?: boolean }) => {
         if (isGeneratingAI !== null || !isAiAvailable) return;
 
         const { brand, model, screenSize, category, categoryId, deviceCondition, spareParts } = form.getValues();
-        
+
         const selectedCategoryId = resolveCatalogEntityId(categoryId, category);
         const categoryName = categoryMap[selectedCategoryId]?.name || "device";
-        
+
         const resolvedBrand = String(brand || "").trim() || categoryName;
         const resolvedModel = String(model || "").trim() || String(screenSize || "").trim() || categoryName;
-        
+
         // Map spare part IDs to names for AI context
         const selectedSparePartNames = (spareParts || [])
             .map(id => availableSpareParts.find(p => p.id === id || p._id === id)?.name)
@@ -154,7 +123,7 @@ export function usePostAdAiGeneration(
         } finally {
             setIsGeneratingAI(null);
         }
-    }, [categoryMap, availableSpareParts, form, setFormError, isGeneratingAI, isAiAvailable, aiCache, titleVariantIndex]);
+    }, [setAiCache, setIsAiAvailable, setIsGeneratingAI, setTitleVariantIndex, categoryMap, availableSpareParts, form, setFormError, isGeneratingAI, isAiAvailable, aiCache, titleVariantIndex]);
 
     return { generateDescription, isGeneratingAI, isAiAvailable, aiCache };
 }

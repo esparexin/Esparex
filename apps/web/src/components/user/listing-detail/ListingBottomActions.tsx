@@ -1,74 +1,17 @@
-import { usePathname } from "next/navigation";
-import {
-  Button,
-  Z_INDEX,
-} from "@esparex/ui";
-import {
-  Info,
-  CheckCircle,
-  Edit2,
-  TrendingUp,
-  Trash2,
-  MessageCircle,
-  Phone,
-  Sparkles,
-} from "@esparex/ui";
-import { ActionBarVariant } from "@/lib/logic/bottomBarActions";
-import { getMobileChromePolicy } from "@/lib/mobile/chromePolicy";
+import { Button, zIndexStyle } from "@esparex/ui";
+import { CheckCircle, MessageCircle, Phone } from "@esparex/ui";
+import { useListingActionsView } from './useListingActionsView';
+import { renderOwnerControls } from './RenderOwnerControls';
+import { renderBuyerControls } from './RenderBuyerControls';
+import { renderContactActions } from './RenderContactActions';
+import { type ListingBottomActionsProps } from './ListingBottomActionsSupport';
 
-function SpotlightOrBoostButton({ isSpotlight, onPromoteClick }: { isSpotlight: boolean; onPromoteClick?: () => void }) {
-  if (isSpotlight) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-0.5 h-11 px-1 text-tiny font-bold rounded-xl bg-amber-50 border border-amber-200 text-amber-800 select-none">
-        <Sparkles className="h-4 w-4 text-amber-600 fill-amber-500" />
-        Spotlight
-      </div>
-    );
-  }
-  return (
-    <Button variant="outline" className="flex flex-col gap-1 h-11 text-tiny rounded-xl bg-violet-600 hover:bg-violet-700 border-none text-white" onClick={onPromoteClick}>
-      <TrendingUp className="h-5 w-5" />
-      Boost
-    </Button>
-  );
-}
-
-interface ListingBottomActionsProps {
-  variant: ActionBarVariant;
-  isSpotlight?: boolean;
-  onEditClick?: () => void;
-  onDeleteClick?: () => void;
-  onMarkSoldClick?: () => void;
-  onPromoteClick?: () => void;
-  onChatClick?: () => void;
-  onRevealPhone?: () => void;
-  isPhoneLoading?: boolean;
-  revealedPhone?: string | null;
-  phoneMessage?: string | null;
-  isChatLocked?: boolean;
-}
-
-export function ListingBottomActions({
-  variant,
-  isSpotlight = false,
-  onEditClick,
-  onDeleteClick,
-  onMarkSoldClick,
-  onPromoteClick,
-  onChatClick,
-  onRevealPhone,
-  isPhoneLoading,
-  revealedPhone,
-  phoneMessage,
-  isChatLocked,
-}: ListingBottomActionsProps) {
-  const pathname = usePathname();
-  const policy = getMobileChromePolicy(pathname);
-  const phoneButtonLabel = isPhoneLoading
-    ? "Loading..."
-    : (revealedPhone || "Show number");
-  const showPhoneMessage = Boolean(phoneMessage);
-  const chatLockedMessage = "This listing is no longer accepting messages";
+export function ListingBottomActions(props: ListingBottomActionsProps) {
+    const useListingActionsViewState = useListingActionsView(props);
+    const {
+        variant, onChatClick, onRevealPhone, isPhoneLoading, revealedPhone, phoneMessage, isChatLocked,
+        policy, phoneButtonLabel, showPhoneMessage, chatLockedMessage,
+    } = useListingActionsViewState;
 
   if (variant === "hidden" || !policy.showContextActionBar) {
     return null;
@@ -97,109 +40,19 @@ export function ListingBottomActions({
 
     if (variant === "pending-owner") {
       return (
-        <div className="md:hidden">
-          <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-border shadow-lg z-40">
-            <div className="px-4 py-1.5 bg-amber-50 border-b border-amber-200">
-              <p className="text-caption text-center text-amber-700">
-                <Info className="h-3 w-3 inline mr-1" />
-                Waiting for admin approval
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-2 px-3 pt-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-              <Button
-                variant="outline"
-                className="flex flex-col gap-1 h-11 text-caption"
-                onClick={onEditClick}
-              >
-                <Edit2 className="h-5 w-5" />
-                Edit
-              </Button>
-              <Button
-                variant="outline"
-                className="flex flex-col gap-1 h-11 text-caption text-destructive border-destructive/20 hover:bg-destructive/10"
-                onClick={onDeleteClick}
-              >
-                <Trash2 className="h-5 w-5" />
-                Delete
-              </Button>
-            </div>
-          </div>
-        </div>
+        renderOwnerControls(useListingActionsViewState)
       );
     }
 
     if (variant === "expired-owner") {
       return (
-        <div className="md:hidden">
-          <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-border shadow-lg z-40">
-            <div className="px-4 py-1.5 bg-muted border-b border-border">
-              <p className="text-caption text-center text-foreground-secondary font-medium">
-                <Info className="h-3 w-3 inline mr-1 text-foreground-subtle" />
-                This listing is no longer active
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-2 px-3 pt-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-              <Button
-                variant="outline"
-                className="flex flex-col gap-1 h-11 text-caption font-semibold"
-                onClick={onMarkSoldClick}
-              >
-                <CheckCircle className="h-5 w-5 text-emerald-600" />
-                Mark Sold
-              </Button>
-              <Button
-                variant="outline"
-                className="flex flex-col gap-1 h-11 text-caption font-semibold text-destructive border-destructive/20 hover:bg-destructive/10"
-                onClick={onDeleteClick}
-              >
-                <Trash2 className="h-5 w-5" />
-                Delete
-              </Button>
-            </div>
-          </div>
-        </div>
+        renderBuyerControls(useListingActionsViewState)
       );
     }
 
     // If ad is not sold, show action buttons
     return (
-      <div className="md:hidden">
-        <div className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-md border-t border-border shadow-lg z-40">
-          {/* Owner Notice */}
-          <div className="px-4 py-1.5 bg-success/10 border-b border-success/20">
-            <p className="text-caption text-center text-success">
-              <Info className="h-3 w-3 inline mr-1" />
-              You&apos;re viewing your active listing
-            </p>
-          </div>
-
-          {/* Action Bar */}
-          <div className="grid grid-cols-3 gap-1.5 px-2 pt-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-            {/* Edit */}
-            <Button
-              variant="outline"
-              className="flex flex-col gap-1 h-11 text-caption rounded-xl border-border text-foreground-tertiary"
-              onClick={onEditClick}
-            >
-              <Edit2 className="h-5 w-5" />
-              Edit
-            </Button>
-
-            {/* Mark Sold */}
-            <Button
-              variant="outline"
-              className="flex flex-col gap-1 h-11 text-caption rounded-xl border-border text-foreground-tertiary"
-              onClick={onMarkSoldClick}
-            >
-              <CheckCircle className="h-5 w-5" aria-hidden="true" />
-              Sold
-            </Button>
-
-            {/* Promote / Spotlight Applied */}
-            <SpotlightOrBoostButton isSpotlight={isSpotlight} onPromoteClick={onPromoteClick} />
-          </div>
-        </div>
-      </div>
+      renderContactActions(useListingActionsViewState)
     );
   }
 
@@ -211,9 +64,9 @@ export function ListingBottomActions({
 
     return (
       <div className="md:hidden">
-        <div 
+        <div
           className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-md border-t border-border shadow-lg"
-          style={{ zIndex: Z_INDEX.listingBottomActions }}
+          style={zIndexStyle("listingBottomActions")}
         >
           <div className={`grid gap-2 px-3 pt-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] ${showPhoneAction && showChatAction ? "grid-cols-2" : "grid-cols-1"}`}>
             {showPhoneAction ? (

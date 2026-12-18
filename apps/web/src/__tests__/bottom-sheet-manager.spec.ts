@@ -1,3 +1,4 @@
+import { readComponentSource } from './typographySources';
 import { describe, it, expect } from "vitest";
 import fs from "fs";
 import path from "path";
@@ -33,7 +34,7 @@ describe("BottomSheetManager & Overlay Host Infinite Loop Prevention Governance"
 
     it("ensures Header memoizes handleCloseLocationOverlay callback", () => {
         const headerPath = path.join(webSrc, "components", "user", "Header.tsx");
-        const content = fs.readFileSync(headerPath, "utf-8");
+        const content = readComponentSource(headerPath);
 
         expect(content).toContain("handleCloseLocationOverlay = useCallback(");
         expect(content).toContain("onClose={handleCloseLocationOverlay}");

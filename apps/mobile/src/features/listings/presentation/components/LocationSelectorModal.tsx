@@ -1,89 +1,17 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React from 'react';
 import { View, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { AppText, AppInput, AppIcon, AppModalSheet } from '@esparex/mobile-ui';
 import { base } from '@esparex/design-tokens';
-import { LocationMeta } from '@esparex/contracts';
-import { services } from '../../../../bootstrap';
 import { PopularMetrosChips } from './PopularMetrosChips';
+import { type LocationSelectorModalProps, useLocationSelector } from './useLocationSelector';
 
-interface LocationSelectorModalProps {
-  visible: boolean;
-  onClose: () => void;
-  onSelectLocation: (location: LocationMeta | null) => void;
-  selectedLocationId?: string;
-}
-
-export const LocationSelectorModal: React.FC<LocationSelectorModalProps> = ({
-  visible,
-  onClose,
-  onSelectLocation,
-  selectedLocationId,
-}) => {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState<LocationMeta[]>([]);
-  const [isSearching, setIsSearching] = useState(false);
-  const [isDetecting, setIsDetecting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  const handleSearchChange = (query: string) => {
-    setSearchQuery(query);
-    const trimmed = query.trim();
-    if (trimmed.length < 2) {
-      setSearchResults([]);
-      setIsSearching(false);
-      setErrorMessage(null);
-    } else {
-      setIsSearching(true);
-      setErrorMessage(null);
-    }
-  };
-
-  useEffect(() => {
-    const trimmed = searchQuery.trim();
-    if (trimmed.length < 2) return;
-
-    const handler = setTimeout(async () => {
-      try {
-        const results = await services.locationService.searchLocations(trimmed);
-        setSearchResults(results);
-      } catch {
-        setErrorMessage('Failed to search locations. Please try again.');
-        setSearchResults([]);
-      } finally {
-        setIsSearching(false);
-      }
-    }, 350);
-
-    return () => clearTimeout(handler);
-  }, [searchQuery]);
-
-  const handleDetectLocation = useCallback(async () => {
-    setIsDetecting(true);
-    setErrorMessage(null);
-    try {
-      const location = await services.locationService.detectLocation();
-      if (location) {
-        onSelectLocation(location);
-        onClose();
-      } else {
-        setErrorMessage('Could not detect location. Please search manually.');
-      }
-    } catch {
-      setErrorMessage('Location detection unavailable. Please search manually.');
-    } finally {
-      setIsDetecting(false);
-    }
-  }, [onSelectLocation, onClose]);
-
-  const handleSelectAllIndia = useCallback(() => {
-    onSelectLocation(null);
-    onClose();
-  }, [onSelectLocation, onClose]);
-
-  const handleSelectResult = useCallback((item: LocationMeta) => {
-    onSelectLocation(item);
-    onClose();
-  }, [onSelectLocation, onClose]);
+export const LocationSelectorModal: React.FC<LocationSelectorModalProps> = (...args: Parameters<typeof useLocationSelector>) => {
+    const locationSelectorState = useLocationSelector(...args);
+    const {
+        visible, onClose, selectedLocationId, searchQuery, searchResults, isSearching, isDetecting,
+        errorMessage, handleSearchChange, handleDetectLocation, handleSelectAllIndia,
+        handleSelectResult,
+    } = locationSelectorState;
 
   return (
     <AppModalSheet visible={visible} onClose={onClose} title="Select Location">
@@ -92,8 +20,8 @@ export const LocationSelectorModal: React.FC<LocationSelectorModalProps> = ({
           </View>
 
           {errorMessage && (
-            <View className="mb-3 px-3 py-2 bg-red-50 dark:bg-red-950/40 rounded-xl border border-red-200 dark:border-red-800">
-              <AppText variant="caption" className="text-red-600 dark:text-red-400 font-medium">{errorMessage}</AppText>
+            <View className="mb-3 px-3 py-2 bg-destructive/10 rounded-xl border border-destructive/30">
+              <AppText variant="caption" className="text-destructive-dark font-medium">{errorMessage}</AppText>
             </View>
           )}
 
@@ -176,4 +104,4 @@ export const LocationSelectorModal: React.FC<LocationSelectorModalProps> = ({
           </ScrollView>
     </AppModalSheet>
   );
-};
+}

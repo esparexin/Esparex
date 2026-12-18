@@ -1,3 +1,4 @@
+import type { ListingFilters } from "./listings/listingViews";
 import type { PaginationEnvelope } from "@/lib/api/result";
 
 const DEFAULT_OBJECT_ID_FIELDS = ["categoryId", "brandId", "modelId", "locationId"] as const;
@@ -53,4 +54,17 @@ export function createEmptyPageResult<T>(pagination: PaginationInput): {
         data: [],
         pagination: createEmptyPagination(pagination),
     };
+}
+
+export function listingSearchParams(filters: ListingFilters = {}) {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(filters)) {
+        if (value === undefined || key === 'location') continue;
+        if (key === 'category' && (filters.categoryId || !value)) continue;
+        if (key === 'type' && (!value || value === 'all')) continue;
+        const field = key === 'search' ? 'q' : key === 'type' ? 'listingType' : key;
+        params.append(field, String(value));
+    }
+    if (!params.has('status')) params.append('status', 'live');
+    return params;
 }

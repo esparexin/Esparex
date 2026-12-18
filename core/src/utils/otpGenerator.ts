@@ -7,7 +7,7 @@ import { env } from '../config/env';
  * Uses Node.js crypto.randomInt which is CSPRNG.
  */
 export const generateSecureOtp = (): string => {
-    if (env.OTP_PROVIDER === OtpProvider.TEST || env.USE_DEFAULT_OTP) {
+    if (env.NODE_ENV !== 'production' && env.OTP_PROVIDER === OtpProvider.TEST) {
         return env.DEV_STATIC_OTP;
     }
 

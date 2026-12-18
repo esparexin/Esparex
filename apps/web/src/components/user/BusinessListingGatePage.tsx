@@ -41,7 +41,7 @@ export function BusinessListingGatePage({
         return (
             <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
                 <div className="bg-card border border-border p-8 rounded-2xl shadow-xl max-w-sm w-full text-center space-y-6">
-                    <div className="w-16 h-16 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <div className="w-16 h-16 bg-warning/10 text-warning-dark dark:text-warning rounded-full flex items-center justify-center mx-auto mb-2">
                         <Building2 className="w-8 h-8" />
                     </div>
                     <h1 className="text-h3 font-bold text-foreground">Business Verification Required</h1>

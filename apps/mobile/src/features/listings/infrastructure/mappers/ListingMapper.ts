@@ -1,5 +1,5 @@
 import type { Ad } from '@esparex/contracts';
-import { formatPrice } from '@esparex/shared';
+import { formatPrice, isListingPromotionActive } from '@esparex/shared';
 import { Listing } from '../../domain/Listing';
 import { normalizeImageUrl } from '../../../../infrastructure/image/imageUrl';
 
@@ -133,13 +133,15 @@ export class ListingMapper {
       condition: ListingMapper.resolveCondition(ad),
       spareParts: mappedSpareParts,
       isFeatured: !!ad.isFeatured,
-      isSpotlight: Boolean(
-        ad.isSpotlight ||
-          (ad as Record<string, unknown>).spotlight ||
-          (ad as Record<string, unknown>).planType === 'SPOTLIGHT' ||
-          (ad as Record<string, unknown>).promotionType === 'SPOTLIGHT' ||
-          (ad.spotlightExpiresAt && new Date(ad.spotlightExpiresAt).getTime() > Date.now())
-      ),
+      isSpotlight: isListingPromotionActive({
+        expiresAt: ad.spotlightExpiresAt,
+        enabled: Boolean(
+          ad.isSpotlight ||
+            (ad as Record<string, unknown>).spotlight ||
+            (ad as Record<string, unknown>).planType === 'SPOTLIGHT' ||
+            (ad as Record<string, unknown>).promotionType === 'SPOTLIGHT'
+        ),
+      }),
       isPremium: !!ad.isPremium,
     };
   }

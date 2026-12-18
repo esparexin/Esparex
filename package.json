@@ -14,6 +14,10 @@
     "shared"
   ],
   "scripts": {
+    "stage:web": "node scripts/ops/public-web-stage.cjs",
+    "stage:api": "node scripts/ops/public-web-stage.cjs --api-only",
+    "verify:worker:local": "node scripts/ops/payment-worker-stage.cjs",
+    "docs:inventory": "node scripts/generate-source-inventory.cjs",
     "prepare": "node -e \"const e=process.env,fs=require('fs');if(!e.CI&&!e.VERCEL&&!e.RENDER&&fs.existsSync('.git')){require('child_process').execSync('husky',{stdio:'inherit'})}\"",
     "postinstall": "node scripts/patch-tar-interop.js",
     "hooks:install": "husky install",
@@ -167,12 +171,12 @@
       "tar": ">=7.5.21"
     },
     "uuid": "^13.0.2",
-    "cross-spawn": ">=7.0.6",
+    "cross-spawn": "^7.1.1",
     "cookie": ">=0.7.0",
     "path-to-regexp": ">=6.3.0",
     "body-parser": ">=1.20.3",
-    "ws": ">=8.17.1",
-    "image-size": ">=1.2.1",
+    "ws": "^8.22.3",
+    "image-size": "^2.0.4",
     "nanoid": ">=3.3.8",
     "@xmldom/xmldom": ">=0.9.8",
     "postcss": ">=8.4.49",
@@ -184,7 +188,13 @@
     "@firebase/firestore": {
       "@grpc/grpc-js": ">=1.14.5"
     },
-    "postcss-selector-parser": ">=7.1.6"
+    "postcss-selector-parser": ">=7.1.6",
+    "glob": "^14.0.6",
+    "minimatch@>=7 <11.0.8": "^11.0.13",
+    "css-what": "^8.1.0",
+    "semver@<6": "5.7.3",
+    "semver@>=6 <7": "6.3.2",
+    "semver@>=7 <7.8.6": "7.8.6"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.1",
@@ -196,6 +206,7 @@
     "ajv-formats": "^3.0.1",
     "concurrently": "^9.2.1",
     "cross-env": "^7.0.3",
+    "danger": "14.2.0",
     "dependency-cruiser": "^18.0.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react": "^7.37.5",

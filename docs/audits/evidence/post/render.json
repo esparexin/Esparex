@@ -1,0 +1,172 @@
+[
+  {
+    "label": "home",
+    "width": 320,
+    "status": 200,
+    "title": "Esparex — India's Marketplace for Mobile Spare Parts & Tech Repair",
+    "heading": "Esparex — India's Marketplace for Mobile Spare Parts & Tech Repair",
+    "overflow": 0,
+    "focus": "BUTTON",
+    "inputs": [
+      "16px"
+    ],
+    "small": 18,
+    "violations": []
+  },
+  {
+    "label": "home",
+    "width": 390,
+    "status": 200,
+    "title": "Esparex — India's Marketplace for Mobile Spare Parts & Tech Repair",
+    "heading": "Esparex — India's Marketplace for Mobile Spare Parts & Tech Repair",
+    "overflow": 0,
+    "focus": "BUTTON",
+    "inputs": [
+      "16px"
+    ],
+    "small": 18,
+    "violations": []
+  },
+  {
+    "label": "home",
+    "width": 768,
+    "status": 200,
+    "title": "Esparex — India's Marketplace for Mobile Spare Parts & Tech Repair",
+    "heading": "Esparex — India's Marketplace for Mobile Spare Parts & Tech Repair",
+    "overflow": 0,
+    "focus": "BUTTON",
+    "inputs": [
+      "14px",
+      "14px"
+    ],
+    "small": 22,
+    "violations": []
+  },
+  {
+    "label": "home",
+    "width": 1366,
+    "status": 200,
+    "title": "Esparex — India's Marketplace for Mobile Spare Parts & Tech Repair",
+    "heading": "Esparex — India's Marketplace for Mobile Spare Parts & Tech Repair",
+    "overflow": 0,
+    "focus": "BUTTON",
+    "inputs": [
+      "14px",
+      "14px"
+    ],
+    "small": 22,
+    "violations": []
+  },
+  {
+    "label": "search",
+    "width": 320,
+    "status": 200,
+    "title": "Buy Used Electronics, Spare Parts & Repair Services Online India | Esparex",
+    "heading": "Buy Used Electronics & Spare Parts Online India",
+    "overflow": 0,
+    "focus": "BUTTON",
+    "inputs": [],
+    "small": 20,
+    "violations": []
+  },
+  {
+    "label": "search",
+    "width": 390,
+    "status": 200,
+    "title": "Buy Used Electronics, Spare Parts & Repair Services Online India | Esparex",
+    "heading": "Buy Used Electronics & Spare Parts Online India",
+    "overflow": 0,
+    "focus": "BUTTON",
+    "inputs": [],
+    "small": 20,
+    "violations": []
+  },
+  {
+    "label": "search",
+    "width": 768,
+    "status": 200,
+    "title": "Buy Used Electronics, Spare Parts & Repair Services Online India | Esparex",
+    "heading": "Buy Used Electronics & Spare Parts Online India",
+    "overflow": 0,
+    "focus": "BUTTON",
+    "inputs": [
+      "14px",
+      "14px"
+    ],
+    "small": 24,
+    "violations": []
+  },
+  {
+    "label": "search",
+    "width": 1366,
+    "status": 200,
+    "title": "Buy Used Electronics, Spare Parts & Repair Services Online India | Esparex",
+    "heading": "Buy Used Electronics & Spare Parts Online India",
+    "overflow": 0,
+    "focus": "BUTTON",
+    "inputs": [
+      "14px",
+      "14px",
+      "14px",
+      "14px"
+    ],
+    "small": 34,
+    "violations": []
+  },
+  {
+    "label": "admin",
+    "width": 320,
+    "status": 200,
+    "title": "Esparex Admin",
+    "overflow": 0,
+    "focus": "BUTTON",
+    "inputs": [
+      "16px",
+      "16px"
+    ],
+    "small": 2,
+    "violations": []
+  },
+  {
+    "label": "admin",
+    "width": 390,
+    "status": 200,
+    "title": "Esparex Admin",
+    "overflow": 0,
+    "focus": "BUTTON",
+    "inputs": [
+      "16px",
+      "16px"
+    ],
+    "small": 2,
+    "violations": []
+  },
+  {
+    "label": "admin",
+    "width": 768,
+    "status": 200,
+    "title": "Esparex Admin",
+    "overflow": 0,
+    "focus": "BUTTON",
+    "inputs": [
+      "14px",
+      "14px"
+    ],
+    "small": 2,
+    "violations": []
+  },
+  {
+    "label": "admin",
+    "width": 1366,
+    "status": 200,
+    "title": "Esparex Admin",
+    "overflow": 0,
+    "focus": "BUTTON",
+    "inputs": [
+      "14px",
+      "14px"
+    ],
+    "small": 2,
+    "violations": []
+  }
+]

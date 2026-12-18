@@ -30,69 +30,69 @@ export interface CategoryVisual {
 const DEFAULT_CATEGORY_VISUAL: CategoryVisual = {
     icon: Package,
     color: "text-foreground-tertiary",
-    bg: "bg-slate-50"
+    bg: "bg-muted"
 };
 
 const CATEGORY_VISUALS: Record<string, CategoryVisual> = {
-    mobiles: { icon: Smartphone, color: "text-link", bg: "bg-blue-50" },
-    "mobile-phones": { icon: Smartphone, color: "text-link", bg: "bg-blue-50" },
-    smartphone: { icon: Smartphone, color: "text-link", bg: "bg-blue-50" },
+    mobiles: { icon: Smartphone, color: "text-link", bg: "bg-primary/10" },
+    "mobile-phones": { icon: Smartphone, color: "text-link", bg: "bg-primary/10" },
+    smartphone: { icon: Smartphone, color: "text-link", bg: "bg-primary/10" },
 
-    vehicles: { icon: Car, color: "text-red-600", bg: "bg-red-50" },
-    cars: { icon: Car, color: "text-red-600", bg: "bg-red-50" },
-    car: { icon: Car, color: "text-red-600", bg: "bg-red-50" },
+    vehicles: { icon: Car, color: "text-destructive", bg: "bg-destructive/10" },
+    cars: { icon: Car, color: "text-destructive", bg: "bg-destructive/10" },
+    car: { icon: Car, color: "text-destructive", bg: "bg-destructive/10" },
 
-    property: { icon: Home, color: "text-indigo-600", bg: "bg-indigo-50" },
-    properties: { icon: Home, color: "text-indigo-600", bg: "bg-indigo-50" },
-    home: { icon: Home, color: "text-indigo-600", bg: "bg-indigo-50" },
+    property: { icon: Home, color: "text-primary", bg: "bg-primary/10" },
+    properties: { icon: Home, color: "text-primary", bg: "bg-primary/10" },
+    home: { icon: Home, color: "text-primary", bg: "bg-primary/10" },
 
-    electronics: { icon: Laptop, color: "text-purple-600", bg: "bg-purple-50" },
-    electronic: { icon: Laptop, color: "text-purple-600", bg: "bg-purple-50" },
+    electronics: { icon: Laptop, color: "text-primary", bg: "bg-primary/10" },
+    electronic: { icon: Laptop, color: "text-primary", bg: "bg-primary/10" },
 
-    furniture: { icon: Sofa, color: "text-amber-600", bg: "bg-amber-50" },
-    sofa: { icon: Sofa, color: "text-amber-600", bg: "bg-amber-50" },
+    furniture: { icon: Sofa, color: "text-warning", bg: "bg-warning/10" },
+    sofa: { icon: Sofa, color: "text-warning", bg: "bg-warning/10" },
 
-    bikes: { icon: Bike, color: "text-cyan-600", bg: "bg-cyan-50" },
-    bike: { icon: Bike, color: "text-cyan-600", bg: "bg-cyan-50" },
-    motorcycles: { icon: Bike, color: "text-cyan-600", bg: "bg-cyan-50" },
+    bikes: { icon: Bike, color: "text-info", bg: "bg-info/10" },
+    bike: { icon: Bike, color: "text-info", bg: "bg-info/10" },
+    motorcycles: { icon: Bike, color: "text-info", bg: "bg-info/10" },
 
-    fashion: { icon: Shirt, color: "text-pink-600", bg: "bg-pink-50" },
-    clothing: { icon: Shirt, color: "text-pink-600", bg: "bg-pink-50" },
-    shirt: { icon: Shirt, color: "text-pink-600", bg: "bg-pink-50" },
+    fashion: { icon: Shirt, color: "text-destructive", bg: "bg-destructive/10" },
+    clothing: { icon: Shirt, color: "text-destructive", bg: "bg-destructive/10" },
+    shirt: { icon: Shirt, color: "text-destructive", bg: "bg-destructive/10" },
 
-    hobbies: { icon: Gamepad2, color: "text-emerald-600", bg: "bg-emerald-50" },
-    gaming: { icon: Gamepad2, color: "text-emerald-600", bg: "bg-emerald-50" },
-    consoles: { icon: Gamepad2, color: "text-emerald-600", bg: "bg-emerald-50" },
-    gamepad: { icon: Gamepad2, color: "text-emerald-600", bg: "bg-emerald-50" },
+    hobbies: { icon: Gamepad2, color: "text-success", bg: "bg-success/10" },
+    gaming: { icon: Gamepad2, color: "text-success", bg: "bg-success/10" },
+    consoles: { icon: Gamepad2, color: "text-success", bg: "bg-success/10" },
+    gamepad: { icon: Gamepad2, color: "text-success", bg: "bg-success/10" },
 
-    jobs: { icon: Store, color: "text-foreground-tertiary", bg: "bg-slate-50" },
-    services: { icon: Wrench, color: "text-orange-600", bg: "bg-orange-50" },
+    jobs: { icon: Store, color: "text-foreground-tertiary", bg: "bg-muted" },
+    services: { icon: Wrench, color: "text-warning", bg: "bg-warning/10" },
 
-    pets: { icon: PawPrint, color: "text-rose-600", bg: "bg-rose-50" },
-    pet: { icon: PawPrint, color: "text-rose-600", bg: "bg-rose-50" },
+    pets: { icon: PawPrint, color: "text-destructive", bg: "bg-destructive/10" },
+    pet: { icon: PawPrint, color: "text-destructive", bg: "bg-destructive/10" },
 
-    education: { icon: GraduationCap, color: "text-sky-600", bg: "bg-sky-50" },
+    education: { icon: GraduationCap, color: "text-info", bg: "bg-info/10" },
 
-    tablets: { icon: Tablet, color: "text-indigo-600", bg: "bg-indigo-50" },
-    tablet: { icon: Tablet, color: "text-indigo-600", bg: "bg-indigo-50" },
+    tablets: { icon: Tablet, color: "text-primary", bg: "bg-primary/10" },
+    tablet: { icon: Tablet, color: "text-primary", bg: "bg-primary/10" },
 
-    accessories: { icon: Watch, color: "text-teal-600", bg: "bg-teal-50" },
-    watch: { icon: Watch, color: "text-teal-600", bg: "bg-teal-50" },
-    smartwatch: { icon: Watch, color: "text-teal-600", bg: "bg-teal-50" },
+    accessories: { icon: Watch, color: "text-success", bg: "bg-success/10" },
+    watch: { icon: Watch, color: "text-success", bg: "bg-success/10" },
+    smartwatch: { icon: Watch, color: "text-success", bg: "bg-success/10" },
 
-    components: { icon: HardDrive, color: "text-foreground-tertiary", bg: "bg-slate-50" },
-    cameras: { icon: Camera, color: "text-yellow-600", bg: "bg-yellow-50" },
+    components: { icon: HardDrive, color: "text-foreground-tertiary", bg: "bg-muted" },
+    cameras: { icon: Camera, color: "text-warning", bg: "bg-warning/10" },
 
-    "spare-parts": { icon: Wrench, color: "text-orange-600", bg: "bg-orange-50" },
-    laptops: { icon: Laptop, color: "text-link-dark", bg: "bg-blue-50" },
-    laptop: { icon: Laptop, color: "text-link-dark", bg: "bg-blue-50" },
+    "spare-parts": { icon: Wrench, color: "text-warning", bg: "bg-warning/10" },
+    laptops: { icon: Laptop, color: "text-link-dark", bg: "bg-primary/10" },
+    laptop: { icon: Laptop, color: "text-link-dark", bg: "bg-primary/10" },
 
-    "led-tv": { icon: Tv, color: "text-red-700", bg: "bg-red-50" },
-    "led-tvs": { icon: Tv, color: "text-red-700", bg: "bg-red-50" },
-    monitor: { icon: Tv, color: "text-red-700", bg: "bg-red-50" },
-    tv: { icon: Tv, color: "text-red-700", bg: "bg-red-50" },
-    drones: { icon: Drone, color: "text-sky-600", bg: "bg-sky-50" },
-    drone: { icon: Drone, color: "text-sky-600", bg: "bg-sky-50" },
+    "led-tv": { icon: Tv, color: "text-destructive", bg: "bg-destructive/10" },
+    "led-tvs": { icon: Tv, color: "text-destructive", bg: "bg-destructive/10" },
+    monitor: { icon: Tv, color: "text-destructive", bg: "bg-destructive/10" },
+    tv: { icon: Tv, color: "text-destructive", bg: "bg-destructive/10" },
+    drones: { icon: Drone, color: "text-info", bg: "bg-info/10" },
+    drone: { icon: Drone, color: "text-info", bg: "bg-info/10" },
 };
 
 export function getCategoryVisual(slugOrName?: string): CategoryVisual {

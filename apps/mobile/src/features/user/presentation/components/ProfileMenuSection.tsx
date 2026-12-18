@@ -20,10 +20,10 @@ interface ProfileMenuSectionProps {
 export const ProfileMenuSection = ({ title, items }: ProfileMenuSectionProps) => {
   return (
     <View className="mb-4">
-      <AppText variant="caption" className="font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-1 mb-2">
+      <AppText variant="caption" className="font-bold text-foreground-secondary uppercase tracking-wider px-1 mb-2">
         {title}
       </AppText>
-      <Card className="p-0 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
+      <Card className="p-0 overflow-hidden divide-y divide-border">
         {items.map((item) => (
           <TouchableOpacity
             key={item.id}
@@ -33,11 +33,11 @@ export const ProfileMenuSection = ({ title, items }: ProfileMenuSectionProps) =>
             accessibilityLabel={item.label}
           >
             <View className="flex-row items-center flex-1 mr-3">
-              <View className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 items-center justify-center mr-3">
+              <View className="w-9 h-9 rounded-xl bg-muted items-center justify-center mr-3">
                 <AppIcon name={item.icon} size={18} color={base.brand[600]} />
               </View>
               <View className="flex-1">
-                <AppText variant="body" className="font-semibold text-slate-900 dark:text-slate-100">
+                <AppText variant="body" className="font-semibold text-foreground">
                   {item.label}
                 </AppText>
                 {item.subtitle && (

@@ -26,6 +26,7 @@ export const walletSummarySchema = z.object({
 
 export const creditPackSchema = z.object({
   packId: z.string(),
+  planName: z.string().optional(),
   entitlementType: z.enum(['AD_POSTING', 'SPOTLIGHT_HP', 'SPOTLIGHT_CAT', 'PUSH_TO_TOP', 'SMART_ALERT_SLOT', 'BUSINESS_PAGE']),
   totalGranted: z.number().min(0),
   consumed: z.number().min(0),
@@ -57,6 +58,7 @@ export const creditLedgerSchema = z.object({
   adTitle: z.string().optional(),
   adSlug: z.string().optional(),
   adStatus: z.string().optional(),
+  adPostedAt: z.string().optional(),
   adExpiresAt: z.string().optional(),
   adRemainingDays: z.number().optional(),
   validityText: z.string().optional(),

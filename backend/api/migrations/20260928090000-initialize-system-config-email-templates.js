@@ -26,7 +26,7 @@ module.exports = {
         );
     },
 
-    async down(db) {
+    async down() {
         console.log('[migrate] initialize-system-config-email-templates DOWN: no-op');
     }
 };

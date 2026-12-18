@@ -40,11 +40,11 @@ export function TrendsChart({ data, title }: TrendsChartProps) {
                 <h3 className="text-body-lg font-bold text-foreground leading-none">{title}</h3>
                 <div className="flex items-center gap-3">
                     <div className="flex items-center gap-1.5">
-                        <div className="w-2.5 h-2.5 bg-primary rounded-full" />
+                        <div className="size-[theme(spacing[2.5])] bg-primary rounded-full" />
                         <span className="text-tiny uppercase font-bold text-foreground-subtle tracking-wider">Ads</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                        <div className="w-2.5 h-2.5 bg-success rounded-full" />
+                        <div className="size-[theme(spacing[2.5])] bg-success rounded-full" />
                         <span className="text-tiny uppercase font-bold text-foreground-subtle tracking-wider">Users</span>
                     </div>
                 </div>

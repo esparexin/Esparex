@@ -1,87 +1,12 @@
-import { cache } from "react";
-import type { Metadata, ResolvingMetadata } from "next";
 import { cookies } from "next/headers";
 import { notFound, permanentRedirect } from "next/navigation";
-
 import { BusinessPublicProfile } from "@/components/business/BusinessPublicProfile";
-import {
-  getBusinessAds,
-  getBusinessById,
-  getBusinessServices,
-  getBusinessSpareParts,
-} from "@/lib/api/user/businesses";
 import { toSafeJsonLd } from "@/lib/seo/jsonLd";
-import { toCanonicalUrl } from "@/lib/seo/canonicalHost";
 import { generateAdSlug, parseSlugIdParam } from "@/lib/slug";
+import { type Props } from './businessMetadata';
+import { loadBusinessPageData } from './businessProfileData';
 
-type Props = {
-  params: Promise<{ slug: string }>;
-};
-
-const loadBusinessPageData = cache(async (identifier: string, cookieHeader: string) => {
-  const headers = cookieHeader ? { Cookie: cookieHeader } : undefined;
-  const business = await loadBusinessOnly(identifier, cookieHeader);
-
-  if (!business) {
-    return null;
-  }
-
-  const businessId = String(business.id || "");
-  const [ads, services, spareParts] = await Promise.all([
-    getBusinessAds(businessId, { headers, fetchOptions: { next: { revalidate: 60 } } }),
-    getBusinessServices(businessId, { headers, fetchOptions: { next: { revalidate: 60 } } }),
-    getBusinessSpareParts(businessId, { headers, fetchOptions: { next: { revalidate: 60 } } }),
-  ]);
-
-  return { business, ads, services, spareParts };
-});
-
-const loadBusinessOnly = cache(async (identifier: string, cookieHeader: string) => {
-  const headers = cookieHeader ? { Cookie: cookieHeader } : undefined;
-  return getBusinessById(identifier, {
-    headers,
-    fetchOptions: { next: { revalidate: 60 } },
-  });
-});
-
-export async function generateMetadata(
-  { params }: Props,
-  parent: ResolvingMetadata
-): Promise<Metadata> {
-  const { slug: rawParam } = await params;
-  const parsed = parseSlugIdParam(rawParam || "");
-  const cookieHeader = (await cookies()).toString();
-  const business = await loadBusinessOnly(parsed.identifier, cookieHeader);
-
-  if (!business) {
-    return {
-      title: "Business Not Found | Esparex",
-      description: "The requested business profile could not be found.",
-      robots: { index: false, follow: false },
-    };
-  }
-
-  const previousImages = (await parent).openGraph?.images || [];
-  const mainImage = business.logo || business.images?.[0] || null;
-  const businessId = String(business.id || "");
-  const canonicalSlug = business.slug || generateAdSlug(business.name || "");
-
-  return {
-    title: `${business.name || "Business Profile"} | Esparex`,
-    description:
-      business.description?.substring(0, 150) ||
-      `Check out ${business.name} on Esparex`,
-    alternates: {
-      canonical: toCanonicalUrl(`/business/${canonicalSlug}-${businessId}`),
-    },
-    openGraph: {
-      title: `${business.name} | Esparex`,
-      description: business.description?.substring(0, 200),
-      images: mainImage ? [mainImage, ...previousImages] : previousImages,
-    },
-  };
-}
-
+export { generateMetadata } from './businessMetadata';
 export default async function BusinessProfilePage({ params }: Props) {
   const { slug: rawParam } = await params;
   const parsed = parseSlugIdParam(rawParam || "");

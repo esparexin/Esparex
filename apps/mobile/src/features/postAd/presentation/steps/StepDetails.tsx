@@ -1,15 +1,11 @@
-import React, { useState, useCallback } from 'react';
-import { ScrollView, View, StyleSheet, Alert } from 'react-native';
+import { ScrollView, View, StyleSheet } from 'react-native';
 import { AppText } from '@esparex/mobile-ui';
-import { LocationMeta } from '@esparex/contracts';
-import { services } from '../../../../bootstrap';
-import { usePostAdDraft } from '../../usePostAdDraft';
-import { usePostAdAiGeneration } from '../hooks/usePostAdAiGeneration';
 import { TitleField } from '../components/TitleField';
 import { PriceField } from '../components/PriceField';
 import { LocationField } from '../components/LocationField';
 import { DescriptionField } from '../components/DescriptionField';
 import { LocationSelectorModal } from '../../../listings/presentation/components/LocationSelectorModal';
+import { useStepDetails } from './useStepDetails';
 
 /**
  * StepDetails — Step 2 of the Post Ad wizard (Listing Details & Pricing).
@@ -21,72 +17,12 @@ import { LocationSelectorModal } from '../../../listings/presentation/components
  * - Location selector with 🎯 Auto-Detect GPS/network button
  */
 export const StepDetails = () => {
-  const {
-    state,
-    setTitle,
-    setDescription,
-    setPrice,
-    setIsFree,
-    setLocation,
-  } = usePostAdDraft();
-
-  const { draft } = state;
-  const [showLocationModal, setShowLocationModal] = useState(false);
-  const [isDetectingLocation, setIsDetectingLocation] = useState(false);
-
-  const { generateContent, isGenerating: isGeneratingAi } = usePostAdAiGeneration();
-
-  // AI Title Generation
-  const handleGenerateTitle = useCallback(async () => {
-    const generated = await generateContent('title', {
-      category: draft.categoryName,
-      brand: draft.brandName || draft.customBrandName,
-      model: draft.modelName || draft.customModelName,
-      condition: draft.deviceCondition,
-      workingParts: draft.spareParts,
-    });
-    if (generated) {
-      setTitle(generated);
-    }
-  }, [draft, generateContent, setTitle]);
-
-  // AI Description Generation
-  const handleGenerateDescription = useCallback(async () => {
-    const generated = await generateContent('description', {
-      category: draft.categoryName,
-      brand: draft.brandName || draft.customBrandName,
-      model: draft.modelName || draft.customModelName,
-      condition: draft.deviceCondition,
-      workingParts: draft.spareParts,
-    });
-    if (generated) {
-      setDescription(generated);
-    }
-  }, [draft, generateContent, setDescription]);
-
-  // Auto-Detect Location
-  const handleAutoDetectLocation = useCallback(async () => {
-    setIsDetectingLocation(true);
-    try {
-      const loc = await services.locationService.detectLocation();
-      if (loc) {
-        setLocation(loc);
-      } else {
-        Alert.alert('Location Detection', 'Could not detect location automatically. Please select manually.');
-      }
-    } catch {
-      Alert.alert('Location Detection', 'Location detection service unavailable. Please select manually.');
-    } finally {
-      setIsDetectingLocation(false);
-    }
-  }, [setLocation]);
-
-  const handleSelectLocation = useCallback(
-    (loc: LocationMeta | null) => {
-      setLocation(loc);
-    },
-    [setLocation]
-  );
+    const stepDetailsState = useStepDetails();
+    const {
+        setTitle, setDescription, setPrice, setIsFree, draft, showLocationModal, setShowLocationModal,
+        isDetectingLocation, isGeneratingAi, handleGenerateTitle, handleGenerateDescription,
+        handleAutoDetectLocation, handleSelectLocation,
+    } = stepDetailsState;
 
   return (
     <ScrollView
@@ -95,10 +31,10 @@ export const StepDetails = () => {
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
-      <AppText variant="h3" className="text-slate-900 dark:text-white font-bold mb-1">
+      <AppText variant="h3" className="text-foreground font-bold mb-1">
         Listing Details
       </AppText>
-      <AppText variant="caption" className="text-slate-500 dark:text-slate-400 mb-5">
+      <AppText variant="caption" className="text-foreground-secondary mb-5">
         Provide pricing, title, description, and location for your ad.
       </AppText>
 
@@ -145,7 +81,7 @@ export const StepDetails = () => {
       />
     </ScrollView>
   );
-};
+}
 
 const styles = StyleSheet.create({
   scrollContent: { padding: 16, paddingBottom: 40 },

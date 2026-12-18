@@ -1,35 +1,12 @@
-import mongoose, { ClientSession } from 'mongoose';
-import { createHash } from 'crypto';
+import type { ClientSession } from 'mongoose';
 import { getListingRepository } from '../../../../composition/listings';
 import { ListingFilter } from '../../../../domains/listings';
-import DuplicateEvent from '../../../../models/DuplicateEvent';
 import { LISTING_STATUS } from '@esparex/contracts';
-import logger from '../../../../utils/logger';
+import { logDuplicateDetection } from './DuplicateEventLog';
+import { type DuplicatePayload, toObjectIdString, buildDuplicateFingerprint } from './DuplicateFingerprint';
 
-// ─────────────────────────────────────────────────
-// TYPES
-// ─────────────────────────────────────────────────
-
-export type DuplicatePayload = {
-    categoryId?: string | mongoose.Types.ObjectId;
-    brandId?: string | mongoose.Types.ObjectId;
-    modelId?: string | mongoose.Types.ObjectId;
-    price?: number;
-    condition?: string;
-    screenSize?: string;
-    deviceCondition?: string;
-    images?: string[];
-    listingType?: string;
-    location?: {
-        locationId?: string | mongoose.Types.ObjectId;
-        city?: string;
-        state?: string;
-        coordinates?: {
-            coordinates?: [number, number];
-        };
-    };
-};
-
+export { type DuplicatePayload, buildDuplicateFingerprint } from './DuplicateFingerprint';
+export { logDuplicateEvent } from './DuplicateEventLog';
 export type DuplicateLookupResult = {
     id: string;
     status: string;
@@ -54,131 +31,6 @@ export interface DuplicateCheckResult {
     matchedAdId?: string;
     reason?: string;
 }
-
-// ─────────────────────────────────────────────────
-// HELPERS
-// ─────────────────────────────────────────────────
-
-const toObjectIdString = (value: unknown): string | undefined => {
-    if (value instanceof mongoose.Types.ObjectId) return value.toString();
-    if (typeof value === 'string') return value.trim() || undefined;
-    if (typeof value === 'number') return String(value).trim() || undefined;
-    if (value && typeof value === 'object' && (('_id' in value) || ('id' in value))) {
-        const candidate = (value as Record<string, unknown>)._id ?? (value as Record<string, unknown>).id;
-        return typeof candidate === 'string' ? candidate.trim() || undefined : typeof candidate === 'number' ? String(candidate).trim() || undefined : undefined;
-    }
-    return undefined;
-};
-
-const normalizeToken = (value: unknown): string =>
-    typeof value !== 'string' ? '' : value.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
-
-const normalizeNumericToken = (value: unknown): string => {
-    const val = typeof value === 'number' ? value : Number(value);
-    return Number.isFinite(val) ? String(val) : '';
-};
-
-const buildPriceRangeBucket = (value: unknown): string => {
-    const numericPrice = Number(normalizeNumericToken(value));
-    if (!Number.isFinite(numericPrice) || numericPrice < 0) return '';
-    const bucketSize = 500;
-    const lowerBound = Math.floor(numericPrice / bucketSize) * bucketSize;
-    return `${lowerBound}-${lowerBound + bucketSize - 1}`;
-};
-
-const buildLocationRadiusToken = (payload: DuplicatePayload): string => {
-    const locationId = toObjectIdString(payload.location?.locationId);
-    if (locationId) return locationId.toLowerCase();
-    const cityToken = normalizeToken(payload.location?.city);
-    const stateToken = normalizeToken(payload.location?.state);
-    const lng = payload.location?.coordinates?.coordinates?.[0];
-    const lat = payload.location?.coordinates?.coordinates?.[1];
-    const roundedLng = typeof lng === 'number' && Number.isFinite(lng) ? lng.toFixed(2) : '';
-    const roundedLat = typeof lat === 'number' && Number.isFinite(lat) ? lat.toFixed(2) : '';
-    return [cityToken, stateToken, roundedLng, roundedLat].filter(Boolean).join(':');
-};
-
-type DuplicateTelemetryEvent = {
-    level: 'debug' | 'info' | 'warn' | 'error';
-    event: 'fingerprint_generated' | 'duplicate_detected' | 'self_duplicate_skipped' | 'repository_inconsistency' | 'unexpected_exception';
-    context: Record<string, unknown>;
-    message?: string;
-};
-
-const logDuplicateDetection = (telemetry: DuplicateTelemetryEvent) => {
-    const msg = `AdDuplicateService: ${telemetry.event} ${telemetry.message ? '- ' + telemetry.message : ''}`;
-    logger[telemetry.level](msg, telemetry.context);
-};
-
-// ─────────────────────────────────────────────────
-// CORE LOGIC
-// ─────────────────────────────────────────────────
-
-export const buildDuplicateFingerprint = (
-    payload: DuplicatePayload,
-    sellerId: string
-): string | undefined => {
-    let resolvedCondition: string | undefined;
-    switch (payload.listingType?.toLowerCase()) {
-        case 'mobile':
-        case 'tablet':
-            resolvedCondition = payload.deviceCondition;
-            break;
-        case 'tv':
-        case 'display':
-            resolvedCondition = payload.screenSize;
-            break;
-        default:
-            resolvedCondition = payload.condition;
-            break;
-    }
-
-    const normalizedFields = {
-        sellerId: normalizeToken(sellerId),
-        category: normalizeToken(toObjectIdString(payload.categoryId)),
-        brand: normalizeToken(toObjectIdString(payload.brandId)),
-        model: normalizeToken(toObjectIdString(payload.modelId)),
-        condition: normalizeToken(resolvedCondition),
-        priceRange: buildPriceRangeBucket(payload.price),
-        locationRadius: buildLocationRadiusToken(payload),
-    };
-
-    if (!normalizedFields.sellerId || !normalizedFields.category || !normalizedFields.priceRange || !normalizedFields.locationRadius) {
-        logDuplicateDetection({
-            level: 'debug',
-            event: 'self_duplicate_skipped',
-            message: 'insufficient fields to build fingerprint',
-            context: {
-                sellerId: normalizedFields.sellerId || '(missing)',
-                category: normalizedFields.category || '(missing)',
-                priceRange: normalizedFields.priceRange || '(missing)',
-                locationRadius: normalizedFields.locationRadius || '(missing)',
-            }
-        });
-        return undefined;
-    }
-
-    const fingerprintBase = [
-        `type:${normalizeToken(payload.listingType || 'ad')}`,
-        `seller:${normalizedFields.sellerId}`,
-        `category:${normalizedFields.category}`,
-        `brand:${normalizedFields.brand || 'na'}`,
-        `model:${normalizedFields.model || 'na'}`,
-        `condition:${normalizedFields.condition || 'na'}`,
-        `priceRange:${normalizedFields.priceRange}`,
-        `locationRadius:${normalizedFields.locationRadius}`,
-    ].join('|');
-
-    const fingerprint = createHash('sha256').update(fingerprintBase).digest('hex').substring(0, 16);
-
-    logDuplicateDetection({
-        level: 'debug',
-        event: 'fingerprint_generated',
-        context: { fingerprint, fingerprintBase, normalizedFields }
-    });
-
-    return fingerprint;
-};
 
 export const findExistingSelfDuplicate = async (
     query: SelfDuplicateQuery
@@ -278,38 +130,6 @@ export const assessCrossUserDuplicateRisk = async (
         reason: 'Similar listings found from other sellers',
         details: { matchCount: potentialMatches.length, imageHashMatch: validImageHashes.length > 0, priceRange },
     };
-};
-
-export const logDuplicateEvent = async (
-    event: {
-        sellerId?: string;
-        adId?: mongoose.Types.ObjectId | string;
-        matchedAdId?: mongoose.Types.ObjectId | string;
-        action: 'flagged' | 'blocked';
-        reason?: string;
-        score?: number;
-        duplicateFingerprint?: string;
-        details?: Record<string, unknown>;
-    },
-    session?: ClientSession
-) => {
-    try {
-        if (!event.sellerId || !mongoose.Types.ObjectId.isValid(event.sellerId)) return;
-        const duplicateEvent = new DuplicateEvent({
-            sellerId: new mongoose.Types.ObjectId(event.sellerId),
-            adId: event.adId ? new mongoose.Types.ObjectId(String(event.adId)) : undefined,
-            matchedAdId: event.matchedAdId ? new mongoose.Types.ObjectId(String(event.matchedAdId)) : undefined,
-            action: event.action,
-            reason: event.reason || 'Duplicate detected',
-            score: event.score,
-            duplicateFingerprint: event.duplicateFingerprint,
-            details: event.details,
-        });
-        const sessionClient = (session as { client?: unknown })?.client;
-        await duplicateEvent.save(session && sessionClient === DuplicateEvent.db.getClient() ? { session } : undefined);
-    } catch (err) {
-        logger.error('Failed to log duplicate event', { error: String(err), event });
-    }
 };
 
 /**

@@ -1,91 +1,13 @@
-/* eslint-disable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect } from "react";
+import { useCrudFilters } from './useCrudFilters';
 
-export type AdminListPagination = {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-};
-
-type AdminListResult<T> = {
-    items: T[];
-    pagination?: Partial<AdminListPagination> & { pages?: number };
-    error?: string | null;
-};
-
-interface UseAdminCrudListOptions<T, F extends object> {
-    initialFilters: F;
-    fetchPage: (params: {
-        filters: F;
-        pagination: AdminListPagination;
-        signal?: AbortSignal;
-    }) => Promise<AdminListResult<T>>;
-    initialPagination?: Partial<AdminListPagination>;
-}
-
-const DEFAULT_PAGINATION: AdminListPagination = {
-    page: 1,
-    limit: 20,
-    total: 0,
-    totalPages: 0,
-};
-
-export function useAdminCrudList<T, F extends object>({
-    initialFilters,
-    fetchPage,
-    initialPagination,
-}: UseAdminCrudListOptions<T, F>) {
-    const [items, setItems] = useState<T[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [pagination, setPagination] = useState<AdminListPagination>({
-        ...DEFAULT_PAGINATION,
-        ...initialPagination,
-    });
-    const [filters, setFiltersState] = useState<F>(initialFilters);
-    const isFirstMount = useRef(true);
-    const requestSeq = useRef(0);
-    const abortControllerRef = useRef<AbortController | null>(null);
-
-    const serializedFilters = JSON.stringify(initialFilters);
-    const serializedPagination = JSON.stringify(initialPagination);
-
-    useEffect(() => {
-        setFiltersState(initialFilters);
-    }, [serializedFilters]);
-
-    useEffect(() => {
-        if (initialPagination) {
-            setPagination(prev => {
-                const nextPag = { ...prev, ...initialPagination };
-                if (
-                    prev.page === nextPag.page &&
-                    prev.limit === nextPag.limit &&
-                    prev.total === nextPag.total &&
-                    prev.totalPages === nextPag.totalPages
-                ) {
-                    return prev;
-                }
-                return nextPag;
-            });
-        }
-    }, [serializedPagination]);
-
-    // Reset to page 1 whenever filters change (skip the initial mount)
-    const setFilters = useCallback((updater: React.SetStateAction<F>) => {
-        if (!isFirstMount.current) {
-            setPagination(prev => ({ ...prev, page: 1 }));
-        }
-        setFiltersState(updater);
-    }, []);
-
-    useEffect(() => {
-        isFirstMount.current = false;
-    }, []);
-
-    const page = pagination.page;
-    const limit = pagination.limit;
+export { type AdminListPagination } from './useCrudFilters';
+export function useAdminCrudList<T, F extends object>(...args: Parameters<typeof useCrudFilters<T, F>>) {
+    const crudFiltersState = useCrudFilters<T, F>(...args);
+    const {
+        fetchPage, items, setItems, loading, setLoading, error, setError, pagination, setPagination,
+        filters, requestSeq, abortControllerRef, setFilters, page, limit,
+    } = crudFiltersState;
 
     const refresh = useCallback(async () => {
         abortControllerRef.current?.abort();
@@ -104,7 +26,7 @@ export function useAdminCrudList<T, F extends object>({
             if (controller.signal.aborted || seq !== requestSeq.current) {
                 return;
             }
-            
+
             setItems(result.items);
 
             const nextPagination = result.pagination;
@@ -130,11 +52,11 @@ export function useAdminCrudList<T, F extends object>({
                 setPagination((prev) => {
                     const newTotal = result.items.length;
                     const newTotalPages = prev.totalPages || 1;
-                    
+
                     if (prev.total === newTotal && prev.totalPages === newTotalPages) {
                         return prev;
                     }
-                    
+
                     return { ...prev, total: newTotal, totalPages: newTotalPages };
                 });
             }
@@ -155,12 +77,12 @@ export function useAdminCrudList<T, F extends object>({
                 setLoading(false);
             }
         }
-    }, [fetchPage, filters, page, limit]);
+    }, [abortControllerRef, requestSeq, setError, setItems, setLoading, setPagination, fetchPage, filters, page, limit]);
 
     useEffect(() => {
         void (async () => { await refresh(); })();
         return () => abortControllerRef.current?.abort();
-    }, [refresh]);
+    }, [abortControllerRef, refresh]);
 
     return {
         items,

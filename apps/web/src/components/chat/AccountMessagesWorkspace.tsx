@@ -53,7 +53,7 @@ export function AccountMessagesWorkspace({
             href="/browse"
             className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground px-4 h-9 text-caption font-semibold shadow-sm transition-colors"
           >
-            <MessageSquare className="h-3.5 w-3.5" />
+            <MessageSquare className="size-[theme(spacing[3.5])]" />
             <span>Browse Listings</span>
           </Link>
         </div>

@@ -58,7 +58,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
           <Stack spacing="xs" className="mb-4 items-center">
             <Image
               source={require('../../../../assets/logo.png')}
-              style={{ width: 180, height: 41, marginBottom: 16 }}
+              width={180} height={41} className="mb-4"
               resizeMode="contain"
               accessibilityRole="image"
               accessibilityLabel="Esparex Logo"

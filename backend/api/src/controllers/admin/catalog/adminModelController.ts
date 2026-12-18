@@ -156,6 +156,6 @@ export const deleteModel = async (req: Request, res: Response) => {
     });
 };
 
-export const approveModel = (req: Request, res: Response) => handleCatalogReview(req, res, modelRepository, 'APPROVE', undefined, { auditAction: 'APPROVE_MODEL', postOp: invalidateItemCatalogCache });
+export const approveModel = (req: Request, res: Response) => handleCatalogReview(req, res, modelRepository, 'APPROVE', { auditAction: 'APPROVE_MODEL', postOp: invalidateItemCatalogCache });
 
-export const rejectModel = (req: Request, res: Response) => handleCatalogReview(req, res, modelRepository, 'REJECT', rejectionSchema, { auditAction: 'REJECT_MODEL', postOp: invalidateItemCatalogCache });
+export const rejectModel = (req: Request, res: Response) => handleCatalogReview(req, res, modelRepository, 'REJECT', { schema: rejectionSchema, auditAction: 'REJECT_MODEL', postOp: invalidateItemCatalogCache });

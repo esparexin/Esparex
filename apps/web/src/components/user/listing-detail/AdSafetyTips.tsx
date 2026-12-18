@@ -14,7 +14,7 @@ export function AdSafetyTips({ adId, listingType = "ad" }: AdSafetyTipsProps) {
         <div className="rounded-xl border border-border bg-card p-3.5 space-y-2.5 shadow-sm">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-caption font-bold text-foreground">
-                    <ShieldAlert className="h-4 w-4 text-amber-500 shrink-0" />
+                    <ShieldAlert className="h-4 w-4 text-warning-dark dark:text-warning shrink-0" />
                     <span>Safety First</span>
                 </div>
                 {formattedId ? (
@@ -26,7 +26,7 @@ export function AdSafetyTips({ adId, listingType = "ad" }: AdSafetyTipsProps) {
 
             <div className="space-y-2 text-caption text-foreground-secondary">
                 <div className="flex items-start gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="size-[theme(spacing[3.5])] text-success-dark dark:text-success shrink-0 mt-0.5" />
                     <div>
                         <span className="font-semibold text-foreground">
                             {isService ? "Verify service scope: " : isSparePart ? "Inspect part in person: " : "Inspect in person: "}
@@ -42,7 +42,7 @@ export function AdSafetyTips({ adId, listingType = "ad" }: AdSafetyTipsProps) {
                 </div>
 
                 <div className="flex items-start gap-2">
-                    <AlertCircle className="h-3.5 w-3.5 text-amber-500 shrink-0 mt-0.5" />
+                    <AlertCircle className="size-[theme(spacing[3.5])] text-warning-dark dark:text-warning shrink-0 mt-0.5" />
                     <div>
                         <span className="font-semibold text-foreground">
                             {isService ? "No unauthorized advance: " : "No advance payments: "}
@@ -56,7 +56,7 @@ export function AdSafetyTips({ adId, listingType = "ad" }: AdSafetyTipsProps) {
                 </div>
 
                 <div className="flex items-start gap-2">
-                    <Info className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+                    <Info className="size-[theme(spacing[3.5])] text-primary shrink-0 mt-0.5" />
                     <div>
                         <span className="font-semibold text-foreground">Report fraud: </span>
                         <span>Report suspicious activity to our support team.</span>

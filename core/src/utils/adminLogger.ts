@@ -24,15 +24,19 @@ export type AdminLogFn = (
  * Called by services that no longer depend on express.Request.
  * Controllers inject actorId, ip and userAgent as plain strings.
  */
-export const logAdminActionDirect = async (
-    actorId: string,
-    action: string,
-    targetType: AdminLogTargetType,
-    targetId?: string | { toString: () => string },
-    metadata?: Record<string, unknown>,
-    ip = '',
-    userAgent = ''
-): Promise<void> => {
+interface AdminAction {
+    actorId: string;
+    action: string;
+    targetType: AdminLogTargetType;
+    targetId?: string | { toString: () => string };
+    metadata?: Record<string, unknown>;
+    ip?: string;
+    userAgent?: string;
+}
+
+export const logAdminActionDirect = async ({
+    actorId, action, targetType, targetId, metadata, ip = '', userAgent = '',
+}: AdminAction): Promise<void> => {
     try {
         if (!actorId) {
             logger.warn('[AdminLogger] Attempted to log action without adminId', { action, targetType });

@@ -145,6 +145,6 @@ export const deleteBrand = async (req: Request, res: Response) => {
     }
 };
 
-export const approveBrand = (req: Request, res: Response) => handleCatalogReview(req, res, brandRepository, 'APPROVE', undefined, { auditAction: 'APPROVE_BRAND', postOp: invalidateItemCatalogCache });
+export const approveBrand = (req: Request, res: Response) => handleCatalogReview(req, res, brandRepository, 'APPROVE', { auditAction: 'APPROVE_BRAND', postOp: invalidateItemCatalogCache });
 
-export const rejectBrand = (req: Request, res: Response) => handleCatalogReview(req, res, brandRepository, 'REJECT', rejectionSchema, { auditAction: 'REJECT_BRAND', postOp: invalidateItemCatalogCache });
+export const rejectBrand = (req: Request, res: Response) => handleCatalogReview(req, res, brandRepository, 'REJECT', { schema: rejectionSchema, auditAction: 'REJECT_BRAND', postOp: invalidateItemCatalogCache });

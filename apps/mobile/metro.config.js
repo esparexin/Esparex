@@ -16,7 +16,14 @@ config.resolver.nodeModulesPaths = [
   path.resolve(workspaceRoot, 'node_modules'),
 ];
 
-// 3. Force Metro to resolve unique instances of peer dependencies
+// Resolve the mobile workspace's peer versions once, whether local or hoisted.
+// Pass package directories so Metro still selects the platform-specific entry.
+const sharedPeers = new Map(
+  ['react-native-safe-area-context', 'react-native-svg', 'react', 'react-native'].map(name => [
+    name, path.dirname(require.resolve(`${name}/package.json`, { paths: [projectRoot] })),
+  ])
+);
+
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (
     moduleName === './index' ||
@@ -33,18 +40,7 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     }
   }
 
-  const redirectMap = {
-    'react-native-safe-area-context': path.resolve(projectRoot, 'node_modules/react-native-safe-area-context'),
-    'react-native-svg': path.resolve(projectRoot, 'node_modules/react-native-svg'),
-    'react': path.resolve(workspaceRoot, 'node_modules/react'),
-    'react-native': path.resolve(workspaceRoot, 'node_modules/react-native'),
-  };
-
-  if (redirectMap[moduleName]) {
-    return context.resolveRequest(context, redirectMap[moduleName], platform);
-  }
-
-  return context.resolveRequest(context, moduleName, platform);
+  return context.resolveRequest(context, sharedPeers.get(moduleName) ?? moduleName, platform);
 };
 
 module.exports = withNativeWind(config, {

@@ -138,3 +138,12 @@ export function normalizeTransactionStatus(
 }
 
 
+
+/** Use the promotion flag only when the listing has no expiry. */
+export function isListingPromotionActive({ expiresAt, enabled, now = Date.now() }: {
+    expiresAt: unknown; enabled: boolean; now?: number;
+}): boolean {
+    if (expiresAt == null || expiresAt === '') return enabled;
+    const until = expiresAt instanceof Date ? expiresAt.getTime() : Date.parse(String(expiresAt));
+    return until > now;
+}

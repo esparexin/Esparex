@@ -34,7 +34,9 @@ Always determine:
 
 ### 1. New Feature
 **Flow:**
-1. Engineering Quality Gate (`clean-code`, `code-quality`)
+1. Engineering Quality Gate ([code-quality](../code-quality/SKILL.md) and
+   [the pre-implementation gate](../../workflow/AI_WORKFLOW.md#phase-11--pre-implementation-quality-validation)
+   )
 2. Architecture Review
 3. Security Review
 4. Backend / Frontend Development

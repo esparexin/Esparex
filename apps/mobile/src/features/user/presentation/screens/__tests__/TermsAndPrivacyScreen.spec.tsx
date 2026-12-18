@@ -1,3 +1,4 @@
+import { TermsAndPrivacyScreen } from '../__mocks__/termsScreenMocks';
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { Linking, BackHandler } from 'react-native';
@@ -13,27 +14,8 @@ import {
   LEGAL_WEB_TERMS_URL,
   LEGAL_WEB_PRIVACY_URL,
 } from '@esparex/shared';
-import { TermsAndPrivacyScreen } from '../TermsAndPrivacyScreen';
 import { navigate } from '../../../../../navigation/navigationRef';
 import { ROUTES } from '../../../../../navigation/routes';
-
-jest.mock('@react-navigation/native', () => ({
-  useNavigation: jest.fn(),
-}));
-
-jest.mock('../../../../../navigation/navigationRef', () => ({
-  navigate: jest.fn(),
-}));
-
-jest.mock('lucide-react-native', () => {
-  const { View } = require('react-native');
-  return new Proxy(
-    {},
-    {
-      get: () => View,
-    }
-  );
-});
 
 describe('TermsAndPrivacyScreen', () => {
   const mockGoBack = jest.fn();

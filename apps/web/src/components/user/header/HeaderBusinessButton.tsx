@@ -41,8 +41,8 @@ export function HeaderBusinessButton({
         </>
       ) : shouldShowPendingReview ? (
         <>
-          <Building2 className="h-4 w-4 text-amber-500" />
-          <span className="hidden xl:inline text-amber-600">Pending Review</span>
+          <Building2 className="h-4 w-4 text-warning-dark dark:text-warning" />
+          <span className="hidden xl:inline text-warning-dark dark:text-warning">Pending Review</span>
         </>
       ) : businessStatus === "rejected" ? (
         <>

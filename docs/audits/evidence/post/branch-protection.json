@@ -1,0 +1,92 @@
+{
+  "develop": {
+    "protection": {
+      "checks": [
+        "Lint, Test, and Build Monorepo",
+        "CodeQL",
+        "Analyze (javascript-typescript)"
+      ],
+      "owners": false,
+      "reviews": 0
+    },
+    "rules": [
+      {
+        "checks": null,
+        "reviews": null,
+        "type": "deletion"
+      },
+      {
+        "checks": null,
+        "reviews": null,
+        "type": "non_fast_forward"
+      },
+      {
+        "checks": [
+          {
+            "context": "Lint, Test, and Build Monorepo",
+            "integration_id": 15368
+          },
+          {
+            "context": "E2E \u2013 Listing Edit Suite",
+            "integration_id": 15368
+          },
+          {
+            "context": "test",
+            "integration_id": 15368
+          },
+          {
+            "context": "Analyze (javascript-typescript)",
+            "integration_id": 15368
+          }
+        ],
+        "reviews": null,
+        "type": "required_status_checks"
+      }
+    ]
+  },
+  "main": {
+    "protection": {
+      "checks": [
+        "Lint, Test, and Build Monorepo",
+        "CodeQL",
+        "Analyze (javascript-typescript)"
+      ],
+      "owners": false,
+      "reviews": 0
+    },
+    "rules": [
+      {
+        "checks": null,
+        "reviews": null,
+        "type": "deletion"
+      },
+      {
+        "checks": null,
+        "reviews": null,
+        "type": "non_fast_forward"
+      },
+      {
+        "checks": [
+          {
+            "context": "Lint, Test, and Build Monorepo",
+            "integration_id": 15368
+          },
+          {
+            "context": "E2E \u2013 Listing Edit Suite",
+            "integration_id": 15368
+          },
+          {
+            "context": "test",
+            "integration_id": 15368
+          },
+          {
+            "context": "Analyze (javascript-typescript)",
+            "integration_id": 15368
+          }
+        ],
+        "reviews": null,
+        "type": "required_status_checks"
+      }
+    ]
+  }
+}

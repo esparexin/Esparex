@@ -21,10 +21,10 @@ export default function OfflinePage() {
             >
                 {/* Icon Badge with explicit width/height constraints */}
                 <div
-                    className="mb-6 mx-auto flex size-16 items-center justify-center rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/60 dark:border-amber-800/40 text-amber-600 dark:text-amber-400 shadow-sm"
+                    className="mb-6 mx-auto flex size-16 items-center justify-center rounded-2xl bg-warning/10 border border-warning/30 text-warning-dark dark:text-warning shadow-sm"
                 >
                     <WifiOff
-                        className="size-8 text-amber-600 dark:text-amber-400 shrink-0"
+                        className="size-8 text-warning-dark dark:text-warning shrink-0"
                         width={32}
                         height={32}
                         aria-hidden="true"

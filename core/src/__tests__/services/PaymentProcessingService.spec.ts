@@ -34,16 +34,12 @@ jest.mock("@esparex/core/models/Invoice", () => ({
     Invoice: {
         findOne: jest.fn(),
         create: jest.fn(),
-        findById: jest.fn(),
-        updateOne: jest.fn(),
     },
 }));
 
 jest.mock("@esparex/core/models/User", () => ({
     __esModule: true,
-    default: {
-        findById: jest.fn(),
-    },
+    default: {},
 }));
 
 jest.mock("@esparex/core/models/AdminLog", () => ({
@@ -63,16 +59,8 @@ jest.mock("@esparex/core/domains/payments/application/RevenueAnalytics", () => (
     recordRevenue: jest.fn(),
 }));
 
-jest.mock("@esparex/core/utils/invoiceNumber", () => ({
-    generateInvoiceNumber: jest.fn().mockResolvedValue("ESP-2026-000001"),
-}));
-
-jest.mock("@esparex/core/domains/payments/application/InvoicePdfService", () => ({
-    generateInvoicePdf: jest.fn().mockResolvedValue("https://example.com/invoice.pdf"),
-}));
-
 jest.mock("@esparex/core/domains/payments/application/InvoiceService", () => ({
-    buildInvoicePayload: jest.fn().mockReturnValue({ invoiceNumber: "ESP-2026-000001" }),
+    buildInvoicePayload: jest.fn().mockResolvedValue({ invoiceData: { invoiceNumber: "ESP-2026-000001" } }),
     ensureInvoicePdf: jest.fn().mockResolvedValue(undefined),
 }));
 
@@ -88,7 +76,7 @@ jest.mock("@esparex/core/config/razorpay", () => ({
     }),
 }));
 
-import User from "../../models/User";
+import { ensureInvoicePdf } from "../../domains/payments/application/InvoiceService";
 import { Invoice } from "../../models/Invoice";
 import { Transaction } from "../../models/Transaction";
 import { credit } from "../../domains/payments/application/WalletService";
@@ -123,6 +111,7 @@ describe("PaymentProcessingService", () => {
             gatewayOrderId: "order_123",
         });
 
+        expect(Invoice.create).not.toHaveBeenCalled();
         expect(result).toEqual({ result: "duplicate", transactionId: "tx-1" });
         expect(mockSession.abortTransaction).toHaveBeenCalled();
     });
@@ -146,35 +135,9 @@ describe("PaymentProcessingService", () => {
         };
 
         (Transaction.findOneAndUpdate as jest.Mock).mockResolvedValue(tx);
-        (Invoice.findOne as jest.Mock).mockReturnValue({
-            session: jest.fn().mockResolvedValue(null),
-        });
-        (Invoice.create as jest.Mock).mockResolvedValue([
-            {
-                _id: { toString: () => "inv-1" },
-            },
-        ]);
-        (Invoice.findById as jest.Mock).mockReturnValue({
-            lean: jest.fn().mockResolvedValue({
-                _id: { toString: () => "inv-1" },
-                invoiceNumber: "ESP-2026-000001",
-                amount: 199,
-                currency: "INR",
-                issuedAt: new Date(),
-                subtotal: 168.64,
-                cgst: 15.18,
-                sgst: 15.18,
-                igst: 0,
-                total: 199,
-                gstin: undefined,
-                sacCode: "998599",
-            }),
-        });
-        (User.findById as jest.Mock).mockReturnValue({
-            select: jest.fn().mockReturnThis(),
-            session: jest.fn().mockReturnThis(),
-            lean: jest.fn().mockResolvedValue({ name: "Test User" }),
-        });
+        const bindSession = jest.fn().mockResolvedValue(null);
+        (Invoice.findOne as jest.Mock).mockReturnValue({ session: bindSession });
+        (Invoice.create as jest.Mock).mockResolvedValue([{ _id: "inv-1" }]);
 
         const result = await processSuccessfulPayment({
             source: "webhook",
@@ -188,7 +151,11 @@ describe("PaymentProcessingService", () => {
         expect(credit).toHaveBeenCalled();
         expect(recordRevenue).toHaveBeenCalled();
         expect(tx.save).toHaveBeenCalled();
+        expect(bindSession).toHaveBeenCalledWith(mockSession);
+        expect(Invoice.create).toHaveBeenCalledTimes(1);
+        expect(Invoice.create).toHaveBeenCalledWith([{ invoiceNumber: "ESP-2026-000001" }], { session: mockSession });
         expect(mockSession.commitTransaction).toHaveBeenCalled();
+        expect(ensureInvoicePdf).toHaveBeenCalledWith("inv-1");
     });
 
     it("marks stale mock pending transactions as failed during recovery", async () => {

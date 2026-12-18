@@ -5,83 +5,36 @@ import {
     validateOtpConfiguration,
 } from '../../middleware/otpGuard';
 
-/**
- * Regression coverage for the Oct 2026 send-otp incident: production booted
- * with OTP_PROVIDER=msg91 but without MSG91 widget credentials, so every
- * POST /api/v1/auth/send-otp failed with 502 OTP_DELIVERY_FAILED while
- * /health stayed green for ~150h. Startup must now fail fast instead.
- */
-describe('otpGuard production fail-fast', () => {
-    it('throws at startup when OTP_PROVIDER=msg91 lacks widget credentials in production', () => {
-        expect(() =>
-            validateOtpConfiguration({
-                isProduction: true,
-                isDevelopment: false,
-                isTest: false,
-                msg91AuthKey: undefined,
-                msg91WidgetId: undefined,
-                authBypassOtpLock: undefined,
-                otpProvider: OtpProvider.MSG91,
-            })
-        ).toThrow(/MSG91_WIDGET_ID/);
-    });
+const production = {
+    isProduction: true,
+    otpProvider: OtpProvider.META,
+    accessToken: 'fixture-token',
+    phoneNumberId: '100000000000001',
+    languageCode: 'en',
+};
 
-    it('throws when MSG91_AUTH_KEY is provided but MSG91_WIDGET_ID is missing in production', () => {
-        expect(() =>
-            validateOtpConfiguration({
-                isProduction: true,
-                isDevelopment: false,
-                isTest: false,
-                msg91AuthKey: 'test-auth-key',
-                msg91WidgetId: undefined,
-                authBypassOtpLock: undefined,
-                otpProvider: OtpProvider.MSG91,
-            })
-        ).toThrow(/MSG91_WIDGET_ID/);
-    });
-
-    it('throws at startup when OTP_PROVIDER=test is attempted in production (fail closed)', () => {
-        expect(() =>
-            validateOtpConfiguration({
-                isProduction: true,
-                isDevelopment: false,
-                isTest: false,
-                msg91AuthKey: undefined,
-                msg91WidgetId: undefined,
-                authBypassOtpLock: undefined,
-                otpProvider: OtpProvider.TEST,
-            })
-        ).toThrow(/prohibited in production/);
-    });
-
-    it('boots cleanly when widget credentials are present in production', () => {
-        expect(() =>
-            validateOtpConfiguration({
-                isProduction: true,
-                isDevelopment: false,
-                isTest: false,
-                msg91AuthKey: 'test-auth-key',
-                msg91WidgetId: 'test-widget-id',
-                authBypassOtpLock: undefined,
-                otpProvider: OtpProvider.MSG91,
-            })
-        ).not.toThrow();
-        expect(getOtpGuardState().isSafeToProceed).toBe(true);
+describe('Direct WhatsApp startup checks', () => {
+    it('accepts complete configuration', () => {
+        validateOtpConfiguration(production);
         expect(otpHealthCheck().status).toBe('healthy');
     });
 
-    it('allows OTP_PROVIDER=test in development', () => {
-        expect(() =>
-            validateOtpConfiguration({
-                isProduction: false,
-                isDevelopment: true,
-                isTest: false,
-                msg91AuthKey: undefined,
-                msg91WidgetId: undefined,
-                authBypassOtpLock: undefined,
-                otpProvider: OtpProvider.TEST,
-            })
-        ).not.toThrow();
+    it.each([
+        [{ accessToken: '' }, 'META_WHATSAPP_ACCESS_TOKEN'],
+        [{ phoneNumberId: undefined }, 'META_WHATSAPP_PHONE_NUMBER_ID'],
+        [{ phoneNumberId: 'invalid/path' }, 'META_WHATSAPP_PHONE_NUMBER_ID'],
+        [{ languageCode: '' }, 'META_WHATSAPP_LANGUAGE_CODE'],
+        [{ languageCode: 'fr' }, 'META_WHATSAPP_LANGUAGE_CODE'],
+        [{ otpProvider: OtpProvider.TEST }, 'prohibited in production'],
+    ] as const)('fails closed for %o', (change, reason) => {
+        validateOtpConfiguration(production);
+        expect(() => validateOtpConfiguration({ ...production, ...change })).toThrow(reason);
+        expect(getOtpGuardState().isSafeToProceed).toBe(false);
+        expect(otpHealthCheck().status).toBe('critical');
+    });
+
+    it('allows local test mode without Meta credentials', () => {
+        validateOtpConfiguration({ isProduction: false, otpProvider: OtpProvider.TEST });
         expect(getOtpGuardState().isConfigured).toBe(true);
     });
 });

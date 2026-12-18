@@ -55,7 +55,7 @@ export function BusinessLifecycleDialogs({
                                 e.preventDefault();
                                 onConfirmDeactivate();
                             }}
-                            className="h-10 rounded-xl px-4 font-semibold border border-amber-300 text-amber-800 bg-amber-50 hover:bg-amber-100"
+                            className="h-10 rounded-xl px-4 font-semibold border border-warning/30 text-warning-dark dark:text-warning bg-warning/10 hover:bg-warning/20"
                         >
                             {isDeactivating ? "Deactivating..." : "Deactivate"}
                         </AlertDialogAction>

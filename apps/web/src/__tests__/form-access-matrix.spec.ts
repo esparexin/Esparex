@@ -1,3 +1,4 @@
+import { readComponentSource } from './typographySources';
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -17,7 +18,7 @@ describe("Form Access Matrix Regression Suite", () => {
     const webSrc = path.resolve(__dirname, "..");
     const apiSrc = path.resolve(__dirname, "../../../../backend/api/src");
 
-    const readWeb = (rel: string) => fs.readFileSync(path.join(webSrc, rel), "utf-8");
+    const readWeb = (rel: string) => readComponentSource(path.join(webSrc, rel));
     const readApi = (rel: string) => fs.readFileSync(path.join(apiSrc, rel), "utf-8");
 
     it("gates FAB service/spare actions behind business approval, alert open to authed users", () => {

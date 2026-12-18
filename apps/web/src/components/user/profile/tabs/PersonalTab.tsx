@@ -1,140 +1,25 @@
 "use client";
-
-import { useState, useRef, useEffect } from "react";
 import { SafeImage } from "@/components/common/SafeImage";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { personalProfileSchema, type PersonalProfileValues, MOBILE_VISIBILITY } from "@esparex/contracts";
-
 import { Button, Card, CardContent } from "@esparex/ui";
 import { FormError } from "@esparex/ui";
 import { Label } from "@esparex/ui";
 import { Input } from "@esparex/ui";
 import { User, Camera, Trash2, Lock } from "@esparex/ui";
-
-import { updateProfile } from "@/lib/api/user/users";
 import { notify } from "@/lib/feedback";
-import { toSafeImageSrc } from "@/lib/image/imageUrl";
-import { isAllowedProfilePhotoType, PROFILE_PHOTO_ALLOWED_LABEL, PROFILE_PHOTO_MAX_BYTES, PROFILE_PHOTO_ACCEPT } from "@/lib/uploads/profilePhotoUpload";
-import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
-import type { User as UserType } from "@esparex/contracts";
-import type { ProfileUser } from "../types";
+import { PROFILE_PHOTO_ACCEPT } from "@/lib/uploads/profilePhotoUpload";
 import { PersonalProfileEmailSection } from "./PersonalProfileEmailSection";
 import { PersonalProfileGstSection } from "./PersonalProfileGstSection";
 import { PersonalProfileBusinessSection } from "./PersonalProfileBusinessSection";
 import { PersonalProfileMobileVisibilitySection } from "./PersonalProfileMobileVisibilitySection";
+import { type PersonalTabProps, usePersonalForm } from './usePersonalForm';
 
-interface PersonalTabProps {
-    user: ProfileUser | null;
-    onUpdateUser: (userData: UserType) => void;
-    onDirtyChange?: (isDirty: boolean) => void;
-}
-
-export function PersonalTab({ user, onUpdateUser, onDirtyChange }: PersonalTabProps) {
-    const safeProfilePhoto = toSafeImageSrc(user?.profilePhoto || null, "");
-
-    const [isSaving, setIsSaving] = useState(false);
-    const [globalError, setGlobalError] = useState<string | null>(null);
-
-    const [selectedPhotoFile, setSelectedPhotoFile] = useState<File | null>(null);
-    const [previewPhoto, setPreviewPhoto] = useState<string | null>(safeProfilePhoto);
-    const [isPhotoRemoved, setIsPhotoRemoved] = useState(false);
-    const [photoError, setPhotoError] = useState<string | undefined>(undefined);
-
-    const fileInputRef = useRef<HTMLInputElement>(null);
-
-    const handleTriggerUpload = () => {
-        if (fileInputRef.current) {
-            fileInputRef.current.value = "";
-            fileInputRef.current.click();
-        }
-    };
-
-    const form = useForm<PersonalProfileValues>({
-        resolver: zodResolver(personalProfileSchema),
-        defaultValues: {
-            name: user?.name || "",
-            email: user?.email || "",
-            businessName: user?.businessName || "",
-            gstin: user?.gstin || "",
-            mobileVisibility: (user?.mobileVisibility as 'show' | 'hide' | 'on_request') || MOBILE_VISIBILITY.SHOW,
-        },
-    });
-
-    const isFormDirty = form.formState.isDirty || selectedPhotoFile !== null || isPhotoRemoved;
-
-    useUnsavedChangesGuard({
-        isDirty: isFormDirty,
-        message: "You have unsaved profile changes. Are you sure you want to leave?",
-    });
-
-    useEffect(() => {
-        onDirtyChange?.(isFormDirty);
-    }, [isFormDirty, onDirtyChange]);
-
-    const onSubmit = async (data: PersonalProfileValues) => {
-        setIsSaving(true);
-        setGlobalError(null);
-
-        try {
-            const formData = new FormData();
-            formData.append("name", data.name);
-            formData.append("email", data.email || "");
-            formData.append("businessName", data.businessName || "");
-            formData.append("gstin", data.gstin || "");
-            formData.append("mobileVisibility", data.mobileVisibility);
-
-            if (selectedPhotoFile) {
-                formData.append("profilePhoto", selectedPhotoFile);
-            } else if (isPhotoRemoved) {
-                formData.append("removePhoto", "true");
-                formData.append("profilePhoto", "");
-            }
-
-            const updated = await updateProfile(formData);
-            if (updated) {
-                onUpdateUser(updated);
-            }
-            setSelectedPhotoFile(null);
-            setIsPhotoRemoved(false);
-            form.reset(data);
-            onDirtyChange?.(false);
-            notify.success("Profile updated successfully");
-        } catch (err: unknown) {
-            const msg = err instanceof Error ? err.message : "Failed to update profile";
-            setGlobalError(msg);
-            notify.error(msg);
-        } finally {
-            setIsSaving(false);
-        }
-    };
-
-    const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-
-        if (!isAllowedProfilePhotoType(file.type)) {
-            setPhotoError(`Unsupported image format. Use ${PROFILE_PHOTO_ALLOWED_LABEL}.`);
-            return;
-        }
-
-        if (file.size > PROFILE_PHOTO_MAX_BYTES) {
-            setPhotoError("Image size must be less than 5MB.");
-            return;
-        }
-
-        setSelectedPhotoFile(file);
-        setIsPhotoRemoved(false);
-        setPhotoError(undefined);
-        setGlobalError(null);
-
-        const reader = new FileReader();
-        reader.onloadend = () => {
-            setPreviewPhoto(reader.result as string);
-            notify.success("Photo selected! Click 'Save changes' to upload.");
-        };
-        reader.readAsDataURL(file);
-    };
+export function PersonalTab(props: PersonalTabProps) {
+    const personalFormState = usePersonalForm(props);
+    const {
+        user, isSaving, globalError, setGlobalError, setSelectedPhotoFile, previewPhoto,
+        setPreviewPhoto, setIsPhotoRemoved, photoError, setPhotoError, fileInputRef,
+        handleTriggerUpload, form, isFormDirty, onSubmit, handlePhotoSelect,
+    } = personalFormState;
 
     const handlePhotoDelete = () => {
         setPreviewPhoto(null);
@@ -175,11 +60,11 @@ export function PersonalTab({ user, onUpdateUser, onDirtyChange }: PersonalTabPr
                             </div>
                             <div className="absolute inset-0 rounded-full bg-black/60 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                                 <button type="button" onClick={handleTriggerUpload} className="h-7 w-7 rounded-full bg-white/90 hover:bg-white text-foreground flex items-center justify-center transition-transform hover:scale-105 shadow-sm" title="Upload photo" aria-label="Upload photo">
-                                    <Camera className="h-3.5 w-3.5" />
+                                    <Camera className="size-[theme(spacing[3.5])]" />
                                 </button>
                                 {previewPhoto && (
                                     <Button type="button" variant="destructive" size="icon" onClick={handlePhotoDelete} className="h-7 w-7 rounded-full shadow-sm" title="Remove photo" aria-label="Remove photo">
-                                        <Trash2 className="h-3.5 w-3.5" />
+                                        <Trash2 className="size-[theme(spacing[3.5])]" />
                                     </Button>
                                 )}
                             </div>
@@ -213,7 +98,7 @@ export function PersonalTab({ user, onUpdateUser, onDirtyChange }: PersonalTabPr
                         <div className="flex flex-col gap-1.5 scroll-mt-[calc(6rem+env(safe-area-inset-top,0px))]">
                             <Label htmlFor="profile-mobile" className="text-body font-semibold text-foreground-secondary">Mobile number</Label>
                             <div className="relative">
-                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-foreground-subtle pointer-events-none" />
+                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 size-[theme(spacing[3.5])] text-foreground-subtle pointer-events-none" />
                                 <Input id="profile-mobile" type="tel" value={formattedMobile} readOnly tabIndex={-1} className="h-11 text-body-lg md:text-body pl-10 pr-3.5 rounded-xl border-border bg-muted/40 text-foreground-secondary font-normal cursor-not-allowed select-none scroll-mt-[calc(7.5rem+env(safe-area-inset-top,0px))]" />
                             </div>
                         </div>

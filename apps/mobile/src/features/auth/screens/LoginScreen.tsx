@@ -102,7 +102,7 @@ export const LoginScreen = () => {
         maxLength={10}
         error={error || undefined}
         leftIcon={
-          <AppText variant="body" className="font-semibold text-slate-700 dark:text-slate-300">
+          <AppText variant="body" className="font-semibold text-foreground-secondary">
             +91
           </AppText>
         }

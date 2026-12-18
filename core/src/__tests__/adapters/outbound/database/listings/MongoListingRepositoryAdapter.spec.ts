@@ -19,12 +19,21 @@ describe('MongoListingRepositoryAdapter', () => {
     });
 
     describe('ListingFilter to MongoFilter mapping', () => {
+        it('restricts spotlight cleanup to expired, non-deleted records', async () => {
+            const cutoff = new Date('2026-10-09T12:00:00Z');
+            await adapter.count({ isSpotlight: true, spotlightExpiredBefore: cutoff, isDeleted: false });
+            expect(AdModel.countDocuments).toHaveBeenCalledWith(expect.objectContaining({
+                isSpotlight: true, spotlightExpiresAt: { $lte: cutoff }, isDeleted: false,
+            }));
+        });
+
         it('should map all standard ListingFilter properties to mongo filter correctly', async () => {
             const mockId = new mongoose.Types.ObjectId().toString();
             
             const filter: ListingFilter = {
                 sellerId: mockId,
                 listingType: 'ad',
+                seoSlug: 'stage-mobile-Ab12',
                 status: 'live',
                 categoryId: mockId,
                 brandId: mockId,
@@ -47,6 +56,7 @@ describe('MongoListingRepositoryAdapter', () => {
             const expectedCall = expect.objectContaining({
                 sellerId: new mongoose.Types.ObjectId(mockId),
                 listingType: 'ad',
+                seoSlug: 'stage-mobile-Ab12',
                 status: 'live',
                 categoryId: new mongoose.Types.ObjectId(mockId),
                 brandId: new mongoose.Types.ObjectId(mockId),

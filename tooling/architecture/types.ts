@@ -5,7 +5,8 @@
  * Imported by checks, orchestrators, metrics, registry, and reporters.
  */
 
-export type Severity = 'critical' | 'high' | 'medium' | 'low' | 'info';
+export const SEVERITY_ORDER = { critical: 0, high: 1, medium: 2, low: 3, info: 4 } as const;
+export type Severity = keyof typeof SEVERITY_ORDER;
 
 // ---------------------------------------------------------------------------
 // Check system
@@ -108,6 +109,7 @@ export interface ScoreSummary {
     high: number;
     medium: number;
     low: number;
+    info: number;
     totalViolations: number;
 }
 

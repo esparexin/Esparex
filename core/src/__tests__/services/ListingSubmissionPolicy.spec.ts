@@ -163,19 +163,19 @@ describe('ListingSubmissionPolicy.reserveSlot', () => {
         });
     });
 
-    // =========================================================================
-    // BRANCH 3: SERVICE listings → checkPostLimit('service')
-    // =========================================================================
-    describe('user actor + listingType: service', () => {
-        it('delegates to checkPostLimit with type "service" and returns active_slot_limit', async () => {
+    describe.each([
+        { listingType: LISTING_TYPE.SERVICE, quota: 'service', limit: 3 },
+        { listingType: LISTING_TYPE.SPARE_PART, quota: 'spare_part_listing', limit: 10 },
+    ])('user actor + listingType: $listingType', ({ listingType, quota, limit }) => {
+        it('delegates to checkPostLimit with the matching quota and returns active_slot_limit', async () => {
             mockCheckPostLimit.mockResolvedValue(true);
 
             const result = await ListingSubmissionPolicy.reserveSlot(
-                makeInput({ listingType: LISTING_TYPE.SERVICE })
+                makeInput({ listingType })
             );
 
             expect(mockCheckPostLimit).toHaveBeenCalledTimes(1);
-            expect(mockCheckPostLimit).toHaveBeenCalledWith(USER_ID, 'service', undefined);
+            expect(mockCheckPostLimit).toHaveBeenCalledWith(USER_ID, quota, undefined);
             expect(result).toEqual({ source: 'active_slot_limit' });
         });
 
@@ -184,85 +184,34 @@ describe('ListingSubmissionPolicy.reserveSlot', () => {
             const fakeSession = {} as any;
 
             await ListingSubmissionPolicy.reserveSlot(
-                makeInput({ listingType: LISTING_TYPE.SERVICE, session: fakeSession })
+                makeInput({ listingType, session: fakeSession })
             );
 
-            expect(mockCheckPostLimit).toHaveBeenCalledWith(USER_ID, 'service', fakeSession);
+            expect(mockCheckPostLimit).toHaveBeenCalledWith(USER_ID, quota, fakeSession);
         });
 
-        it('propagates QUOTA_EXCEEDED when service slot limit is reached', async () => {
+        it('propagates QUOTA_EXCEEDED when the slot limit is reached', async () => {
             const limitError = Object.assign(
-                new Error('Active slot limit reached (3/3).'),
+                new Error(`Active slot limit reached (${limit}/${limit}).`),
                 { statusCode: 422, code: 'QUOTA_EXCEEDED' }
             );
             mockCheckPostLimit.mockRejectedValue(limitError);
 
             await expect(
                 ListingSubmissionPolicy.reserveSlot(
-                    makeInput({ listingType: LISTING_TYPE.SERVICE })
+                    makeInput({ listingType })
                 )
             ).rejects.toMatchObject({ code: 'QUOTA_EXCEEDED' });
         });
 
-        it('does NOT call AdSlotService.consumeSlot for service listings', async () => {
+        it('does NOT call AdSlotService.consumeSlot for active-slot listings', async () => {
             mockCheckPostLimit.mockResolvedValue(true);
 
             await ListingSubmissionPolicy.reserveSlot(
-                makeInput({ listingType: LISTING_TYPE.SERVICE })
+                makeInput({ listingType })
             );
 
             expect(mockConsumeSlot).not.toHaveBeenCalled();
-        });
-    });
-
-    // =========================================================================
-    // BRANCH 3b: SPARE_PART listings → checkPostLimit('spare_part_listing')
-    // =========================================================================
-    describe('user actor + listingType: spare_part', () => {
-        it('delegates to checkPostLimit with type "spare_part_listing"', async () => {
-            mockCheckPostLimit.mockResolvedValue(true);
-
-            const result = await ListingSubmissionPolicy.reserveSlot(
-                makeInput({ listingType: LISTING_TYPE.SPARE_PART })
-            );
-
-            expect(mockCheckPostLimit).toHaveBeenCalledWith(USER_ID, 'spare_part_listing', undefined);
-            expect(result).toEqual({ source: 'active_slot_limit' });
-        });
-
-        it('propagates QUOTA_EXCEEDED when spare-part slot limit is reached', async () => {
-            const limitError = Object.assign(
-                new Error('Active slot limit reached (10/10).'),
-                { statusCode: 422, code: 'QUOTA_EXCEEDED' }
-            );
-            mockCheckPostLimit.mockRejectedValue(limitError);
-
-            await expect(
-                ListingSubmissionPolicy.reserveSlot(
-                    makeInput({ listingType: LISTING_TYPE.SPARE_PART })
-                )
-            ).rejects.toMatchObject({ code: 'QUOTA_EXCEEDED' });
-        });
-
-        it('does NOT call AdSlotService.consumeSlot for spare_part listings', async () => {
-            mockCheckPostLimit.mockResolvedValue(true);
-
-            await ListingSubmissionPolicy.reserveSlot(
-                makeInput({ listingType: LISTING_TYPE.SPARE_PART })
-            );
-
-            expect(mockConsumeSlot).not.toHaveBeenCalled();
-        });
-
-        it('forwards the session to checkPostLimit', async () => {
-            mockCheckPostLimit.mockResolvedValue(true);
-            const fakeSession = {} as any;
-
-            await ListingSubmissionPolicy.reserveSlot(
-                makeInput({ listingType: LISTING_TYPE.SPARE_PART, session: fakeSession })
-            );
-
-            expect(mockCheckPostLimit).toHaveBeenCalledWith(USER_ID, 'spare_part_listing', fakeSession);
         });
     });
 });

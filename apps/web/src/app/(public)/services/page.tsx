@@ -1,14 +1,10 @@
+import { loadPublicBrowsePage } from '@/lib/browse/loadPublicBrowsePage';
 import { Suspense } from 'react';
 import { Metadata } from 'next';
 import { BrowseAds } from '@/components/user/BrowseAds';
 import { AdCardSkeleton } from '@/components/user/ad-card/AdCardSkeleton';
-import { getAdsPage, type ListingPageResult } from '@/lib/api/user/listings';
-import { API_ROUTES } from '@/lib/api/routes';
-import { getCategories } from '@/lib/api/user/categories';
-import { resolveBrowseCategorySelection } from '@/lib/browse/browseFilterNormalization';
 import { toCanonicalUrl } from '@/lib/seo/canonicalHost';
 import { parsePublicBrowseParams } from '@/lib/publicBrowseRoutes';
-import { PUBLIC_BROWSE_SORT_MAP, type SortOption } from '@/lib/publicBrowseSort';
 
 export const revalidate = 60;
 
@@ -50,50 +46,13 @@ function ServicesPageFallback() {
     );
 }
 
-const buildBrowseFilters = (
-    parsed: ReturnType<typeof parsePublicBrowseParams>,
-    resolvedCategoryId?: string
-) => {
-    return {
-        status: 'live' as const,
-        type: 'service' as const,
-        page: parsed.page ?? 1,
-        limit: 20,
-        ...(parsed.q ? { search: parsed.q } : {}),
-        ...(resolvedCategoryId ? { categoryId: resolvedCategoryId } : {}),
-        ...(parsed.modelId ? { modelId: parsed.modelId } : {}),
-        ...(parsed.sort ? { sortBy: PUBLIC_BROWSE_SORT_MAP[parsed.sort as SortOption] } : {}),
-        ...(typeof parsed.minPrice === 'number' ? { minPrice: parsed.minPrice } : {}),
-        ...(typeof parsed.maxPrice === 'number' ? { maxPrice: parsed.maxPrice } : {}),
-        ...(parsed.locationId ? { locationId: parsed.locationId } : {}),
-        ...(parsed.brands ? { brandId: parsed.brands } : {}),
-        ...(typeof parsed.radiusKm === 'number' && parsed.locationId ? { radiusKm: parsed.radiusKm } : {}),
-    };
-};
-
 export default async function ServicesPage(props: {
     searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
     const rawSearchParams = props.searchParams ? await props.searchParams : {};
     const parsed = parsePublicBrowseParams(rawSearchParams);
 
-    const endpoint = API_ROUTES.USER.LISTINGS;
-
-    const rawCategoryInput = parsed.categoryId ?? parsed.category;
-    const isCategorySlug = Boolean(rawCategoryInput && !/^[0-9a-fA-F]{24}$/.test(rawCategoryInput));
-
-    const categories = await getCategories({ fetchOptions: { next: { revalidate: 3600 } } });
-    const targetCatId = isCategorySlug
-        ? resolveBrowseCategorySelection(rawCategoryInput, categories).categoryId
-        : (rawCategoryInput && /^[0-9a-fA-F]{24}$/.test(rawCategoryInput) ? rawCategoryInput : undefined);
-
-    const initialResults = await getAdsPage(
-        buildBrowseFilters(parsed, targetCatId),
-        {
-            endpoint,
-            fetchOptions: { next: { revalidate: 60 } },
-        }
-    );
+    const { initialCategories, initialResults } = await loadPublicBrowsePage(parsed, 'services');
 
     return (
         <>
@@ -104,8 +63,8 @@ export default async function ServicesPage(props: {
                     browseType="service"
                     initialCategory={parsed.categoryId ?? parsed.category}
                     initialSearchQuery={parsed.q}
-                    initialResults={initialResults as ListingPageResult}
-                    initialCategories={categories}
+                    initialResults={initialResults}
+                    initialCategories={initialCategories}
                 />
             </Suspense>
         </>
