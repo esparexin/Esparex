@@ -5,7 +5,7 @@ import logger from '../../../../utils/logger';
 import { ActorMetadata, ACTOR_TYPE, LISTING_STATUS } from '@esparex/contracts';
 import type { ValidDomain } from './LifecycleGuard';
 
-export const toLower = (value: unknown): string =>
+const toLower = (value: unknown): string =>
     typeof value === 'string' ? value.trim().toLowerCase() : '';
 
 export const isListingLifecycleDomain = (domain: ValidDomain): boolean =>

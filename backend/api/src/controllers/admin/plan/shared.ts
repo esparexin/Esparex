@@ -1,8 +1,5 @@
 import { Request } from 'express';
-import { PlanModel, UserPlanModel } from '@esparex/core/domains/payments';
 import { AppError } from '@esparex/core';
-
-export { PlanModel, UserPlanModel };
 
 export const getErrorMessage = (error: unknown): string =>
     error instanceof Error ? error.message : 'Unexpected error';

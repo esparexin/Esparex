@@ -1,4 +1,5 @@
 export interface MobileChromePolicy {
+  showFooter: boolean;
   showMobileBottomNav: boolean;
   showBottomActionsBar: boolean;
   showContextActionBar: boolean;
@@ -9,6 +10,7 @@ export interface MobileChromePolicy {
 }
 
 const DEFAULT_POLICY: MobileChromePolicy = {
+  showFooter: true,
   showMobileBottomNav: true,
   showBottomActionsBar: true,
   showContextActionBar: false,
@@ -35,6 +37,7 @@ export function getMobileChromePolicy(pathname?: string | null): MobileChromePol
 
   if (pathname.startsWith("/admin")) {
     return {
+      showFooter: false,
       showMobileBottomNav: false,
       showBottomActionsBar: false,
       showContextActionBar: false,
@@ -47,6 +50,7 @@ export function getMobileChromePolicy(pathname?: string | null): MobileChromePol
 
   if (isChatRoute(pathname)) {
     return {
+      showFooter: false,
       showMobileBottomNav: false,
       showBottomActionsBar: false,
       showContextActionBar: false,
@@ -59,6 +63,7 @@ export function getMobileChromePolicy(pathname?: string | null): MobileChromePol
 
   if (LISTING_DETAIL_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
     return {
+      showFooter: true,
       showMobileBottomNav: false,
       showBottomActionsBar: true,
       showContextActionBar: true,
@@ -78,6 +83,7 @@ export function getMobileChromePolicy(pathname?: string | null): MobileChromePol
     pathname.startsWith("/edit-spare-part")
   ) {
     return {
+      showFooter: false,
       showMobileBottomNav: false,
       showBottomActionsBar: false,
       showContextActionBar: false,
@@ -91,6 +97,7 @@ export function getMobileChromePolicy(pathname?: string | null): MobileChromePol
   // Account & profile routes: reclaim vertical space by hiding search bar & location selector across all account management views
   if (pathname === "/account" || pathname.startsWith("/account/")) {
     return {
+      showFooter: false,
       showMobileBottomNav: false,
       showBottomActionsBar: false,
       showContextActionBar: false,
@@ -103,6 +110,7 @@ export function getMobileChromePolicy(pathname?: string | null): MobileChromePol
 
   if (STICKY_SEARCH_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
     return {
+      showFooter: true,
       showMobileBottomNav: true,
       showBottomActionsBar: true,
       showContextActionBar: false,

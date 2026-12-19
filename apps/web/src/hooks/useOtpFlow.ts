@@ -4,15 +4,12 @@ import { authApi } from "@/lib/api/auth";
 import { haptics } from "@/lib/haptics";
 import { formatMobileForApi } from "@/lib/mobileUtils";
 import type { AuthStep, OtpEntryStep, AuthError, RateLimitScope } from "./useOtpFlowTypes";
-import { OTP_LENGTH, RESEND_COOLDOWN_SECONDS, OTP_INVALID_CODE, BLOCKED_ERROR_CODES, mapAuthError, extractAuthMeta, isOtpExpired, isRateLimitedError } from "@/lib/otpHelpers";
+import { isOtpComplete, OTP_ENTRY_ERROR, OTP_INVALID_CODE, BLOCKED_ERROR_CODES, mapAuthError, extractAuthMeta, isOtpExpired, isRateLimitedError } from "@/lib/otpHelpers";
 import { useOtpSession, resolveOtpReturnStep } from './useOtpSession';
 import { type OtpFlowState } from './otpFlowState';
 
 export { type OtpFlowState } from './otpFlowState';
 export type { AuthStep, OtpEntryStep, AuthError, RateLimitScope };
-
-// Re-export constants to avoid breaking consuming components
-export { OTP_LENGTH, RESEND_COOLDOWN_SECONDS };
 
 export function useOtpFlow(...args: Parameters<typeof useOtpSession>): OtpFlowState {
     const otpSessionState = useOtpSession(...args);
@@ -68,8 +65,8 @@ export function useOtpFlow(...args: Parameters<typeof useOtpSession>): OtpFlowSt
         async (mobile: string, otpValue: string, newUserName?: string) => {
             if (verifyingRef.current || isBlocked || isLocked || isVerifyRateLimited) return;
             const authStepBeforeVerify = step;
-            if (otpValue.length !== OTP_LENGTH) {
-                setAuthError({ type: "generic", message: "Please enter the 6-digit OTP code." });
+            if (!isOtpComplete(otpValue)) {
+                setAuthError({ type: "generic", message: OTP_ENTRY_ERROR });
                 return;
             }
             setAuthError(null);

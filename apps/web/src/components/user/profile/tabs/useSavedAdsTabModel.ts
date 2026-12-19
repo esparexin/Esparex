@@ -16,10 +16,13 @@ export function useSavedAdsTabModel({ navigateTo }: SavedAdsTabProps) {
   const { data: savedAds = [], isLoading, isError } = useSavedAdsQuery();
   const [removingId, setRemovingId] = useState<string | null>(null);
 
+  const [message, setMessage] = useState("");
+
   const handleUnsave = async (adId: string | number, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     const idStr = String(adId);
+    setMessage("");
     setRemovingId(idStr);
 
     try {
@@ -27,7 +30,7 @@ export function useSavedAdsTabModel({ navigateTo }: SavedAdsTabProps) {
       queryClient.setQueryData<SavedAd[]>(queryKeys.ads.saved(), (prev = []) =>
         prev.filter((ad) => String(ad.id) !== idStr)
       );
-      notify.success("Ad removed from saved");
+      setMessage("Ad removed from saved");
     } catch {
       notify.error("Failed to remove ad");
     } finally {
@@ -35,5 +38,5 @@ export function useSavedAdsTabModel({ navigateTo }: SavedAdsTabProps) {
     }
   };
 
-    return { navigateTo, savedAds, isLoading, isError, removingId, handleUnsave };
+    return { navigateTo, savedAds, isLoading, isError, removingId, handleUnsave, message };
 }

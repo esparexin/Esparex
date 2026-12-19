@@ -164,12 +164,12 @@ grep -v "^#" <current-file> | grep -v "^//" | grep -v "^[[:space:]]*$"
 ✅ **Requirement:**
 After deletion, the following checks must succeed:
 
-- [ ] `pnpm install` (or `npm install`)
-- [ ] `pnpm type-check` (or `tsc --noEmit`)
-- [ ] `pnpm lint` (or equivalent)
-- [ ] `pnpm build` (or equivalent)
-- [ ] `pnpm test` (all unit tests pass)
-- [ ] `pnpm test:integration` (if applicable)
+- [ ] `npm ci` from the [workspace root](../../README.md#setup)
+- [ ] `npm run type-check`
+- [ ] `npm run lint`
+- [ ] `npm run build`
+- [ ] `npm test` (all unit tests pass)
+- [ ] Run all applicable integration suites, including `npm run test:integration -w @esparex/backend-api` for the [API](../../backend/api/package.json).
 - [ ] Full CI/CD pipeline passes
 
 **All checks must succeed. If any check fails, do not merge.**

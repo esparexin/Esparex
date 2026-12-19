@@ -206,6 +206,6 @@ UserSchema.pre(['findOneAndUpdate', 'updateOne', 'updateMany'], function () {
   }
 });
 
-export const User: Model<IUser> = (getUserConnection().models.User as Model<IUser>) || getUserConnection().model<IUser>('User', UserSchema);
+const User: Model<IUser> = (getUserConnection().models.User as Model<IUser>) || getUserConnection().model<IUser>('User', UserSchema);
 
 export default User;

@@ -33,6 +33,7 @@
       "path": "shared/**",
       "owner": "platform",
       "dependents": [
+        "@esparex/ui",
         "@esparex/core",
         "@esparex/backend-api",
         "@esparex/apps-web",
@@ -117,6 +118,10 @@
         "next_build"
       ]
     },
+    "mobile": {
+      "extends": "shared",
+      "gates": ["eslint", "unit_test", "expo_ios_export", "expo_android_export"]
+    },
     "release": {
       "extends": "backend",
       "gates": [
@@ -162,16 +167,26 @@
   },
   "change_rules": [
     {
+      "trigger": "AGENTS.md, .agents/**, docs/governance/**, governance/**, .github/workflows/**, scripts/git/**, scripts/policy/**, knip.json",
+      "condition": "any governance change",
+      "resolved_risk": "low",
+      "profile": "governance"
+    },
+    {
       "trigger": "documentation",
       "condition": "only (*.md, *.txt)",
       "resolved_risk": "trivial",
       "profile": "documentation"
     },
     {
-      "trigger": ".agents/governance/**, .agents/workflow/**",
-      "condition": "only markdown/json/yaml",
-      "resolved_risk": "low",
-      "profile": "governance"
+      "workspace_target": "@esparex/design-tokens",
+      "default_risk": "medium",
+      "profile": "shared"
+    },
+    {
+      "workspace_target": "@esparex/contracts",
+      "default_risk": "medium",
+      "profile": "shared"
     },
     {
       "workspace_target": "@esparex/shared",
@@ -179,19 +194,39 @@
       "profile": "shared"
     },
     {
+      "workspace_target": "@esparex/ui",
+      "default_risk": "medium",
+      "profile": "frontend"
+    },
+    {
+      "workspace_target": "@esparex/mobile-ui",
+      "default_risk": "medium",
+      "profile": "mobile"
+    },
+    {
       "workspace_target": "@esparex/core",
       "default_risk": "medium",
       "profile": "backend"
     },
     {
-      "workspace_target": "web",
+      "workspace_target": "@esparex/backend-api",
+      "default_risk": "medium",
+      "profile": "backend"
+    },
+    {
+      "workspace_target": "@esparex/apps-web",
       "default_risk": "medium",
       "profile": "frontend"
     },
     {
-      "workspace_target": "admin",
+      "workspace_target": "@esparex/apps-admin",
       "default_risk": "medium",
       "profile": "frontend"
+    },
+    {
+      "workspace_target": "@esparex/apps-mobile",
+      "default_risk": "medium",
+      "profile": "mobile"
     }
   ],
   "output_specification": {

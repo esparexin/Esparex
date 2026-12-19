@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { TEXT_LIMITS } from "@esparex/contracts";
+import { businessEditSchema } from "@/schemas/businessEditPayload.schema";
 import { businessRegistrationSchema } from "@/schemas/businessRegistration.schema";
 
 const validRegistrationPayload = {
@@ -24,6 +26,15 @@ const validRegistrationPayload = {
 };
 
 describe("businessRegistrationSchema", () => {
+    it("honors the contract name bounds in registration and editing", () => {
+        const { MIN, MAX } = TEXT_LIMITS.BUSINESS_NAME;
+        for (const { shape } of [businessRegistrationSchema, businessEditSchema]) {
+            for (const size of [MIN - 1, MIN, MAX, MAX + 1]) {
+                expect(shape.name.safeParse("A".repeat(size)).success).toBe(size >= MIN && size <= MAX);
+            }
+        }
+    });
+
     it("requires current location proof before submission", () => {
         const result = businessRegistrationSchema.safeParse({
             ...validRegistrationPayload,

@@ -75,15 +75,6 @@ function getNavigationRole(user: AppUser | null): NavigationRole {
   return isBusiness ? "business" : "user";
 }
 
-/**
- * Canonical helper to determine if the current user has an admin-verified business.
- * Use this instead of repeating the same logic inline across components.
- */
-export function isBusinessVerified(user: AppUser | null): boolean {
-  if (!user) return false;
-  return isBusinessActiveStatus(user.businessStatus);
-}
-
 function resolveBusinessItem(
   item: WebNavigationItem,
   user: AppUser | null

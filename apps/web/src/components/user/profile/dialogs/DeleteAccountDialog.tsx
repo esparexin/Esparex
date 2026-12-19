@@ -10,7 +10,7 @@ export function DeleteAccountDialog(props: DeleteAccountDialogProps) {
 
     return (
         <Dialog open={open} onOpenChange={isLocked ? undefined : onOpenChange}>
-            <DialogContent padding="none" className="max-w-[calc(100vw-2rem)] sm:max-w-[420px] overflow-hidden rounded-2xl shadow-xl">
+            <DialogContent data-keyboard-anchor="inset" padding="none" className="max-w-[calc(100vw-2rem)] sm:max-w-[420px] overflow-hidden rounded-2xl shadow-xl">
                 {/* Header */}
                 <DialogHeader className="mb-0 shrink-0 border-b border-border/60 bg-card px-4 py-3 sm:px-5 sm:py-3.5 pr-11">
                     <div className="flex items-center gap-2.5">

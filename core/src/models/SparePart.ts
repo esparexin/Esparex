@@ -121,7 +121,7 @@ SparePartSchema.index(
 
 import { getUserConnection } from '../config/db';
 
-export const SparePart: Model<ISparePart> =
+const SparePart: Model<ISparePart> =
     (getUserConnection().models.SparePart as Model<ISparePart> | undefined) ||
     getUserConnection().model<ISparePart>('SparePart', SparePartSchema);
 

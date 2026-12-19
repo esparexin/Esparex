@@ -7,7 +7,6 @@ import type { Ad } from "@/schemas/ad.schema";
 
 import type { UserPage } from "@/lib/routeUtils";
 
-import { AdTitlePriceCard } from "./AdTitlePriceCard";
 import { AdSellerCard } from "./AdSellerCard";
 import { AdBusinessCard } from "./AdBusinessCard";
 import { AdSafetyTips } from "./AdSafetyTips";
@@ -16,8 +15,6 @@ import { AdPlacementSlot } from "@/components/common/AdPlacementSlot";
 
 interface ListingDetailSidebarProps {
     ad: Ad;
-    categoryLabel: string;
-    viewCount?: number;
     navigateTo: (
         page: UserPage,
         adId?: string | number,
@@ -47,8 +44,6 @@ interface ListingDetailSidebarProps {
 
 export function ListingDetailSidebar({
     ad,
-    categoryLabel,
-    viewCount,
     navigateTo,
     sellerDisplayName,
     isOwner,
@@ -68,15 +63,6 @@ export function ListingDetailSidebar({
 
     return (
         <div className="flex flex-col gap-3 sm:gap-4">
-            <div className="hidden lg:block">
-                <AdTitlePriceCard
-                    ad={ad}
-                    categoryLabel={categoryLabel}
-                    viewCount={viewCount}
-                    variant="desktop"
-                />
-            </div>
-
             <AdSellerCard
                 ad={ad}
                 sellerDisplayName={sellerDisplayName}

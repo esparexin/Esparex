@@ -82,7 +82,6 @@ jest.mock("../../controllers/business/shared", () => ({
     __esModule: true,
     serializeBusinessForAdmin: jest.fn().mockImplementation((b) => b),
     serializeBusinessForOwner: jest.fn().mockImplementation((b) => b),
-    serializeBusiness: jest.fn().mockImplementation((b) => b),
     findBusinessByIdentifier: jest.fn(),
     resolveDuplicateBusinessMessage: jest.fn().mockReturnValue(null),
 }));

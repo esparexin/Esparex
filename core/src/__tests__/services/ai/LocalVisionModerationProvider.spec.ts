@@ -1,7 +1,10 @@
-import { LocalVisionModerationProvider } from '../../../services/ai/moderation/providers/LocalVisionModerationProvider';
-import { ModerationModelRegistry } from '../../../services/ai/moderation/registry/ModerationModelRegistry';
-import { ModelAdapter, ModelType } from '../../../services/ai/moderation/registry/ModelAdapter';
-import { ImageModerationRequest } from '../../../services/ai/moderation/types';
+import {
+    ModerationModelRegistry,
+    LocalVisionModerationProvider,
+    type ImageModerationRequest,
+    type ModelAdapter,
+    type ModelType,
+} from '../../../services/ai/moderation';
 
 class MockSafetyAdapter implements ModelAdapter<ImageModerationRequest, { adultScore: number; violenceScore: number; racyScore: number; goreScore: number }> {
     readonly modelId = 'mock-safety-adapter';

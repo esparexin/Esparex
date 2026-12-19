@@ -5,7 +5,7 @@ This reference documents package management, build tools, and linter configurati
 ---
 
 ## 1. Package Manager & Workspaces
-- **Package Manager**: **npm** (version `10.9.7`). The presence of `package-lock.json` in the root is the authority. Do not run yarn, pnpm, or other custom runners unless explicitly authorized.
+- **Package Manager**: Use the npm version pinned by `packageManager` in [package.json](../../../../package.json) with [Node](../../../../.nvmrc) and the [root lockfile](../../../../package-lock.json). Do not run yarn, pnpm, or other custom runners unless explicitly authorized.
 - **Monorepo Structure**: Uses npm workspaces. Execute commands workspace-wide using the `-w` flag:
   ```bash
   npm run build -w @esparex/shared
@@ -22,8 +22,4 @@ This reference documents package management, build tools, and linter configurati
 
 ## 3. Compiler Boundaries
 - **Language**: TypeScript (`typescript`).
-- **Workspace Build Order**:
-  1. Build `@esparex/shared` (outputs typings and compiled modules to `shared/dist/`).
-  2. Build `@esparex/core` (generates declarations and handles path mapping aliases via `tsc-alias`).
-  3. Compile `@esparex/backend-api`.
-  4. Type-check frontend portals (`apps/web` and `apps/admin`) via `tsc --noEmit`.
+- **Workspace Build Order**: Follow the root [build script](../../../../package.json) and [CI workflow](../../../../.github/workflows/ci.yml). Run `npm run type-check` separately for workspace type safety.

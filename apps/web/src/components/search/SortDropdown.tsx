@@ -31,13 +31,13 @@ const SortDropdownTrigger = React.forwardRef<HTMLButtonElement, SortDropdownTrig
             aria-label={`Sort listings, current ${SORT_LABELS[sort]}`}
             className={cn(
                 buttonVariants({ variant: "outline", size: "sm" }),
-                "h-10 shrink-0 gap-1.5 rounded-full border-border bg-card px-3 shadow-none hover:bg-muted cursor-pointer",
+                "h-11 min-w-0 gap-1.5 rounded-full border-border bg-card px-3 shadow-none hover:bg-muted cursor-pointer",
                 className
             )}
             {...props}
         >
-            <SortAsc className="size-4 text-foreground-subtle" />
-            <span className="hidden sm:inline font-medium text-foreground text-body">{SORT_LABELS[sort]}</span>
+            <SortAsc className="hidden sm:block size-4 text-foreground-subtle" />
+            <span className="truncate font-medium text-foreground text-small">{SORT_LABELS[sort]}</span>
             <ChevronDown className={cn("size-[theme(spacing[3.5])] text-foreground-subtle transition-transform", open && "rotate-180")} />
         </button>
     );

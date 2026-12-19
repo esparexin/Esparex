@@ -1,6 +1,6 @@
 import type { GeoJSONPoint } from "@/types/location";
 
-export interface NormalizedLocation {
+interface NormalizedLocation {
     display: string; // The ready-to-render string (e.g., "Mumbai, Maharashtra")
     shopNo?: string;
     street?: string;
@@ -12,8 +12,6 @@ export interface NormalizedLocation {
     /** Always a canonical GeoJSON Point after PR-3. */
     coordinates?: GeoJSONPoint;
 }
-
-export type { Ad as ApiAd, Category as ApiCategory } from "@esparex/contracts";
 
 
 // The shape used by UI components (AdCard, etc.)
@@ -51,11 +49,4 @@ export interface AdData {
     mobile?: string;
     condition?: string;
     distance?: number; // Distance from search location (km)
-}
-
-export interface CategoryData {
-    id: string;
-    name: string;
-    slug: string;
-    icon?: string;
 }

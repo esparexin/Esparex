@@ -58,14 +58,14 @@ export function MobileNavDrawer(...args: Parameters<typeof useMobileNavDrawerMod
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-body-lg text-white truncate">{user?.name}</p>
-                  <p className="text-caption text-foreground-subtle mt-0.5">Edit profile</p>
+                  <p className="text-caption text-background mt-0.5">Edit profile</p>
                 </div>
               </button>
             ) : (
               <div className="space-y-3">
                 <div>
                   <h2 className="text-h4 font-bold text-white">Welcome to Esparex</h2>
-                  <p className="text-caption text-foreground-subtle mt-0.5">Buy & sell mobile spares</p>
+                  <p className="text-caption text-background mt-0.5">Buy & sell mobile spares</p>
                 </div>
                 {!isAuthLoading ? (
                   <Button

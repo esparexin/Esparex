@@ -1,3 +1,4 @@
+import { focusSheetTrigger } from "@/hooks/useVisualViewport";
 import { Button } from "@esparex/ui";
 import { Info, Edit2, CheckCircle } from "@esparex/ui";
 import { useListingActionsView } from './useListingActionsView';
@@ -10,7 +11,7 @@ export function renderContactActions(useListingActionsViewState: NonNullable<Ret
           <div className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-md border-t border-border shadow-lg z-40">
             {/* Owner Notice */}
             <div className="px-4 py-1.5 bg-success/10 border-b border-success/20">
-              <p className="text-caption text-center text-success">
+              <p className="text-caption text-center text-success-dark dark:text-success">
                 <Info className="h-3 w-3 inline mr-1" />
                 You&apos;re viewing your active listing
               </p>
@@ -32,7 +33,7 @@ export function renderContactActions(useListingActionsViewState: NonNullable<Ret
               <Button
                 variant="outline"
                 className="flex flex-col gap-1 h-11 text-caption rounded-xl border-border text-foreground-tertiary"
-                onClick={onMarkSoldClick}
+                data-focus-fallback="owner-sold" onClickCapture={focusSheetTrigger} onClick={onMarkSoldClick}
               >
                 <CheckCircle className="h-5 w-5" aria-hidden="true" />
                 Sold

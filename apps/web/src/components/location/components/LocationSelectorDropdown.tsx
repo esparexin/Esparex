@@ -28,7 +28,7 @@ export function LocationSelectorDropdown(...args: Parameters<typeof useLocationS
                     aria-haspopup="listbox"
                     aria-controls="location-results-listbox"
                     aria-autocomplete="list"
-                    aria-activedescendant={selectedIndex >= 0 ? `${query ? "location" : "popular"}-option-${selectedIndex}` : undefined}
+                    aria-activedescendant={isOpen && query.trim().length >= 2 && selectedIndex >= 0 && !isSearching ? `location-option-${selectedIndex}` : undefined}
                     onChange={(e) => {
                         if (hasSelection) return;
                         setQuery(e.target.value);

@@ -1,7 +1,10 @@
 "use client";
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
+
+import { usePhotoGesture } from "./useCarouselNavigation";
 
 interface AdImageLightboxProps {
+    triggerRef: React.RefObject<HTMLButtonElement | null>;
     isOpen: boolean;
     images: string[];
     currentIndex: number;
@@ -11,10 +14,9 @@ interface AdImageLightboxProps {
     onPrev: () => void;
 }
 
-const SWIPE_THRESHOLD = 50;
 
 export function useAdImageLightboxModel({
-    isOpen,
+    triggerRef, isOpen,
     images,
     currentIndex,
     title,
@@ -24,9 +26,6 @@ export function useAdImageLightboxModel({
 }: AdImageLightboxProps) {
 
     const [isZoomed, setIsZoomed] = useState(false);
-    const touchStartX = useRef<number | null>(null);
-    const lastTapTimeRef = useRef<number>(0);
-
     const toggleZoom = useCallback(() => {
         setIsZoomed((prev) => !prev);
     }, []);
@@ -66,35 +65,10 @@ export function useAdImageLightboxModel({
         };
     }, [isOpen, handleNext, handlePrev]);
 
-    const handleTouchStart = (e: React.TouchEvent) => {
-        if (isZoomed) return;
-        touchStartX.current = e.touches[0]?.clientX ?? null;
-    };
-
-    const handleTouchEnd = (e: React.TouchEvent) => {
-        // Double-tap zoom detection for mobile
-        const now = Date.now();
-        if (now - lastTapTimeRef.current < 300) {
-            toggleZoom();
-            lastTapTimeRef.current = 0;
-            return;
-        }
-        lastTapTimeRef.current = now;
-
-        if (isZoomed || touchStartX.current === null) return;
-        const diff = touchStartX.current - (e.changedTouches[0]?.clientX ?? 0);
-        if (Math.abs(diff) >= SWIPE_THRESHOLD) {
-            if (diff > 0) {
-                onNext();
-            } else {
-                onPrev();
-            }
-        }
-        touchStartX.current = null;
-    };
+    const imageGesture = usePhotoGesture(handleNext, handlePrev, toggleZoom, isZoomed);
 
     return {
         isOpen, images, currentIndex, title, isZoomed, toggleZoom, handleNext, handlePrev, handleClose,
-        handleTouchStart, handleTouchEnd,
+        triggerRef, imageGesture,
     };
 }

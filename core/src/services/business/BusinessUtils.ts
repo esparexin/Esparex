@@ -3,7 +3,7 @@ import { normalizeGeoPoint } from '@esparex/shared';
 import { IBusinessDocument } from '../../models/Business';
 import { type BusinessDocuments } from '../../domains/identity/application/business/BusinessDocuments';
 
-export { type BusinessDocuments, toStringArray, toImageUrls, cleanupRemovedS3Objects, normalizeDocuments } from '../../domains/identity/application/business/BusinessDocuments';
+export { toStringArray, toImageUrls, cleanupRemovedS3Objects, normalizeDocuments } from '../../domains/identity/application/business/BusinessDocuments';
 export const DEFAULT_BUSINESS_TYPES = ['Repair services', 'Spare parts'] as const;
 
 const ADDRESS_PINCODE_PATTERN = /\b\d{6}\b/;
@@ -60,7 +60,7 @@ export type BusinessDocView = {
 export const asBusinessDocView = (value: unknown): BusinessDocView =>
     (value as BusinessDocView) || {};
 
-export const asOptionalString = (value: unknown): string | undefined => {
+const asOptionalString = (value: unknown): string | undefined => {
     if (typeof value !== 'string') return undefined;
     const normalized = value.trim();
     return normalized.length > 0 ? normalized : undefined;
@@ -72,7 +72,7 @@ const extractPincodeFromAddress = (value: unknown): string | undefined => {
     return address.match(ADDRESS_PINCODE_PATTERN)?.[0];
 };
 
-export const joinLocationParts = (...parts: unknown[]): string | undefined => {
+const joinLocationParts = (...parts: unknown[]): string | undefined => {
     const normalizedParts = parts
         .map((part) => asOptionalString(part))
         .filter((part): part is string => Boolean(part));

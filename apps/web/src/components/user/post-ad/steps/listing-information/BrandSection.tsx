@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { usePostAdCatalog, usePostAdFlow, usePostAdAction } from "../../context";
-import { FieldRoot, FieldLabel, FieldControl, FieldMessage } from "@esparex/ui";
+import { FormItem, FieldRoot, FieldLabel, FieldControl, FieldMessage } from "@esparex/ui";
 import { BrandSearchSelect } from "@/components/user/BrandSearchSelect";
 import { Button } from "@esparex/ui";
 
@@ -35,7 +35,7 @@ export function BrandSection() {
             <FieldRoot
                 name="brand"
                 render={() => (
-                    <div className="flex flex-col gap-1.5">
+                    <FormItem className="flex flex-col gap-1.5">
                         <FieldLabel required className="text-caption sm:text-small font-medium text-foreground-secondary">Brand</FieldLabel>
                         <FieldControl animateOnError>
                             <BrandSearchSelect 
@@ -53,7 +53,7 @@ export function BrandSection() {
                             />
                         </FieldControl>
                         <FieldMessage />
-                    </div>
+                    </FormItem>
                 )}
             />
             {brandsError && (

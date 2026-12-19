@@ -56,6 +56,7 @@ export function AdOwnerActions({
 
                 {!isSold && (isActive || isExpired) && (
                     <Button
+                        id="owner-sold"
                         onClick={onMarkSold}
                         variant="outline"
                         className="w-full gap-2 justify-start text-body h-11"
@@ -104,6 +105,7 @@ export function AdOwnerActions({
                     </div>
                 ) : isActive ? (
                     <Button
+                        id="owner-promote"
                         onClick={onPromote}
                         variant="primary"
                         disabled={isSold}

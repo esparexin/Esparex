@@ -84,7 +84,6 @@ export function ListingImageTile({
         src={img.preview}
         alt={`Photo ${index + 1}`}
         fill
-        unoptimized
         sizes="(max-width: 640px) 33vw, (max-width: 768px) 25vw, 20vw"
         className="object-cover pointer-events-none"
       />
@@ -112,7 +111,7 @@ export function ListingImageTile({
               e.stopPropagation();
               onSetMain(index);
             }}
-            className="w-full py-1 text-tiny font-bold text-white bg-black/70 rounded backdrop-blur-xs hover:bg-primary transition-colors uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white touch-manipulation cursor-pointer"
+            className="w-full min-h-11 py-1 text-tiny font-bold text-background bg-foreground/90 rounded backdrop-blur-xs hover:bg-primary transition-colors uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white touch-manipulation cursor-pointer"
           >
             Make Cover
           </button>

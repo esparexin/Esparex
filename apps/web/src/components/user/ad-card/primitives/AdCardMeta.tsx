@@ -5,6 +5,7 @@ import { MapPin, Clock } from "@esparex/ui";
 import { formatStableDate } from "@/lib/formatters";
 import { sanitizeListingTitle } from "@/lib/listings/listingPresentation";
 import { cn } from "@/lib/utils";
+import { gridCardLayout } from "../AdCardSkeleton";
 import { resolveCardMeta } from './cardMetaValues';
 import { type AdCardMetaProps } from './adCardMetaTypes';
 
@@ -18,7 +19,8 @@ export const AdCardMeta = memo(function AdCardMeta({
   className,
   variant = "default",
 }: AdCardMetaProps) {
-  const { dashboardViews, isDashboard, isList, locationLabel, conditionBadge, priceDisplay, postedDate } = resolveCardMeta(ad, variant);
+  const { dashboardViews, isDashboard, isList, locationLabel, typeLabel, conditionBadge, powerOff, priceDisplay, postedDate } = resolveCardMeta(ad, variant);
+  const grid = variant === "default";
   const title = sanitizeListingTitle(ad.title, ad);
   let titleContent: ReactNode = title;
   if (onClick) {
@@ -28,29 +30,30 @@ export const AdCardMeta = memo(function AdCardMeta({
   }
 
   return (
-    <div className={cn("flex flex-col justify-between gap-1.5", className)}>
+    <div className={cn(grid ? gridCardLayout.stack : "flex flex-col justify-between gap-1.5", className)}>
       {/* Price + Condition Badge Row */}
-      <div className="flex items-center justify-between min-h-[1.25rem] sm:min-h-[1.5rem] gap-1.5">
+      <div className={cn("flex items-center justify-between flex-wrap", grid ? "gap-1" : "min-h-[1.25rem] sm:min-h-[1.5rem] gap-1.5")}>
         <span
           className={cn(
-            "font-bold tracking-tight text-success-dark dark:text-success truncate tabular-nums",
-            isDashboard ? "text-body sm:text-body-lg" : "text-body sm:text-h4"
+            "font-bold tracking-tight text-success-dark dark:text-success break-words max-w-full tabular-nums",
+            isDashboard ? "text-body sm:text-body-lg" : isList ? "text-body sm:text-h4" : gridCardLayout.price
           )}
           aria-label={`Price: ${priceDisplay}`}
         >
           {priceDisplay}
         </span>
-        {!isDashboard && !isList && conditionBadge && (
-          <div className="shrink-0 flex items-center">{conditionBadge}</div>
-        )}
+        {typeLabel && <span className={powerOff ? "sr-only" : "text-tiny text-foreground-secondary"}>{typeLabel}</span>}
+        {conditionBadge}
       </div>
 
       {/* Title — Stretched link covers full card surface when href provided */}
-      <div className="min-h-[2rem] sm:min-h-[2.25rem] flex items-start">
+      <div className={grid ? "min-w-0" : "min-h-[2rem] sm:min-h-[2.25rem] flex items-start"}>
         <h3
           className={cn(
-            "font-normal line-clamp-2 leading-snug text-foreground tracking-tight group-hover:text-primary transition-colors",
-            isList ? "text-small" : "text-body"
+            "line-clamp-2 text-foreground transition-colors",
+            isList ? "text-small font-normal tracking-tight" : "font-medium tracking-normal",
+            grid ? gridCardLayout.title : "group-hover:text-primary",
+            isDashboard && "text-body"
           )}
         >
           {titleContent}
@@ -60,9 +63,9 @@ export const AdCardMeta = memo(function AdCardMeta({
       {/* Location + Date Metadata Row */}
       <div
         className={cn(
-          "flex items-center justify-between text-tiny sm:text-caption text-foreground-tertiary gap-1.5 min-w-0 pt-1.5 mt-0.5 border-t border-border/40",
-          isDashboard && "grid grid-cols-2 gap-2 justify-start border-none pt-0 mt-0",
-          isList && "border-none pt-0 mt-0"
+          "min-w-0 text-foreground-tertiary",
+          grid ? gridCardLayout.details : "flex items-center justify-between text-caption gap-1.5",
+          isDashboard && "grid grid-cols-2 gap-2 justify-start"
         )}
       >
         {isDashboard ? (
@@ -84,7 +87,7 @@ export const AdCardMeta = memo(function AdCardMeta({
               {locationLabel && (
                 <>
                   <MapPin className="h-3 w-3 sm:h-[theme(spacing[3.5])] sm:w-[theme(spacing[3.5])] shrink-0 text-foreground-subtle" aria-hidden="true" />
-                  <span className="truncate font-medium text-tiny sm:text-caption block shrink min-w-0 text-foreground-tertiary">
+                  <span className="truncate font-medium text-caption block shrink min-w-0 text-foreground-tertiary">
                     {locationLabel}
                   </span>
                 </>
@@ -93,7 +96,7 @@ export const AdCardMeta = memo(function AdCardMeta({
 
             {/* Posted / Active Date — relative time differs across the SSR/hydration
                 boundary by design; suppress the hydration warning instead of re-rendering. */}
-            <span suppressHydrationWarning className="shrink-0 text-tiny sm:text-caption text-foreground-tertiary font-normal whitespace-nowrap">
+            <span suppressHydrationWarning className="shrink-0 text-caption text-foreground-tertiary font-normal whitespace-nowrap">
               {postedDate}
             </span>
           </>

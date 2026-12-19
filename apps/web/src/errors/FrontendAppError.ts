@@ -11,5 +11,3 @@ export class FrontendAppError extends Error {
         this.details = options?.details;
     }
 }
-
-export { FrontendAppError as AppError };

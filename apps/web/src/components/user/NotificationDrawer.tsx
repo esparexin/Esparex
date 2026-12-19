@@ -16,14 +16,11 @@ export function NotificationDrawer(...args: Parameters<typeof useNotificationDra
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger asChild>{trigger}</SheetTrigger>
-      {/* F-V5: max-height uses the visual-viewport var (keyboard-aware).
-          Was max-h-[calc(100vh-2rem)]: layout viewport is wrong when the
-          keyboard opens; drawer contains a search input. */}
       <SheetContent side="right" className="w-[min(400px,100vw)] max-h-[calc(var(--visual-viewport-height,100dvh)-2rem)]">
         <SheetTitle className="sr-only">Notifications</SheetTitle>
-        <div className="space-y-3 pt-2">
+        <div className="min-h-0 overflow-y-auto overscroll-contain space-y-3 pt-2">
         {/* Header Action Bar */}
-        <div className="flex items-center justify-between border-b border-border pb-2">
+        <div className="flex items-center justify-between border-b border-border pb-2 pr-11">
           <span className="text-caption font-semibold text-muted-foreground">
             {unreadCount > 0 ? `${unreadCount} unread` : "All notifications"}
           </span>

@@ -101,6 +101,3 @@ export const startGeoAuditCron = (): void => {
 
     logger.info('[GeoAudit] Scheduled to run every 24 hours');
 };
-
-export default startGeoAuditCron;
-

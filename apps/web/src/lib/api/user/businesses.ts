@@ -8,7 +8,7 @@ import { type Business, type ApiBusiness, normalizeBusiness } from './businessNo
 import { shouldLogBusinessApiError, type BusinessRequestOptions } from './businessRequestOptions';
 
 export { type ApiBusiness, type Business, type Service, normalizeBusiness } from './businessNormalization';
-export { type BusinessStats, getBusinessStats, getMyBusinessStats, getBusinessListings, getBusinessServices, getBusinessAds, getBusinessSpareParts, withdrawBusiness, deactivateBusiness, reactivateBusiness, closeBusiness, renewBusiness } from './businessOperations';
+export { type BusinessStats, getBusinessStats, getMyBusinessStats, getBusinessServices, getBusinessAds, getBusinessSpareParts, withdrawBusiness, deactivateBusiness, reactivateBusiness, closeBusiness, renewBusiness } from './businessOperations';
 export interface CreateBusinessDTO {
     name: string;
     description: string;

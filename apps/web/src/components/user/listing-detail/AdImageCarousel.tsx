@@ -19,13 +19,12 @@ export function AdImageCarousel(props: AdImageCarouselProps) {
 
             {/* Thumbnail Carousel Row */}
             {safeImages.length > 1 && (
-                <div className="flex gap-2 overflow-x-auto py-1 scrollbar-hide" role="tablist" aria-label="Photo thumbnails">
+                <div className="flex gap-2 overflow-x-auto py-1 scrollbar-hide" role="group" aria-label="Photo thumbnails">
                     {safeImages.map((image: string, index: number) => (
                         <button
                             key={index}
                             type="button"
-                            role="tab"
-                            aria-selected={index === currentImageIndex}
+                            aria-pressed={index === currentImageIndex}
                             onClick={() => setCurrentImageIndex(index)}
                             aria-label={`View photo ${index + 1} of ${safeImages.length}`}
                             className={`shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-xl overflow-hidden border-2 transition-all duration-200 relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${
@@ -48,6 +47,7 @@ export function AdImageCarousel(props: AdImageCarouselProps) {
 
             {/* Lightbox Modal */}
             <AdImageLightbox
+                triggerRef={carouselNavigationState.triggerRef}
                 isOpen={isLightboxOpen}
                 images={safeImages}
                 currentIndex={currentImageIndex}

@@ -146,6 +146,3 @@ export const startFraudEscalationCron = (): void => {
         threshold: FRAUD_AUTO_SUSPEND_THRESHOLD
     });
 };
-
-export default startFraudEscalationCron;
-

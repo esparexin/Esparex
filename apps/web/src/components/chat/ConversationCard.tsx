@@ -1,5 +1,7 @@
 'use client';
 
+import { SafeImage } from "@/components/common/SafeImage";
+import { toSafeImageSrc } from "@/lib/image/imageUrl";
 import Link from 'next/link';
 import type { IConversationDTO } from '@esparex/contracts';
 import type { ConversationListView } from '@/lib/api/chatApi';
@@ -41,7 +43,7 @@ export function ConversationCard({
       <Link href={href} className="conv-card" aria-current={isActive ? 'page' : undefined}>
         <div className="conv-card__thumb">
           {conv.ad.thumbnail ? (
-            <img src={conv.ad.thumbnail} alt={conv.ad.title} />
+            <SafeImage src={toSafeImageSrc(conv.ad.thumbnail)} width={56} height={56} alt={conv.ad.title} />
           ) : (
             <div className="conv-card__thumb-placeholder">🛍️</div>
           )}

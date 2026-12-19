@@ -122,5 +122,3 @@ export const bootstrapServices = (): IServices => {
     locationService,
   };
 };
-
-export const services = bootstrapServices();

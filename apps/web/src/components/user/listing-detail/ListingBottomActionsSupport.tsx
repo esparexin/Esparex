@@ -1,3 +1,4 @@
+import { focusSheetTrigger } from "@/hooks/useVisualViewport";
 import { Button } from "@esparex/ui";
 import { TrendingUp, Sparkles } from "@esparex/ui";
 import { ActionBarVariant } from "@/lib/logic/bottomBarActions";
@@ -12,7 +13,7 @@ export function SpotlightOrBoostButton({ isSpotlight, onPromoteClick }: { isSpot
     );
   }
   return (
-    <Button variant="outline" className="flex flex-col gap-1 h-11 text-tiny rounded-xl bg-primary hover:bg-primary/90 hover:text-primary-foreground border-none text-primary-foreground" onClick={onPromoteClick}>
+    <Button variant="outline" className="flex flex-col gap-1 h-11 text-tiny rounded-xl bg-primary hover:bg-primary/90 hover:text-primary-foreground border-none text-primary-foreground" data-focus-fallback="owner-promote" onClickCapture={focusSheetTrigger} onClick={onPromoteClick}>
       <TrendingUp className="h-5 w-5" />
       Boost
     </Button>

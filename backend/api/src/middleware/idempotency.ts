@@ -190,8 +190,6 @@ const buildCreateListingIdempotencyGuard = (scope: string) => async (req: Reques
 export const enforceCreateAdIdempotency = buildCreateListingIdempotencyGuard(IDEMPOTENCY_SCOPE_CREATE_AD);
 export const enforceCreateServiceIdempotency = buildCreateListingIdempotencyGuard(IDEMPOTENCY_SCOPE_CREATE_SERVICE);
 
-export default enforceCreateAdIdempotency;
-
 /**
  * SSOT Generic Idempotency Middleware
  * Enforces exactly-once execution for mutation routes (POST, PUT, PATCH).

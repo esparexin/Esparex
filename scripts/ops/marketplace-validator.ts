@@ -5,7 +5,7 @@
 import { DailyManifestInput, ValidationItemResult, DailyExecutionManifest } from './marketplace-types';
 import { type ValidationContext, validateBusiness, validateAd, validateService, validateSparePart, validateSmartAlert } from './marketplace-item-validation';
 
-export { type ValidationContext, validateBusiness, validateAd, validateService, validateSparePart, validateSmartAlert } from './marketplace-item-validation';
+export type { ValidationContext } from './marketplace-item-validation';
 export async function validateDailyManifest(
     manifest: DailyManifestInput,
     ctx: ValidationContext

@@ -20,6 +20,8 @@ export function PersonalProfileBusinessSection({
             </Label>
             <Input
                 id="profile-business-name"
+                aria-invalid={Boolean(businessNameError)}
+                aria-describedby={businessNameError ? "profile-business-name-error" : undefined}
                 type="text"
                 placeholder="e.g. Acme Spares Pvt Ltd"
                 className="h-11 text-body-lg md:text-body rounded-xl border-border bg-card px-3.5 font-normal text-foreground placeholder:text-body-lg md:placeholder:text-body placeholder:text-foreground-subtle focus-visible:ring-2 focus-visible:ring-primary scroll-mt-[calc(7.5rem+env(safe-area-inset-top,0px))]"

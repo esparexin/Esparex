@@ -2,6 +2,7 @@
 import type { ListingImage } from "@/types/listing";
 
 export interface ListingImagesFieldProps {
+    maxImages?: number;
     images: ListingImage[];
     onUpload: (files: File[]) => void;
     onRemove: (idOrIndex: string | number) => void;

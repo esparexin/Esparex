@@ -44,6 +44,9 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
 };
 
 module.exports = withNativeWind(config, {
+  // apps/mobile/tsconfig.json already includes the tracked nativewind-env.d.ts.
+  // Config readers such as Knip can load Metro from the repository root.
+  disableTypeScriptGeneration: true,
   input: './global.css',
   configPath: path.resolve(__dirname, 'tailwind.config.js'),
 });

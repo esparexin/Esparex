@@ -19,6 +19,7 @@ interface ModelSearchSelectProps {
     disabled?: boolean;
     placeholder?: string;
     className?: string;
+    id?: string;
 }
 
 export function ModelSearchSelect({
@@ -33,6 +34,7 @@ export function ModelSearchSelect({
     disabled = false,
     placeholder = "Search model (e.g. iPhone 14 Pro)...",
     className,
+    id,
 }: ModelSearchSelectProps) {
     const { availableModels, isLoadingModels } = usePostAdCatalog();
     const { loadModelsForBrand } = usePostAdAction();
@@ -56,6 +58,7 @@ export function ModelSearchSelect({
 
     return (
         <EntitySearchCombobox<DeviceModel>
+            id={id}
             items={availableModels}
             loading={isLoadingModels}
             value={value}

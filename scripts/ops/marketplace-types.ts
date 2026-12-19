@@ -3,12 +3,6 @@
  * Authoritative type definitions for daily marketplace ops
  */
 
-export interface ManifestImageVerification {
-    url: string;
-    status: 'verified' | 'unreachable' | 'duplicate';
-    statusCode?: number;
-}
-
 export interface ManifestBusinessInput {
     code: string;
     name: string;

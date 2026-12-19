@@ -13,7 +13,7 @@ import { sendErrorResponse } from "../utils/errorResponse";
 import { ZodError } from 'zod';
 import { isZodError } from '@esparex/core';
 import { AuditService } from '@esparex/core/domains/analytics';
-import { type AppError, type RequestWithUser, getUserId, sentryRequestHandler, sentryTracingHandler, sentryErrorHandler } from './sentryContext';
+import { type AppError, type RequestWithUser, getUserId } from './sentryContext';
 
 export { sentryRequestHandler, sentryTracingHandler, sentryErrorHandler } from './sentryContext';
 type ConflictType = 'IDEMPOTENCY' | 'DUPLICATE_AD';
@@ -174,10 +174,3 @@ export function customErrorHandler(
         requestId: authReq.requestId,
     });
 }
-
-export default {
-    sentryRequestHandler,
-    sentryTracingHandler,
-    sentryErrorHandler,
-    customErrorHandler,
-};

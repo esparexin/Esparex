@@ -17,7 +17,7 @@ import '../core/src/config/db';
 import UserWallet from '../core/src/models/UserWallet';
 import Entitlement from '../core/src/models/Entitlement';
 import UserPlan from '../core/src/models/UserPlan';
-import { Transaction } from '../core/src/models/Transaction';
+import Transaction from '../core/src/models/Transaction';
 import Invoice from '../core/src/models/Invoice';
 
 // ─── Config ───────────────────────────────────────────────────────────────────

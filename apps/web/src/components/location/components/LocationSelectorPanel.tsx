@@ -13,6 +13,7 @@ export function LocationSelectorPanel({
     detectFeedback,
     handlePanelDetect,
     location,
+    selectedIndex,
     query,
     setQuery,
     disabled,
@@ -27,7 +28,8 @@ export function LocationSelectorPanel({
     successFeedback?: string | null;
     detectFeedback?: string | null;
     handlePanelDetect: () => void;
-    location?: { source?: string; display?: string; city?: string; name?: string; state?: string } | null;
+    location?: import("@/types/location").AppLocation | null;
+    selectedIndex: number;
     query: string;
     setQuery: (val: string) => void;
     disabled?: boolean;
@@ -39,11 +41,11 @@ export function LocationSelectorPanel({
     return (
         <div className={cn("flex h-full min-h-0 flex-col bg-background", className)} onKeyDown={onKeyDown}>
             {/* Sticky Header: 1. Title Row -> 2. Search Field -> 3. Auto-Detect / GPS Tile */}
-            <div className="sticky top-0 z-10 border-b border-border/80 bg-background/95 p-3.5 pb-3 backdrop-blur flex flex-col gap-2.5">
+            <div className="sticky top-0 z-10 border-b border-border/80 bg-background/95 p-3.5 pb-3 backdrop-blur flex flex-col gap-2.5 landscape:flex-row landscape:items-center landscape:gap-2 landscape:p-2">
                 {/* Title and Close Button */}
                 <div className="flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                        <p className="text-body-lg font-semibold text-foreground">Choose location</p>
+                    <div className="min-w-0 landscape:sr-only">
+                        <p aria-hidden="true" className="text-body-lg font-semibold text-foreground">Choose location</p>
                         <p className="text-caption text-foreground-subtle">Use GPS or search by city and state.</p>
                     </div>
                     {onClose ? (
@@ -51,7 +53,7 @@ export function LocationSelectorPanel({
                             type="button"
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 shrink-0 rounded-full hover:bg-muted cursor-pointer"
+                            className="h-11 w-11 shrink-0 rounded-full hover:bg-muted cursor-pointer"
                             onClick={onClose}
                             aria-label="Close location selector"
                         >
@@ -61,15 +63,20 @@ export function LocationSelectorPanel({
                 </div>
 
                 {/* 1. Crisp Search Field (On Top) */}
-                <div className="relative">
+                <div className="relative landscape:min-w-0 landscape:flex-1">
                     <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                         id="location-selector-search-input"
                         placeholder="Search city, area or district..."
-                        className="h-11 rounded-xl pl-9 pr-9 text-body-lg md:text-body bg-background border border-border shadow-sm hover:border-primary/50 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
+                        className="h-11 rounded-xl pl-9 pr-11 text-body-lg bg-background border border-border shadow-sm hover:border-primary/50 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        onKeyDown={onKeyDown}
+                        role="combobox"
+                        aria-label="Search city, area or district"
+                        aria-expanded={true}
+                        aria-autocomplete="list"
+                        aria-controls="location-results-listbox"
+                        aria-activedescendant={selectedIndex >= 0 && query.trim().length >= 2 && !isSearching ? `location-option-${selectedIndex}` : undefined}
                         disabled={disabled}
                     />
                     {isSearching ? (
@@ -78,7 +85,7 @@ export function LocationSelectorPanel({
                             className="absolute right-3 top-1/2 -translate-y-1/2"
                         />
                     ) : query ? (
-                        <button onClick={handleClearQuery} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer p-1 rounded-md" type="button" aria-label="Clear search">
+                        <button onClick={handleClearQuery} className="absolute right-0 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer grid size-11 place-items-center rounded-md" type="button" aria-label="Clear search">
                             <X className="size-[theme(spacing[3.5])]" />
                         </button>
                     ) : null}
@@ -89,10 +96,10 @@ export function LocationSelectorPanel({
                     type="button"
                     variant="outline"
                     className={cn(
-                        "h-auto min-h-11 w-full justify-between rounded-xl border-primary/25 bg-primary/5 px-3 py-2 text-body font-medium text-primary hover:bg-primary/10 transition-colors cursor-pointer",
+                        "h-auto min-h-11 w-full landscape:w-auto landscape:max-w-[40%] justify-between rounded-xl border-primary/25 bg-primary/5 px-3 py-2 text-body font-medium text-primary hover:bg-primary/10 transition-colors cursor-pointer",
                         isDetecting && "border-primary/50 bg-primary/10"
                     )}
-                    disabled={isDetecting || !!successFeedback}
+                    disabled={disabled || isDetecting || !!successFeedback}
                     onClick={handlePanelDetect}
                 >
                     <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -106,9 +113,9 @@ export function LocationSelectorPanel({
                                 <span className="text-success-dark dark:text-success font-semibold truncate w-full text-body">{successFeedback}</span>
                             ) : isDetecting ? (
                                 <span className="truncate w-full text-caption text-primary">{detectFeedback || "Detecting location..."}</span>
-                            ) : (location?.source === "auto" || location?.source === "ip") && location?.display && location?.display !== "India" ? (
+                            ) : (location?.source === "auto" || location?.source === "ip") && location?.display ? (
                                 <>
-                                    <span className="truncate w-full font-semibold text-foreground text-body">{location.city || location.name}{location.state ? `, ${location.state}` : ''}</span>
+                                    <span className="truncate w-full font-semibold text-foreground text-body">{location.display}</span>
                                     <span className="text-tiny font-medium text-success-dark dark:text-success mt-0.5 w-full truncate">Auto-Detected Location</span>
                                 </>
                             ) : (
@@ -130,8 +137,7 @@ export function LocationSelectorPanel({
             </div>
 
             {/* Scrollable Results Area */}
-            {/* design-token-ignore: safe area padding for mobile panel scroll bottom */}
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-2 pb-2" style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}>
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
                 <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain py-1.5 px-1 flex flex-col gap-0.5 focus:outline-none", isSearching && "opacity-60")}>
                     {children}
                 </div>

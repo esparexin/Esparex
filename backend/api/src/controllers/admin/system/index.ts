@@ -28,6 +28,5 @@ export {
     getAnalytics,
     getContactSubmissions,
     updateContactSubmissionStatus,
-    getRateLimitMetrics,
     getLocationAnalytics
 } from './adminDashboardController';

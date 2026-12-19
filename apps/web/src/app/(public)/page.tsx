@@ -75,7 +75,7 @@ export default async function Home() {
                 Esparex — India&apos;s Marketplace for Mobile Spare Parts &amp; Tech Repair
             </h1>
 
-            <section data-primary className="flex flex-col isolate">
+            <section data-primary className="isolate flex flex-col [--home-height:calc(100lvh-var(--page-header-offset))] min-h-[var(--home-height)]">
                 <CategoryBrowser categories={categories} />
 
                 <Container variant="lg">

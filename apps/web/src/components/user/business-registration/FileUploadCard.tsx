@@ -11,7 +11,7 @@ export function FileUploadCard(...args: Parameters<typeof useFileUploadCardModel
     const fileUploadCardModelState = useFileUploadCardModel(...args);
     const {
         title, file, onRemove, accept, setLocalError, pickerOpen, setPickerOpen, cameraInputRef,
-        fileInputRef, previewUrl, showImagePreview, effectiveError, handleOpenPicker, handleCamera,
+        galleryInputRef, previewUrl, showImagePreview, effectiveError, handleOpenPicker, handleCamera,
         handleGallery, handleFileSelection,
     } = fileUploadCardModelState;
 
@@ -95,7 +95,7 @@ export function FileUploadCard(...args: Parameters<typeof useFileUploadCardModel
             />
 
             <input
-                ref={fileInputRef}
+                ref={galleryInputRef}
                 id={`reg-${title.toLowerCase().replace(/[^a-z0-9]/g, "-")}`}
                 name={`reg-${title.toLowerCase().replace(/[^a-z0-9]/g, "-")}`}
                 type="file"

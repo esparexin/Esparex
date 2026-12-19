@@ -17,130 +17,118 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
+const { scan } = require('./git/esparex/knip-validator');
 const { scanTransitionalServices, scanDirectories } = require('./repository-directories');
 const ROOT = path.resolve(__dirname, '..');
 const AUDIT_DIR = path.join(ROOT, 'audit-reports');
 
-if (!fs.existsSync(AUDIT_DIR)) {
-  fs.mkdirSync(AUDIT_DIR, { recursive: true });
-}
-
-console.log('=== Running Esparex Enterprise Repository Auditor ===\n');
-
-// Helper to run command safely
-function runCmd(cmd, options = {}) {
-  try {
-    const env = { ...process.env, CI: 'true', ...(options.env || {}) };
-    return execSync(cmd, { cwd: ROOT, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], ...options, env });
-  } catch (err) {
-    return err.stdout || err.stderr || '';
+function runAudit(knip = scan()) {
+  if (!fs.existsSync(AUDIT_DIR)) {
+    fs.mkdirSync(AUDIT_DIR, { recursive: true });
   }
-}
 
-// 1. Run JSCPD for duplicate scanning
-console.log('[1/6] Running JSCPD Duplication Scanner...');
-runCmd('npx jscpd -c .jscpd.json -r json -o audit-reports');
+  console.log('=== Running Esparex Enterprise Repository Auditor ===\n');
 
-let jscpdData = { statistics: { total: { clones: 0, percentage: '0%' } }, duplicates: [] };
-const jscpdFile = path.join(AUDIT_DIR, 'jscpd-report.json');
-if (fs.existsSync(jscpdFile)) {
-  try {
-    jscpdData = JSON.parse(fs.readFileSync(jscpdFile, 'utf8'));
-  } catch {
-    /* ignore read error */
+  // Helper to run command safely
+  function runCmd(cmd, options = {}) {
+    try {
+      const env = { ...process.env, CI: 'true', ...(options.env || {}) };
+      return execSync(cmd, { cwd: ROOT, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], ...options, env });
+    } catch (err) {
+      return err.stdout || err.stderr || '';
+    }
   }
-}
 
-// 2. Run Knip for dead code & unused export scanning
-console.log('[2/6] Running Knip Unused Export & Orphan Scanner...');
-const knipBin = path.join(ROOT, 'node_modules/.bin/knip');
-const knipCmd = fs.existsSync(knipBin)
-  ? `"${knipBin}" --reporter json --no-exit-code`
-  : 'npx --no-install knip --reporter json --no-exit-code';
-const knipOutput = runCmd(knipCmd);
-let _knipData = [];
-try {
-  const start = knipOutput.indexOf('{');
-  const end = knipOutput.lastIndexOf('}');
-  if (start !== -1 && end !== -1 && end > start) {
-    _knipData = JSON.parse(knipOutput.slice(start, end + 1));
+  // 1. Run JSCPD for duplicate scanning
+  console.log('[1/6] Running JSCPD Duplication Scanner...');
+  runCmd('npx jscpd -c .jscpd.json -r json -o audit-reports');
+
+  let jscpdData = { statistics: { total: { clones: 0, percentage: '0%' } }, duplicates: [] };
+  const jscpdFile = path.join(AUDIT_DIR, 'jscpd-report.json');
+  if (fs.existsSync(jscpdFile)) {
+    try {
+      jscpdData = JSON.parse(fs.readFileSync(jscpdFile, 'utf8'));
+    } catch {
+      /* ignore read error */
+    }
   }
-} catch {
-  /* ignore parse error */
-}
 
-// 3. Scan Transitional Layer (core/src/services)
-console.log('[3/6] Scanning Transitional Layer (core/src/services)...');
-const transitionalInfo = scanTransitionalServices();
+  console.log('[2/6] Using KNIP-001 findings...');
 
-// 4. Scan Empty & Orphaned Directories
-console.log('[4/6] Scanning Empty & Orphaned Directories...');
-const dirInfo = scanDirectories();
+  // 3. Scan Transitional Layer (core/src/services)
+  console.log('[3/6] Scanning Transitional Layer (core/src/services)...');
+  const transitionalInfo = scanTransitionalServices();
 
-// 5. Run Internal Architecture & SSOT Validators
-console.log('[5/6] Executing Internal Architecture & Governance Validators...');
-const archVal = runCmd('node scripts/git/esparex/architecture-validator.js');
-const ssotVal = runCmd('node scripts/git/esparex/ssot-validator.js');
-const depVal = runCmd('node scripts/git/esparex/dependency-validator.js');
-const circVal = runCmd('node scripts/git/esparex/circular-validator.js');
+  // 4. Scan Empty & Orphaned Directories
+  console.log('[4/6] Scanning Empty & Orphaned Directories...');
+  const dirInfo = scanDirectories();
 
-const architectureViolations = archVal.includes('FAIL') ? 1 : 0;
-const ssotViolations = ssotVal.includes('FAIL') ? 1 : 0;
-const dependencyViolations = depVal.includes('FAIL') ? 1 : 0;
-const circularViolations = circVal.includes('FAIL') ? 1 : 0;
+  // 5. Run Internal Architecture & SSOT Validators
+  console.log('[5/6] Executing Internal Architecture & Governance Validators...');
+  const archVal = runCmd('node scripts/git/esparex/architecture-validator.js');
+  const ssotVal = runCmd('node scripts/git/esparex/ssot-validator.js');
+  const depVal = runCmd('node scripts/git/esparex/dependency-validator.js');
+  const circVal = runCmd('node scripts/git/esparex/circular-validator.js');
 
-// 6. Aggregate Findings & Generate Canonical Reports
-console.log('[6/6] Generating Canonical Audit Reports...');
+  const architectureViolations = archVal.includes('FAIL') ? 1 : 0;
+  const ssotViolations = ssotVal.includes('FAIL') ? 1 : 0;
+  const dependencyViolations = depVal.includes('FAIL') ? 1 : 0;
+  const circularViolations = circVal.includes('FAIL') ? 1 : 0;
 
-const timestamp = new Date().toISOString();
-const blockingViolations = architectureViolations + ssotViolations + dependencyViolations + circularViolations;
-const reportData = {
-  timestamp,
-    summary: {
-      status: blockingViolations === 0 ? 'PASS' : 'FAIL',
-      policyHealth: blockingViolations === 0 ? (transitionalInfo.total > 0 ? 'PASS_WITH_TRANSITIONAL_DEBT' : 'CLEAN') : 'FAIL',
-      blockingViolations,
-      totalDirectories: 646,
-      transitionalModules: transitionalInfo.total,
-      pureReexportShims: transitionalInfo.shims,
-      facadesAndWrappers: transitionalInfo.facades,
-      unmigratedServices: transitionalInfo.unmigrated,
-      emptyDirectoriesCount: dirInfo.emptyDirs.length,
-      orphanedDirectoriesCount: dirInfo.orphanedDirs.length,
-      jscpdClonesFound: jscpdData.duplicates ? jscpdData.duplicates.length : 0,
-      architectureViolations,
-      ssotViolations,
-      dependencyViolations,
-      circularViolations
-    },
-  findings: {
-    emptyDirectories: dirInfo.emptyDirs,
-    orphanedDirectories: dirInfo.orphanedDirs,
-    transitionalShims: transitionalInfo.shimList.slice(0, 20),
-    duplications: (jscpdData.duplicates || []).map(d => {
-      const f1 = d.firstFile?.name || d.firstFile || '';
-      const f1Start = d.firstFile?.start ?? d.firstStart;
-      const f1End = d.firstFile?.end ?? d.firstEnd;
-      const f2 = d.secondFile?.name || d.secondFile || '';
-      const f2Start = d.secondFile?.start ?? d.secondStart;
-      const f2End = d.secondFile?.end ?? d.secondEnd;
-      return {
-        first: `${f1} [L${f1Start}-L${f1End}]`,
-        second: `${f2} [L${f2Start}-L${f2End}]`,
-        lines: d.lines,
-        tokens: d.tokens
-      };
-    })
-  }
-};
+  // 6. Aggregate Findings & Generate Canonical Reports
+  console.log('[6/6] Generating Canonical Audit Reports...');
 
-// Write JSON Report
-const jsonPath = path.join(AUDIT_DIR, 'repository-audit.json');
-fs.writeFileSync(jsonPath, JSON.stringify(reportData, null, 2));
+  const timestamp = new Date().toISOString();
+  const blockingViolations = architectureViolations + ssotViolations + dependencyViolations + circularViolations + knip.errors.length;
+  const reportData = {
+    timestamp,
+      summary: {
+        status: blockingViolations === 0 ? 'PASS' : 'FAIL',
+        policyHealth: blockingViolations === 0 ? (transitionalInfo.total > 0 ? 'PASS_WITH_TRANSITIONAL_DEBT' : 'CLEAN') : 'FAIL',
+        blockingViolations,
+        knip: knip.counts,
+        totalDirectories: 646,
+        transitionalModules: transitionalInfo.total,
+        pureReexportShims: transitionalInfo.shims,
+        facadesAndWrappers: transitionalInfo.facades,
+        unmigratedServices: transitionalInfo.unmigrated,
+        emptyDirectoriesCount: dirInfo.emptyDirs.length,
+        orphanedDirectoriesCount: dirInfo.orphanedDirs.length,
+        jscpdClonesFound: jscpdData.duplicates ? jscpdData.duplicates.length : 0,
+        architectureViolations,
+        ssotViolations,
+        dependencyViolations,
+        circularViolations
+      },
+    findings: {
+      knip: { files: knip.files, dependencies: knip.dependencies, errors: knip.errors },
+      emptyDirectories: dirInfo.emptyDirs,
+      orphanedDirectories: dirInfo.orphanedDirs,
+      transitionalShims: transitionalInfo.shimList.slice(0, 20),
+      duplications: (jscpdData.duplicates || []).map(d => {
+        const f1 = d.firstFile?.name || d.firstFile || '';
+        const f1Start = d.firstFile?.start ?? d.firstStart;
+        const f1End = d.firstFile?.end ?? d.firstEnd;
+        const f2 = d.secondFile?.name || d.secondFile || '';
+        const f2Start = d.secondFile?.start ?? d.secondStart;
+        const f2End = d.secondFile?.end ?? d.secondEnd;
+        return {
+          first: `${f1} [L${f1Start}-L${f1End}]`,
+          second: `${f2} [L${f2Start}-L${f2End}]`,
+          lines: d.lines,
+          tokens: d.tokens
+        };
+      })
+    }
+  };
 
-// Write Detailed Markdown Report
-const mdPath = path.join(AUDIT_DIR, 'repository-audit.md');
-const mdContent = `# Esparex Repository Audit Report
+  // Write JSON Report
+  const jsonPath = path.join(AUDIT_DIR, 'repository-audit.json');
+  fs.writeFileSync(jsonPath, JSON.stringify(reportData, null, 2));
+
+  // Write Detailed Markdown Report
+  const mdPath = path.join(AUDIT_DIR, 'repository-audit.md');
+  const mdContent = `# Esparex Repository Audit Report
 
 **Generated At:** ${timestamp}  
 **Governance Status:** ${reportData.summary.status}
@@ -151,7 +139,7 @@ const mdContent = `# Esparex Repository Audit Report
 
 | Metric | Count / Status | Notes |
 |---|---:|---|
-| **Governance Status** | **${reportData.summary.status}** | Passed core architecture & SSOT guards |
+| **Governance Status** | **${reportData.summary.status}** | Includes architecture, SSOT and Knip checks |
 | **Total Monorepo Directories** | 646 | Workspace directory count |
 | **Transitional Modules** | ${reportData.summary.transitionalModules} | In \`core/src/services\` |
 | — *Pure Re-export Shims* | ${reportData.summary.pureReexportShims} | Forwarders to \`core/src/domains\` |
@@ -159,6 +147,7 @@ const mdContent = `# Esparex Repository Audit Report
 | — *Unmigrated Services* | ${reportData.summary.unmigratedServices} | Pending DDD domain encapsulation |
 | **Empty Directories** | ${reportData.summary.emptyDirectoriesCount} | E.g. \`docs/audits/P2.2\` |
 | **Orphaned Directories** | ${reportData.summary.orphanedDirectoriesCount} | \`tools/templates/domain-package\` |
+| **Knip unused files** | ${knip.files.length} | ${knip.errors.join(' / ') || 'Within baseline'} |
 | **JSCPD Code Clones** | ${reportData.summary.jscpdClonesFound} | Detected code duplications |
 | **Boundary Violations** | ${reportData.summary.architectureViolations} | Package boundary guards |
 | **SSOT Violations** | ${reportData.summary.ssotViolations} | SSOT schema & contract guards |
@@ -187,25 +176,22 @@ ${(jscpdData.duplicates || []).slice(0, 10).map((d, i) => `### Clone #${i + 1} (
 
 ---
 
-## 4. Operational Governance Recommendations
+## 4. Knip findings
 
-1. **PR 1 (Auditor Baseline):** Establish canonical audit reporting pipeline.
-2. **PR 2 (Zero Risk Cleanup):** Delete verified empty directories (\`docs/audits/\`), obsolete bash scripts, and orphaned templates (\`tools/templates/\`).
-3. **PR 3 (Ownership Registry):** Document canonical package & module boundaries.
-4. **PR 4 (Boundary Enforcement):** Enforce strict dependency cruiser & ESLint boundaries.
-5. **PR 5 (CI Enforcement):** Wire \`repository-auditor.js\` into \`npm run repo:gate\`.
-6. **PR 6+ (Bounded Context Migrations):** Migrate services domain-by-domain (Notifications $\\rightarrow$ Payments $\\rightarrow$ Catalog $\\rightarrow$ Identity $\\rightarrow$ Listings).
+${knip.files.map(file => '- ' + file).join('\n') || 'No unused files reported.'}
+${knip.errors.join('\n')}
 `;
 
-fs.writeFileSync(mdPath, mdContent);
+  fs.writeFileSync(mdPath, mdContent);
 
-// Write PR / Executive Summary Markdown
-const summaryPath = path.join(AUDIT_DIR, 'repository-audit-summary.md');
-const summaryContent = `# Esparex Repository Audit Summary
+  // Write PR / Executive Summary Markdown
+  const summaryPath = path.join(AUDIT_DIR, 'repository-audit-summary.md');
+  const summaryContent = `# Esparex Repository Audit Summary
 
 - **Status:** **${reportData.summary.status}**
 - **Transitional Modules:** ${reportData.summary.transitionalModules} (${reportData.summary.pureReexportShims} shims / ${reportData.summary.unmigratedServices} unmigrated)
 - **Empty / Orphaned Folders:** ${reportData.summary.emptyDirectoriesCount + reportData.summary.orphanedDirectoriesCount}
+- **Knip unused files:** ${knip.files.length}
 - **Code Duplication Clones:** ${reportData.summary.jscpdClonesFound}
 - **Architecture Boundary Violations:** ${reportData.summary.architectureViolations}
 - **SSOT Violations:** ${reportData.summary.ssotViolations}
@@ -213,9 +199,15 @@ const summaryContent = `# Esparex Repository Audit Summary
 All findings cataloged in \`audit-reports/repository-audit.json\` and \`audit-reports/repository-audit.md\`.
 `;
 
-fs.writeFileSync(summaryPath, summaryContent);
+  fs.writeFileSync(summaryPath, summaryContent);
 
-console.log('\n=== Repository Audit Complete ===');
-console.log(`- JSON Report:    audit-reports/repository-audit.json`);
-console.log(`- MD Report:      audit-reports/repository-audit.md`);
-console.log(`- Summary Report: audit-reports/repository-audit-summary.md\n`);
+  console.log('\n=== Repository Audit Complete ===');
+  console.log(`- JSON Report:    audit-reports/repository-audit.json`);
+  console.log(`- MD Report:      audit-reports/repository-audit.md`);
+  console.log(`- Summary Report: audit-reports/repository-audit-summary.md\n`);
+
+  return reportData;
+}
+
+if (require.main === module && runAudit().summary.status === 'FAIL') process.exitCode = 1;
+module.exports = { runAudit };

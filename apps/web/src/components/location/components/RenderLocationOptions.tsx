@@ -3,7 +3,6 @@ import { AlertCircle, Check, MapPin, RefreshCw } from "@esparex/ui";
 import { Button } from "@esparex/ui";
 import { cn } from "@/lib/utils";
 import { useLocationResultsView } from './useLocationResultsView';
-import { formatLocationLine } from './locationResultsListSupport';
 
 export function renderLocationOptions(useLocationResultsViewState: NonNullable<ReturnType<typeof useLocationResultsView>>) {
     const {
@@ -41,13 +40,10 @@ export function renderLocationOptions(useLocationResultsViewState: NonNullable<R
 }
 
 export function renderResultRows(state: ReturnType<typeof useLocationResultsView>, limit: number, cached = false) {
-    const { locations, selectedIndex, isCurrentCity, getLocationPrimaryLabel, getLocationSecondaryLabel, onSelect } = state;
+    const { locations, selectedIndex, isCurrentLocation, onSelect } = state;
     return locations.slice(0, limit).map((loc, index) => {
-        const isSelected = selectedIndex === index || isCurrentCity(loc.city || loc.name);
-        const { main, sub } = formatLocationLine(
-            getLocationPrimaryLabel(loc),
-            getLocationSecondaryLabel(loc)
-        );
+        const isSelected = isCurrentLocation(loc);
+        const isHighlighted = selectedIndex === index || isSelected;
         return (
             <button
                 key={`${cached ? "fallback" : "loc"}-${loc.id || index}`}
@@ -58,14 +54,13 @@ export function renderResultRows(state: ReturnType<typeof useLocationResultsView
                 onClick={() => void onSelect(loc)}
                 className={cn(
                     "flex items-center justify-between gap-2.5 w-full px-3 py-2.5 text-left transition-colors rounded-lg cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                    isSelected ? "bg-primary/10 text-primary border border-primary/20" : "hover:bg-muted/80 active:bg-muted"
+                    isHighlighted ? "bg-primary/10 text-primary border border-primary/20" : "hover:bg-muted/80 active:bg-muted"
                 )}
             >
                 <div className="flex items-center gap-2 min-w-0 flex-1">
-                    <MapPin className={cn("h-4 w-4 shrink-0", isSelected ? "text-primary" : "text-muted-foreground")} />
+                    <MapPin className={cn("h-4 w-4 shrink-0", isHighlighted ? "text-primary" : "text-muted-foreground")} />
                     <span className="min-w-0 flex-1 truncate text-caption font-semibold text-foreground">
-                        {main}
-                        {sub ? <span className="font-normal text-muted-foreground text-caption">{sub}</span> : null}
+                        {loc.display}
                     </span>
                 </div>
                 {isSelected && <Check className="h-4 w-4 text-primary shrink-0" />}

@@ -3,7 +3,7 @@ import type mongoose from 'mongoose';
 import { AppError } from '../../../../shared-kernel/errors/AppError';
 import { validateSparePartsForCategory } from './AdSparePartValidator';
 import Brand from '../../../../models/Brand';
-import { AdContext } from '../../../../types/ad.types';
+import type { AdContext } from '../../../../types';
 import { LISTING_TYPE, type ListingTypeValue } from '@esparex/contracts';
 import { FeatureFlag, isEnabled } from '../../../../config/featureFlags';
 import { validateBrandBelongsToCategory, validateModelBelongsToBrand, validateListingCategoryCapability } from '../../../catalog/application/services/CatalogValidationService';

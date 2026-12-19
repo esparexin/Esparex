@@ -1,10 +1,9 @@
-import mongoose from 'mongoose';
 import { getAds } from '../../../../domains/listings/application/ad/AdAggregationService';
 import { getAnyAdById } from '../../../../domains/listings/application/ad/AdDetailService';
 import { LISTING_TYPE_VALUES } from '@esparex/contracts';
 import { type ModerationListingType, MODERATION_STATUSES, isModerationStatus } from './ModerationCountsQuery';
 
-export { MODERATION_STATUSES, type ModerationStatus, type ModerationListingType, type PublicLiveListingCounts, getModerationCounts } from './ModerationCountsQuery';
+export { MODERATION_STATUSES, type ModerationListingType, getModerationCounts } from './ModerationCountsQuery';
 export type ListingModerationFilters = {
     status?: string | string[];
     sellerId?: string;
@@ -82,5 +81,3 @@ export const getModerationListingById = async (id: string) => {
 
 export const isValidListingType = (value: unknown): value is ModerationListingType =>
 typeof value === 'string' && LISTING_TYPE_VALUES.includes(value as ModerationListingType);
-
-export const isValidObjectId = (id: string) => mongoose.Types.ObjectId.isValid(id);

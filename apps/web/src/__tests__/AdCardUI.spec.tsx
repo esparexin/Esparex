@@ -95,11 +95,12 @@ describe("AdCard Component SSOT & Architecture", () => {
   });
 
   describe("Badge Sizing & Density Tokens", () => {
-    it("renders condition badges with compact text-tiny and h-[18px] classes", () => {
-      const onBadge = getConditionBadge("power_on");
-      expect(onBadge).not.toBeNull();
-      const offBadge = getConditionBadge("power_off");
-      expect(offBadge).not.toBeNull();
+    it.each(["power_on", "power_off"])("uses compact foreground text for %s", condition => {
+      for (const token of ["text-tiny", "text-foreground"]) {
+        expect(getConditionBadge(condition)).toMatchObject({
+          props: { className: expect.stringContaining(token) },
+        });
+      }
     });
   });
 

@@ -1,6 +1,7 @@
 "use client";
+import { focusLoginField } from "@/hooks/useLoginStepFocus";
 import { Pencil } from "@esparex/ui";
-import { formatSeconds } from "@/lib/otpHelpers";
+import { formatSeconds, OTP_LENGTH } from "@/lib/otpHelpers";
 import { FieldRoot, FormItem, FieldControl, FieldDescription, FieldLabel, FieldMessage, Input, ControlledOtp, FormError as UiFormError } from "@esparex/ui";
 import type { LoginFormValues } from "@esparex/contracts";
 import { useOtpEntryView } from './useOtpEntryView';
@@ -69,7 +70,7 @@ export function renderOtpForm(otpEntryViewState: NonNullable<ReturnType<typeof u
                   <FieldControl>
                     <Input
                       placeholder="Enter your name"
-                      className="h-12 px-4 text-body-lg md:text-body font-medium bg-background border-border/80 rounded-xl focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring transition-all shadow-sm"
+                      className="h-12 px-4 text-body-lg md:text-body font-medium bg-background border-border/80 rounded-xl focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring transition-colors shadow-sm"
                       disabled={isBlocked || isLocked}
                       autoComplete="name"
                       {...field}
@@ -80,8 +81,7 @@ export function renderOtpForm(otpEntryViewState: NonNullable<ReturnType<typeof u
                       onKeyDown={(e) => {
                         if (e.key === "Enter" && field.value?.trim()) {
                           e.preventDefault();
-                          const firstOtpInput = document.getElementById("otp-digit-1") as HTMLInputElement | null;
-                          firstOtpInput?.focus({ preventScroll: true });
+                          focusLoginField(e.currentTarget.form, "otp");
                         }
                       }}
                     />
@@ -96,14 +96,10 @@ export function renderOtpForm(otpEntryViewState: NonNullable<ReturnType<typeof u
           <div className="space-y-2 text-center">
             <ControlledOtp<LoginFormValues, "otp">
               name="otp"
-              length={6}
               disabled={otpInputDisabled}
-              autoFocus={step === "enterOtp"}
+              description={`Enter the ${OTP_LENGTH}-digit code sent to your WhatsApp`}
               className="justify-center py-1 sm:py-2"
             />
-            <p className="text-body text-muted-foreground font-normal">
-              Enter the 6-digit code sent to your WhatsApp
-            </p>
           </div>
 
           {otpErrorMessage && (

@@ -1,4 +1,5 @@
 "use client";
+import { focusFieldError } from "@/lib/formHelpers";
 import { useState, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/hooks/queries/queryKeys";
@@ -70,9 +71,7 @@ export function useListingSubmission<T extends ListingSubmissionValues, R = unkn
                     type: "manual",
                     message: "Add at least one photo to continue.",
                 });
-                if (typeof document !== "undefined") {
-                    document.querySelector("input[type='file']")?.scrollIntoView({ behavior: "smooth", block: "center" });
-                }
+                focusFieldError("images");
                 return null;
             }
             form.clearErrors("images" as Path<T>);

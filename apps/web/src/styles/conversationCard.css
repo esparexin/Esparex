@@ -83,7 +83,7 @@
 
 .conv-card__time {
   font-size: var(--text-tiny);
-  color: var(--chat-text-subtle);
+  color: var(--chat-text-secondary);
   flex-shrink: 0;
 }
 

@@ -62,7 +62,4 @@ Welcome to the Esparex Platform documentation hub. This directory contains techn
 - **Owner**: Release Engineering Team
 - **Key Specifications**:
   - [release-notes.md](releases/v1.0.0/release-notes.md) — Release notes v1.0.0.
-  - [engineering-action-register.md](tracking/engineering-action-register.md) — Master Engineering Action Register (EA-001 .. EA-120).
-
-
-
+  - [engineering-action-register.md](tracking/engineering-action-register.md) — Master Engineering Action Register. Use the latest entry for current progress.

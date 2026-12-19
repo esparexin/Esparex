@@ -7,7 +7,6 @@ import { generateAdSlug, parseListingSlugParam } from "@/lib/slug";
 import { type ListingSlugPageProps, type ListingLike, type ListingStructuredData } from './listingMetadata';
 
 export { type ListingSlugPageProps, type ListingStructuredData, type ListingLike, buildListingMetadata } from './listingMetadata';
-export { parseListingSlugParam };
 
 interface RenderListingPageOptions {
     params: ListingSlugPageProps["params"];

@@ -96,10 +96,10 @@ export function getConditionBadge(
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 text-tiny font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md border select-none shrink-0",
+        "inline-flex items-center gap-1 text-tiny font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md border text-foreground select-none shrink-0",
         isPowerOn
-          ? "bg-primary/10 text-primary border-primary/20"
-          : "bg-destructive/10 text-destructive border-destructive/20",
+          ? "bg-primary/10 border-primary/20"
+          : "bg-destructive/10 border-destructive/20",
         className
       )}
       aria-label={`Condition: ${isPowerOn ? "Power On" : "Power Off"}`}

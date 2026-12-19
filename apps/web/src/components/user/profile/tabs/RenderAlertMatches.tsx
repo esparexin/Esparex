@@ -1,6 +1,6 @@
 "use client";
 import { Bell, Button, Calendar, ExternalLink, ImageOff, MapPin, Pagination } from "@esparex/ui";
-import { formatDate, formatPrice } from "@/lib/formatters";
+import { formatDate, getListingPricePresentation } from "@/lib/formatters";
 import { type SmartAlertMatchesSectionProps } from './smartAlertMatchesSectionTypes';
 
 export function renderAlertMatches(props: SmartAlertMatchesSectionProps) {
@@ -64,7 +64,7 @@ export function renderAlertMatches(props: SmartAlertMatchesSectionProps) {
 
                                     {ad && (
                                         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-caption font-semibold text-foreground">
-                                            <span>{formatPrice(ad.price)}</span>
+                                            <span>{getListingPricePresentation(ad).label}</span>
                                             <span className="text-border hidden sm:inline">•</span>
                                             <span className="text-tiny font-normal text-foreground-secondary flex items-center gap-0.5 truncate">
                                                 <MapPin className="h-3 w-3 text-foreground-subtle shrink-0" />

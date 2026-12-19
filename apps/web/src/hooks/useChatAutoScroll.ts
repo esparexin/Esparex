@@ -1,5 +1,6 @@
 'use client';
 
+import { getPreferredScrollBehavior } from "@/lib/utils";
 import { useEffect, useRef, type RefObject } from 'react';
 
 const AUTO_SCROLL_THRESHOLD = 120;
@@ -58,7 +59,7 @@ export function useChatAutoScroll({
     if (isNearBottom || userSentRef.current) {
       container.scrollTo({
         top: container.scrollHeight,
-        behavior: 'smooth',
+        behavior: getPreferredScrollBehavior(),
       });
       userSentRef.current = false;
     }

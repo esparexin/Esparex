@@ -68,7 +68,7 @@ export default function SafetyTipsPage() {
                         <li>Provide details and submit. Our Trust &amp; Safety team investigates flagged reports and removes non-compliant listings.</li>
                     </ol>
                     <p className="text-caption text-foreground-secondary pt-1">
-                        For urgent escalation or cybercrime grievances, email our Grievance Officer at <a href={`mailto:${LEGAL_GRIEVANCE_EMAIL}`} className="text-primary hover:underline">{LEGAL_GRIEVANCE_EMAIL}</a> or call <a href={`tel:${LEGAL_SUPPORT_PHONE.replace(/\s+/g, '')}`} className="text-primary hover:underline">{LEGAL_SUPPORT_PHONE}</a>.
+                        For urgent escalation or cybercrime grievances, email our Grievance Officer at <a href={`mailto:${LEGAL_GRIEVANCE_EMAIL}`} className="text-link-dark underline underline-offset-2">{LEGAL_GRIEVANCE_EMAIL}</a> or call <a href={`tel:${LEGAL_SUPPORT_PHONE.replace(/\s+/g, '')}`} className="text-link-dark underline underline-offset-2">{LEGAL_SUPPORT_PHONE}</a>.
                     </p>
                 </section>
 
