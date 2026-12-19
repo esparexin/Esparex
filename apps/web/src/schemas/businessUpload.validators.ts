@@ -4,6 +4,9 @@
 // (BaseBusinessPayloadSchema); this module owns only upload UX validation.
 import { z } from "zod";
 
+// The web picker and edit form allow fewer photos than the create API.
+export const SHOP_PHOTO_LIMIT = 5;
+
 const BUSINESS_IMAGE_MIME_TYPES = [
     "image/jpeg",
     "image/png",

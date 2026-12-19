@@ -34,7 +34,7 @@ export function useLocationDetection(locationPersistenceState: ReturnType<typeof
             eventType: 'location_permission_requested'
         });
 
-        const result = await unifiedDetect({ persist, force });
+        const result = await unifiedDetect({ persist, force, isAutoPrompt });
 
         if (isAutoPrompt && result?.failure) {
             if (typeof navigator !== "undefined" && navigator.permissions) {

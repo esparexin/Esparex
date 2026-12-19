@@ -10,7 +10,7 @@
  */
 import { Request, Response, NextFunction } from 'express';
 import { type IAdmin } from '@esparex/core';
-export { type IAdmin } from '@esparex/core';
+
 import { getAdminCookieOptions } from '@esparex/core';
 import { verifyAdminToken } from '@esparex/core';
 import type { IAuthUser } from '@esparex/core';

@@ -51,7 +51,7 @@ export function useHeaderLocationModel({
     };
 
     const handleContainerClick = () => {
-        inputRef.current?.focus();
+        inputRef.current?.focus({ preventScroll: true });
         if (onOpenChange) onOpenChange(true);
         if (onClick) onClick();
     };

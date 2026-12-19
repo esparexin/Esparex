@@ -8,12 +8,14 @@
 
 | Workflow | Purpose |
 | --- | --- |
-| `ci.yml` | unit tests, lint, guard matrix — **web suite must be added (V2-1 Wave 4)** |
-| `codeql.yml` | security static analysis |
-| `governance.yml` | governance reports + gate on schedule/PR |
-| `release.yml` | RC certification checks |
+| [CI](../../.github/workflows/ci.yml) | Build, lint, guards and mandatory [test suites](TESTING-GOVERNANCE.md), including web |
+| [Playwright](../../.github/workflows/playwright.yml) | Browser checks |
+| [CodeQL](../../.github/workflows/codeql.yml) | Security analysis |
+| [Governance](../../.github/workflows/governance.yml) | Weekly and manual reporting. Follow the on-call escalation instructions in the workflow. |
+| [Release](../../.github/workflows/release.yml) | Release automation on main. Keep [RC certification](RELEASE-GOVERNANCE.md#2-rc-release-candidate-process) mandatory. |
 
-- One repo gate: `npm run repo:gate` (ENFORCEMENT_HIERARCHY 5‑tier).
+- Require `npm run repo:gate` under the [repository enforcement tiers](REPOSITORY-GOVERNANCE.md#3a-enforcement-tiers-canonical--supersedes-enforcement_hierarchymd).
+
 - PR CI budget: < 10 min; heavy quality in separate jobs.
 
 ## 2. Environments & promotion
@@ -32,9 +34,9 @@ Promotion rules per `RELEASE-GOVERNANCE.md` (no-skip, evidence bundle per REV-00
 
 | Concern | Standard |
 | --- | --- |
-| Deploy | Render (backend) automatic on main? — prefers explicit: tagged commit deploy; Vercel for apps |
+| Deploy | Prefer explicitly tagged deployments on [Render](../../render.yaml) for the API and Vercel for apps |
 | Health | `/health` check on Render; app fails over to maintenance page |
-| Rollback | **currently none** → Wave 0/5 add: version-pinned deploys + `render.yaml` redeploy revert (R1) |
+| Rollback | Follow the [rollback gate](RELEASE-GOVERNANCE.md#5-rollback) and verify Render redeployment of the pinned version (R1) |
 | Feature flags | deny in prod rollout (flag=false blocks)
 
 ## 4. Monitoring & observability
@@ -51,7 +53,7 @@ Promotion rules per `RELEASE-GOVERNANCE.md` (no-skip, evidence bundle per REV-00
 - Mongo Atlas: connection via env; cluster settings external to repo — quarterly review w/ backend owner.
 - Redis: cloud-backed (TLS/rediss); used for cache + BullMQ queues.
 - S3 media: preset env (bucket, region); 4 MiB image guard; no retention cron (Wave 3).
-- Disaster recovery: **RTO/RPO NOT defined** (Vol-5 §54 FAIL) — Wave 5 defines RTO≤4h/RPO≤1h, restore drilling.
+- Disaster recovery: use the [recovery targets and quarterly restore drill](#9-disaster-recovery--business-continuity-framework). Verify compliance from drill evidence.
 
 ## 6. Scaling
 
@@ -87,4 +89,4 @@ Promotion rules per `RELEASE-GOVERNANCE.md` (no-skip, evidence bundle per REV-00
 
 ---
 
-*Owner: SRE; gates: ci.yml green, repo:gate, render health; refs: CONTINUOUS-COMPLIANCE-PIPELINE.md.*
+*Owner: SRE; gates: ci.yml green, repo:gate, render health; see [release governance](RELEASE-GOVERNANCE.md).*

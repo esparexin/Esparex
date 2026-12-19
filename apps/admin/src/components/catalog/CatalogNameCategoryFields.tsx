@@ -12,7 +12,7 @@ type CategoryOption = {
     title?: string;
 };
 
-export function CatalogNameCategoryFields({
+function CatalogNameCategoryFields({
     nameLabel,
     namePlaceholder,
     nameValue,

@@ -70,7 +70,3 @@ export {
     toggleScreenSizeStatus,
     deleteScreenSize
 } from './catalogReferenceController';
-
-// Export shared utilities
-export { sendCatalogError } from './shared';
-export { hasAdminAccess, getAdminActorId, type CatalogRequest, type QueryRecord } from './catalogRequestHelpers';

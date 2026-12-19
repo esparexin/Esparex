@@ -1,10 +1,7 @@
-import redisClient, {
+import {
     closeRedisClients,
     getRedisClientByRole,
-    getRedisOperationalObservabilityReport,
     shouldDisableRedis,
-    waitForRedisReady,
-    type RedisClientRole,
 } from './redis';
 
 export const redisFactory = {
@@ -16,13 +13,4 @@ export const redisFactory = {
     health: () => getRedisClientByRole('health'),
 };
 
-export {
-    closeRedisClients,
-    getRedisClientByRole,
-    getRedisOperationalObservabilityReport,
-    shouldDisableRedis,
-    waitForRedisReady,
-};
-
-export type { RedisClientRole };
-export default redisClient;
+export { closeRedisClients, shouldDisableRedis };

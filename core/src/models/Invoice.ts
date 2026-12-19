@@ -108,7 +108,7 @@ InvoiceSchema.index({ createdAt: -1 }, { name: 'idx_invoice_createdAt_idx' });
 InvoiceSchema.index({ issuedAt: -1 }, { name: 'idx_invoice_issuedAt_idx' });
 
 const connection = getUserConnection();
-export const Invoice: Model<IInvoice> =
+const Invoice: Model<IInvoice> =
     (connection.models.Invoice as Model<IInvoice>) ||
     connection.model<IInvoice>("Invoice", InvoiceSchema);
 applyToJSONTransform(InvoiceSchema);

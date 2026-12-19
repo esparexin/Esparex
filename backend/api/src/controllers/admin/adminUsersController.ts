@@ -5,7 +5,7 @@ import { USER_STATUS, UserStatusValue } from "@esparex/contracts";
 import * as adminUsersService from '@esparex/core/domains/identity';
 import { isValidObjectId } from '@esparex/core';
 
-export { getAdmins, getAdminById, createAdmin, updateAdmin, deleteAdmin, deactivateAdmin, toggleAdminStatus } from './adminAccountController';
+export { getAdmins, getAdminById, createAdmin, updateAdmin, deleteAdmin, deactivateAdmin } from './adminAccountController';
 // ---------------------------------------------------------
 // Controllers
 // ---------------------------------------------------------

@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { usePostAdCatalog, usePostAdFlow, usePostAdAction } from "../../context";
-import { FieldRoot, FieldLabel, FieldControl, FieldMessage } from "@esparex/ui";
+import { FormItem, FieldRoot, FieldLabel, FieldControl, FieldMessage } from "@esparex/ui";
 import type { FieldValues } from "react-hook-form";
 import { ModelSearchSelect } from "@/components/user/ModelSearchSelect";
 import { cn } from "@/lib/utils";
@@ -43,7 +43,7 @@ export function ModelSection() {
             <FieldRoot<FieldValues>
                 name="model"
                 render={() => (
-                    <div className={cn("flex flex-col gap-1.5", (!brandNameValue || isEditMode) && "opacity-60 grayscale-[0.5] cursor-not-allowed")}>
+                    <FormItem className={cn("flex flex-col gap-1.5", (!brandNameValue || isEditMode) && "opacity-60 grayscale-[0.5] cursor-not-allowed")}>
                         <FieldLabel className="text-caption sm:text-small font-medium text-foreground-secondary">Model</FieldLabel>
                         <FieldControl animateOnError>
                             {!brandNameValue ? (
@@ -70,7 +70,7 @@ export function ModelSection() {
                             )}
                         </FieldControl>
                         <FieldMessage />
-                    </div>
+                    </FormItem>
                 )}
             />
         </fieldset>

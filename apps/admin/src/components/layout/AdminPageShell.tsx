@@ -6,7 +6,6 @@ import { PageShell, Search, X, Dialog, DialogContent, DialogDescription, DialogT
 import { AdminGlobalSearch } from "./AdminGlobalSearch";
 
 export { AdminPagination } from "./AdminPagination";
-export { AdminActionMenu } from "./AdminActionMenu";
 
 type AdminPageShellProps = {
     title: string;
@@ -89,5 +88,3 @@ export function AdminPageShell({
         </>
     );
 }
-
-

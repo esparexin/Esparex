@@ -26,8 +26,8 @@ export const PlansTab: React.FC<PlansTabProps> = (...args: Parameters<typeof use
       )}
 
       {/* Loading Skeletons */}
-      {isLoading && (
-        <div className="space-y-4 animate-pulse">
+      {isLoading && (activeTab !== 'BUY_PLANS' || !dynamicPlans.length) && (
+        <div role="status" aria-label="Loading plans and wallet" className="space-y-4 animate-pulse">
           <div className="h-32 bg-muted rounded-xl" />
           <div className="h-40 bg-muted rounded-xl" />
         </div>
@@ -88,7 +88,7 @@ export const PlansTab: React.FC<PlansTabProps> = (...args: Parameters<typeof use
       )}
 
       {/* TAB 3: BUY PLANS & TOP-UPS (Mobile-First Category Pills Navigation) */}
-      {activeTab === 'BUY_PLANS' && (
+      {activeTab === 'BUY_PLANS' && (dynamicPlans.length > 0 || (!isLoading && !isError)) && (
         <BuyPlansSection
           dynamicPlans={dynamicPlans}
           currentPlan={currentPlan}

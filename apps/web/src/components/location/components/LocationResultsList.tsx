@@ -34,10 +34,7 @@ export function LocationResultsList(props: {
                 ) : searchError ? (
                     renderLocationOptions(useLocationResultsViewState)
                 ) : locations.length > 0 ? (
-                    <div className="flex flex-col gap-1">
-                        <p className="text-tiny font-bold uppercase tracking-wider text-muted-foreground/80 px-3 pt-2 pb-0.5">Search Results</p>
-                        {renderResultRows(useLocationResultsViewState, MAX_DROPDOWN_RESULTS)}
-                    </div>
+                    renderResultRows(useLocationResultsViewState, MAX_DROPDOWN_RESULTS)
                 ) : (
                     <div className="p-4 text-center text-foreground-subtle text-caption">
                         No locations found.

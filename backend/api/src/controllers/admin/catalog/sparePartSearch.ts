@@ -7,11 +7,9 @@ import { QueryRecord, ACTIVE_CATEGORY_QUERY, validateActiveCategories, getActive
 import { CategoryQueryBuilder } from '@esparex/core';
 import { LISTING_TYPE, ListingTypeValue } from "@esparex/contracts";
 import { getCache, setCache } from '@esparex/core';
+import { CATALOG_CACHE_TTL } from './adminCatalogShared';
 
 // ── Cache helpers ──────────────────────────────────────────────────────────
-const CATALOG_CACHE_TTL = 300;
-
-// 5 minutes
 const sparePartsCacheKey = (categoryId: string, listingType?: string) =>
     `catalog:spare-parts:${categoryId}:${listingType ?? 'all'}`;
 

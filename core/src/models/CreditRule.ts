@@ -39,7 +39,7 @@ CreditRuleSchema.index({ categoryId: 1, locationId: 1, userRole: 1 }, { name: 'i
 CreditRuleSchema.index({ active: 1 }, { name: 'idx_creditrule_active_idx' });
 
 const connection = getUserConnection();
-export const CreditRule: Model<ICreditRule> =
+const CreditRule: Model<ICreditRule> =
     (connection.models.CreditRule as Model<ICreditRule>) ||
     connection.model<ICreditRule>("CreditRule", CreditRuleSchema);
 applyToJSONTransform(CreditRuleSchema);

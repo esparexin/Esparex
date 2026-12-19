@@ -1,11 +1,7 @@
 import { API_ROUTES } from "@esparex/shared";
 import { apiClient } from "@/lib/api/client";
 import type { SmartAlert } from "@/hooks/useSmartAlerts";
-import type { SmartAlertCreatePayload, SmartAlertQuotaDTO } from "@esparex/contracts";
-import type {
-  SmartAlertMatchRecord,
-  FetchSmartAlertMatchesResponse,
-} from "@esparex/contracts";
+import type { FetchSmartAlertMatchesResponse, SmartAlertCreatePayload, SmartAlertQuotaDTO } from "@esparex/contracts";
 
 const normalizeSmartAlert = (raw: unknown): SmartAlert | null => {
   if (!raw || typeof raw !== "object") return null;
@@ -89,17 +85,7 @@ export interface FetchSmartAlertMatchesParams {
   alertId?: string;
 }
 
-/**
- * Phase 3a (§5): `SmartAlertMatchRecord` / `FetchSmartAlertMatchesResponse`
- * are relocated to `@esparex/contracts` (canonical owner per DECISION-GATE §3)
- * and re-exported here so existing importers keep working. `SmartAlertsResponse`
- * stays local: it is a client-composed normalized view (UI-typed alerts +
- * quota), not an endpoint wire shape. Deletion of these shims is Phase 4 (§10).
- */
-export type {
-  SmartAlertMatchRecord,
-  FetchSmartAlertMatchesResponse,
-};
+export type { FetchSmartAlertMatchesResponse };
 
 export const fetchSmartAlertMatches = async (
   params: FetchSmartAlertMatchesParams = {}

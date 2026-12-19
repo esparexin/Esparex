@@ -1,6 +1,5 @@
 export { findBusinessByIdentifier } from '@esparex/core';
 export { 
-    serializeBusiness, 
     serializeBusinessForAdmin, 
     serializeBusinessForOwner, 
     sanitizeBusinessForPublic 

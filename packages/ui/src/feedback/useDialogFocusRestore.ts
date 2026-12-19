@@ -38,7 +38,12 @@ export function useDialogFocusRestore() {
     (event: Event, consumerHandler?: (e: Event) => void) => {
       consumerHandler?.(event);
       if (event.defaultPrevented) return;
-      const target = restoreRef.current;
+      const opener = restoreRef.current;
+      // A breakpoint can hide the original trigger while a portalled dialog stays open.
+      const fallback = opener?.dataset.focusFallback;
+      const target = opener && fallback && !opener.getClientRects().length
+        ? document.getElementById(fallback) ?? opener
+        : opener;
       if (target && document.contains(target)) {
         // Suppress Radix's trigger-based restore (no-op without a trigger)
         // and restore to the element that opened the dialog instead.

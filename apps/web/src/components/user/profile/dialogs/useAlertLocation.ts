@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Category } from "@/lib/api/user/categories";
 import { getCategories } from "@/lib/api/user/categories";
 import { getBrands, type Brand, type DeviceModel } from "@/lib/api/user/masterData";
@@ -20,9 +20,6 @@ export function useAlertLocation({
 }: CreateSmartAlertDialogProps) {
 
     const [selectedLocation, setSelectedLocation] = useState<SmartAlertLocationSelection | null>(null);
-    const radiusRef = useRef<HTMLDivElement>(null);
-    const locationWrapperRef = useRef<HTMLDivElement>(null);
-
     // Catalog states
     const [categories, setCategories] = useState<Category[]>([]);
     const [brands, setBrands] = useState<Brand[]>([]);
@@ -76,8 +73,8 @@ export function useAlertLocation({
 
     return {
         open, onOpenChange, formData, updateFormData, onSubmit, onCancel, isEditing, isMutating, errors,
-        globalError, autoFocusCategory, selectedLocation, setSelectedLocation, radiusRef,
-        locationWrapperRef, categories, brands, models, setModels, isLoadingCategories, isLoadingBrands,
+        globalError, autoFocusCategory, selectedLocation, setSelectedLocation,
+        categories, brands, models, setModels, isLoadingCategories, isLoadingBrands,
         isLoadingModels, setIsLoadingModels,
     };
 }

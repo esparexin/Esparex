@@ -10,12 +10,12 @@
 | --- | --- | --- |
 | Unit | vitest/jest | per-package; async/mocks; **web suite MUST run in CI (V2-1 Wave 4)** |
 | Integration (core/backend) | supertest/mongodb-memory | per domain contract |
-| E2E | Playwright (restored Wave 5) | module journeys J01–J19 + admin |
+| E2E | [Playwright](../../.github/workflows/playwright.yml) | module journeys J01–J19 + admin |
 | A11y | axe-core + keyboard smoke | every release (AGENTS) |
 | Visual | Playwright screenshots / visual QA matrix (23 viewports) | CI artifacts + PR evidence |
 | Performance | Lighthouse CI + k6 (Wave 5) | budgets: LCP<2.5s, CLS<0.1, INP<200ms |
 
-> **Gap status**: `apps/web` tests exist but excluded from `npm test`/CI (V2-1 — Wave 4, Small); admin currently 0 unit tests; contracts/ui/shared 0 tests (Wave 4 adds minimum).
+[CI](../../.github/workflows/ci.yml) runs the [root test script](../../package.json), which includes web and admin. Verify actual suite results and coverage separately against §2. A configured test command alone does not establish coverage.
 
 ## 2. Coverage thresholds
 
@@ -48,8 +48,8 @@ Every user story/feature defines acceptance as **Given/When/Then** in the PR + a
 
 ## 5. Quality gates integration
 
-- GATE-001: unit gate mandatory; e2e mandatory-一旦Wave 5 restored; a11y & visual QA already required (GATE-001 Visual QA, Accessibility rows).
-- PR check: `lint:changed` + type-check + affected-package tests; RC: full §suite.
+- GATE-001: unit, end-to-end, accessibility and visual checks are mandatory. See the [PR checklist](../../.github/PULL_REQUEST_TEMPLATE.md).
+- PR check: `lint:changed` + type-check + affected-package tests; RC: full suite.
 
 ## 6. Coverage tracking
 
@@ -57,4 +57,4 @@ Every user story/feature defines acceptance as **Given/When/Then** in the PR + a
 
 ---
 
-*Owner: QA; evidenced by Vol-3 C15 matrix; Wave 5 restores Playwright, Wave 4 wires web suite.*
+*Owner: QA; evidenced by Vol-3 C15 matrix; see [release governance](RELEASE-GOVERNANCE.md).*

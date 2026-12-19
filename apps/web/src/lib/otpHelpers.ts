@@ -1,7 +1,10 @@
 import { mapErrorToMessage } from "@/lib/errorMapper";
-import { OTP_RESEND_COOLDOWN_SECONDS } from "@esparex/contracts";
+import { authOtpSchema, OTP_RESEND_COOLDOWN_SECONDS } from "@esparex/contracts";
+import { DEFAULT_OTP_LENGTH as OTP_LENGTH } from "@esparex/ui";
 
-export const OTP_LENGTH = 6;
+export { OTP_LENGTH };
+export const OTP_ENTRY_ERROR = `Please enter the ${OTP_LENGTH}-digit OTP code.`;
+export const isOtpComplete = (value: string) => authOtpSchema.safeParse(value).success;
 export const RESEND_COOLDOWN_SECONDS = OTP_RESEND_COOLDOWN_SECONDS;
 export const DEFAULT_RATE_LIMIT_RETRY_SECONDS = 30 * 60;
 const OTP_EXPIRED_CODE = "OTP_EXPIRED";

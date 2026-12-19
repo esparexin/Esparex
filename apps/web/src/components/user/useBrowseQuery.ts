@@ -122,7 +122,7 @@ export function useBrowseQuery<TItem, TFilters>({
     return {
         browseType, initialCategory, initialSearchQuery, initialResults, router, isLoaded, query,
         setQuery, inputValue, setInputValue, selectedCategory, setSelectedCategory, sort, setSort, view,
-        setView, page, setPage, debounceRef, skippedInitialFetchRef, urlLocationId, urlLocationLabel,
+        setView, initialPage, page, setPage, debounceRef, skippedInitialFetchRef, urlLocationId, urlLocationLabel,
         urlRadiusKm, stableLocation, categoriesRef, urlDeviceCondition, urlBrandId, minPrice, maxPrice,
         deviceCondition, items, total, hasMore, loading, setLoading, error, categories, loadPageData,
     };

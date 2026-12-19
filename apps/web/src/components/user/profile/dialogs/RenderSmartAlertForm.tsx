@@ -1,5 +1,5 @@
 "use client";
-import { Label } from "@esparex/ui";
+import { Field, Label } from "@esparex/ui";
 import { Input } from "@esparex/ui";
 import { FormError } from "@esparex/ui";
 import LocationSelector from "@/components/location/LocationSelector";
@@ -11,10 +11,10 @@ import { useAlertLocationHandlers } from './useAlertLocationHandlers';
 
 export function renderSmartAlertForm(alertLocationState: NonNullable<ReturnType<typeof useAlertLocation>>, alertLocationHandlersState: NonNullable<ReturnType<typeof useAlertLocationHandlers>>) {
     const {
-        formData, updateFormData, errors, globalError, autoFocusCategory, radiusRef, locationWrapperRef,
+        formData, updateFormData, errors, globalError, autoFocusCategory,
         categories, brands, models, isLoadingCategories, isLoadingBrands, isLoadingModels,
     } = alertLocationState;
-    const { handleLocationSelect, handleLocationFocus } = alertLocationHandlersState;
+    const { handleLocationSelect } = alertLocationHandlersState;
     return (
         <div className="flex-1 overflow-y-auto min-h-0 space-y-4 py-3 sm:py-4 px-1 pr-2 sm:pr-2.5 overscroll-contain">
             {/* Category, Brand, Model Sub-Module */}
@@ -43,6 +43,8 @@ export function renderSmartAlertForm(alertLocationState: NonNullable<ReturnType<
                 </div>
                 <Input
                     id="alert-keywords"
+                    aria-invalid={Boolean(errors?.keywords)}
+                    aria-describedby={errors?.keywords ? "alert-keywords-error" : undefined}
                     disabled={Boolean(formData.model)}
                     placeholder={
                         formData.model
@@ -54,30 +56,24 @@ export function renderSmartAlertForm(alertLocationState: NonNullable<ReturnType<
                     maxLength={150}
                     onChange={(e) => updateFormData({ keywords: e.target.value })}
                 />
-                <FormError message={errors?.keywords} />
+                <FormError id="alert-keywords-error" message={errors?.keywords} />
             </div>
 
             {/* Location */}
-            <div ref={locationWrapperRef} onFocusCapture={handleLocationFocus}>
-                <Label htmlFor="alert-location" className="text-body font-semibold text-foreground-secondary mb-1.5 block">
-                    Location <span className="text-destructive">*</span>
-                </Label>
+            <Field label="Location" required error={errors?.location} labelClassName="text-body font-semibold">
                 <LocationSelector
                     variant="inline"
                     currentDisplay={formData.location || undefined}
                     onLocationSelect={handleLocationSelect}
                 />
-                <FormError message={errors?.location} />
-            </div>
+            </Field>
 
             {/* Location Radius */}
-            <div ref={radiusRef}>
-                <LocationRadiusSlider
-                    value={formData.radiusKm}
-                    onChange={(km) => updateFormData({ radiusKm: km })}
-                    error={errors?.radiusKm}
-                />
-            </div>
+            <LocationRadiusSlider
+                value={formData.radiusKm}
+                onChange={(km) => updateFormData({ radiusKm: km })}
+                error={errors?.radiusKm}
+            />
 
             {/* Delivery Channels Sub-Module */}
             <DeliveryChannelsSelector

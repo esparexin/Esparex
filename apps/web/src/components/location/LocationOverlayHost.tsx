@@ -1,4 +1,5 @@
 "use client";
+import { focusSheetInput } from "@/hooks/useVisualViewport";
 
 import { useState, useEffect, useRef, useCallback, type CSSProperties, type RefObject } from "react";
 import { useIsMobile } from "@/hooks/useMobile";
@@ -31,7 +32,7 @@ export function LocationOverlayHost({
     onLocationQueryChange,
 }: LocationOverlayHostProps) {
     // responsive-exception: dynamic sheet-vs-dropdown routing (layout itself is single-instance CSS).
-    const isMobile = useIsMobile();
+    const isMobile = useIsMobile(isOpen);
     const dropdownRef = useRef<HTMLDivElement>(null);
     const { setManualLocation } = useLocationDispatch();
     const { location } = useLocationData();
@@ -103,17 +104,14 @@ export function LocationOverlayHost({
             <Sheet open={true} onOpenChange={(open) => { if (!open) { closeSheet("location"); onClose(); } }}>
                 <SheetContent
                     side="bottom"
-                    onOpenAutoFocus={(e) => {
-                        e.preventDefault();
-                        setTimeout(() => {
-                            (document.getElementById("location-selector-search-input") as HTMLInputElement | null)?.focus({ preventScroll: true });
-                        }, 150);
-                    }}
-                    className="h-[min(480px,calc(var(--visual-viewport-height,100dvh)-1rem))] max-h-[var(--visual-viewport-height,100dvh)] overflow-hidden rounded-t-2xl border-t-0 p-0 shadow-2xl mx-auto max-w-sm w-full sm:h-[min(520px,calc(var(--visual-viewport-height,100dvh)-2rem))]"
+                    hideClose
+                    onOpenAutoFocus={focusSheetInput}
+                    data-keyboard-anchor="bottom"
+                    className="location-sheet transition-none !animate-none h-[min(480px,calc(var(--visual-viewport-height,100dvh)-1rem))] max-h-[var(--visual-viewport-height,100dvh)] overflow-hidden rounded-t-2xl border-t-0 p-0 shadow-2xl mx-auto max-w-sm sm:max-w-lg w-full sm:h-[min(520px,calc(var(--visual-viewport-height,100dvh)-2rem))]"
                 >
                     <SheetTitle className="sr-only">Select Location</SheetTitle>
                     <SheetDescription className="sr-only">Choose your city</SheetDescription>
-                    <LocationSelector variant="panel" onClose={() => { closeSheet("location"); onClose(); }} />
+                    <LocationSelector variant="panel" className="location-panel" onClose={() => { closeSheet("location"); onClose(); }} />
                 </SheetContent>
             </Sheet>
         );

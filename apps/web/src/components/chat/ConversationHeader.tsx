@@ -1,5 +1,7 @@
 "use client";
 
+import { SafeImage } from "@/components/common/SafeImage";
+import { toSafeImageSrc } from "@/lib/image/imageUrl";
 import Link from "next/link";
 import { ChevronLeft } from "@esparex/ui";
 import { buildChatInboxRoute, type ChatInboxView } from "@/lib/chatUiRoutes";
@@ -91,8 +93,10 @@ export function ConversationHeader({
         {conversation.ad && (
           <div className="hidden sm:flex items-center gap-2 bg-muted/40 border border-border rounded-xl px-2.5 py-1.5 max-w-[260px]">
             {conversation.ad.thumbnail && (
-              <img
-                src={conversation.ad.thumbnail}
+              <SafeImage
+                src={toSafeImageSrc(conversation.ad.thumbnail)}
+                width={32}
+                height={32}
                 alt={cleanAdTitle}
                 className="h-8 w-8 rounded-lg object-cover shrink-0"
               />

@@ -1,9 +1,12 @@
 "use client";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { buildPublicListingDetailRoute } from "@/lib/publicListingRoutes";
 import type { Service } from "@/lib/api/user/businesses";
 import type { Ad } from "@/schemas/ad.schema";
 import { LISTING_TYPE } from "@esparex/contracts";
+
+// Keep the search row stable across short and long categories in the same store.
+const MIN_SEARCHABLE_ITEMS = 4;
 
 export type ListingTab = "ads" | "services" | "spare-parts";
 
@@ -11,12 +14,10 @@ interface CatalogTab {
   key: ListingTab;
   label: string;
   count: number;
-  icon?: React.ReactNode;
 }
 
 export interface BusinessCatalogTabsProps {
   tabs: CatalogTab[];
-  activeTab?: ListingTab;
   effectiveActiveTab: ListingTab;
   onTabChange: (tab: ListingTab) => void;
   activeItems: (Ad | Service)[];
@@ -41,6 +42,7 @@ export function useCatalogTabs({
   activeItems,
 }: BusinessCatalogTabsProps) {
 
+  const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
 
   const filteredItems = useMemo(() => {
@@ -51,5 +53,10 @@ export function useCatalogTabs({
     );
   }, [activeItems, query]);
 
-    return { tabs, effectiveActiveTab, onTabChange, activeItems, query, setQuery, filteredItems };
+  const clearSearch = () => {
+    setQuery("");
+    searchRef.current?.focus({ preventScroll: true });
+  };
+  const showSearch = tabs.some(tab => tab.count >= MIN_SEARCHABLE_ITEMS);
+  return { tabs, effectiveActiveTab, onTabChange, showSearch, query, setQuery, filteredItems, searchRef, clearSearch };
 }

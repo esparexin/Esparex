@@ -11,17 +11,16 @@ import { useListingView } from './useListingView';
 
 export function renderListingBody(listingViewState: NonNullable<ReturnType<typeof useListingView>>) {
     const {
-        navigateTo, ad, categoryLabel, viewCount, isService, isSparePart, adStatus, revealedPhone,
-        phoneMessage, isPhoneLoading, handleRevealPhone, isFavorited, isOwner, isPendingOwner,
+        navigateTo, ad, categoryLabel, isService, isSparePart, adStatus, revealedPhone,
+        phoneMessage, isPhoneLoading, handleRevealPhone, isFavorited, isAuthResolved, isOwner, isPendingOwner,
         isActiveSpotlight, sellerDisplayName, handleEdit, handleMarkSoldClick, handlePromote,
         handleDeleteClick, handleChatWithSeller, handleFavorite, handleShare, handleReport, images,
     } = listingViewState;
     if (!ad) return null;
     return (
         <div className="w-full bg-card">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 md:py-6">
-            <div className="flex flex-col lg:grid lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-start">
-              {/* Left Column: Gallery, Description & Ad Placement stacked */}
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-4 md:pb-6">
+            <div className="flex flex-col lg:grid lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-4 sm:gap-6 lg:gap-8 items-start">
               <div className="lg:col-span-7 xl:col-span-8 w-full flex flex-col gap-4 sm:gap-6">
                 <AdImageCarousel
                   images={images}
@@ -33,50 +32,44 @@ export function renderListingBody(listingViewState: NonNullable<ReturnType<typeo
                 />
 
                 {isPendingOwner && <AdPendingStatusCard />}
+              </div>
 
-                {/* Mobile-first Title & Price placement (rendered right below images on mobile) */}
-                <div className="block lg:hidden">
-                  <AdTitlePriceCard
+              <div className="contents lg:col-span-5 xl:col-span-4 lg:row-span-2 lg:flex lg:flex-col lg:gap-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto scrollbar-hide">
+                <div className="w-full">
+                  <AdTitlePriceCard ad={ad} categoryLabel={categoryLabel} />
+                </div>
+                <div className="order-last w-full">
+                  <ListingDetailSidebar
                     ad={ad}
-                    categoryLabel={categoryLabel}
-                    viewCount={viewCount}
-                    variant="mobile"
+                    navigateTo={navigateTo}
+                    sellerDisplayName={sellerDisplayName}
+                    isOwner={isOwner}
+                    adStatus={adStatus}
+                    onChat={handleChatWithSeller}
+                    onRevealPhone={handleRevealPhone}
+                    isPhoneLoading={isPhoneLoading}
+                    revealedPhone={revealedPhone}
+                    phoneMessage={phoneMessage}
+                    onEdit={handleEdit}
+                    onDelete={handleDeleteClick}
+                    onMarkSold={handleMarkSoldClick}
+                    onPromote={handlePromote}
+                    onReport={handleReport}
                   />
                 </div>
+              </div>
 
+              <div className="lg:col-span-7 xl:col-span-8 w-full flex flex-col gap-4 sm:gap-6">
                 <ListingDescriptionCard ad={ad} navigateTo={navigateTo} listingType={isService ? "service" : isSparePart ? "spare_part" : "ad"} />
 
                 {/* API-driven ad placement — resolves from MonetizationService */}
                 <AdPlacementSlot placement="listing_detail_below_description" />
               </div>
-
-              {/* Right Column: Title, Price, Seller, Safety Tips, Actions (Sticky) */}
-              <div className="lg:col-span-5 xl:col-span-4 w-full lg:sticky lg:top-20 self-start max-h-[calc(100vh-5.5rem)] overflow-y-auto scrollbar-hide">
-                <ListingDetailSidebar
-                  ad={ad}
-                  categoryLabel={categoryLabel}
-                  viewCount={viewCount}
-                  navigateTo={navigateTo}
-                  sellerDisplayName={sellerDisplayName}
-                  isOwner={isOwner}
-                  adStatus={adStatus}
-                  onChat={handleChatWithSeller}
-                  onRevealPhone={handleRevealPhone}
-                  isPhoneLoading={isPhoneLoading}
-                  revealedPhone={revealedPhone}
-                  phoneMessage={phoneMessage}
-                  onEdit={handleEdit}
-                  onDelete={handleDeleteClick}
-                  onMarkSold={handleMarkSoldClick}
-                  onPromote={handlePromote}
-                  onReport={handleReport}
-                />
-              </div>
             </div>
           </div>
 
           <ListingBottomActions
-            variant={getActionBarVariant(isOwner, adStatus.isSold, ad.status)}
+            variant={isAuthResolved ? getActionBarVariant(isOwner, adStatus.isSold, ad.status) : "hidden"}
             isSpotlight={isActiveSpotlight}
             onEditClick={handleEdit}
             onDeleteClick={handleDeleteClick}

@@ -1,3 +1,4 @@
+import { getPreferredScrollBehavior } from "@/lib/utils";
 import { useRef } from "react";
 import type { Business } from "@/lib/api/user/businesses";
 
@@ -28,7 +29,7 @@ export function useRelatedBusinessSidebarModel({
     const scrollAmount = 180;
     carouselRef.current.scrollBy({
       top: direction === "up" ? -scrollAmount : scrollAmount,
-      behavior: "smooth",
+      behavior: getPreferredScrollBehavior(),
     });
   };
 

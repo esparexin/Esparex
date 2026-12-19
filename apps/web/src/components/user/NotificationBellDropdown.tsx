@@ -1,4 +1,5 @@
 "use client";
+import { focusSheetTrigger } from "@/hooks/useVisualViewport";
 import { Bell, Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, Z_INDEX } from "@esparex/ui";
 import logger from "@/lib/logger";
 import { NotificationDrawer } from "@/components/user/NotificationDrawer";
@@ -26,6 +27,8 @@ export function NotificationBellDropdown(...args: Parameters<typeof useNotificat
                 onSelect={handleNotificationSelect}
                 trigger={
                     <Button
+                        onClickCapture={focusSheetTrigger}
+                        data-focus-fallback="header-notifications"
                         variant="ghost"
                         size="icon"
                         className={triggerClassName}
@@ -45,6 +48,7 @@ export function NotificationBellDropdown(...args: Parameters<typeof useNotificat
         <DropdownMenu key={pathname} modal={false} open={open} onOpenChange={handleOpenChange}>
             <DropdownMenuTrigger asChild>
                 <Button
+                    id="header-notifications"
                     variant="ghost"
                     size="icon"
                     className={triggerClassName}

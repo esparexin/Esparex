@@ -1,3 +1,5 @@
+import { scrollToFirstError } from "@/lib/formHelpers";
+import { getPreferredScrollBehavior } from "@/lib/utils";
 import { Dispatch, SetStateAction, useCallback } from "react";
 import { Path, UseFormReturn } from "react-hook-form";
 import { AdPayload as PostAdFormData } from "@/schemas/adPayload.schema";
@@ -38,20 +40,6 @@ export function usePostAdStepNavigation({
             form, requiresScreenSize, categoryFilters, availableSpareParts,
         });
 
-        if (hasErrors) {
-            trackPostAdEvent({ event: "validation_error", step: currentStep });
-            requestAnimationFrame(() => {
-                const firstError = document.querySelector(".text-destructive");
-                const scrollTarget = firstError?.closest("[data-field]") ?? firstError;
-                if (scrollTarget) {
-                    scrollTarget.scrollIntoView({ behavior: "smooth", block: "center" });
-                    const focusable = scrollTarget.querySelector("input, select, textarea, button") as HTMLElement | null;
-                    focusable?.focus();
-                }
-            });
-            return;
-        }
-
         let fieldsToValidate = getStepFields(currentStep) as Path<PostAdFormData>[];
 
         // For step 1, screenSize is conditional: only validate it when required.
@@ -62,25 +50,20 @@ export function usePostAdStepNavigation({
             ) as Path<PostAdFormData>[];
         }
 
-        const isValid = await trigger(fieldsToValidate);
+        const isValid = !hasErrors && await trigger(fieldsToValidate);
         if (isValid) {
             trackPostAdEvent({ event: "step_completed", step: currentStep });
             if (currentStep < maxStep) {
                 setCurrentStep((prev) => prev + 1);
-                document.querySelector("[data-post-ad-scroll]")?.scrollTo({ top: 0, behavior: "smooth" });
+                document.querySelector("[data-post-ad-scroll]")?.scrollTo({ top: 0, behavior: getPreferredScrollBehavior() });
             }
             return;
         }
 
         trackPostAdEvent({ event: "validation_error", step: currentStep });
         requestAnimationFrame(() => {
-            const firstError = document.querySelector(".text-destructive");
-            const scrollTarget = firstError?.closest("[data-field]") ?? firstError;
-            if (scrollTarget) {
-                scrollTarget.scrollIntoView({ behavior: "smooth", block: "center" });
-                const focusable = scrollTarget.querySelector("input, select, textarea, button") as HTMLElement | null;
-                focusable?.focus();
-            }
+            const current = document.querySelector<HTMLElement>("[data-post-ad-scroll] > :not([hidden])");
+            if (current) scrollToFirstError({ current });
         });
     }, [
         currentStep,
@@ -97,7 +80,7 @@ export function usePostAdStepNavigation({
     const prevStep = useCallback(() => {
         if (currentStep > 1) {
             setCurrentStep((prev) => prev - 1);
-            document.querySelector("[data-post-ad-scroll]")?.scrollTo({ top: 0, behavior: "smooth" });
+            document.querySelector("[data-post-ad-scroll]")?.scrollTo({ top: 0, behavior: getPreferredScrollBehavior() });
         }
     }, [currentStep, setCurrentStep]);
 

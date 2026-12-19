@@ -84,8 +84,6 @@ function run(val) {
 
   // Known documented components and transitional candidates
   const KNOWN_ALLOWLIST = new Set([
-    'promotion.validator',
-    'wallet.validator',
     'FEFOEntitlementConsumptionEngine',
     'CatalogNotificationService',
     'listingTypeIntegrity',

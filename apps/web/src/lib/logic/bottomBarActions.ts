@@ -5,8 +5,6 @@
  * Determines which actions are available to the user based on their context (owner vs visitor, sold status).
  * Returns strict variation strings to be consumed by the UI.
  * 
- * @param isOwner - Boolean result from isAdOwner
- * @param isSold - Boolean result from isAdSold
  * @returns 'owner' | 'visitor' | 'sold-owner'
  */
 
@@ -33,8 +31,3 @@ export const getActionBarVariant = (isOwner: boolean, isSold: boolean, status?: 
     // Visitor logic
     return 'visitor';
 };
-
-// Also export specific feature flags if needed
-export const canEdit = (isOwner: boolean, isSold: boolean) => isOwner && !isSold;
-export const canPromote = (isOwner: boolean, isSold: boolean, status?: string) =>
-    isOwner && !isSold && (status === "live" || status === "active" || status === "approved" || status === "published");

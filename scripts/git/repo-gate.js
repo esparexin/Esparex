@@ -28,12 +28,13 @@ const checks = [
 ];
 
 const results = [];
+const context = {}; // Share evidence only within this invocation.
 
 for (const mod of checks) {
   const val = new Validation(mod.meta);
   const start = Date.now();
   try {
-    mod.run(val);
+    mod.run(val, context);
   } catch (e) {
     val.error(`Validator error: ${e.message}`);
   }

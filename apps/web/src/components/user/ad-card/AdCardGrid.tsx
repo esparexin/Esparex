@@ -1,6 +1,7 @@
 "use client";
 
 import { memo } from "react";
+import { gridCardLayout } from "./AdCardSkeleton";
 import { CardContent } from "@esparex/ui";
 import { AdCardCover, AdCardMeta, AdCardActions, AdCardShell } from "./primitives";
 import { cn } from "@/lib/utils";
@@ -20,21 +21,23 @@ interface AdCardGridProps {
   onClick?: () => void;
   showBusinessBadge?: boolean;
   priority?: boolean;
+  sizes?: string;
   href?: string;
   className?: string;
-  responsiveCompactList?: boolean;
+  savePending?: boolean;
 }
 
 export const AdCardGrid = memo(function AdCardGrid({
   ad,
-  isSaved = false,
+  isSaved,
   onToggleSave,
   onClick,
   showBusinessBadge = true,
   priority = false,
+  sizes,
   href,
   className,
-  responsiveCompactList = false,
+  savePending,
 }: AdCardGridProps) {
   const { href: resolvedHref, imageUrl, adId } = getAdCardBase(ad, href);
 
@@ -42,10 +45,8 @@ export const AdCardGrid = memo(function AdCardGrid({
     <AdCardShell
       ad={ad}
       className={cn(
-        "duration-200 border border-border bg-card text-card-foreground shadow-sm transition-all hover:shadow-sm hover:border-border-hover",
-        responsiveCompactList
-          ? "flex flex-row sm:flex-col items-stretch rounded-xl sm:rounded-2xl"
-          : "flex flex-col rounded-2xl hover:-translate-y-0.5",
+        "gap-0 h-full border border-border bg-card text-card-foreground shadow-sm transition-colors hover:border-border-hover",
+        "flex flex-col rounded-xl",
         isSpotlightAd(ad) &&
           "ring-2 ring-warning/50 shadow-sm",
         className
@@ -57,28 +58,19 @@ export const AdCardGrid = memo(function AdCardGrid({
         imageUrl={imageUrl}
         priority={priority}
         showBusinessBadge={showBusinessBadge}
-        className={cn(
-          responsiveCompactList
-            ? "w-24 h-24 sm:w-full sm:aspect-[4/3] shrink-0 rounded-l-xl sm:rounded-t-2xl sm:rounded-l-none"
-            : "aspect-[4/3] w-full"
-        )}
+        sizes={sizes}
+        className={gridCardLayout.cover}
       />
 
-      {/* Content section */}
-      <CardContent
-        className={cn(
-          responsiveCompactList
-            ? "flex-1 min-w-0 p-2.5 sm:p-3.5 pr-14 sm:pr-3.5 flex flex-col justify-between"
-            : "p-3 pt-2 sm:p-3.5 sm:pt-2.5"
-        )}
-      >
+      <CardContent className={gridCardLayout.content}>
         <AdCardMeta ad={ad} href={resolvedHref} onClick={onClick} variant="default" />
       </CardContent>
       <AdCardActions
         adId={adId}
         isSaved={isSaved}
+        pending={savePending}
         onToggleSave={onToggleSave}
-        className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2"
+        className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 bg-transparent hover:bg-transparent shadow-none backdrop-blur-none [&_svg]:size-8 [&_svg]:rounded-full [&_svg]:bg-card/95 [&_svg]:p-1.5 [&_svg]:shadow-sm"
       />
     </AdCardShell>
   );

@@ -103,7 +103,7 @@ const validateEventSource = <K extends EventKey>(eventName: K): { allowedMarkers
  * Guarantees that secondary system actions (like cache invalidation) do not block or 
  * break the primary DB mutation transactions.
  */
-export class LifecycleEventDispatcher {
+class LifecycleEventDispatcher {
     private emitter: EventEmitter;
 
     constructor() {

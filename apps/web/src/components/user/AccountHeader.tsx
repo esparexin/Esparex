@@ -1,87 +1,33 @@
 "use client";
-
-import React from "react";
-import { ChevronLeft, Settings as SettingsIcon } from "@esparex/ui";
+import type { ReactNode } from "react";
+import { Button, ChevronLeft, cn } from "@esparex/ui";
 import { PROFILE_TAB_ITEMS, type ProfileTabValue } from "@/config/navigation";
 import { ACCOUNT_COPY } from "@/config/copy/account";
-import { Button } from "@esparex/ui";
 
 interface AccountHeaderProps {
-  /** Passed when rendering the mobile sticky context — drives tab title and back button */
   activeTab?: ProfileTabValue;
-  /** Called when the back button is pressed on mobile */
   onBackToMenu?: () => void;
-  /** Optional element rendered on the top right corner of the mobile sticky header */
-  rightElement?: React.ReactNode;
-  /** Optional extra class for the desktop page-header wrapper */
+  rightElement?: ReactNode;
   className?: string;
 }
 
-/**
- * Single responsive account header.
- *
- * Mobile (< md):  Sticky top bar with back-chevron, active tab title, and optional rightElement slot.
- * Desktop (≥ md): Page-level heading block with icon, title, and subtitle.
- */
-export function AccountHeader({
-  activeTab,
-  onBackToMenu,
-  rightElement,
-  className = "",
-}: AccountHeaderProps) {
-  // ── Mobile header state ──────────────────────────────────────────────────
-  const isMenuTab = activeTab === "more" || !activeTab;
-  const currentTabItem = PROFILE_TAB_ITEMS.find((item) => item.value === activeTab);
-  const mobileTitle = isMenuTab
-    ? ACCOUNT_COPY.title
-    : currentTabItem?.label ?? "Account";
-
+export function AccountHeader({ activeTab, onBackToMenu, rightElement, className }: AccountHeaderProps) {
+  const item = PROFILE_TAB_ITEMS.find(tab => tab.value === activeTab);
+  const title = activeTab && activeTab !== "more" ? item?.label ?? ACCOUNT_COPY.title : ACCOUNT_COPY.title;
   return (
-    <>
-      {/* MOBILE: Sticky contextual header (hidden on md+) */}
-      <header
-        className="sticky top-[calc(2.5rem+env(safe-area-inset-top,0px))] z-20 bg-background/95 backdrop-blur-md border-b border-border flex md:hidden items-center justify-between px-3 h-11 w-full text-foreground"
-        aria-label="Account section header"
-      >
-        <div className="flex items-center gap-1.5 min-w-0">
-          {onBackToMenu && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={onBackToMenu}
-              aria-label="Back"
-              className="h-8 w-8 rounded-lg text-foreground-secondary hover:bg-muted/60 shrink-0"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </Button>
-          )}
-          {/* ui-guard-ignore: multiple-h1 Responsive sibling — mobile-only h1, hidden md:block counterpart below */}
-          <h1 className="text-body-lg font-semibold text-foreground truncate">
-            {mobileTitle}
-          </h1>
-        </div>
-
-        {rightElement && (
-          <div className="flex items-center shrink-0 ml-2">
-            {rightElement}
-          </div>
+    <header
+      className={cn("sticky top-[calc(3rem+env(safe-area-inset-top,0px))] z-20 flex min-h-14 w-full items-center justify-between gap-3 border-b border-border bg-background px-3 py-1 text-foreground md:static md:mx-auto md:max-w-7xl md:border-0 md:px-6 md:pt-5 md:pb-2 lg:px-8", className)}
+      aria-label="Account section header"
+    >
+      <div className="flex min-w-0 items-center gap-1.5">
+        {onBackToMenu && (
+          <Button type="button" variant="ghost" size="icon" onClick={onBackToMenu} aria-label="Back" className="h-11 w-11 shrink-0 rounded-lg md:hidden">
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </Button>
         )}
-      </header>
-
-      {/* DESKTOP: Page-level heading block (hidden below md, container-aligned) */}
-      <div className={`hidden md:block max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-2 ${className}`}>
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-primary text-primary-foreground rounded-2xl shadow-sm">
-            <SettingsIcon className="h-6 w-6" />
-          </div>
-          <div>
-            {/* ui-guard-ignore: multiple-h1 Responsive sibling — desktop-only h1 inside hidden md:block wrapper */}
-            <h1 className="text-h4 sm:text-h3 font-bold text-foreground">{ACCOUNT_COPY.title}</h1>
-            <p className="text-body text-muted-foreground mt-0.5">{ACCOUNT_COPY.subtitle}</p>
-          </div>
-        </div>
+        <h1 className="truncate text-body-lg font-semibold md:text-h3">{title}</h1>
       </div>
-    </>
+      {rightElement && <div className="shrink-0">{rightElement}</div>}
+    </header>
   );
 }

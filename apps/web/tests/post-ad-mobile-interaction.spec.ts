@@ -4,6 +4,9 @@ import {
   fulfillJson,
   installAuthenticatedUserApiMocks,
   seedAuthenticatedUserSession,
+  rotateWithKeyboard,
+  simulateKeyboardPan,
+  sheetMeetsKeyboard,
 } from "./fixtures/authenticatedUserSession";
 
 const CATEGORY_ID = "64b000000000000000000001";
@@ -165,6 +168,25 @@ test.describe("Post Ad Responsive & Hit-Testing Interaction Matrix", () => {
   }
 });
 
+test("Continue focuses the first invalid control in the active step", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await installPostAdCatalogMocks(page);
+  await page.goto("/post-ad");
+  const step = page.getByTestId("step-one-fields");
+  const category = step.getByRole("button", { name: smokeCategory.name });
+  await expect(category).toBeVisible();
+  const next = page.getByRole("button", { name: /Continue/i });
+  await next.click();
+  await expect(category).toBeFocused();
+  await expect(category).toHaveAccessibleDescription(/select a category/i);
+  await category.click();
+  const brand = step.getByPlaceholder(/Search or select brand/i);
+  await expect(brand).toBeEnabled();
+  await next.click();
+  await expect(brand).toBeFocused();
+  await expect(brand).toHaveAccessibleDescription(/select a brand/i);
+});
+
 test("brand picker restores focus on Escape and accepts keyboard selection", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await installPostAdCatalogMocks(page);
@@ -175,6 +197,14 @@ test("brand picker restores focus on Escape and accepts keyboard selection", asy
   await trigger.focus();
   await trigger.press("Enter");
   await expect(search).toBeFocused();
+  await search.fill("App");
+  await rotateWithKeyboard(page);
+  const picker = page.getByRole("dialog").filter({ has: page.getByRole("combobox", { name: /Search or select brand/i }) }).last();
+  await expect.poll(() => picker.evaluate(sheetMeetsKeyboard)).toBe(true);
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("App");
+  await page.setViewportSize({ width: 375, height: 667 });
+  await simulateKeyboardPan(page);
   await search.press("Escape");
   await expect(trigger).toBeFocused();
   await trigger.press("ArrowDown");

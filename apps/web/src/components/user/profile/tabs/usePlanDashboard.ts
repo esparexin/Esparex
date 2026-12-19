@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { usePlansWalletDashboard } from '@/hooks/usePlansWalletDashboard';
-import { type PlanCard } from './BuyPlansSection';
+import { type PlanCard } from '../types';
 import { trackPlansWalletEvent } from '@/lib/analytics/plansWalletTelemetry';
 import type { LedgerFilterType } from '../cards/CreditLedgerFormatters';
 

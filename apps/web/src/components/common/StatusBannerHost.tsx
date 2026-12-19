@@ -22,7 +22,7 @@ export function StatusBannerHost({
     hideHeader = false,
 }: StatusBannerHostProps) {
     const isOnline = useOnlineStatus();
-    const { isBackendUp, checked, apiBaseUrl } = useBackendStatus();
+    const { isBackendUp, checked } = useBackendStatus();
 
     const isOffline = !isOnline;
     const isServiceDegraded = apiUnavailable || (checked && !isBackendUp);
@@ -55,9 +55,9 @@ export function StatusBannerHost({
             style={{ zIndex: Z_INDEX.statusBanner }} /* design-token-ignore: canonical Z_INDEX.statusBanner inline z-index */
             className={cn("w-full py-2 px-4 flex items-center justify-center gap-2 transition-all duration-300 shadow-md border-b border-border bg-warning-subtle text-warning-dark", stickyTopClass)}
         >
-            <AlertTriangle size={18} aria-hidden="true" />
+            <AlertTriangle className="shrink-0" size={18} aria-hidden="true" />
             <span className="text-body font-medium">
-                Some services are temporarily unavailable. You can still browse, but login and transactions may be limited.{apiBaseUrl ? ` API health check: ${apiBaseUrl}` : ""}
+                Some services are unavailable. Please try again shortly.
             </span>
         </div>
     );

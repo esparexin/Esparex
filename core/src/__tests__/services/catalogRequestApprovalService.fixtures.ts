@@ -8,7 +8,6 @@ const mockCategoryFindOne = jest.fn();
 const mockModelFindOne = jest.fn();
 const mockModelCreate = jest.fn();
 const mockInvalidateCatalogCache = jest.fn();
-const mockNotifySellersOfApproval = jest.fn();
 
 jest.mock('@esparex/core/config/db', () => ({
     getUserConnection: () => mockGetUserConnection(),
@@ -58,16 +57,9 @@ jest.mock('@esparex/core/models/ScreenSize', () => ({
     default: {},
 }));
 
-jest.mock('@esparex/core/domains/catalog/application/services/CatalogNotificationService', () => ({
-    __esModule: true,
-    CatalogNotificationService: {
-        notifySellersOfApproval: (...args: unknown[]) => mockNotifySellersOfApproval(...args),
-    },
-}));
-
 jest.mock('@esparex/core/domains/catalog/application/services/CatalogOrchestrator', () => ({
     __esModule: true,
-    default: {
+    CatalogOrchestrator: {
         invalidateCatalogCache: (...args: unknown[]) => mockInvalidateCatalogCache(...args),
     },
 }));
@@ -117,7 +109,6 @@ const buildRequestDoc = (overrides: Partial<Record<string, unknown>> = {}) => {
 
 export {
     mockInvalidateCatalogCache,
-    mockNotifySellersOfApproval,
     buildSession,
     mockGetUserConnection,
     buildRequestDoc,

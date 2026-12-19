@@ -1,4 +1,4 @@
-import { Invoice, type IInvoice } from '../../../../../models/Invoice';
+import Invoice, { type IInvoice } from '../../../../../models/Invoice';
 import mongoose from 'mongoose';
 import User from '../../../../../models/User';
 import Business from '../../../../../models/Business';

@@ -10,6 +10,9 @@ export interface ListingFormConfig {
 
     /** Zod validation schema */
     schema: ZodType<FieldValues, FieldValues>;
+    /** Fields validated before local files have been uploaded. */
+    formSchema?: ZodType<FieldValues, FieldValues>;
+    maxImages: number;
 
     /** Display name of entity (e.g. "Service", "Spare Part") */
     entityLabel: string;
@@ -32,8 +35,6 @@ export interface ListingFormConfig {
     /** Selection mode: multi-select (Service) vs single-select (Spare Part) */
     catalogMultiSelect: boolean;
 
-    /** Grid layout class (e.g. "grid-cols-2", "grid-cols-3") */
-    catalogGridCols: string;
 
     /** Empty category error message when no catalog items exist */
     catalogEmptyErrorMessage: string;

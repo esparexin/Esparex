@@ -10,7 +10,7 @@ import {
 interface UnifiedLocationDetectionProps {
     onSuccess?: (location: AppLocation, persist?: boolean) => void;
     onError?: (message: string) => void;
-    onPermissionBlocked?: () => void;
+    onPermissionBlocked?: (isAutoPrompt: boolean) => void;
     logAnalytics?: (data: {
         source: "auto" | "ip" | "manual" | "default";
         city: string;
@@ -38,6 +38,7 @@ export function useUnifiedLocationDetection({
         persist?: boolean; 
         force?: boolean;
         allowApproximate?: boolean;
+        isAutoPrompt?: boolean;
     } = {}): Promise<LocationDetectResult | null> => {
         if (detectingRef.current && !options.force) return null;
 
@@ -91,7 +92,7 @@ export function useUnifiedLocationDetection({
             if (result && result.failure) {
                 // The generator already yielded the correct error state, so phase and feedback are already set via SSOT
                 if (result.failure.reason === "permission_denied") {
-                    onPermissionBlocked?.();
+                    onPermissionBlocked?.(options.isAutoPrompt === true);
                 } else {
                     onError?.(LOCATION_STATE_MESSAGES[lastState] || result.failure.message);
                 }

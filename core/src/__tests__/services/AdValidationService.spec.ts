@@ -1,4 +1,4 @@
-import { buildDuplicateFingerprint } from '../../domains/listings/application/ad/AdValidationService';
+import { buildDuplicateFingerprint } from '../../domains/listings/application/ad/AdDuplicateService';
 
 describe('buildDuplicateFingerprint', () => {
     it('builds deterministic fingerprints from normalized payload fields', () => {

@@ -154,7 +154,9 @@ describe("SmartAlertsTab - Sub-Tabs & Dedicated Matched Listings UX", () => {
             />
         );
 
-        expect(html).toContain("Smart Alerts");
+        expect(html).not.toMatch(/<h\d[^>]*>Smart Alerts</);
+        expect(html).toContain("Create Alert");
+        expect(html).toContain("1 active");
         expect(html).toContain("Active");
         expect(html).not.toContain("free alert slots remaining");
         expect(html).toContain("max-w-3xl");

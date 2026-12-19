@@ -56,24 +56,7 @@ export type WalletSummary = {
     smartAlertSlots: number;
 };
 
-/**
- * Phase 3a (§5): `SellerPublicUser` / `SellerListingSummary` were identical
- * duplicates of the canonical symbols in `@esparex/contracts` — now imported.
- * `SellerProfilePayload` derives from the canonical `SellerProfileResponse`;
- * `ads` keeps the client-normalized `UserListing` item type (the card grid
- * consumes normalized listings), so this is a derived client view, not a
- * shadow contract.
- *
- * CONFLICT (recorded, not merged): this `SellerProfilePayload`
- * (client view, `ads: UserListing[]`) collides by name with the core service's
- * `SellerProfilePayload`
- * (`core/src/domains/identity/application/users/UserProfileService.ts:29`,
- * service result, `ads: Array<Record<string, unknown>>`). The canonical names
- * are `SellerProfileResponse` (this file's historic shape) and
- * `SellerProfileServiceResult` (core's shape). A future gate decision may
- * unify them. Deletion of this shim is Phase 4 (§10).
- */
-export type { SellerPublicUser, SellerListingSummary };
+// The seller grid consumes normalized listings while the other fields retain their contract types.
 export type SellerProfilePayload = Omit<SellerProfileResponse, "ads"> & {
     ads: Ad[];
 };

@@ -13,7 +13,7 @@ export interface VisualViewportState {
   isKeyboardOpen: boolean;
 }
 
-export function useVisualViewport(): VisualViewportState {
+export function useVisualViewport({ resetOnWidthChange = false, trackEditing = false } = {}): VisualViewportState {
   const [viewportHeight, setViewportHeight] = useState<number | null>(null);
   const [viewportOffsetTop, setViewportOffsetTop] = useState(0);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
@@ -23,8 +23,10 @@ export function useVisualViewport(): VisualViewportState {
     if (typeof window === "undefined") return;
 
     let rafId: number | null = null;
-    let maxObservedHeight = typeof window !== "undefined" ? window.innerHeight : 0;
+    let baseline = window.innerHeight;
 
+    let keyboardActive = false;
+    let layoutWidth = window.innerWidth;
     const updateViewport = () => {
       if (rafId) cancelAnimationFrame(rafId);
 
@@ -33,11 +35,29 @@ export function useVisualViewport(): VisualViewportState {
         const currentHeight = vv ? vv.height : window.innerHeight;
         const layoutHeight = window.innerHeight;
 
-        // Track maximum observed height to reliably detect keyboard across Android & iOS.
-        if (layoutHeight > maxObservedHeight) maxObservedHeight = layoutHeight;
+        // A portrait height cannot serve as the keyboard baseline after rotation.
+        if (resetOnWidthChange && layoutWidth !== window.innerWidth) {
+          layoutWidth = window.innerWidth;
+          baseline = layoutHeight;
+          keyboardActive = false;
+        }
 
-        const benchmarkHeight = Math.max(maxObservedHeight, layoutHeight);
-        const keyboardActive = currentHeight < benchmarkHeight * 0.82;
+        // Use the pre-edit layout for Android and the visual viewport for iOS.
+        // Keep the baseline during a keyboard handoff between focused controls.
+        if (trackEditing) {
+          const editing = document.activeElement?.matches(
+            'textarea:enabled:not([readonly]), input:enabled:not([readonly]):is([type="text"], [type="tel"], [type="search"], [type="number"], [type="email"], [type="url"], [type="password"], :not([type])), [contenteditable="true"]'
+          );
+          if (!editing && !keyboardActive) baseline = layoutHeight;
+          // Toolbar expansion during a pan must not raise the closed baseline.
+          const visible = Math.round(currentHeight);
+          keyboardActive = Boolean(editing || keyboardActive) && (vv?.scale ?? 1) === 1 &&
+            (visible < layoutHeight || visible < baseline);
+        } else {
+          // Preserve the existing policy for non-web consumers.
+          baseline = Math.max(baseline, layoutHeight);
+          keyboardActive = currentHeight < baseline * 0.82;
+        }
 
         // On Android (where window.innerHeight shrank), the layout already sits above the keyboard,
         // so computedKeyboardHeight for CSS elevation must remain 0px to prevent double-elevation.
@@ -82,7 +102,7 @@ export function useVisualViewport(): VisualViewportState {
       window.removeEventListener("resize", updateViewport);
       window.removeEventListener("orientationchange", updateViewport);
     };
-  }, []);
+  }, [resetOnWidthChange, trackEditing]);
 
   return { viewportHeight, viewportOffsetTop, keyboardHeight, isKeyboardOpen };
 }

@@ -40,6 +40,6 @@ AdMetricsSchema.index({ views: -1, favorites: -1 }, { name: 'idx_metrics_engagem
 // Compound index for trending discovery rankings
 AdMetricsSchema.index({ score: -1, updatedAt: -1 }, { name: 'idx_admetrics_score_updatedAt' });
 
-export const AdMetrics: Model<IAdMetrics> = (getUserConnection().models.AdMetrics as Model<IAdMetrics> | undefined) || getUserConnection().model<IAdMetrics>('AdMetrics', AdMetricsSchema);
+const AdMetrics: Model<IAdMetrics> = (getUserConnection().models.AdMetrics as Model<IAdMetrics> | undefined) || getUserConnection().model<IAdMetrics>('AdMetrics', AdMetricsSchema);
 
 export default AdMetrics;

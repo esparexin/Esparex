@@ -1,8 +1,9 @@
 "use client";
+import { focusSheetTrigger } from "@/hooks/useVisualViewport";
 
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { Button, TrendingUp } from "@esparex/ui";
+import { Button } from "@esparex/ui";
 import type { User } from "@esparex/contracts";
 
 import { NotificationBellDropdown } from "@/components/user/NotificationBellDropdown";
@@ -19,12 +20,6 @@ import { canRegisterBusiness, isApprovedBusiness } from "@/guards/businessGuards
 import { toSafeImageSrc } from "@/lib/image/imageUrl";
 import type { NotificationResponse } from "@/lib/api/user/notifications";
 import type { UserPage } from "@/lib/routeUtils";
-
-// WebKit does not focus tapped buttons. Sheet restores the active element on close.
-export function openLoginFromButton(button: HTMLButtonElement, showLogin?: () => void) {
-  button.focus({ preventScroll: true });
-  showLogin?.();
-}
 
 export interface HeaderActionsProps {
   isMounted: boolean;
@@ -93,10 +88,10 @@ export function HeaderActions({
   };
 
   return (
-    <div className="flex items-center gap-3 ml-auto">
+    <div className="ml-auto flex min-w-56 items-center justify-end gap-1 lg:min-w-60 lg:gap-3 xl:min-w-96">
       {!isMounted || isAuthLoading ? (
         <>
-          <div className="hidden lg:flex h-9 w-32 rounded-xl bg-muted animate-pulse border border-border" aria-hidden="true" />
+          <div className="hidden lg:flex h-9 w-16 rounded-xl bg-muted animate-pulse border border-border" aria-hidden="true" />
           <div className="h-9 w-9 rounded-full bg-muted animate-pulse border border-border" aria-hidden="true" />
         </>
       ) : isLoggedIn ? (
@@ -123,7 +118,7 @@ export function HeaderActions({
           />
         </>
       ) : (
-        <Button variant="ghost" size="sm" onClick={(event) => openLoginFromButton(event.currentTarget, onShowLogin)} className="cursor-pointer">
+        <Button variant="ghost" size="sm" onClickCapture={focusSheetTrigger} onClick={onShowLogin} className="cursor-pointer">
           Login
         </Button>
       )}
@@ -132,10 +127,10 @@ export function HeaderActions({
         size="sm"
         onClick={handlePostAdClick}
         disabled={!isBackendUp}
-        className="rounded-full px-4 gap-2 shadow-sm hover:shadow-md transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+        className="h-11 rounded-full px-3 shadow-sm transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         title={!isBackendUp ? "Service temporarily unavailable" : "Post a new ad"}
       >
-        <TrendingUp className="h-4 w-4" /> Post Ad
+        Post Ad
       </Button>
     </div>
   );

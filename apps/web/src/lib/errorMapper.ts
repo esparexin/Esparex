@@ -186,11 +186,3 @@ export function mapErrorToMessage(error: unknown, fallback?: string): string {
     // Fallback to generic message (NEVER expose raw error.message)
     return fallback || 'An unexpected error occurred. Please try again';
 }
-
-/**
- * Checks if error is a network error
- */
-import { isNetworkError } from "@esparex/shared";
-
-export { isNetworkError };
-

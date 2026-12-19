@@ -1,9 +1,12 @@
 import { installPlansWalletMocks } from '../apps/web/tests/fixtures/plansWallet';
 import { test, expect } from '@playwright/test';
 import {
+  SMOKE_FRONTEND_BASE_URL,
   seedAuthenticatedUserSession,
   installAuthenticatedUserApiMocks,
 } from '../apps/web/tests/fixtures/authenticatedUserSession';
+
+const walletUrl = new URL("/account/wallet", SMOKE_FRONTEND_BASE_URL).href;
 
 /**
  * 🏛️ 15-POINT RELEASE GATE E2E REGRESSION SUITE
@@ -36,7 +39,7 @@ test.describe('Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite
 
   test('shows monthly allowances without a paid subscription banner on the free tier', async ({ page }) => {
     await installPlansWalletMocks(page, true);
-    await page.goto('http://localhost:3000/account/wallet');
+    await page.goto(walletUrl);
     await expect(page.getByRole('region', { name: /Free Ads: 5 Available/ })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Free Starter Plan/i })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Upgrade Plan', exact: true })).toHaveCount(0);
@@ -49,7 +52,7 @@ test.describe('Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite
       if (reads > 2) return route.fallback();
       await route.fulfill({ status: 503, json: { success: false, error: 'Temporarily unavailable' } });
     });
-    await page.goto('http://localhost:3000/account/wallet');
+    await page.goto(walletUrl);
     await expect(page.getByText(/Unable to load live plans/)).toBeVisible();
     expect(reads).toBe(2);
     await expect(page.getByRole('heading', { name: /Pro Seller Plan/i })).toHaveCount(0);
@@ -64,7 +67,7 @@ test.describe('Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite
       if (msg.type() === 'error') consoleErrors.push(msg.text());
     });
 
-    await page.goto('http://localhost:3000/account/wallet');
+    await page.goto(walletUrl);
 
     // Verify Subscription Card (Gate 1 & 7)
     const currentPlanHeading = page.getByRole('heading', { name: /Pro Seller Plan/i });
@@ -97,7 +100,7 @@ test.describe('Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite
   });
 
   test('Satisfies Gates 3, 4, 5, 10 — Credit Packs, Pricing, Validity, and Credit Accounting Invariant', async ({ page }) => {
-    await page.goto('http://localhost:3000/account/wallet');
+    await page.goto(walletUrl);
 
     // Verify Available Credits section (Gate 3 & 4)
     const availableCreditsHeading = page.getByRole('heading', { name: /Available Credits/i });
@@ -117,7 +120,7 @@ test.describe('Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite
   });
 
   test('Satisfies Gates 6, 11 & 12 — Upgrade Plan button presents catalog packages and triggers order initialization', async ({ page }) => {
-    await page.goto('http://localhost:3000/account/wallet');
+    await page.goto(walletUrl);
 
     const upgradeButton = page.getByRole('button', { name: /Upgrade Plan/i }).first();
     await expect(upgradeButton).toBeVisible({ timeout: 10000 });
@@ -132,7 +135,7 @@ test.describe('Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite
   });
 
   test('Satisfies Gate 8 — Invoices tab renders payment history with receipt PDF download buttons', async ({ page }) => {
-    await page.goto('http://localhost:3000/account/wallet');
+    await page.goto(walletUrl);
 
     // Switch to Invoices tab
     const invoicesTab = page.getByRole('tab', { name: /Invoices/i });
@@ -163,7 +166,7 @@ test.describe('Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite
       });
     });
 
-    await page.goto('http://localhost:3000/account/wallet');
+    await page.goto(walletUrl);
 
     const upgradeButton = page.getByRole('button', { name: /Upgrade Plan/i }).first();
     await expect(upgradeButton).toBeVisible({ timeout: 10000 });

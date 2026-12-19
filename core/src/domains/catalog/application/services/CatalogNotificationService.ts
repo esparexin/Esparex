@@ -1,6 +1,6 @@
 import User from "../../../../models/User";
 import { Role, NOTIFICATION_TYPE } from '@esparex/contracts';
-import { NotificationIntent, NotificationDispatcher } from "../../../notifications";
+import { getNotificationTemplate, NotificationIntent, NotificationDispatcher } from "../../../notifications";
 import logger from "../../../../utils/logger";
 
 export interface NotifyAdminsOfSuggestionParams {
@@ -17,9 +17,9 @@ export class CatalogNotificationService {
     static async notifyAdminsOfSuggestion(params: NotifyAdminsOfSuggestionParams) {
         const { type, name, suggestedBy, requestId } = params;
         try {
-            const admins = await User.find({ 
-                role: { $in: [Role.ADMIN, Role.SUPER_ADMIN] }, 
-                isDeleted: { $ne: true } 
+            const admins = await User.find({
+                role: { $in: [Role.ADMIN, Role.SUPER_ADMIN] },
+                isDeleted: { $ne: true }
             }).select('_id');
 
             if (admins.length === 0) {
@@ -27,8 +27,7 @@ export class CatalogNotificationService {
                 return;
             }
 
-            const title = `New ${type === 'brand' ? 'Brand' : 'Model'} Suggestion`;
-            const body = `A new ${type} "${name}" has been suggested and is awaiting approval.`;
+            const message = getNotificationTemplate('CATALOG_REQUEST_SUBMITTED', { type, name });
             const data = {
                 kind: 'catalog_request_submitted',
                 requestId,
@@ -43,7 +42,7 @@ export class CatalogNotificationService {
                     userId: admin._id.toString(),
                     type: NOTIFICATION_TYPE.SYSTEM,
                     entityRef: { domain: 'catalog_suggestion', id: `${type}_${name}_${Date.now()}` },
-                    message: { title, body, data },
+                    message: { ...message, data },
                     priority: 'high'
                 });
                 return NotificationDispatcher.dispatch(intent);
@@ -70,19 +69,19 @@ export class CatalogNotificationService {
             // Deduplicate for safety (distinct query in service should already have handled this, but we're safe here)
             const uniqueSellers = [...new Set(sellerIds)];
 
+            const message = getNotificationTemplate(NOTIFICATION_TYPE.CATALOG_ITEM_APPROVED);
             const promises = uniqueSellers.map(sellerId => {
                 const intent = new NotificationIntent({
                     userId: sellerId,
                     type: NOTIFICATION_TYPE.CATALOG_ITEM_APPROVED,
                     entityRef: { domain: 'catalog_request', id: requestId },
-                    message: { 
-                        title: 'Catalog Request Approved', 
-                        body: 'Your requested catalog item has been approved. Your listing is now back in moderation review.',
+                    message: {
+                        ...message,
                         data: {
                             requestId,
                             brandName,
                             link: '/dashboard/my-ads'
-                        } 
+                        }
                     },
                     priority: 'medium'
                 });

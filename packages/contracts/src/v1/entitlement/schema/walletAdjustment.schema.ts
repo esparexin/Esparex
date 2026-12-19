@@ -1,12 +1,12 @@
 import { z } from 'zod';
-import { objectIdSchema as objectId } from '@esparex/contracts';
+import { objectIdSchema } from '../../common/schema/common.schemas';
 
 /**
  * Wallet Adjustment Schema
  * CRITICAL: Financial operation validation
  */
 export const walletAdjustmentSchema = z.object({
-    userId: objectId,
+    userId: objectIdSchema,
 
     amount: z.number()
         .refine((v) => v !== 0, 'Amount cannot be zero')

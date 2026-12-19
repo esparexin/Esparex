@@ -1,5 +1,5 @@
 "use client";
-import { Button, Plus } from "@esparex/ui";
+import { Button } from "@esparex/ui";
 import { CreateSmartAlertDialog } from "../dialogs/CreateSmartAlertDialog";
 import { SmartAlertRulesSection } from "./SmartAlertRulesSection";
 import { SmartAlertMatchesSection } from "./SmartAlertMatchesSection";
@@ -24,20 +24,15 @@ export function SmartAlertsTab(...args: Parameters<typeof useSmartAlertsTabModel
             {/* Header Row */}
             <div className="flex items-center justify-between gap-3 pb-1">
                 <div className="flex items-center gap-2.5 flex-wrap min-w-0">
-                    <h3 className="text-body-lg sm:text-h4 font-semibold text-foreground">Smart Alerts</h3>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-tiny font-semibold bg-success/10 text-success-dark dark:text-success border border-success/30 shrink-0">
-                        <span className="size-[theme(spacing[1.5])] rounded-full bg-success animate-pulse" />
-                        {activeAlerts} Active
-                    </span>
+                    <span className="text-body text-foreground-secondary">{activeAlerts} active</span>
                 </div>
 
                 <Button
                     type="button"
                     onClick={handleOpenCreateModal}
-                    size="sm"
-                    className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-caption h-9 px-3 sm:px-4 rounded-xl shadow-sm gap-1.5 shrink-0 whitespace-nowrap cursor-pointer"
+                    variant="contrast"
+                    className="px-3 sm:px-4 shadow-sm gap-1.5 shrink-0 whitespace-nowrap cursor-pointer"
                 >
-                    <Plus className="h-4 w-4" />
                     <span>Create Alert</span>
                 </Button>
             </div>

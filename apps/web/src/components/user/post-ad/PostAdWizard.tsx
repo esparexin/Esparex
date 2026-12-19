@@ -8,7 +8,6 @@ import { PostAdShell } from "./PostAdShell";
 import { ListingModalLayout, ListingModalBody, ListingModalFooter } from "@/components/user/shared/ListingModalLayout";
 import { ListingSubmissionSuccessModal } from "@/components/user/shared/ListingSubmissionSuccessModal";
 import { EditAdWrapper } from "./EditAdWrapper";
-import { cn } from "@/lib/utils";
 import { Button, Spinner, FormError } from "@esparex/ui";
 import { usePostAdForm } from "@/hooks/usePostAdForm";
 import { FormProvider } from "react-hook-form";
@@ -67,10 +66,10 @@ function PostAdWizardContent(...args: Parameters<typeof usePostAdWizardContentMo
       >
         <ListingModalBody id="post-ad-content" data-post-ad-scroll className="space-y-4">
 
-          <div className={cn(currentStep !== 1 && "hidden")}>
+          <div hidden={currentStep !== 1}>
             <StepOne />
           </div>
-          <div className={cn(currentStep !== 2 && "hidden")}>
+          <div hidden={currentStep !== 2}>
             <StepTwo />
           </div>
 

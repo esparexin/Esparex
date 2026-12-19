@@ -99,5 +99,3 @@ export const stopSchedulerQueueEngine = async () => {
     await closeSchedulerQueue();
     schedulerQueueEngineStarted = false;
 };
-
-export default startSchedulerQueueEngine;

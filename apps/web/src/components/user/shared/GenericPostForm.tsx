@@ -18,6 +18,7 @@ interface GenericPostFormProps<TFormValues extends GenericPostFormValues> {
     onSubmit: (e?: React.BaseSyntheticEvent) => Promise<void>;
     onClose: () => void;
     isSubmitting: boolean;
+    submitDisabled?: boolean;
     isEditMode: boolean;
     images: ListingImage[];
     onImageUpload: (files: File[]) => void;
@@ -25,6 +26,7 @@ interface GenericPostFormProps<TFormValues extends GenericPostFormValues> {
     locationDisplay?: string;
     children: ReactNode;
     submitLabel?: string;
+    maxImages: number;
     formId: string;
     priceSlot?: ReactNode;
 }
@@ -35,6 +37,7 @@ export function GenericPostForm<TFormValues extends GenericPostFormValues>({
     onSubmit,
     onClose,
     isSubmitting,
+    submitDisabled,
     isEditMode,
     images,
     onImageUpload,
@@ -42,6 +45,7 @@ export function GenericPostForm<TFormValues extends GenericPostFormValues>({
     locationDisplay,
     children,
     submitLabel,
+    maxImages,
     formId,
     priceSlot,
 }: GenericPostFormProps<TFormValues>) {
@@ -54,12 +58,13 @@ export function GenericPostForm<TFormValues extends GenericPostFormValues>({
     return (
         <FormProvider {...form}>
             <ListingModalLayout title={title} onClose={onClose}>
-                    <form id={formId} onSubmit={onSubmit} className="flex flex-col flex-1 overflow-hidden">
+                    <form id={formId} onSubmit={submitDisabled ? event => event.preventDefault() : onSubmit} className="flex flex-col flex-1 overflow-hidden">
                         <ListingModalBody>
                             <div className="space-y-5">
                                 {children}
 
                                 <ListingImagesField
+                                    maxImages={maxImages}
                                     images={images}
                                     onUpload={onImageUpload}
                                     onRemove={onImageRemove}
@@ -94,7 +99,7 @@ export function GenericPostForm<TFormValues extends GenericPostFormValues>({
                                 type="submit"
                                 form={formId}
                                 variant="primary"
-                                disabled={isSubmitting}
+                                disabled={isSubmitting || submitDisabled}
                                 className="w-full h-11 rounded-xl font-semibold text-body transition-all active:scale-[0.98] shadow-sm"
                             >
                                 {isSubmitting ? (

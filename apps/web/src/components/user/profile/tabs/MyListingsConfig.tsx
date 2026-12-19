@@ -3,7 +3,7 @@ import type { UserListing } from "@/lib/api/user/listings";
 import type { ListingStatus } from "@/hooks/useUserListingManagement";
 import { ListingItem } from "@/components/user/shared/ListingItem";
 import { resolveReadableListingReferenceLabel } from "@/lib/listings/listingPresentation";
-import { formatPrice, formatStableNumber } from "@/lib/formatters";
+import { getListingPricePresentation } from "@/lib/formatters";
 import { buildPublicListingDetailRoute } from "@/lib/publicListingRoutes";
 import { type ListingActionHandlers, buildLocationMetaBadge, buildTag } from './ListingMeta';
 
@@ -19,7 +19,7 @@ export function renderAdItem(
       status={listing.status}
       listingType="ad"
       thumbnail={listing.images?.[0] ?? listing.image}
-      priceLabel={formatPrice(listing.price)}
+      priceLabel={getListingPricePresentation(listing).label}
       badgeColor="blue"
       createdAt={listing.createdAt}
       expiresAt={listing.expiresAt}
@@ -56,7 +56,7 @@ export function renderServiceItem(
       status={service.status}
       listingType="service"
       thumbnail={service.images?.[0]}
-      priceLabel={service.priceMin ? `From ₹${formatStableNumber(service.priceMin)}` : "Price on request"}
+      priceLabel={getListingPricePresentation({ ...service, listingType: "service" }).label}
       badgeColor="violet"
       createdAt={service.createdAt}
       showStatusBadge={servicesStatus !== service.status}
@@ -102,7 +102,7 @@ export function renderSpareItem(
       status={listing.status}
       listingType="spare_part"
       thumbnail={listing.images?.[0]}
-      priceLabel={`₹${formatStableNumber(listing.price)}`}
+      priceLabel={getListingPricePresentation(listing).label}
       badgeColor="teal"
       createdAt={listing.createdAt}
       showStatusBadge={spareStatus !== listing.status}

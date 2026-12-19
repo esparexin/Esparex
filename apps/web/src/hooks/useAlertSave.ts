@@ -13,23 +13,28 @@ export function useAlertSave(smartAlertEditorState: ReturnType<typeof useSmartAl
         refreshQuota, resetAlertForm, createSmartAlertApiCall, updateSmartAlertApiCall,
     } = smartAlertEditorState;
 
+    const showValidationErrors = (issues: readonly { path: readonly PropertyKey[]; message: string }[]) => {
+        const errors = emptySmartAlertFieldErrors();
+        let globalError: string | null = null;
+        for (const { path, message } of issues) {
+            const key = path[0] === "criteria" ? path[1] : path[0];
+            const field = key === "locationId" ? "location" : key;
+            if (typeof field === "string" && field !== "name" && Object.prototype.hasOwnProperty.call(errors, field)) {
+                errors[field as keyof SmartAlertFieldErrors] ??= message;
+            } else {
+                globalError ??= message;
+            }
+        }
+        setSmartAlertErrors(errors);
+        setSmartAlertGlobalError(globalError);
+        setIsMutating(false);
+        return { success: false, error: globalError || "Please correct the highlighted fields." };
+    };
+
     const handleCreateAlert = async (selectedLocation: SmartAlertLocationSelection | null = null): Promise<{ success: boolean; error?: string }> => {
         setIsMutating(true);
         const parsedForm = smartAlertFormSchema.safeParse(smartAlertForm);
-        if (!parsedForm.success) {
-            const nextErrors = emptySmartAlertFieldErrors();
-            let nextGlobalError: string | null = null;
-            for (const issue of parsedForm.error.issues) {
-                const field = issue.path[0] as keyof SmartAlertFieldErrors;
-                if (field in nextErrors) nextErrors[field] = issue.message;
-                else if (!nextGlobalError) nextGlobalError = issue.message;
-            }
-            setSmartAlertErrors(nextErrors);
-            const globalErrMsg = nextGlobalError || "Please correct the highlighted fields.";
-            setSmartAlertGlobalError(globalErrMsg);
-            setIsMutating(false);
-            return { success: false, error: globalErrMsg };
-        }
+        if (!parsedForm.success) return showValidationErrors(parsedForm.error.issues);
 
         const { keywords, category, brand, model, location, locationId, radiusKm, notificationChannels } = parsedForm.data;
         const canonicalCoordinates = toCanonicalGeoPoint(selectedLocation?.coordinates);
@@ -74,21 +79,7 @@ export function useAlertSave(smartAlertEditorState: ReturnType<typeof useSmartAl
 
         const parsedPayload = editingAlertId ? SmartAlertUpdateSchema.safeParse(basePayload) : SmartAlertCreateSchema.safeParse(basePayload);
 
-        if (!parsedPayload.success) {
-            const nextErrors = emptySmartAlertFieldErrors();
-            let nextGlobalError: string | null = null;
-            for (const issue of parsedPayload.error.issues) {
-                const [root, nested] = issue.path;
-                const field = (nested === "locationId" ? "location" : (nested || root)) as keyof SmartAlertFieldErrors;
-                if (field in nextErrors) nextErrors[field] = issue.message;
-                else if (!nextGlobalError) nextGlobalError = issue.message;
-            }
-            setSmartAlertErrors(nextErrors);
-            const globalErrMsg = nextGlobalError || "Please check alert details and try again.";
-            setSmartAlertGlobalError(globalErrMsg);
-            setIsMutating(false);
-            return { success: false, error: globalErrMsg };
-        }
+        if (!parsedPayload.success) return showValidationErrors(parsedPayload.error.issues);
 
         const requestPayload = parsedPayload.data as SmartAlertCreatePayload;
         const result = editingAlertId

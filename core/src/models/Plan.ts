@@ -117,7 +117,7 @@ PlanSchema.index(
 );
 
 const connection = getUserConnection();
-export const Plan: Model<IPlan> =
+const Plan: Model<IPlan> =
     (connection.models.Plan as Model<IPlan>) ||
     connection.model<IPlan>("Plan", PlanSchema);
 applyToJSONTransform(PlanSchema);

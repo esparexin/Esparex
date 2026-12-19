@@ -33,7 +33,7 @@ declare module 'express-serve-static-core' {
  * @example
  * app.use(requestIdMiddleware);
  */
-export function requestIdMiddleware(req: Request, res: Response, next: NextFunction) {
+function requestIdMiddleware(req: Request, res: Response, next: NextFunction) {
     // 🆔 TRACE CORRELATION
     // Check for x-trace-id, x-correlation-id, or legacy x-request-id
     const correlationHeader = req.headers['x-trace-id'] || req.headers['x-correlation-id'] || req.headers['x-request-id'];

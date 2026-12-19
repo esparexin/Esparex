@@ -1,21 +1,11 @@
 # Esparex Engineering Handbook — The Entry Point
 
 > **Status:** Living · **Owner:** Engineering Governance · For every engineer, first day and every day.
-> Start here → follow links. Rules hierarchy: AGENTS.md (supreme) > PLATFORM_ARCHITECTURE.md / REPOSITORY-GOVERNANCE.md > discipline manuals. `.agents/` is execution layer only.
-
----
+Start with [AGENTS.md](../../AGENTS.md). Use this handbook to find the owner of each requirement.
 
 ## 1. Project Overview
 
-Esparex is a multi-platform commerce marketplace monorepo:
-
-- **Web app** (`apps/web`, Next.js) · **Admin** (`apps/admin`) · **Mobile** (`apps/mobile`, Expo RN)
-- **Backend API** (`backend/api`, Express)
-- **Core domain engine** (`core/`, 6 DDD domains) · **Shared packages** (`contracts`, `design-tokens`, `mobile-ui`, `ui`) · **Shared library** (`shared/`)
-- **Payments:** Razorpay · **SMS:** MSG91 · **Media:** S3 · **AI:** Gemini/OpenAI (moderation, SEO, catalog)
-- Env: Render (API) + Vercel (web/admin) · Mongo Atlas · Redis (cache + BullMQ queues)
-
-Depth: `docs/architecture/PLATFORM_ARCHITECTURE.md` (PADR), `ARCHITECTURE.md`.
+See [product and workspace boundaries](../../ARCHITECTURE.md#product-and-workspace-boundaries) and the [platform operating model](../architecture/PLATFORM_ARCHITECTURE.md).
 
 ## 2. Operating Principles (non-negotiables)
 
@@ -29,24 +19,14 @@ Depth: `docs/architecture/PLATFORM_ARCHITECTURE.md` (PADR), `ARCHITECTURE.md`.
 
 ## 3. Repository Layout
 
-```
-apps/          web · admin · mobile           # consumers
-backend/api/   # HTTP layer (routes/controllers)
-core/src/      # domains (business rules) + services/* (legacy — migrating)
-packages/      # contracts, design-tokens, mobile-ui, ui
-shared/        # shared cross-boundary utilities & constants
-docs/          # architecture/, governance/, releases/, performance/
-audit-reports/ # audit evidence & certification records
-```
-
-Full standard: `REPOSITORY-GOVERNANCE.md`.
+Use the [repository structure](REPOSITORY-GOVERNANCE.md#1-folder-structure-authoritative) for placement and [CODEOWNERS](../../.github/CODEOWNERS) for review.
 
 ## 4. How to Work (per-ticket formula)
 
 1. **Discover first** — `grep`/search SSOTs (contracts, ui, hooks, services) before writing any code.
-2. **ALWAYS route through reviewers:** PR description must include Change Impact block (Manual §12) + ADR link when mandatory (§10).
+2. **ALWAYS route through reviewers:** PR description must include [Change Impact Analysis](../../.github/PULL_REQUEST_TEMPLATE.md) and a link to any required ADR (§12).
 3. Commit Conventional; label; milestone `wave-N`.
-4. Run locally: `npm run type-check` `npm run lint:changed` `npm test` + package guards.
+4. Follow [contribution checks](../../CONTRIBUTING.md), [test requirements](TESTING-GOVERNANCE.md#5-quality-gates-integration) and package guards.
 5. CI runs `repo:gate` — green required to merge.
 
 ## 5. SSOT / Contracts
@@ -62,7 +42,7 @@ Full standard: `REPOSITORY-GOVERNANCE.md`.
 - **Never** implement Button/Input/Dialog/Table locally (AGENTS Do-Not-Duplicate list).
 - Dark mode via tokens; responsive = CSS breakpoints.
 - a11y audit = 10-part mandatory checklist (AGENTS) before any UI PR.
-- Manual: `packages/ui/GOVERNANCE.md` (Tier-0 UI SSOT) + `docs/architecture/UI_TECHNICAL_SPECIFICATION.md`.
+- Manual: [UI governance](../../packages/ui/GOVERNANCE.md) and [technical specification](../architecture/UI_TECHNICAL_SPECIFICATION.md).
 
 ## 7. APIs
 
@@ -82,18 +62,15 @@ Full standard: `REPOSITORY-GOVERNANCE.md`.
 
 ## 10. Testing & Quality Gates
 
-- `npm test` (backend+core+mobile today; web wiring = Wave 4), Playwright (Wave 5), axe-core.
-- Gates: `npm run repo:gate` — mandatory GATE-001 list: `TESTING-GOVERNANCE.md`, `quality-gates.md`.
+Use the [testing manual](TESTING-GOVERNANCE.md) for required suites, Playwright, axe-core, thresholds and release evidence. Require `npm run repo:gate`.
 
 ## 11. DevOps & Deploys
 
-- CI jobs `ci.yml`/`codeql.yml`/`governance.yml`; Render for API, Vercel apps.
-- Environments: dev → staging → UAT → prod; releases via RC tag & cert card.
-- Rollback: versioned tags (WIP Wave 4). `DEVOPS-GOVERNANCE.md`, `RELEASE-GOVERNANCE.md`.
+Follow the [pipeline and environment rules](DEVOPS-GOVERNANCE.md) and [release governance](RELEASE-GOVERNANCE.md) for staged promotion, RC certification, versioned rollback and sign-off.
 
 ## 12. ADRs
 
-Change touched architecture/schema/API break/auth/payments/infra/new package? → `docs/architecture/adr/` file per template (§10 manual) + ARB sign-off (§14 manual). Index: docs/architecture/adr/ (ADR-004/005 now).
+For architecture, schema, breaking API, authentication, payment, infrastructure or new package changes, document the decision and obtain ARB sign-off. Use the [decision routing guide](../architecture/adr/README.md) to distinguish product records from [platform ADRs](../../.agents/decisions/). Follow the [decision lifecycle](../../.agents/decisions/ADR-006-adr-decision-lifecycle.md).
 
 ## 13. Risk & Debts
 
@@ -102,23 +79,14 @@ Change touched architecture/schema/API break/auth/payments/infra/new package? �
 
 ## 14. Governance Map
 
-```text
-Tier 0 Canonical: AGENTS.md ─► PLATFORM_ARCHITECTURE.md / REPOSITORY-GOVERNANCE.md / packages/ui/GOVERNANCE.md
-Tier 1 Entry:     ENGINEERING-HANDBOOK.md (this file, router only — no new rules)
-Tier 2 Reference: discipline manuals (API / DB / SECURITY / DEVOPS / TESTING / RELEASE)
-.agents/:         execution layer (skills, workflows, verification — no duplicate governance)
-```
+[AGENTS.md](../../AGENTS.md) defines authority and precedence. The [documentation hub](../README.md) indexes standards and evidence. The [agent workflow](../../.agents/workflow/AI_WORKFLOW.md) governs execution.
 
 ## 15. Troubleshooting / Snaps (wip: extended in wave)
 
 | Symptom | Doc |
 | --- | --- |
-| Guard failing & suppressed | ENFORCEMENT_HIERARCHY.md, `npm run repo:gate` output |
-| Build/env issues | `ENVIRONMENT_VARIABLES.md` |
-| Local mobile (Expo) | `docs/local-ios-development.md` |
-| Payments↔webhook | Vol-2 §16.5 + DEVOPS |
-| OTP not sending | `SECURITY-GOVERNANCE.md` §1 provider note |
-
----
-
-*Handbook v1.0 — 2026-08-09. Governance library: docs/governance/* · Evidence: audit-reports/*.*
+| Guard failing or suppressed | [Enforcement tiers](REPOSITORY-GOVERNANCE.md#3a-enforcement-tiers-canonical--supersedes-enforcement_hierarchymd) and current `npm run repo:gate` output |
+| Build or environment issues | [Environment variables](../../ENVIRONMENT_VARIABLES.md) |
+| Local mobile (Expo) | [iOS development](../local-ios-development.md) |
+| Payments and webhooks | [DevOps runbooks](DEVOPS-GOVERNANCE.md) |
+| OTP delivery | [Security requirements](SECURITY-GOVERNANCE.md) |

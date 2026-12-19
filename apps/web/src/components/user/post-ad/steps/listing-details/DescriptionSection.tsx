@@ -1,7 +1,7 @@
 "use client";
 
 import { usePostAdFlow, usePostAdAction } from "../../context";
-import { Textarea, Button, FieldRoot, FieldLabel, FieldControl, FieldMessage } from "@esparex/ui";
+import { Textarea, Button, FormItem, FieldRoot, FieldLabel, FieldControl, FieldMessage } from "@esparex/ui";
 import { Loader2 } from "@esparex/ui";
 import { MAX_AD_DESCRIPTION_CHARS } from "@esparex/contracts";
 import { AdPayload as PostAdFormData } from "@/schemas/adPayload.schema";
@@ -17,7 +17,7 @@ export function DescriptionSection() {
             <FieldRoot<PostAdFormData, "description">
                 name="description"
                 render={({ field }) => (
-                    <div className="flex flex-col gap-1.5">
+                    <FormItem className="flex flex-col gap-1.5">
                         <div className="flex items-center justify-between gap-2">
                             <FieldLabel required className="text-small font-medium leading-snug text-foreground-secondary">
                                 Description
@@ -29,7 +29,7 @@ export function DescriptionSection() {
                                     size="sm"
                                     onClick={() => generateDescription('description')}
                                     disabled={isGeneratingAI !== null}
-                                    className="h-7 sm:h-8 px-2.5 sm:px-3 text-caption bg-primary/10 text-primary hover:bg-primary/20 rounded-lg font-medium shrink-0"
+                                    className="h-7 sm:h-8 px-2.5 sm:px-3 text-caption bg-primary/10 text-link-dark hover:bg-primary/20 rounded-lg font-medium shrink-0"
                                 >
                                     {isGeneratingAI === 'description' ? <Loader2 className="w-3 h-3 animate-spin" /> : "AI Description"}
                                 </Button>
@@ -48,7 +48,7 @@ export function DescriptionSection() {
                             <FieldMessage />
                             <CharCounter name="description" max={MAX_AD_DESCRIPTION_CHARS} />
                         </div>
-                    </div>
+                    </FormItem>
                 )}
             />
         </section>

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePostAdFlow, usePostAdAction } from "../../context";
-import { Input, Button, FieldRoot, FieldLabel, FieldControl, FieldMessage } from "@esparex/ui";
+import { Input, Button, FormItem, FieldRoot, FieldLabel, FieldControl, FieldMessage } from "@esparex/ui";
 import { Loader2 } from "@esparex/ui";
 import { MAX_AD_TITLE_CHARS } from "@esparex/contracts";
 import { AdPayload as PostAdFormData } from "@/schemas/adPayload.schema";
@@ -17,7 +17,7 @@ export function TitleSection() {
             <FieldRoot<PostAdFormData, "title">
                 name="title"
                 render={({ field }) => (
-                    <div className="flex flex-col gap-1.5">
+                    <FormItem className="flex flex-col gap-1.5">
                         <div className="flex items-center justify-between gap-2">
                             <FieldLabel required className="text-small font-medium leading-snug text-foreground-secondary">
                                 Ad Title
@@ -29,7 +29,7 @@ export function TitleSection() {
                                     size="sm"
                                     onClick={() => generateDescription('title')}
                                     disabled={isGeneratingAI !== null}
-                                    className="h-7 sm:h-8 px-2.5 sm:px-3 text-caption bg-primary/10 text-primary hover:bg-primary/20 rounded-lg font-medium shrink-0"
+                                    className="h-7 sm:h-8 px-2.5 sm:px-3 text-caption bg-primary/10 text-link-dark hover:bg-primary/20 rounded-lg font-medium shrink-0"
                                 >
                                     {isGeneratingAI === 'title' ? <Loader2 className="w-3 h-3 animate-spin" /> : "AI Title"}
                                 </Button>
@@ -47,7 +47,7 @@ export function TitleSection() {
                             <FieldMessage />
                             <CharCounter name="title" max={MAX_AD_TITLE_CHARS} />
                         </div>
-                    </div>
+                    </FormItem>
                 )}
             />
         </section>

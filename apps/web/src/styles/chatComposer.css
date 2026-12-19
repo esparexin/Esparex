@@ -137,7 +137,7 @@
 
 .chat-input__count {
   font-size: var(--text-tiny);
-  color: var(--chat-text-subtle);
+  color: var(--chat-text-secondary);
   flex-shrink: 0;
   align-self: flex-end;
   padding-bottom: 0.375rem;

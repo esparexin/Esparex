@@ -20,7 +20,7 @@ metadata:
 
 ## 🧭 Companion Ecosystem & Quick Navigation
 
-This skill is powered by a 6-part integrated documentation and execution system located in this folder:
+This file owns UI requirements. Use the [workflow selection record](../../workflow/AI_WORKFLOW.md#phase-25--skill-resolution) throughout the task. The following guides are optional human references. Open only the section needed. For an IDE without repository access, supply the relevant excerpts once and refresh them only when they change.
 
 | Document | Purpose | When to Use |
 |---|---|---|
@@ -407,4 +407,4 @@ Before marking any UI task complete, ensure:
 2. `npm run build` succeeds cleanly.
 3. axe DevTools scan reports **0 critical or serious violations**.
 4. Visual inspection verified on both Mobile (375px/390px) and Desktop (1280px+) viewports.
-5. All 6 Non-Negotiable Core Laws are fully satisfied.
+5. All Non-Negotiable Core Laws are fully satisfied.

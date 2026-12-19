@@ -1,3 +1,4 @@
+import { scrollToFirstError } from "@/lib/formHelpers";
 import type React from "react";
 import { useRouter } from "next/navigation";
 import { FieldValues, UseFormReturn } from "react-hook-form";
@@ -38,8 +39,11 @@ export function useListingFormProps<TFormValues extends GenericListingFormValues
     const { handleSubmit } = form;
 
     const handleSubmitWrapped = async (e?: React.BaseSyntheticEvent): Promise<void> => {
+        const current = e?.currentTarget;
         await handleSubmit(async (data: TFormValues) => {
             await onValidSubmit(data);
+        }, () => {
+            if (current instanceof HTMLFormElement) requestAnimationFrame(() => scrollToFirstError({ current }));
         })(e);
     };
 

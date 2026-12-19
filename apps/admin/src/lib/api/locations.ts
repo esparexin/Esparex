@@ -1,17 +1,11 @@
+import type { Pagination } from "@esparex/contracts";
 import { adminFetch } from "./adminClient";
 import { Location, LocationFilters } from "@/types/location";
 import { parseAdminResponse } from "@/lib/api/parseAdminResponse";
-import type { Pagination as ContractsPagination } from "@esparex/contracts";
-
-export type { ContractsPagination };
 
 const BASE_PATH = "/locations";
 
-export interface Pagination {
-    page: number;
-    total: number;
-    totalPages: number;
-}
+type LocationPagination = Pick<Pagination, "page" | "total" | "totalPages">;
 
 export const getLocations = async (filters: LocationFilters & { page?: number; limit?: number }) => {
     const query = new URLSearchParams();
@@ -25,7 +19,7 @@ export const getLocations = async (filters: LocationFilters & { page?: number; l
     if (filters.page) query.append("page", filters.page.toString());
     if (filters.limit) query.append("limit", filters.limit.toString());
 
-    return adminFetch<{ items: Location[]; pagination: Pagination }>(`${BASE_PATH}?${query.toString()}`);
+    return adminFetch<{ items: Location[]; pagination: LocationPagination }>(`${BASE_PATH}?${query.toString()}`);
 };
 
 export const getLocationOptions = async (
@@ -124,9 +118,3 @@ export const getLocationAnalytics = async (filters: LocationAnalyticsFilters = {
     const env = await adminFetch<LocationAnalyticsData>(`${BASE_PATH}/analytics${qs ? `?${qs}` : ""}`);
     return env.data!;
 };
-
-export const reverseGeocode = async (lat: number, lng: number): Promise<Location | null> => {
-    const env = await adminFetch<Location>(`${BASE_PATH}/geocode?lat=${lat}&lng=${lng}`);
-    return env.data || null;
-};
-

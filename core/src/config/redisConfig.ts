@@ -37,7 +37,7 @@ const decodeRedisCredential = (value: string): string => {
     }
 };
 
-export const sanitizeRedisUrl = (value: string): string => {
+const sanitizeRedisUrl = (value: string): string => {
     try {
         const parsed = new URL(value);
         if (parsed.password) parsed.password = '****';
@@ -170,4 +170,3 @@ export const resolveRedisConfig = (seed: RedisConfigSeed): ResolvedRedisConfig =
         sanitizedRedisUrl: sanitizeRedisUrl(redisUrl),
     };
 };
-

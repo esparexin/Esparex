@@ -3,13 +3,11 @@ import { useCallback } from "react";
 import { notify } from "@/lib/feedback";
 import { removeSavedSearch } from "@/lib/api/user/savedSearches";
 import { deleteSmartAlert as deleteSmartAlertApi, toggleSmartAlertStatus } from "@/lib/api/user/smartAlerts";
-import { type SmartAlert, mapAlertToListItem, deriveSmartAlertName } from "./smartAlertHelpers";
+import { type SmartAlert, mapAlertToListItem } from "./smartAlertHelpers";
 import { useSmartAlertEditor } from './useSmartAlertEditor';
 import { useAlertSave } from './useAlertSave';
 
 export type { SmartAlert };
-
-export { deriveSmartAlertName };
 
 export function useSmartAlerts(...args: Parameters<typeof useSmartAlertEditor>) {
     const smartAlertEditorState = useSmartAlertEditor(...args);

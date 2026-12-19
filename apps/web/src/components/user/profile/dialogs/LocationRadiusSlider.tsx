@@ -1,6 +1,6 @@
 "use client";
 
-import { FormError, Label, Slider } from "@esparex/ui";
+import { FormError, Slider } from "@esparex/ui";
 
 interface LocationRadiusSliderProps {
     value: number;
@@ -12,11 +12,10 @@ export function LocationRadiusSlider({ value, onChange, error }: LocationRadiusS
     return (
         <div>
             <div className="flex items-center justify-between mb-1.5">
-                <Label htmlFor="alert-radius" className="text-body font-semibold text-foreground">Location Radius</Label>
+                <span className="text-body font-semibold text-foreground">Location Radius</span>
                 <span className="text-body font-bold text-primary">{value} km</span>
             </div>
             <Slider
-                id="alert-radius"
                 name="alert-radius"
                 min={5}
                 max={500}
@@ -27,7 +26,7 @@ export function LocationRadiusSlider({ value, onChange, error }: LocationRadiusS
                         onChange(vals[0]);
                     }
                 }}
-                aria-label="Location radius in kilometers"
+                thumbLabel="Location radius in kilometers"
                 className="py-3 cursor-pointer"
             />
             <div className="flex items-center justify-between text-tiny font-medium text-foreground-subtle">

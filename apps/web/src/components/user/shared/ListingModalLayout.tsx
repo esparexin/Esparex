@@ -25,6 +25,7 @@ export function ListingModalLayout({ title, subtitle, onClose, fullScreen, class
             <Dialog open={true} onOpenChange={(open) => { if (!open) onClose(); }}>
                 <DialogContent
                     hideClose
+                    data-keyboard-anchor="top"
                     className="fixed inset-0 top-0 left-0 translate-x-0 translate-y-0 w-full max-w-none h-[var(--visual-viewport-height,100dvh)] max-h-none rounded-none border-none p-0 bg-background text-foreground flex flex-col overflow-hidden"
                     style={zIndexStyle("listingModal")}
                 >
@@ -64,7 +65,7 @@ export function ListingModalLayout({ title, subtitle, onClose, fullScreen, class
         <Dialog open={true} onOpenChange={(open) => { if (!open) onClose(); }}>
             <DialogContent
                 hideClose
-                variant="bottomSheet"
+                variant="bottomSheet" data-keyboard-anchor="responsive"
                 // F-V3: height uses the visual-viewport var (keyboard-aware).
                 // Was fixed h-[88dvh]: on iOS keyboard-open the dialog kept
                 // layout-viewport height and pushed its header off-screen.

@@ -1,6 +1,6 @@
-import { useState, useRef } from "react";
-import { validateBusinessImageSelection } from "@/schemas/businessUpload.validators";
-import { useImageDropzone } from "@/components/user/shared/useImageDropzone";
+import { useState } from "react";
+import { SHOP_PHOTO_LIMIT, validateBusinessImageSelection } from "@/schemas/businessUpload.validators";
+import { useAttachmentPicker, useImageDropzone } from "@/components/user/shared/useImageDropzone";
 import { type ShopPhotosFieldProps } from './shopPhotosFieldTypes';
 
 export function useShopPhotos({
@@ -9,9 +9,6 @@ export function useShopPhotos({
 }: ShopPhotosFieldProps) {
 
     const [localError, setLocalError] = useState<string | null>(null);
-    const [pickerOpen, setPickerOpen] = useState(false);
-    const cameraInputRef = useRef<HTMLInputElement>(null);
-    const galleryInputRef = useRef<HTMLInputElement>(null);
 
     const removeShopImage = (index: number) => {
         const nextImages = [...formData.images];
@@ -21,11 +18,12 @@ export function useShopPhotos({
     };
 
     const handleShopImageUpload = (files: FileList | File[]) => {
-        const remainingSlots = Math.max(0, 5 - formData.images.length);
+        if (!files.length) return;
+        const remainingSlots = Math.max(0, SHOP_PHOTO_LIMIT - formData.images.length);
         const nextFiles = Array.from(files).slice(0, remainingSlots);
 
         if (nextFiles.length === 0) {
-            setLocalError("You already added the maximum 5 shop photos.");
+            setLocalError(`You already added the maximum ${SHOP_PHOTO_LIMIT} shop photos.`);
             return;
         }
 
@@ -57,28 +55,10 @@ export function useShopPhotos({
         onUpload: handleShopImageUpload,
     });
 
-    const handleOpenPicker = () => {
-        if (pickerOpen) return;
-        setPickerOpen(true);
-    };
-
-    const handleCamera = () => {
-        if (cameraInputRef.current) {
-            cameraInputRef.current.value = "";
-            cameraInputRef.current.click();
-        }
-    };
-
-    const handleGallery = () => {
-        if (galleryInputRef.current) {
-            galleryInputRef.current.value = "";
-            galleryInputRef.current.click();
-        }
-    };
+    const picker = useAttachmentPicker();
 
     return {
-        formData, localError, pickerOpen, setPickerOpen, cameraInputRef, galleryInputRef,
-        removeShopImage, handleShopImageUpload, isDraggingOver, dropzoneProps, handleOpenPicker,
-        handleCamera, handleGallery,
+        formData, localError, ...picker,
+        removeShopImage, handleShopImageUpload, isDraggingOver, dropzoneProps,
     };
 }

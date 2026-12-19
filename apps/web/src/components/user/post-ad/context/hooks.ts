@@ -2,7 +2,7 @@
 
 import { useContext } from "react";
 import { PostAdStateContext, PostAdActionContext, PostAdCatalogContext, PostAdLocationContext, PostAdImagesContext, PostAdFlowContext } from "./context";
-import type { PostAdContextType, PostAdStateContextType, PostAdActionContextType, PostAdCatalogState, PostAdLocationState, PostAdImagesState, PostAdFlowState } from "./types";
+import type { PostAdStateContextType, PostAdActionContextType, PostAdCatalogState, PostAdLocationState, PostAdImagesState, PostAdFlowState } from "./types";
 
 export const usePostAdState = (): PostAdStateContextType => {
     const ctx = useContext(PostAdStateContext);
@@ -38,10 +38,4 @@ export const usePostAdFlow = (): PostAdFlowState => {
     const ctx = useContext(PostAdFlowContext);
     if (!ctx) throw new Error("usePostAdFlow must be used within PostAdProvider");
     return ctx;
-};
-
-export const usePostAd = (): PostAdContextType => {
-    const state = usePostAdState();
-    const actions = usePostAdAction();
-    return { ...state, ...actions };
 };
