@@ -1,4 +1,4 @@
-import { installUserExperienceFixtures, reviewListings } from "./fixtures/userExperience";
+import { holdResource, installUserExperienceFixtures, reviewListings } from "./fixtures/userExperience";
 import { expectNoAxeViolations } from "./helpers/axeHelper";
 import { expect, test } from "@playwright/test";
 import {
@@ -12,6 +12,29 @@ test.describe("Post-Ad Intercepted Modal & Governance Audit", () => {
   test.beforeEach(async ({ page, context }) => {
     await installAuthenticatedUserApiMocks(page);
     await seedAuthenticatedUserSession(context);
+  });
+
+  test("lazy Post Ad supports cancelling a slow load and reopening", async ({ page }) => {
+    await installUserExperienceFixtures(page);
+    await page.goto("/");
+    const trigger = page.getByRole("button", { name: /^(Create a new listing|Post Ad)$/ });
+    await expect(trigger).toBeEnabled();
+    const release = await holdResource(page, "**/_next/static/chunks/*.js");
+    try {
+      await trigger.focus();
+      await page.keyboard.press("Enter");
+      const loading = page.getByRole("dialog", { name: "Loading modal" });
+      await expect(loading).toBeVisible();
+      await expect(loading.getByRole("button", { name: "Close dialog" })).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(loading).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+    } finally {
+      release();
+    }
+    await trigger.click();
+    await expect(page.getByRole("dialog", { name: "Post Ad" })).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(1);
   });
 
   test("1. Intercepted modal navigation retains background DOM and updates URL", async ({ page }) => {

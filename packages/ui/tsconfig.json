@@ -3,7 +3,11 @@
   "compilerOptions": {
     "outDir": "./dist",
     "rootDir": "./src",
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "paths": {
+      "react": ["packages/ui/node_modules/@types/react"],
+      "react/*": ["packages/ui/node_modules/@types/react/*"]
+    }
   },
   "include": ["src/**/*"],
   "references": [

@@ -125,11 +125,11 @@ export function ListingModalFooter({ children, className }: { children: React.Re
     );
 }
 
-export function ListingModalLoading() {
+export function ListingModalLoading({ onClose }: { onClose?: () => void }) {
     return (
-        <Dialog open={true}>
+        <Dialog open onOpenChange={open => { if (!open) onClose?.(); }}>
             <DialogContent
-                hideClose
+                hideClose={!onClose}
                 className="fixed inset-0 top-0 left-0 translate-x-0 translate-y-0 w-full max-w-none h-full max-h-none border-none p-0 bg-card flex flex-col overflow-hidden sm:fixed sm:left-[50%] sm:top-[50%] sm:translate-x-[-50%] sm:translate-y-[-50%] sm:w-full sm:max-w-md md:max-w-[540px] sm:h-auto sm:max-h-[min(85dvh,calc(var(--visual-viewport-height,100dvh)-3rem))] sm:rounded-2xl sm:shadow-2xl sm:border sm:border-border"
                 style={zIndexStyle("listingModal")}
             >

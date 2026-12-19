@@ -3810,3 +3810,7 @@ Shared OTP insertion and panel scrolling passed [local regression checks](../aud
 ### EA-104 follow-up · KB-01 through KB-07
 
 Profile tap interception, form focus, location timers and keyboard geometry were addressed in user web. [Local results](../audits/UI_UX_AUDIT.md#keyboard-follow-up--kb-01-through-kb-07) include synthetic GPS and new registration. Physical device verification is open.
+
+### EA-105 — Post Ad loading and dependency ownership
+
+[Production build comparison](../audits/UI_UX_AUDIT.md#ea-105--post-ad-loading-and-initial-javascript) covers the shared wizard entry and regression checks. Web and admin consume icons through the UI package. Removed redundant app dependencies and retained 76 previously classified export and type findings. Release evidence still requires physical device checks and CI on the changed revision.

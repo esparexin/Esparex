@@ -1,17 +1,22 @@
 import { defineConfig } from 'vitest/config';
-import path from 'path';
+import { fileURLToPath } from 'node:url';
+
+const resolve = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
 export default defineConfig({
     test: {
+        // Bundle SSR dependencies with web React instead of picking up Expo's hoisted React.
+        deps: { optimizer: { ssr: { enabled: true, include: ['next/image', 'next/link', 'lucide-react'] } } },
         globals: true,
         environment: 'node',
         include: ['src/__tests__/**/*.{test,spec}.{ts,tsx}'],
         exclude: ['tests/**', 'playwright-report/**', 'test-results/**'],
     },
     resolve: {
+        dedupe: ['react', 'react-dom'],
         alias: {
-            '@': path.resolve(__dirname, './src'),
-            '@esparex/shared': path.resolve(__dirname, '../../shared/src'),
+            '@': resolve('./src'),
+            '@esparex/shared': resolve('../../shared/src'),
         },
     },
 });

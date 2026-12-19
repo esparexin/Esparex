@@ -622,3 +622,21 @@ Chromium loaded the real BrowseEmptyState with a query and one active filter, pl
 ## Remaining acceptance
 
 Run the integrated accessibility suite after the framework dependency is cleared. Verify screen-reader names, error announcements, real touch and mouse, orientation, keyboard dismissal, modal stacking, authenticated states, destructive confirmations and empty/loading/error/success flows on Web, Admin and native. Check VoiceOver, TalkBack and supported desktop readers. No WCAG AA certification is issued. The current focus test accepts a focus-removal class at `apps/web/tests/a11y-wcag-suite.spec.ts:50`, and line 67 permits zero accordions. Require a visible indicator and expected fixture controls before treating those tests as acceptance evidence.
+
+### EA-105 — Post Ad loading and initial JavaScript
+
+Compared 19bce04b0 with the deferred Post Ad modal in isolated Next production builds. The shared provider previously imported the wizard on every page. It now loads the wizard on demand. The direct route keeps its existing import. The shared loading dialog can be dismissed while the import is pending.
+
+| Chromium mobile fixture | Before | After |
+| --- | ---: | ---: |
+| Home initial JavaScript, bytes | 1,711,013 | 1,571,636 |
+| Home gzip estimate, bytes | 537,071 | 492,902 |
+| About gzip estimate, bytes | 507,633 | 463,463 |
+| Home median LCP, ms | 296 | 296 |
+| Home CLS / horizontal overflow, px | 0 / 0 | 0 / 0 |
+
+Five cold browser contexts per Home build at 375×812 with 80 ms latency, 500,000 bytes/s down and three synthetic listing images. About had one sample per build. Summed unique Next static scripts observed through 1.8 seconds after load, with gzip applied per file. Excluded runs with missing images. Home's first observation rose from 488 to 660 ms. The sample does not establish a latency improvement. Local responses and stubbed API calls limit comparison to the same setup.
+
+Desktop and mobile Chromium exercised cancellation by Escape, focus restoration, reopening, authenticated direct entry, keyboard scroll, breadcrumbs, saved controls and owner promotions. The owner test now uses mouse input in the desktop project and touch in the mobile project. Physical iOS and VoiceOver remain pending.
+
+The table measures the lazy-loading change before the React upgrade. With React 19 in web, admin and shared UI, isolated webpack production builds completed without the React 18 or ambiguous keyboard duration warnings. The same ten Chromium checks passed. Expo keeps its React 18 renderer. Web SSR tests bundle Next image, link and icon imports to avoid loading Expo's React. Production CSP excludes development origins, blocks objects and inline event attributes and retains inline script and style allowances pending a nonce and caching review. The isolated builds had no live sitemap API. Fixture tests do not verify live payments or external integrations.

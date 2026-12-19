@@ -228,7 +228,9 @@ test("owner promotion choices support keyboard selection without purchasing", as
     await page.keyboard.down("ArrowRight");
     await expect(panel.getByRole("radio", { name: /Top Ad.*credit/i }).first()).toBeChecked();
     await page.keyboard.up("ArrowRight");
-    await panel.locator("label").filter({ hasText: "Spotlight Ad" }).tap();
+    const spotlight = panel.locator("label").filter({ hasText: "Spotlight Ad" });
+    if (test.info().project.use.hasTouch) await spotlight.tap();
+    else await spotlight.click();
     await expect(wallet).toBeChecked();
     await panel.evaluate(async el => {
         const animations = el.getAnimations({ subtree: true }).filter(a => a.effect?.getComputedTiming().endTime !== Infinity);
