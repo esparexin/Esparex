@@ -74,6 +74,6 @@ export function ListingDetailShell({
         );
     }
 
-    // Content State
-    return <>{children}</>;
+    // Owner controls replace the taller visitor sidebar after session resolution.
+    return <div className="min-h-[calc(100lvh-var(--page-header-offset))]">{children}</div>;
 }

@@ -36,5 +36,3 @@ export function useUserBenefits() {
         error: error ? (error instanceof Error ? error.message : 'Unknown error') : null,
     };
 }
-
-export default useUserBenefits;

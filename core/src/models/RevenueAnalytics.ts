@@ -4,7 +4,7 @@ import { getAdminConnection } from "../config/db";
 import type { Model } from "mongoose";
 import { applyToJSONTransform } from '../utils/schemaOptions';
 
-export interface IRevenueAnalytics extends Document {
+interface IRevenueAnalytics extends Document {
     date: string; // YYYY-MM-DD
     totalRevenue: number;
     totalTransactions: number;
@@ -58,7 +58,7 @@ RevenueAnalyticsSchema.index({ date: 1 }, { name: 'idx_revenueanalytics_date_uni
 RevenueAnalyticsSchema.index({ date: -1, totalRevenue: 1 }, { name: 'idx_revenueanalytics_date_desc_revenue_idx' });
 
 const connection = getAdminConnection();
-export const RevenueAnalytics: Model<IRevenueAnalytics> =
+const RevenueAnalytics: Model<IRevenueAnalytics> =
     (connection.models.RevenueAnalytics as Model<IRevenueAnalytics>) ||
     connection.model<IRevenueAnalytics>("RevenueAnalytics", RevenueAnalyticsSchema);
 applyToJSONTransform(RevenueAnalyticsSchema);

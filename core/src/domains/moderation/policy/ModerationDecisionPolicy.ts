@@ -4,7 +4,7 @@
  * Evaluates raw AI vision scores against configurable action thresholds (REJECT / FLAG / APPROVE).
  * Kept isolated from the ImageModerationOrchestrator to allow independent policy evolution.
  */
-import { ImageModerationResponse } from '../../../services/ai/moderation/types';
+import type { ImageModerationResponse } from '../../../services/ai/moderation';
 
 export type ModerationAction = 'APPROVE' | 'FLAG' | 'REJECT';
 

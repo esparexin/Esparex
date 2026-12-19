@@ -7,7 +7,7 @@ import logger from '@/lib/logger';
  * Follows iOS and Android haptic patterns
  */
 
-export type HapticPattern = 'light' | 'medium' | 'heavy' | 'success' | 'warning' | 'error';
+type HapticPattern = 'light' | 'medium' | 'heavy' | 'success' | 'warning' | 'error';
 
 /**
  * Haptic vibration patterns (in milliseconds)
@@ -92,4 +92,3 @@ export const haptics = {
    */
   error: () => haptic('error'),
 };
-

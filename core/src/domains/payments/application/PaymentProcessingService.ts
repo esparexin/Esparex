@@ -1,7 +1,7 @@
 import type { ClientSession } from 'mongoose';
 import { getUserConnection } from '../../../config/db';
 import { invoiceRepository } from '../adapters/outbound/database/MongoInvoiceRepositoryAdapter';
-import { Transaction, type ITransaction } from '../../../models/Transaction';
+import Transaction, { type ITransaction } from '../../../models/Transaction';
 import UserPlan from '../../../models/UserPlan';
 import { credit, buildWalletIncrement, hasWalletIncrement } from './WalletService';
 import { recordRevenue } from './RevenueAnalytics';
@@ -238,5 +238,3 @@ export async function recoverPendingPayment(tx: ITransaction): Promise<ProcessPa
 
     return { result: 'missing', transactionId: tx._id.toString(), reason: gatewayResult.reason };
 }
-
-

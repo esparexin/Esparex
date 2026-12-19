@@ -2,12 +2,14 @@
 
 import { ListingForm } from "@/components/user/shared/ListingForm";
 import { Wrench } from "@esparex/ui";
-import { LISTING_TYPE, ServiceListingPayloadSchema } from "@esparex/contracts";
+import { SERVICE_LIMITS, LISTING_TYPE, ServiceListingPayloadSchema } from "@esparex/contracts";
 import type { ListingFormConfig } from "@/components/user/shared/listingFormConfig";
 
-export const serviceFormConfig: ListingFormConfig = {
+const serviceFormConfig: ListingFormConfig = {
     listingType: LISTING_TYPE.SERVICE,
     schema: ServiceListingPayloadSchema,
+    formSchema: ServiceListingPayloadSchema.omit({ images: true }),
+    maxImages: SERVICE_LIMITS.IMAGES.MAX,
     entityLabel: "Service",
     pendingSection: "services",
     formId: "post-service-form",
@@ -15,7 +17,6 @@ export const serviceFormConfig: ListingFormConfig = {
     catalogFieldName: "serviceTypeIds",
     catalogLabel: "Service Types",
     catalogMultiSelect: true,
-    catalogGridCols: "grid-cols-2",
     catalogEmptyErrorMessage: "No service types are configured for this category yet. Choose another category to continue.",
     titleProps: {
         label: "Service Title",

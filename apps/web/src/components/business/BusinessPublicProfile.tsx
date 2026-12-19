@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { UNKNOWN_BUSINESS_LOCATION } from "@/lib/api/user/businessNormalization";
+import { LocationFacade } from "@esparex/shared";
 import { Container } from "@esparex/ui";
 import { BusinessCatalogTabs, type ListingTab } from "./BusinessCatalogTabs";
 import { BusinessHeaderCard } from "./BusinessHeaderCard";
@@ -29,17 +31,10 @@ export function BusinessPublicProfile({
       { key: "services", label: "Services", count: services.length },
       { key: "spare-parts", label: "Spare Parts", count: spareParts.length },
     ];
-    return allTabs.filter((tab) => tab.key === "ads" || tab.count > 0);
+    return allTabs.filter((tab) => tab.count > 0);
   }, [ads.length, services.length, spareParts.length]);
 
-  const defaultTab = useMemo<ListingTab>(() => {
-    if (ads.length > 0) return "ads";
-    if (services.length > 0) return "services";
-    if (spareParts.length > 0) return "spare-parts";
-    return "ads";
-  }, [ads.length, services.length, spareParts.length]);
-
-  const [activeTab, setActiveTab] = useState<ListingTab>(defaultTab);
+  const [activeTab, setActiveTab] = useState<ListingTab>(() => tabs[0]?.key ?? "ads");
 
   const effectiveActiveTab = tabs.some((tab) => tab.key === activeTab)
     ? activeTab
@@ -67,19 +62,18 @@ export function BusinessPublicProfile({
     const lat = rawCoordinates && rawCoordinates.length === 2 ? Number(rawCoordinates[1]) : NaN;
     const hasCoordinates = Number.isFinite(lng) && Number.isFinite(lat);
 
+    const locationLabel = LocationFacade.format(business.location);
     const addressParts = [
       business.location?.address,
       business.location?.city,
       business.location?.state,
       business.location?.pincode,
-    ].filter(Boolean);
+    ].filter(part => part && part !== UNKNOWN_BUSINESS_LOCATION);
     const addressQuery = addressParts.join(", ");
 
     return {
       addressQuery,
-      locationLabel: business.location?.city
-        ? `${business.location.city}${business.location.state ? `, ${business.location.state}` : ""}`
-        : "Nearby",
+      locationLabel: locationLabel === UNKNOWN_BUSINESS_LOCATION ? undefined : locationLabel,
       externalUrl: hasCoordinates
         ? `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lng.toFixed(6)}`
         : addressQuery
@@ -89,7 +83,7 @@ export function BusinessPublicProfile({
   }, [business]);
 
   return (
-    <Container variant="lg" className="flex flex-col gap-3 sm:gap-4 py-3 sm:py-6 pb-12 sm:pb-8 px-3 sm:px-6 md:px-8">
+    <Container variant="lg" className="flex flex-col gap-3 sm:gap-4 py-3 sm:py-6">
       {/* 1. Hero Header Card */}
       <BusinessHeaderCard
         business={business}
@@ -103,7 +97,6 @@ export function BusinessPublicProfile({
         <div className="lg:col-span-2 min-w-0">
           <BusinessCatalogTabs
             tabs={tabs}
-            activeTab={activeTab}
             effectiveActiveTab={effectiveActiveTab}
             onTabChange={setActiveTab}
             activeItems={activeItems}

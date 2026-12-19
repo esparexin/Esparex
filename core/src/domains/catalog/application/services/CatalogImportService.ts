@@ -4,7 +4,7 @@ import { nanoid } from 'nanoid';
 import Category, { ICategory } from '../../../../models/Category';
 import Brand from '../../../../models/Brand';
 import Model from '../../../../models/Model';
-import CatalogOrchestrator from '../services/CatalogOrchestrator';
+import { CatalogOrchestrator } from '../services/CatalogOrchestrator';
 import { CATALOG_APPROVAL_STATUS } from '@esparex/contracts';
 import { seedDevices } from './DeviceSeed';
 import { type ImportResult } from './catalogImportServiceTypes';

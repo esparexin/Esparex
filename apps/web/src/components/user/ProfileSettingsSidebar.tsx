@@ -10,7 +10,7 @@ import { type ProfileSettingsProps } from './profileSettingsSidebarTypes';
 export function ProfileSettingsSidebar(props: ProfileSettingsProps) {
     const profileSidebarState = useProfileSidebar(props);
     const {
-        navigateTo, user, activeTab, isViewingActiveChat, showUnsavedModal, setShowUnsavedModal,
+        navigateTo, activeTab, isViewingActiveChat, showUnsavedModal, setShowUnsavedModal,
         handleTabChange, handleConfirmDiscard, chatUnreadCount, deleteAccountState,
     } = profileSidebarState;
 
@@ -27,14 +27,10 @@ export function ProfileSettingsSidebar(props: ProfileSettingsProps) {
                 size="sm"
                 variant="primary"
                 onClick={() => navigateTo("post-ad")}
-                className="text-caption h-8 px-3 font-semibold rounded-lg shadow-sm"
+                className="text-body h-11 px-3 font-semibold rounded-lg shadow-sm"
               >
-                + Post Ad
+                Post Ad
               </Button>
-            ) : activeTab === "plans" ? (
-              <div className="text-tiny font-medium text-muted-foreground bg-muted/60 border border-border/80 px-2.5 py-1 rounded-full shrink-0">
-                Current: <span className="font-bold text-foreground">{user?.plan || "Free"}</span>
-              </div>
             ) : undefined
           }
         />

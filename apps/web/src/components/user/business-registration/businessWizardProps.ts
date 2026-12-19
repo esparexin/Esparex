@@ -17,7 +17,7 @@ export interface BusinessProfileWizardProps {
     } | null;
     isSubmitting: boolean;
     submitLabel: string;
-    onNext: () => void;
+    onNext: () => Promise<void>;
     onHeaderBack: () => void;
     onStepChange: (step: number) => void;
     onSubmit: React.FormEventHandler<HTMLFormElement>;

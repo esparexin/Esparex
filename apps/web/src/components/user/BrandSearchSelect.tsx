@@ -18,6 +18,8 @@ interface BrandSearchSelectProps {
     loading?: boolean;
     placeholder?: string;
     className?: string;
+    id?: string;
+    "aria-errormessage"?: string;
 }
 
 export function BrandSearchSelect({
@@ -32,6 +34,8 @@ export function BrandSearchSelect({
     loading = false,
     placeholder = "Search brand...",
     className,
+    id,
+    "aria-errormessage": errorId,
 }: BrandSearchSelectProps) {
     const selectedName = useMemo(() => {
         if (!value) return "";
@@ -43,6 +47,8 @@ export function BrandSearchSelect({
 
     return (
         <EntitySearchCombobox<string>
+            id={id}
+            errorId={errorId}
             items={brands}
             loading={loading}
             value={value}

@@ -1,6 +1,6 @@
 import { shouldDisplayCategoryBadge, isSpotlightAd } from "@/components/user/ad-card/shared";
 import { Badge } from "@esparex/ui";
-import { formatPrice } from "@/lib/formatters";
+import { formatPrice, getListingPricePresentation } from "@/lib/formatters";
 import { resolveListingLocationLabel } from "@/lib/listings/listingPresentation";
 import { type Ad } from "@/schemas/ad.schema";
 import { MapPin, Clock } from "@esparex/ui";
@@ -8,14 +8,13 @@ import { MapPin, Clock } from "@esparex/ui";
 interface AdTitlePriceCardProps {
     ad: Ad;
     categoryLabel: string;
-    viewCount?: number;
-    variant?: "mobile" | "desktop";
 }
 
 export function AdTitlePriceCard({
     ad,
     categoryLabel,
 }: AdTitlePriceCardProps) {
+    const price = getListingPricePresentation(ad);
     const locationLabel = resolveListingLocationLabel(ad.location, "full");
     const isService = ad.listingType === "service";
     const isSparePart = ad.listingType === "spare_part";
@@ -51,39 +50,16 @@ export function AdTitlePriceCard({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
-                <div className="flex flex-wrap items-baseline gap-2">
-                    {isService && typeof ad.priceMin === "number" && typeof ad.priceMax === "number" && ad.priceMin !== ad.priceMax ? (
-                        <div className="flex flex-col">
-                            <span className="text-h3 md:text-h2 font-bold text-foreground tracking-tight">
-                                {formatPrice(ad.priceMin)} – {formatPrice(ad.priceMax)}
-                            </span>
-                            {typeof ad.diagnosticFee === "number" && ad.diagnosticFee > 0 && (
-                                <span className="text-tiny text-foreground-secondary font-medium">
-                                    +{formatPrice(ad.diagnosticFee)} Diagnostic Fee
-                                </span>
-                            )}
-                        </div>
-                    ) : (
-                        <div className="flex flex-col">
-                            {isService && typeof ad.priceMin === "number" && (!ad.price || ad.price === 0) ? (
-                                <span className="text-h3 md:text-h2 font-bold text-foreground tracking-tight">
-                                    {formatPrice(ad.priceMin)}
-                                </span>
-                            ) : ad.price === 0 ? (
-                                <span className="inline-flex items-center gap-1.5 bg-primary/10 border border-primary/20 text-primary rounded-xl px-3 py-1 text-caption font-bold uppercase tracking-wide">
-                                    {isService ? "Contact for Quote" : "Free"}
-                                </span>
-                            ) : (
-                                <span className="text-h3 md:text-h2 font-bold text-foreground tracking-tight">
-                                    {formatPrice(ad.price)}
-                                </span>
-                            )}
-                            {isService && typeof ad.diagnosticFee === "number" && ad.diagnosticFee > 0 && (
-                                <span className="text-tiny text-foreground-secondary font-medium">
-                                    +{formatPrice(ad.diagnosticFee)} Diagnostic Fee
-                                </span>
-                            )}
-                        </div>
+                <div className="flex flex-col">
+                    <span className={price.badge
+                        ? "inline-flex items-center gap-1.5 bg-primary/10 border border-primary/20 text-primary rounded-xl px-3 py-1 text-caption font-bold uppercase tracking-wide"
+                        : "text-h3 md:text-h2 font-bold text-foreground tracking-tight"}>
+                        {price.label}
+                    </span>
+                    {isService && typeof ad.diagnosticFee === "number" && ad.diagnosticFee > 0 && (
+                        <span className="text-tiny text-foreground-secondary font-medium">
+                            +{formatPrice(ad.diagnosticFee)} Diagnostic Fee
+                        </span>
                     )}
                 </div>
 

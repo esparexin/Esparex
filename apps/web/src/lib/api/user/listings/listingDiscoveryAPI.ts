@@ -5,48 +5,8 @@ import logger from "@/lib/logger";
 import { fetchUserApiJson, type ServerFetchOptions } from '../server';
 import { createEmptyPageResult, listingSearchParams } from '../listingsShared';
 import { normalizeListing, type ListingFilters, type ListingPageResult, type UserListing } from './normalizer';
-import type { LocationLevel } from '@/types/location';
-
-// --- Feed & Search Payload Types ---
-
-import type {
-    HomeAdsPayload as CanonicalHomeAdsPayload,
-    TrendingAdsPayload as CanonicalTrendingAdsPayload,
-} from "@esparex/contracts";
-
-/**
- * Phase 3a (§5): wire shapes of `HomeAdsPayload` / `TrendingAdsPayload`
- * relocated to `@esparex/contracts`. These client views extend the canonical
- * wire payloads with fetch-state fields and the normalized `UserListing[]`
- * item type — a derived client view, not a shadow contract.
- */
-export interface HomeAdsPayload extends Omit<CanonicalHomeAdsPayload, "ads"> {
-    ads: UserListing[];
-    isFallback?: boolean;
-    /** Set when the request was superseded (aborted) — consumers must skip it without clearing state. */
-    aborted?: boolean;
-}
-
-export interface HomeAdsRequestParams {
-    cursor?: string | { createdAt: string; id?: string };
-    locationId?: string;
-    level?: LocationLevel;
-    lat?: number;
-    lng?: number;
-    radiusKm?: number;
-    limit?: number;
-    listingType?: string;
-}
-
-export interface TrendingAdsPayload extends Omit<CanonicalTrendingAdsPayload, "ads"> {
-    ads: UserListing[];
-}
-
-export interface TrendingAdsRequestParams {
-    locationId?: string;
-    categoryId?: string;
-    limit?: number;
-}
+import type { HomeAdsPayload, HomeAdsRequestParams, TrendingAdsPayload, TrendingAdsRequestParams } from './listingViews';
+export type { HomeAdsPayload, HomeAdsRequestParams, TrendingAdsPayload, TrendingAdsRequestParams } from './listingViews';
 
 // --- Direct Listing Queries ---
 
@@ -70,7 +30,7 @@ const fetchListingPayload = async <TPayload = unknown>(
     const payload =
         typeof window === 'undefined'
             ? await fetchUserApiJson(url, fetchOptions).then(unwrapApiPayload)
-            : await apiClient.get(url, signal ? { signal } : undefined).then((res: unknown) => unwrapApiPayload((res as { data: { data: unknown } }).data));
+            : await apiClient.get(url, { signal: signal ?? undefined, silent: true }).then((res: unknown) => unwrapApiPayload((res as { data: { data: unknown } }).data));
     return (payload ?? null) as TPayload | null;
 };
 
@@ -91,7 +51,7 @@ export const getAdsPage = async (
                     apiClient.get(endpoint, { silent: true })
                 );
 
-        if (!result) return createEmptyPageResult<UserListing>(filters ?? {});
+        if (!result) return { ...createEmptyPageResult<UserListing>(filters ?? {}), failed: true };
 
         const fallbackPage = Number(filters?.page || 1);
         const fallbackLimit = Number(filters?.limit || 20);
@@ -121,7 +81,7 @@ export const getAdsPage = async (
             },
         };
     } catch {
-        return createEmptyPageResult<UserListing>(filters ?? {});
+        return { ...createEmptyPageResult<UserListing>(filters ?? {}), failed: true };
     }
 };
 
@@ -180,7 +140,7 @@ export const getHomeAds = async (
                 : options?.fetchOptions;
         const result = await fetchListingPayload<RawListingPayload>(url, fetchOptions, signal);
 
-        if (!result) return { ads: [], nextCursor: fallbackCursor, hasMore: false };
+        if (!result) return { ads: [], nextCursor: fallbackCursor, hasMore: false, failed: true };
 
         return {
             ...(typeof result.isFallback === 'boolean' ? { isFallback: result.isFallback } : {}),
@@ -204,7 +164,7 @@ export const getHomeAds = async (
         if (shouldLogHomeFeedFallback) {
             logger.warn('Failed to fetch home ads', e);
         }
-        return { ads: [], nextCursor: fallbackCursor, hasMore: false };
+        return { ads: [], nextCursor: fallbackCursor, hasMore: false, failed: true };
     }
 };
 
@@ -232,9 +192,4 @@ export const getTrendingAds = async (
         logger.error('Failed to fetch trending ads', e);
         return { ads: [] };
     }
-};
-
-export const getAds = async (filters?: ListingFilters, options?: { endpoint?: string }): Promise<UserListing[]> => {
-    const result = await getAdsPage(filters, options);
-    return result.data;
 };

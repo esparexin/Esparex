@@ -9,7 +9,7 @@ import { useBrowseQuery } from './useBrowseQuery';
 export function useBrowseSync<TItem, TFilters>(browseQueryState: ReturnType<typeof useBrowseQuery<TItem, TFilters>>) {
     const {
         browseType, initialCategory, initialSearchQuery, initialResults, isLoaded, query,
-        selectedCategory, sort, page, setPage, debounceRef, skippedInitialFetchRef, urlLocationId,
+        selectedCategory, sort, initialPage, setPage, debounceRef, skippedInitialFetchRef, urlLocationId,
         urlLocationLabel, urlRadiusKm, stableLocation, categoriesRef, urlDeviceCondition, urlBrandId,
         minPrice, maxPrice, deviceCondition, setLoading, categories, loadPageData,
     } = browseQueryState;
@@ -35,8 +35,7 @@ export function useBrowseSync<TItem, TFilters>(browseQueryState: ReturnType<type
 
   const shouldUseInitialResults = useMemo(
     () =>
-      Boolean(initialResults) &&
-      page === 1 &&
+      initialPage === 1 && Boolean(initialResults) && !initialResults?.failed &&
       query.trim() === initialSearchQuery.trim() &&
       selectedCategory === (initialCategory ?? "") &&
       sort === "newest" &&
@@ -44,7 +43,7 @@ export function useBrowseSync<TItem, TFilters>(browseQueryState: ReturnType<type
       minPrice === undefined &&
       maxPrice === undefined &&
       deviceCondition === undefined,
-    [deviceCondition, hasLocationFilter, initialCategory, initialResults, initialSearchQuery, maxPrice, minPrice, page, query, selectedCategory, sort]
+    [deviceCondition, initialPage, hasLocationFilter, initialCategory, initialResults, initialSearchQuery, maxPrice, minPrice, query, selectedCategory, sort]
   );
 
   const fetchItems = useCallback(

@@ -38,7 +38,7 @@ export const ActiveSubscriptionCard: React.FC<ActiveSubscriptionCardProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-tiny font-semibold bg-primary/10 text-primary border border-primary/20 uppercase tracking-wide">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-tiny font-semibold bg-primary/10 text-link-dark border border-primary/20 uppercase tracking-wide">
               <Crown className="w-3 h-3 text-primary shrink-0" />
               <span>{subscription.category || 'Standard'}</span>
             </span>

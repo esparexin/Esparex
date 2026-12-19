@@ -5,7 +5,7 @@
 This standard defines the authoritative geometry, asset lifecycle, and platform-specific constraints for the Esparex Mobile Splash Screen across Android and iOS in `apps/mobile`.
 
 ### Canonical Assets & Tokens
-* **Brand Logo SSOT**: [`apps/mobile/assets/logo.png`](file:///Users/admin/Desktop/Esparex/apps/mobile/assets/logo.png)
+* **Brand Logo SSOT**: [`apps/mobile/assets/logo.png`](../../apps/mobile/assets/logo.png)
   * Dimensions: 495 × 112 px (Aspect ratio $4.4196 : 1$)
   * Primary Color: `#2FA562` (Esparex Emerald Green)
 * **Background Color SSOT**: `#0A0C0B` (Obsidian Black)
@@ -64,7 +64,7 @@ node scripts/generate-mobile-splash-assets.js
 
 ## 5. Automated Regression Prevention Gate
 
-The test suite [`apps/mobile/src/__tests__/splash-screen-asset.spec.ts`](file:///Users/admin/Desktop/Esparex/apps/mobile/src/__tests__/splash-screen-asset.spec.ts) runs on every CI build and enforces:
+The test suite [`apps/mobile/src/__tests__/splash-screen-asset.spec.ts`](../../apps/mobile/src/__tests__/splash-screen-asset.spec.ts) runs on every CI build and enforces:
 * Strict 1:1 square master asset dimensions.
 * Android 160dp circular mask mathematical containment.
 * iOS Retina scaling and storyboard constraint presence.

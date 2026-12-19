@@ -17,23 +17,10 @@ export const getCategories = async (options?: { fetchOptions?: ServerFetchOption
                 Promise.resolve(fetchUserApiJson(API_ROUTES.USER.CATEGORIES, options?.fetchOptions))
             )
             : await toApiResult<Category[]>(
-                apiClient.get(API_ROUTES.USER.CATEGORIES)
+                apiClient.get(API_ROUTES.USER.CATEGORIES, { silent: true })
             );
 
     return result ?? [];
-};
-
-/**
- * Get single category by ID or slug.
- * Returns FINAL unwrapped data (Category | null).
- */
-export const getCategoryById = async (
-    id: string
-): Promise<Category | null> => {
-    const { data } = await toApiResult<Category>(
-        apiClient.get(API_ROUTES.USER.CATEGORY_DETAIL(id))
-    );
-    return data;
 };
 
 export const getCategorySchema = async (categoryId: string): Promise<Record<string, unknown> | null> => {

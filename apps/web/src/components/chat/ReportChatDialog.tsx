@@ -48,7 +48,7 @@ export function ReportChatDialog({
 }: ReportChatDialogProps) {
   return (
     <Dialog open={open} onOpenChange={(isOpen) => { if (!isOpen && !isSubmitting) onCancel(); }}>
-      <DialogContent className="max-w-md pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      <DialogContent data-keyboard-anchor="inset" className="max-w-md pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             Report this conversation

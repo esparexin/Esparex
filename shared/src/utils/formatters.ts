@@ -1,3 +1,5 @@
+import type { Service } from "@esparex/contracts";
+
 /**
  * Shared formatting utilities for Esparex.
  */
@@ -11,6 +13,33 @@ export const formatPrice = (price: number): string =>
         currency: "INR",
         maximumFractionDigits: 0,
     }).format(price);
+
+/** Presentation only. A zero service price requests a quote, unlike a free item. */
+export function getListingPricePresentation(listing: Pick<Service, "price"> & {
+    listingType?: string;
+    priceMin?: Service["priceMin"] | null;
+    priceMax?: Service["priceMax"] | null;
+}) {
+    const { price, priceMin, priceMax } = listing;
+    const service = listing.listingType === "service";
+    if (service) {
+        if (priceMin != null && priceMin > 0) {
+            const minimum = formatPrice(priceMin);
+            if (priceMax != null && priceMax > priceMin) {
+                return { label: `${minimum} – ${formatPrice(priceMax)}`, badge: false };
+            }
+            const fixed = priceMax === priceMin || price === priceMin;
+            return { label: fixed ? minimum : `From ${minimum}`, badge: false };
+        }
+        if (priceMax != null && priceMax > 0) {
+            return { label: `Up to ${formatPrice(priceMax)}`, badge: false };
+        }
+        if (!price) return { label: "Contact for Quote", badge: true };
+    }
+    if (price === 0) return { label: "Free", badge: true };
+    if (price == null) return { label: "Price unavailable", badge: true };
+    return { label: formatPrice(price), badge: false };
+}
 
 export const formatStableNumber = (value: number, options?: Intl.NumberFormatOptions): string =>
     new Intl.NumberFormat(APP_LOCALE, options).format(value);

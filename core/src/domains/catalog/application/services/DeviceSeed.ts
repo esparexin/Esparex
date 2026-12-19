@@ -3,7 +3,7 @@ import type mongoose from 'mongoose';
 import Category from '../../../../models/Category';
 import Brand from '../../../../models/Brand';
 import Model from '../../../../models/Model';
-import CatalogOrchestrator from '../services/CatalogOrchestrator';
+import { CatalogOrchestrator } from '../services/CatalogOrchestrator';
 import { CATALOG_APPROVAL_STATUS } from '@esparex/contracts';
 import { escapeRegExp } from '../../../../utils/stringUtils';
 import { type ImportResult } from './catalogImportServiceTypes';

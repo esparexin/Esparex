@@ -72,12 +72,13 @@ export function useLocationPersistence({
         setDetectError(msg);
     }, [location.source]);
 
-    const handlePermissionBlocked = useCallback(() => {
+    const handlePermissionBlocked = useCallback((isAutoPrompt: boolean) => {
         setStatus("denied");
         const blockedMessage = "Looks like your geolocation permissions are blocked. Please, provide geolocation access in your browser settings.";
         setDetectError(blockedMessage);
         setPermissionBlockedFlag(true);
-        popupBus.show({ type: "warning", title: "Geolocation is blocked", message: blockedMessage });
+        // Automatic detection must not steal focus from an open form.
+        if (!isAutoPrompt) popupBus.show({ type: "warning", title: "Geolocation is blocked", message: blockedMessage });
         logAnalytics?.({ source: 'default', city: 'Unknown', state: 'Unknown', reason: 'permission_denied', eventType: 'location_permission_denied' });
     }, [setPermissionBlockedFlag, logAnalytics]);
 

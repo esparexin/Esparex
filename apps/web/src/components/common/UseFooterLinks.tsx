@@ -51,18 +51,16 @@ export const FOOTER_LINK_SECTIONS: FooterLinkSection[] = [
 export function useFooterLinks({ theme = "light", onNavigate, className, currentYear }: FooterProps) {
 
     const pathname = usePathname();
-    const hasAnyBottomNav = getMobileChromePolicy(pathname).hasAnyBottomNav;
+    const { hasAnyBottomNav, showFooter } = getMobileChromePolicy(pathname);
 
     // Hide footer on Post Ad wizard to prevent sticky CTA conflicts
-    if (isWizardPathname(pathname)) return null;
+    if (!showFooter || isWizardPathname(pathname)) return null;
 
     const isDark = theme === "dark";
 
-    const renderLink = (label: string, href: string, pageKey: string, compact = false) => {
+    const renderLink = (label: string, href: string, pageKey: string) => {
         const baseClassName = cn(
-            compact
-                ? "inline-flex items-center text-caption transition-colors leading-relaxed"
-                : "inline-flex min-h-8 items-center text-left text-caption transition-colors md:min-h-0 leading-relaxed",
+            "inline-flex min-h-11 items-center text-left text-small transition-colors md:min-h-0 md:text-caption leading-relaxed rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
             isDark ? "hover:text-primary text-foreground-subtle" : "hover:text-primary text-foreground-tertiary"
         );
 
@@ -70,7 +68,7 @@ export function useFooterLinks({ theme = "light", onNavigate, className, current
             return (
                 <button
                     onClick={() => onNavigate(pageKey)}
-                    className={cn(baseClassName, compact && "text-left")}
+                    className={baseClassName}
                 >
                     {label}
                 </button>

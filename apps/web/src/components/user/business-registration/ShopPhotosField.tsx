@@ -2,7 +2,7 @@ import { Upload } from "@esparex/ui";
 import { Button } from "@esparex/ui";
 import { FormError } from "@esparex/ui";
 import { cn } from "@/lib/utils";
-import { BUSINESS_IMAGE_ACCEPT } from "@/schemas/businessUpload.validators";
+import { BUSINESS_IMAGE_ACCEPT, SHOP_PHOTO_LIMIT } from "@/schemas/businessUpload.validators";
 import { UploadSourcePicker } from "@/components/user/shared/UploadSourcePicker";
 import { useShopPhotos } from './useShopPhotos';
 import { ShopImageTile } from './ShopImageTile';
@@ -33,7 +33,7 @@ export function ShopPhotosField(props: ShopPhotosFieldProps) {
                     />
                 ))}
 
-                {formData.images.length < 5 && (
+                {formData.images.length < SHOP_PHOTO_LIMIT && (
                     <div
                         {...dropzoneProps}
                         className={cn(
@@ -44,7 +44,7 @@ export function ShopPhotosField(props: ShopPhotosFieldProps) {
                         )}
                     >
                         <span className="text-tiny font-medium text-foreground-subtle mb-1.5">
-                            {formData.images.length}/5 uploaded
+                            {formData.images.length}/{SHOP_PHOTO_LIMIT} uploaded
                         </span>
                         <Button
                             type="button"

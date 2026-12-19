@@ -7,8 +7,11 @@ import { RootClientShell } from '@/components/providers/RootClientShell';
 export { viewport, metadata } from './rootMetadata';
 const geist = Geist({
   subsets: ['latin'],
+  // Let render-blocking CSS arrive before the browser requests the font it needs.
+  preload: false,
   variable: '--font-primary',
-  display: 'swap',
+  // Keep the first readable face for this view if Geist arrives late.
+  display: 'optional',
 });
 
 export default function RootLayout({ children }: { children: ReactNode }) {

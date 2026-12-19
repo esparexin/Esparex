@@ -9,7 +9,7 @@ export function AdImageLightbox(...args: Parameters<typeof useAdImageLightboxMod
     const adImageLightboxModelState = useAdImageLightboxModel(...args);
     const {
         isOpen, images, currentIndex, title, isZoomed, toggleZoom, handleNext, handlePrev, handleClose,
-        handleTouchStart, handleTouchEnd,
+        triggerRef, imageGesture,
     } = adImageLightboxModelState;
 
     if (!isOpen) return null;
@@ -34,8 +34,10 @@ export function AdImageLightbox(...args: Parameters<typeof useAdImageLightboxMod
 
                     style={zIndexStyle("dialogContent")}
                     onClick={handleClose}
-                    onTouchStart={handleTouchStart}
-                    onTouchEnd={handleTouchEnd}
+                    onCloseAutoFocus={(event) => {
+                        event.preventDefault();
+                        triggerRef.current?.focus();
+                    }}
                     aria-label={`Fullscreen image gallery: ${title}`}
                 >
                     <DialogTitle className="sr-only">
@@ -78,12 +80,12 @@ export function AdImageLightbox(...args: Parameters<typeof useAdImageLightboxMod
                     )}
 
                     {/* Main Interactive Zoomable Image Area */}
-                    <div
-                        className="relative flex items-center justify-center w-full h-full max-w-6xl max-h-[88vh] mx-2 sm:mx-4 overflow-hidden"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            toggleZoom();
-                        }}
+                    <button
+                        type="button"
+                        aria-label="Zoom photo"
+                        aria-pressed={isZoomed}
+                        className="relative flex items-center justify-center w-full h-full max-h-[88vh] mx-2 sm:mx-4 overflow-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+                        {...imageGesture}
                     >
                         <img
                             src={currentImage}
@@ -92,7 +94,7 @@ export function AdImageLightbox(...args: Parameters<typeof useAdImageLightboxMod
                                 isZoomed ? "scale-175 sm:scale-200 cursor-zoom-out" : "scale-100"
                             }`}
                         />
-                    </div>
+                    </button>
 
                     {/* Prev / Next Navigation Chevrons */}
                     {images.length > 1 && !isZoomed && (

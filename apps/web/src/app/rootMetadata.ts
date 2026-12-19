@@ -1,3 +1,4 @@
+import { semantic } from '@esparex/design-tokens';
 import type { Metadata, Viewport } from 'next';
 
 const metadataBase = (() => {
@@ -26,8 +27,11 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#ffffff',
-  colorScheme: 'light',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: semantic.light.card },
+    { media: '(prefers-color-scheme: dark)', color: semantic.dark.background },
+  ],
+  colorScheme: 'light dark',
   interactiveWidget: 'resizes-content',
 };
 

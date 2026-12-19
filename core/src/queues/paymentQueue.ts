@@ -21,8 +21,6 @@ export interface PaymentQueueJobData extends TraceableJobData {
     gatewayCurrency?: string;
 }
 
-
-
 export const paymentQueue = shouldDisableQueueConnection
     ? createNoopQueue<PaymentQueueJobData>()
     : new Queue<PaymentQueueJobData, void, PaymentQueueJobName>("payment-events", {
@@ -99,5 +97,3 @@ export async function enqueuePaymentProcessing(job: PaymentQueueJobData) {
         throw error;
     }
 }
-
-export default paymentQueue;

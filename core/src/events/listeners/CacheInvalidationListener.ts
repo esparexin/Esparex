@@ -13,7 +13,7 @@ const revalidationCircuitBreaker = new CircuitBreaker({
     timeoutMs: 3_000,
 });
 
-export const triggerNextJsRevalidation = async (options?: { tag?: string; path?: string }) => {
+const triggerNextJsRevalidation = async (options?: { tag?: string; path?: string }) => {
     try {
         const baseUrl = getFrontendInternalUrl();
         const tag = options?.tag ?? 'homeFeed';

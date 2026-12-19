@@ -33,5 +33,3 @@ import logger from '../utils/logger';
 if (process.env.NODE_ENV !== 'test' && process.env.STARTUP_VERBOSE === 'true') {
     logger.info('✅ Environment variables loaded and validated');
 }
-
-export default {};

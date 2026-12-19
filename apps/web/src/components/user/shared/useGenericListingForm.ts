@@ -14,6 +14,7 @@ import { useListingImages } from "@/hooks/listings/useListingImages";
 
 interface UseGenericListingFormProps<T extends FieldValues> {
     form: UseFormReturn<T>;
+    maxImages: number;
     editId?: string;
     onDataLoaded?: (payload: Record<string, unknown>) => Promise<void> | void;
 }
@@ -21,6 +22,7 @@ interface UseGenericListingFormProps<T extends FieldValues> {
 export function useGenericListingForm<T extends FieldValues>({
     form,
     editId,
+    maxImages,
     onDataLoaded,
 }: UseGenericListingFormProps<T>) {
     const { user } = useAuth();
@@ -33,7 +35,7 @@ export function useGenericListingForm<T extends FieldValues>({
         addImages,
         removeImage,
     } = useListingImages({
-        maxImages: 10,
+        maxImages,
     });
     const { isFetchingData } = useListingEditPreload<Record<string, unknown>>({
         editId,

@@ -1,34 +1,10 @@
 # 🚀 START HERE - COMPLETE GUIDE TO USING YOUR DESIGN SYSTEM WITH AI
 
-**This is your entry point. Read this first, then use the other files.**
-
----
-
-## 📦 YOU HAVE 5 FILES
-
-| File | Purpose | When to Use |
-|------|---------|-----------|
-| **SKILL.md** | Complete design system documentation | Building components, code reviews, learning |
-| **HOW-TO-USE-THIS-SKILL.md** | Detailed usage guide with scenarios | New developers, understanding HOW to use skill |
-| **QUICK-REFERENCE-CARD.md** | 1-page cheat sheet | Print it! Keep at your desk, quick lookup |
-| **IDE-AI-PROMPTS.md** | 16 ready-to-use AI prompts | Building with Claude/Copilot in your IDE |
-| **IDE-SETUP-GUIDE.md** | How to set up AI in your IDE | First-time setup for VS Code/Cursor/etc |
-
----
+Start with [SKILL.md](SKILL.md) for requirements and the optional guide index. Use the repository copy in your editor.
 
 ## ⏱️ 10-MINUTE QUICK START
 
-**Do this NOW to start using the system:**
-
-### Minutes 0-2: Download Files
-```
-You should have 5 files downloaded:
-✓ SKILL.md
-✓ HOW-TO-USE-THIS-SKILL.md
-✓ QUICK-REFERENCE-CARD.md
-✓ IDE-AI-PROMPTS.md
-✓ IDE-SETUP-GUIDE.md
-```
+### Minutes 0-2: Identify the target screen and applicable rules
 
 ### Minutes 2-4: Set Up IDE
 ```
@@ -47,14 +23,7 @@ Choose your IDE:
    Takes: 3-5 minutes
 ```
 
-### Minutes 4-6: Attach Files
-```
-In your IDE's AI assistant:
-1. Click: "Attach files" / "+" button
-2. Select: All 5 .md files
-3. Click: "Attach"
-4. Wait for upload confirmation ✓
-```
+### Minutes 4-6: Check the editor can read the relevant skill section
 
 ### Minutes 6-8: Copy First Prompt
 ```
@@ -610,4 +579,4 @@ The power is in your hands. Let's go! 🚀
 **Updated:** 2026-09-21  
 **Status:** ✅ Ready to use
 
-Questions? Open one of the 5 files above for detailed help.
+Questions? Open the relevant guide for detailed help.

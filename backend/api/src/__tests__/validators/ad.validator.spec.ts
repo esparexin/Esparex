@@ -1,3 +1,7 @@
+import { describe, expect, it, jest } from '@jest/globals';
+import type { Request, Response } from 'express';
+import { SmartAlertCreateSchema } from '@esparex/contracts';
+import { validateSearchParams, validateSmartAlert } from '../../middleware/securityValidators';
 import {
     getAdsQuerySchema,
     homeFeedQuerySchema,
@@ -153,5 +157,55 @@ describe('markAsSoldSchema', () => {
                 soldReason: 'invalid_reason',
             })
         ).toThrow();
+    });
+});
+
+describe('search and alert middleware boundaries versus route schemas', () => {
+    const run = (validate: typeof validateSmartAlert, request: Partial<Request>) => {
+        const response: Partial<Response> = {
+            status: jest.fn<Response['status']>().mockReturnThis(),
+            json: jest.fn<Response['json']>().mockReturnThis(),
+        };
+        const next = jest.fn();
+        validate(request as Request, response as Response, next);
+        return { response, next };
+    };
+
+    it('preserves both alert aliases and normalizes frequency, prices and radius', () => {
+        const name = 'a'.repeat(50);
+        const body = { alertName: ` ${name} `, criteria: { minPrice: '0' }, frequency: 'DAILY', radiusKm: '500' };
+        const { next, response } = run(validateSmartAlert, { body });
+        expect(next).toHaveBeenCalledTimes(1);
+        expect(response.status).not.toHaveBeenCalled();
+        expect(body).toEqual({ name, alertName: name, criteria: { minPrice: 0 }, frequency: 'daily', radiusKm: 500 });
+    });
+
+    it('keeps the shorter middleware name limit separate from the active create contract', () => {
+        const body = { name: 'a'.repeat(51), criteria: { keywords: 'phone' } };
+        expect(SmartAlertCreateSchema.parse(body).name).toBe(body.name);
+        const { next, response } = run(validateSmartAlert, { body });
+        expect(next).not.toHaveBeenCalled();
+        expect(response.json).toHaveBeenCalledWith({
+            success: false, status: 400, error: 'Alert name must be between 3 and 50 characters',
+        });
+    });
+
+    it('preserves search normalization and strips Mongo operators', () => {
+        const request = { query: { q: ' phone ', locationId: ` ${validObjectId} `, level: ' CITY ', $gt: '0' } };
+        const { next, response } = run(validateSearchParams, request);
+        expect(next).toHaveBeenCalledTimes(1);
+        expect(response.status).not.toHaveBeenCalled();
+        expect(request.query).toEqual({ q: 'phone', locationId: validObjectId, level: 'city' });
+    });
+
+    it('keeps ObjectId-only middleware separate from slug-capable listing queries', () => {
+        const query = { locationId: 'hyderabad' };
+        expect(getAdsQuerySchema.parse(query).locationId).toBe(query.locationId);
+        const { next, response } = run(validateSearchParams, { query });
+        expect(next).not.toHaveBeenCalled();
+        expect(response.status).toHaveBeenCalledWith(400);
+        expect(response.json).toHaveBeenCalledWith(expect.objectContaining({
+            error: 'locationId must be a valid ObjectId',
+        }));
     });
 });

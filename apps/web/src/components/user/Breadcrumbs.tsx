@@ -1,41 +1,45 @@
-"use client";
-import { ChevronRight } from "@esparex/ui";
-
-interface BreadcrumbItem {
-  label: string;
-  onClick?: () => void;
-}
+import Link from "next/link";
+import { ChevronRight, cn } from "@esparex/ui";
 
 interface BreadcrumbsProps {
-  items: BreadcrumbItem[];
+  items: { label: string; href?: string }[];
+  className?: string;
+  /** The detail heading already displays the full title on small screens. */
+  compactCurrent?: boolean;
 }
 
-export function Breadcrumbs({ items }: BreadcrumbsProps) {
+export function Breadcrumbs({ items, className, compactCurrent }: BreadcrumbsProps) {
   return (
-    <nav className="w-full px-3 md:px-6 lg:px-8 py-3.5 md:py-4 bg-muted/30 border-b border-border">
-      <div className="max-w-7xl mx-auto">
-        <ol className="flex items-center gap-2 text-caption font-normal flex-wrap">
-          {items.map((item, index) => (
-            <li key={index} className="flex items-center gap-2 group">
-              {index > 0 && (
-                <ChevronRight className="size-[theme(spacing[3.5])] text-muted-foreground/60 flex-shrink-0" />
+    <nav aria-label="Breadcrumb" className={cn("min-w-0 text-caption md:text-small", className)}>
+      <ol className="flex min-h-11 items-center gap-1 md:gap-2">
+        {items.map(({ label, href }, index) => {
+          const current = index === items.length - 1;
+          return (
+            <li
+              key={index}
+              className={cn(
+                "flex min-w-0 items-center gap-1 md:gap-2 text-foreground-secondary",
+                index === 0 && "shrink-0",
+                current && "font-medium text-foreground",
+                current && compactCurrent && "sr-only md:not-sr-only md:flex"
               )}
-              {item.onClick ? (
-                <button
-                  onClick={item.onClick}
-                  className="text-muted-foreground hover:text-primary transition-colors font-medium truncate max-w-[120px] sm:max-w-[180px] cursor-pointer"
+            >
+              {index > 0 && <ChevronRight aria-hidden="true" className="size-3 shrink-0" />}
+              {href ? (
+                <Link
+                  href={href}
+                  aria-current={current ? "page" : undefined}
+                  className="inline-flex h-11 min-w-11 items-center rounded-sm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 >
-                  {item.label}
-                </button>
+                  <span className="truncate">{label}</span>
+                </Link>
               ) : (
-                <span className="text-foreground font-semibold truncate max-w-[130px] sm:max-w-[200px]">
-                  {item.label}
-                </span>
+                <span className="truncate" aria-current={current ? "page" : undefined}>{label}</span>
               )}
             </li>
-          ))}
-        </ol>
-      </div>
+          );
+        })}
+      </ol>
     </nav>
   );
 }

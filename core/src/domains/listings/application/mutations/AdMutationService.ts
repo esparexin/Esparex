@@ -1,6 +1,6 @@
 import { getListingRepository, getListingsCache, getListingUnitOfWork } from '../../../../composition/listings';
 import { ListingTypeValue } from '@esparex/contracts';
-import { AdContext } from '../../../../types/ad.types';
+import type { AdContext } from '../../../../types';
 import { mutateStatus } from '../lifecycle/StatusMutationService';
 
 // Leaf Services

@@ -23,7 +23,7 @@ export function HeaderBusinessButton({
     <Button
       variant="ghost"
       size="sm"
-      className={`hidden md:flex gap-2 ${
+      className={`hidden md:flex h-11 min-w-11 gap-2 ${
         isBusinessLive ? "text-primary font-semibold" : "text-foreground-secondary"
       } hover:text-primary cursor-pointer`}
       onClick={() => {
@@ -37,22 +37,22 @@ export function HeaderBusinessButton({
       {isBusinessLive ? (
         <>
           <LayoutDashboard className="h-4 w-4" />
-          <span className="hidden xl:inline">Business Hub</span>
+          <span className="sr-only xl:not-sr-only">Business Hub</span>
         </>
       ) : shouldShowPendingReview ? (
         <>
           <Building2 className="h-4 w-4 text-warning-dark dark:text-warning" />
-          <span className="hidden xl:inline text-warning-dark dark:text-warning">Pending Review</span>
+          <span className="sr-only xl:not-sr-only text-warning-dark dark:text-warning">Pending Review</span>
         </>
       ) : businessStatus === "rejected" ? (
         <>
           <Building2 className="h-4 w-4 text-destructive" />
-          <span className="hidden xl:inline text-destructive">Fix Application</span>
+          <span className="sr-only xl:not-sr-only text-destructive">Fix Application</span>
         </>
       ) : (
         <>
           <Building2 className="h-4 w-4" />
-          <span className="hidden xl:inline">Register Business</span>
+          <span className="sr-only xl:not-sr-only">Register Business</span>
         </>
       )}
     </Button>

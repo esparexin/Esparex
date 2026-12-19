@@ -22,9 +22,9 @@ function TitleAndMetricsSkeleton({ isDesktop = false }: { isDesktop?: boolean })
 export function AdDetailSkeleton() {
     return (
         <div className="bg-muted pb-6">
-            <div className="max-w-7xl mx-auto md:px-6 lg:px-8 md:py-6">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-px md:pb-6">
                 {/* Breadcrumb Skeleton */}
-                <div className="flex gap-2 mb-4 px-4 md:px-0">
+                <div className="flex h-11 items-center gap-2">
                     <Skeleton className="h-4 w-16" />
                     <Skeleton className="h-4 w-4" />
                     <Skeleton className="h-4 w-24" />

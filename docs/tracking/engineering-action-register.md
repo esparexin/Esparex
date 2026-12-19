@@ -3626,3 +3626,187 @@ The marketplace executor reports authentication and missing business registratio
 
 - Meta OTP శాఖ మాత్రమే push చేసి developకు Draft PR #744 తెరిచాం. ఈ శాఖ #742 నుంచి మొదలైంది కాబట్టి developతో పోలికలో ముందే పరీక్షించిన Expo tar సవరణ, release రికార్డులు కూడా ఉంటాయని PRలో వివరించాం. #742, main మార్చలేదు.
 - 60e65dd05కి CodeQL, Playwright, Listing Edit, రెండు Vercel previews పాస్. CI run 50209456435లో C-16 schema migration guard Otp model మార్పును ఆపింది. కొత్త OTP నిల్వకు పాత schemaలో hash ఇప్పటికే ఉంది. అందువల్ల database మార్పు అవసరం లేదు. Modelని develop రూపంలోనే ఉంచాం. కొత్త sessionsలో HMAC నిల్వ, hash లేని widget sessions తిరస్కరణ auth serviceలోనే కొనసాగుతుంది. Migration జోడించలేదు, guard లేదా baseline మార్చలేదు.
+- సవరణ 8071f52adను అదే auth శాఖకు push చేశాం. సాధారణ pre-pushలో repository gate 100%, పూర్తి type-check, 2,025 పరీక్షలు పాస్. Local schema guardలో developతో model తేడా లేదని పాస్ అయింది. [తాజా Hosted CI](https://github.com/esparexin/Esparex/actions/runs/50210758983)లో C-16, type-check, tests, builds విజయవంతం. [Draft PR #744](https://github.com/esparexin/Esparex/pull/744)లో 8/8 చెక్‌లు SUCCESS, CLEAN, MERGEABLE, auto-merge ఆఫ్. రెండు Vercel previews పాస్. ఇది live OTP deliveryకి ఆధారం కాదు. ఏ OTP పంపలేదు. Payments, main, develop, #742లో విలీనం, Render settings, deployment మార్చలేదు. కొత్త CI మళ్లీ మొదలవకుండా ఈ push అనంతర ఫలితాలు స్థానిక లెడ్జర్‌లో ఉంచాం.
+
+#### 20261218 · Production Meta token నిర్ధారణ · యజమాని నమోదు పెండింగ్
+
+- మిగిలిన token తనిఖీకి మాత్రమే పరిమితమయ్యాం. ప్రాజెక్టు environment ఫైళ్లలో, ప్రస్తుత processలో META_WHATSAPP_ACCESS_TOKEN అమర్చలేదు. విలువలు చూపలేదు. Braveలో Palnadu Messaging Explorerలో User Token కనిపించింది. అది భద్రపరిచిన production System User token అనడానికి ఆధారం లేదు.
+- Meta అధికారిక Access Token Debugger తెరిచి, token నమోదు ఫీల్డ్ ఖాళీగా ఉందని నిర్ధారించాం. యజమాని password managerలో భద్రపరిచిన System User tokenని ఆ అధికారిక పేజీలో నమోదు చేయాలి. దాని App ID 2391146831668216, validity, expiry, permissions తనిఖీ ఇంకా పెండింగ్. User Token ఆధారాన్ని production tokenకు వర్తింపజేయలేదు. OTP పంపలేదు, audits లేదా tests మళ్లీ నడపలేదు. కోడ్, permissions, payments, merge, deployment మార్పులు చేయలేదు.
+
+#### 20261218 · System User token permissions, expiry నిర్ధారణ పూర్తయింది
+
+- యజమాని ఇచ్చిన Meta Access Token Debugger ఫలితంలో App ID 2391146831668216 (Palnadu Messaging), Type System User, Valid=True నిర్ధారించాం. Expires=Never, Data Access Expires=Never కనిపించాయి. ఇది ఆ సమయంలో చూపిన స్థితి, token రద్దు కాకుండా శాశ్వత హామీ కాదు.
+- whatsapp_business_messaging, whatsapp_business_management రెండు scopes ఉన్నాయి. business_management, public_profile కూడా ఉన్నాయి. మూడు business/WhatsApp granular scopesకు Applies to all objects చూపింది. ముందు ఇచ్చిన System User assigned-assets ఆధారంలో Palnadu Messaging App, Palnadu Dev messaging account ఉన్నాయి. Token విలువ తీసుకోలేదు, repositoryలో భద్రపరచలేదు. కొత్త permissions ఇవ్వలేదు.
+- Token రకం, validity, expiry, scope వివరాల అడ్డంకి పరిష్కారమైంది. ఖచ్చితంగా అదే tokenతో live phone/template API access, OTP delivery/login ఇంకా పరీక్షించలేదు. పాత User Token ఫలితాన్ని ఈ కొత్త System User tokenతో చేసిన API పరీక్షగా పరిగణించలేదు. Release సమయంలో secret అమరిక, code/config సమన్వయం అవసరం. ఈ దశలో audits, tests మళ్లీ నడపలేదు. OTP, payments, merge, deploy, Render అమరిక మార్పులు చేయలేదు.
+
+### 20261218 · అనుమతించిన production విడుదల · కొనసాగుతోంది
+
+- యజమాని #744 develop merge, #742 main merge, Render అమరిక, deployment, తన నంబరుపై OTP, public flows తర్వాత betaకు స్పష్టమైన అనుమతి ఇచ్చారు. #744కు 8/8 checks, సరైన head 8071f52ad నిర్ధారించి సాధారణ merge చేశాం. develop commit 3227b2b022ad391da4e8161f4ee0d978d9ab7a14. Release శాఖను అదే commitకు fast-forward చేశాం. Source conflicts లేవు.
+- Main merge ఇంకా చేయలేదు. Renderలో పాత provider అమరికను కొత్త code/configతో కలిపి మార్చాలి. Atlas backup ఆధారం ఇంకా పెండింగ్. Browserలో Render environment, Atlas project పేజీలు blankగా ఉండటంతో reload ప్రయత్నించాం. Atlas CLIలో లాగిన్ లేదు. స్థానిక development MongoDB URIsను production backup ఆధారంగా తీసుకోలేదు. Meta secret స్థానిక environmentలో లేదు. Token విలువ అడగలేదు.
+- OTP స్వీకరించే వ్యక్తిగత నంబర్ అడిగాం. సంస్థ sender నంబర్‌ను స్వీకర్తగా ఊహించలేదు. Backups, Render ప్రవేశం, secret అమరిక నిర్ధారణ అనంతరం main merge, deployment కొనసాగాలి. Payments మార్చలేదు.
+
+#### 20261218 · Main విలీనం, Render విడుదల ప్రారంభం
+
+- #742 తాజా head 06a5b8137కి 8/8 Hosted checks SUCCESS నిర్ధారించి యజమాని అనుమతితో mainలో merge చేశాం. Main commit 47c76c9a18f010a1c549dacf68454c2d7caa09bc. #744 develop merge 3227b2b02. కొత్త audit ప్రారంభించలేదు.
+- యజమాని Renderలో Meta token పేస్ట్ చేసి Save/rebuild నొక్కారు. అది పాత main 9d2e6b0 rebuild కావడంతో cancel చేసినట్టు Renderలో నిర్ధారించాం. తర్వాత కొత్త code/config సమన్వయంలో editorలో OTP_PROVIDER=meta, USE_DEFAULT_OTP=false, PROD_RISK_OVERRIDE=false విలువలు ప్రత్యక్షంగా నిర్ధారించి Save, rebuild, and deploy చేశాం. కొత్త Render deployment dep-dcialscs728c7…లో 47c76c9 commit కనిపించింది. ఇంకా Live నిర్ధారణ కాలేదు. Token విలువను repositoryలో ఉంచలేదు.
+- Atlasలో అందుబాటులో ఉన్న esparex సంస్థలో Esparex ప్రాజెక్టు 0 clusters, Kalyan సంస్థ Project 0లో 0 clusters. Vercel సంస్థ atlas-apricot-pendant ఒక్క FREE cluster PAUSED, backups OFF. అది Renderలోని production cluster0 host అని భావించలేదు. Render రెండు DBల host స్థానిక అమరికతో సరిపోయినా, పూర్తి local dumpపై automatic approval review వ్యక్తిగత డేటా కాపీ ప్రమాదంతో తిరస్కరించింది. Dump నడవలేదు. యజమానిని నిర్దిష్ట స్థానిక backup export అనుమతి అడిగాం. సమాధానం పెండింగ్. ఈ అడ్డంకిని దాటలేదు.
+- Render editor చదివేటప్పుడు MongoDB URI credential ఒక tool outputలో అనుకోకుండా కనిపించింది. యజమానికి తెలియజేశాం. విలువను లెడ్జర్ లేదా Gitలో రాయలేదు. తదుపరి outputలను పరిమితం చేశాం. ఆ credential rotation ఇంకా అవసరం. Live OTP receiver నంబర్ యజమాని ఇచ్చారు, secret code తీసుకోలేదు. Beta ఇంకా తెరవలేదు. Production health పాత సేవలో okగా ఉంది.
+- Renderలో 47c76c9 deploymentకు Deploy succeeded | Live నిర్ధారించాం. Logsలో MongoDB connected, Redis connected, OTP configuration validated వచ్చాయి. కొత్త startupలో OTP_PROVIDER=meta, USE_DEFAULT_OTP=false, PROD_RISK_OVERRIDE=false అమరిక save చేశాం. Main CodeQL, Playwright, Release workflows పాస్. సాధారణ Esparex CI ఇంకా కొనసాగుతోంది.
+- Brave native window కనెక్షన్ పోయినందున నియంత్రిత in-app browserలో https://esparex.in తెరిచాం. Home, mobiles category HTTP 200, search query సరైన search URLకు వెళ్లి empty-state చూపింది. ఉద్దేశపూర్వకంగా లేని URLకు HTTP 404 వచ్చింది. ఇవి కొత్త live deploymentపై పరిమిత release checks మాత్రమే.
+- యజమాని అనుమతించిన స్వీకర్తకు ఒక్క WhatsApp OTP అభ్యర్థన చేశాం. Live UIలో Verify OTP, 30-second resend cooldown వచ్చింది. ఇది provider acceptance ఆధారం. యజమాని అందుకున్న కోడ్, విజయవంతమైన login ఇంకా పెండింగ్. OTP మళ్లీ పంపలేదు. Posting/photo persistence పరీక్షలు login తర్వాత చేయాలి. Backup, restore ఆధారం, credential rotation పెండింగ్ కావడంతో beta సిద్ధంగా ఉందని ప్రకటించలేదు.
+- యజమాని WhatsApp OTP అందలేదని స్పష్టంగా చెప్పారు. Delivery పరీక్ష పాస్ కాలేదు. మరో OTP పంపలేదు. Meta Phone numbersలో Palnadu Dev senderకు Connected, High quality కనిపించాయి. Display nameకు In review కనిపించింది. అది delivery failure కారణమని నిర్ధారించలేదు. Overview పేజీ blankగా ఉండటంతో ఖాతా failure వివరాలు అందలేదు. Payments మార్చలేదు.
+- ప్రస్తుత adapter Meta message IDతో acceptanceను మాత్రమే పరీక్షిస్తుంది. IDను నిల్వ చేయడం, ఈ integrationలో delivery status webhookను ప్రాసెస్ చేయడం లేదు. అందువల్ల ఖచ్చితమైన asynchronous failure codeకు ప్రస్తుతం ఆధారం లేదు. Existing centralized Meta webhookను మార్చలేదు. Delivery నిర్ధారణ లేకుండా login, posting/photo పరీక్షలు పూర్తయ్యాయని లేదా beta తెరిచామని చెప్పలేం. Main CIలో Listing Edit suite success, Monorepo job ఇంకా in progress. కొత్త audit లేదా test run ప్రారంభించలేదు.
+- యజమాని కొనసాగమన్న తర్వాత Meta Appలో business verification Approvedగా కనిపించింది. Production setupకు వెళ్లినా పేజీ blankగానే ఉంది. Reloadతో కూడా వివరాలు అందలేదు. కొత్త token లేదా OTP అభ్యర్థించలేదు. ఖచ్చితమైన delivery error లేకుండా permissions, billing, webhook సెట్టింగ్‌లను ఊహించి మార్చలేదు. Meta production setup పేజీ యజమాని browserలో సరిగ్గా లోడ్ కావడం తదుపరి అవసరం.
+- యజమాని Meta పేజీ లోడ్ అయిందని తెలిపారు. అయితే Brave automation కనెక్షన్ రెండు ప్రయత్నాల్లో timeout అయింది. ప్రస్తుత పేజీ విషయాలు చదవలేకపోయాం. Token, payments, webhook, deployment మార్చలేదు. ఇప్పటికే నడుస్తున్న main CI watch exit code 0తో ముగిసింది. OTP delivery కారణం ఇంకా నిర్ధారణ కాలేదు.
+
+### 20261218 · Location picker SSOT cleanup · అమలు ముందు పరిధి
+
+- యజమాని చివరగా live WhatsApp OTP, login పనిచేశాయని నిర్ధారించారు. ఆ సమస్య పరిష్కారమైంది. కొత్త పని public location pickerలో తేడాలు, అనవసర buttons, hardcoded location logic తొలగించడం. ఖచ్చితమైన screenshot/URL అడిగాం. ఈ దశలో sourceతో నిర్ధారించిన public picker సమస్యలకే పరిమితం.
+- Repository Impact Statement — Existing SSOT `@esparex/contracts` Location, API location search, core location response formatter, Web LocationContext. కొత్త runtime files 0. UI, ఎంపిక stateలోని ప్రస్తుత ownersనే సవరిస్తాం. API/DTO మార్పు లేదు. Backend/admin configurationను కొత్తగా నిర్మించము. Merge/deploy ఈ పనిలో చేయము.
+- Artifact `POPULAR_CITIES`; Location `apps/web/src/components/location/components/LocationResultsList.tsx:10`; Type Architecture Violation; Action Remove. APIకి సంబంధంలేని ఆరు city IDs/coordinatesతో buttons ఎంచుకునే వీలుంది.
+- Artifact `toFinalSelectedLocation`; Location `apps/web/src/components/location/locationSelectorCore.helpers.ts:54`; Type Architecture Violation; Action Remove. Coordinates లేకపోతే Hyderabad point, location IDs లేకపోతే పేర్లతో ID సృష్టిస్తోంది. Canonical responseను మార్చడం మూల కారణం.
+- Artifact location label rebuild; Location `apps/web/src/context/hooks/useLocationActionHandlers.ts:66`; Type Duplicate; Action Remove. API displayను వదిలేసి name/stateతో మళ్లీ నిర్మిస్తోంది. Picker row, stored selection, headerలో hierarchy తేడా వచ్చే మార్గం.
+- Accessibility review before editing — panel searchకు accessible name లేదు; ఒకే keydown input, parent రెండింటికీ అమరింది; keyboard navigation కనిపించే ఆరు ఫలితాలకంటే దాటి వెళ్లవచ్చు; Escape ఫలితాలు లేనప్పుడు పని చేయదు. Headerలో X clear చేయకుండా dropdown తెరుస్తోంది. ఇవే in-scope interaction corrections. Screen reader/device compliance ఇంకా పరీక్షించి నిర్ధారించలేదు.
+- Skills evaluated/loaded — repositoryలోని నాలుగు engineering skills `skill-orchestrator`, `esparex-ui-ux`, `esparex_engineering_stack`, `code-quality`. Contract ownership, canonical UI primitives, semantic tokens, mobile input size, keyboard behavior, affected tests ఆధారంగా అమలు. కొత్త location API, DTO, formatter, dependency అవసరం లేదు. Open PRల్లో overlapping location పని కనిపించలేదు.
+- పరిధి స్పష్టీకరణ — యజమాని homepageలో Macherla బదులు సుమారు 7 కి.మీ. దూరంలోని Jammalmadak కనిపిస్తోందని చెప్పారు. ప్రైవేట్ GPS అడగకుండా public sample point (16.48, 79.44)పై read-only production geocodeను పోల్చాం. API `Amanizammalamadaka` ఇచ్చింది. అదే pointకు Nominatim `county=Macherla Mandal`, `state=Andhra Pradesh` ఇచ్చింది. Public searchలో canonical `Macherla`, ID `69464c1414759c4fa9b94b64` ఉంది. ఇది వ్యక్తిగత GPS లేదా ఖచ్చిత city-center నిర్ధారణ కాదు.
+- Artifact exact administrative-name mismatch; Location `core/src/services/location/NominatimGeocode.ts:163`; Type Architecture Violation; Action Extend. `Macherla Mandal`ను exact/normalized పేరుతో మాత్రమే వెతకడం వల్ల `Macherla` సరిపోక, nearest settlement fallbackకు చేరుతోంది. Canonical Nominatim ownerలోనే exact-name precedence, తర్వాత generic administrative suffix removal, existing aliases, అదే geographic radiusతో match చేశాం. దూరపు ఒకే పేరున్న ప్రాంతం ఎంచుకునే unrestricted global fallback తొలగించాం. Place-specific hardcode, కొత్త geocoder, కొత్త schema లేదా database mutation లేదు.
+- New File Justification — కొత్త runtime file లేదు. `core/src/__tests__/services/NominatimGeocode.spec.ts` ఒక్క regression file అవసరం. ముందున్న ReverseGeocodeService, LocationService suites రెండూ Nominatim moduleను పూర్తిగా mock చేస్తున్నాయి. అవి actual HTTP-address parsing నుంచి DB-name matching వరకూ పరీక్షించలేవు. కొత్త suite HTTP, repository boundariesను మాత్రమే mock చేస్తుంది. Mandal/Taluk/Tehsil తదితర suffixలు, exact precedence, aliases, geographic radius, county fallback, network failureలను పరీక్షిస్తుంది.
+- అమలు ఆధారం — Web 95 suites / 568 tests పాస్. Core location 3 suites / 32 tests పాస్. అన్ని workspace type checksలో application మార్పులు పాస్; కొత్త testలో optional-index TypeScript errors సరిచేసి Web, mobile-ui, mobile checks పాస్. Source ESLint errors 0. Existing ignore policy వల్ల రెండు test filesపై lint skipped warnings వచ్చాయి. Production build, repository guards ఇంకా కొనసాగుతున్నాయి. Live deploy చేయలేదు. Backend geo cache TTL 1 గంట; browser auto-selection TTL 7 రోజులు. విడుదల తర్వాత Use Current Locationతో refresh చేయాలి, పాత server cache కూడా expire లేదా అధికారిక invalidation కావాలి.
+- తుది local verification — Core, Web production builds exit 0. మారిన Core build తర్వాత API type-check పాస్. Duplicate scan 0 clones, design-token adoption, PR quality, `repo:gate` PASS / Health Score 100%. Knip unused-export ratchet స్వయంగా 167 నుంచి 166కు తగ్గింది; debt baselineను సడలించలేదు. మొత్తం Web source మార్పులు తగ్గాయి; ఒక unused formatter file తొలగించాం. కొత్త runtime files లేదా dependencies లేవు.
+- UI verification పరిమితి — React DOM regression testsలో canonical display/ID selection, state persistence, panel search accessible name, ఒక్కసారి key handling, empty Escape, visible-result keyboard bounds పాస్. Mobile input 16px classes, focus styles, safe-area token static review చేశాం. Local production preview మొదలైనా browser visual checkను automatic approval review workspace credits అయిపోయాయని తిరస్కరించింది. Action execute కాలేదు, ప్రత్యామ్నాయ browserతో bypass చేయలేదు. Desktop/mobile visual, నిజమైన screen reader, touch verification పూర్తికాలేదు. WCAG పూర్తి certificationగా పరిగణించరాదు.
+- ప్రస్తుత స్థితి — `codex/location-ssot-cleanup`లో local మార్పులు మాత్రమే. Merge, deploy, production database edits చేయలేదు. అందువల్ల live Macherla correction పూర్తయిందని ఇంకా చెప్పలేం. Existing Nominatim-first geocode, contracts, UI packages యథాతథ canonical owners.
+
+### EA-079 — User Web mobile UI audit and targeted remediation · 18 December 2026
+
+**Status:** Implemented locally; release acceptance remains open.
+
+**Request and boundary:** Audit the user-facing frontend before changing it. Reviewed user Web/mobile Web. Backend, admin, business rules and existing location work are excluded. The location changes present at session start were committed separately as `6e8bb07c3` during this audit and are preserved.
+
+**Discovery and evidence:** Reused the existing [UI audit](../audits/UI_UX_AUDIT.md#user-frontend-audit--18-december-2026). Sixteen findings distinguish reproduced issues from unverified follow-ups. A 390px filter drawer extended to x=406; mobile controls measured 36–40px; price fields were unnamed; search location contrast measured 4.46:1; API-outage navigation repeatedly opened modal errors beside the status banner. Footer rendered its links twice and promo markup contained unsupported static claims. Repository Impact Statement and ownership review were recorded before implementation.
+
+**Implementation:** Extend existing Web consumers of canonical Sheet/Button/Input/Label primitives, feedback request policy, navigation configuration and semantic tokens. Correct drawer bounds/scrolling/labels/focus, 44px mobile controls, selection announcements and contrast. Simplify the posting promo and footer to one responsive link tree. Omit empty category sections, reserve the refresh status line and keep passive discovery errors in contextual status. No new runtime files, contracts, dependencies or notification libraries. No backend/admin/shared primitive changes. No orphan was deleted on inference.
+
+**Verification:** Web unit suite 95/95, 568/568 tests; Web type-check; 21/21 single-worker Chromium accessibility and UI governance tests, including axe and 320/390/768px drawer bounds, focus containment/return, mobile inputs, navigation, auth height and OTP states. Source ESLint: zero errors; two E2E files are ignored by existing lint policy. Initial test/setup mistakes were corrected; no axe rule was disabled. Fresh duplicate scan: zero clones. Design-token, typography and source-budget checks passed. Initial repository gate found an extra layout utility (corrected) and sandbox IPC denial; final build/gate status follows in the audit.
+
+**Limits:** No real assistive-technology, physical touch or production Web Vitals acceptance. Populated listing image sizes, false-empty API failure states, global reduced motion and authenticated FAB dismissal remain explicit follow-ups. No security/auth/domain behavior was changed. No merge or deployment was performed.
+
+**Rollback:** Revert only the EA-079 Web and documentation diff; retain the separately committed location changes. No database or data migration is involved.
+
+**Final checks:** Web production build exits 0. Final sequential source-budget, semantic-token, typography, zero-clone and `repo:gate` checks pass; repository health 100%. Sandbox IPC denials were resolved through approved execution, with no baseline relaxation. Existing framework/CSS warnings and unavailable sitemap API data are noted in the audit. No full monorepo build, native export, production performance or real assistive-technology sign-off is claimed.
+
+#### 20261218 · Branch-to-live operational note
+
+- యజమాని సూచన ప్రకారం `develop` integration శాఖ, `main` production/live శాఖ. తదుపరి సాధారణ ప్రవాహం task branch → develop → release PR → main → deployment. #745 ప్రత్యేకంగా mainలో merge అయింది; Render Eventsలో main commit `336c4076b3476c572231e57f4747cef92da437ce`, deployment `dep-dcibva3tqb8s73e687r0` Liveగా 10:40 AM ISTకి నిర్ధారించాం. Vercel user/admin deployments కూడా success. Develop ఇంకా `3227b2b022ad391da4e8161f4ee0d978d9ab7a14`లో ఉంది. Main fixను మళ్లీ merge/deploy చేయలేదు. Main/develop syncను విడిగా చేయాలి.
+- Live deployment నిర్ధారణ అనంతరం cacheలో లేని public sample (16.4815, 79.4415)పై API `Macherla, Andhra Pradesh` ఇచ్చింది; input coordinates అలాగే ఉన్నాయి. ముందు రెండు samples పాత cache/deployment-transition సమయంలో Amanizammalamadaka ఇచ్చాయి. User homepageలో persisted GPS selection refresh అవసరం; user screenపై Macherla ప్రత్యక్షంగా కనిపించిందని ఇంకా నిర్ధారించలేదు. మళ్లీ deployment లేదా audit చేయలేదు.
+
+### EA-080 — Web discovery, gallery and account usability · 18 December 2026
+
+Local continuation of EA-079. The [UX18 evidence and verification ledger](../audits/UI_UX_AUDIT.md#ux18-continuation-results--18-december-2026) records the 46-route fixture inventory, five redirects per width, decisions and replay instructions. Git confirmed source parity with main at 336c4076b before local edits.
+
+UX18-12 through UX18-15 have local fixes. Public navigation and the gallery use keyboard-accessible controls. Discovery retains request failures, cards advertise contextual image widths and Web motion honors user preferences. Account screens use one responsive heading and fewer duplicate actions. No backend, admin, shared contract, entitlement or checkout changes. No new runtime files or dependencies.
+
+Browser replay, physical-device interaction, assistive technology and production rendering acceptance remain open. No merge or deployment. Rollback is limited to the Web and documentation changes for this continuation. Preserve EA-079 and the location work.
+
+Verification passed for changed runtime TypeScript lint, Web type-check, 580 Web unit tests, Web build and repo:gate (100%). Dynamic sitemap fetches were unavailable during the build. The score covers repository checks only.
+
+### EA-081 — Mobile search and navigation · 18 December 2026
+
+Local Web follow-up to EA-080. [Browser evidence and limitations](../audits/UI_UX_AUDIT.md#ux18-browser-verification--18-december-2026) cover 46 requested paths at two widths, controlled request failures, touch emulation, keyboard focus and scroll retention. The existing navigation now owns the shortcuts. The discovery grid, card sizing, tablet toolbar and skeleton use their existing owners. Removed the redundant posting tile. No changes to contracts, admin, backend, payment rules or entitlements.
+
+Real-device, assistive technology and production performance acceptance remain open. No deployment or merge. Rollback scope is the affected Web layout, discovery, navigation, tests and documentation only.
+
+### EA-082 — Web listing photo transfer · 18 December 2026
+
+The development log identifies first-route compilation as a confounder. Real JPEG fixtures independently exposed oversized grid requests and original files on account, conversation and editing screens. Keep sizes in the existing Web image sizing module, use SafeImage for listing thumbnails and retain Next's native local preview behavior. The [audit](../audits/UI_UX_AUDIT.md) records matched build measurements, fixture boundaries and device checks. Release remains pending.
+
+### EA-083 — Web font and Home layout stability · 18 December 2026
+
+Keep Geist and the existing design scale. Prevent late swaps and remove the temporary empty ad spacer. [Local evidence and limits](../audits/UI_UX_AUDIT.md#mobile-font-stability--focused-follow-up) include delayed delivery and cached navigation. Physical device acceptance remains open.
+
+### EA-084 — Desktop header layout stability · 18 December 2026
+
+Reserved desktop space for session actions and the optional More trigger. The [header audit](../audits/UI_UX_AUDIT.md#desktop-header-stability--focused-follow-up) records both session states, narrower guest search and the separate fixture footer shift. Regression checks run in the existing UI governance suite. Pending release.
+
+### EA-085 — Home feed stability and tablet search · 18 December 2026
+
+Corrected the Home fixture and stabilized the first desktop row through local feed refresh. Reallocated tablet toolbar space to search. [Evidence and scope](../audits/UI_UX_AUDIT.md#ea-085-results) cover the EA-084 follow-up. No backend or admin changes. Pending release.
+
+### EA-086 — Home filter transitions · 18 December 2026
+
+Replaced the one-row minimum with responsive Home sizing and the shared empty state. [Measured results and device limits](../audits/UI_UX_AUDIT.md#ea-086-verification) cover delayed multi-row changes. Pending release.
+
+### EA-087 — Scrolled Home filters · 18 December 2026
+
+Preserve scroll when delayed filters reduce results and avoid showing the previous tab’s listing links. [Measurements and limits](../audits/UI_UX_AUDIT.md#ea-087-results) cover touch, focus and cached results. Pending release.
+
+### EA-088 — Short Home results and mobile footer · 18 December 2026
+
+Home counts categories toward the first screen when switching tabs at the top. The shared mobile footer retains all destinations in three columns. [Measurements and limitations](../audits/UI_UX_AUDIT.md#ea-088-verification) cover short feeds and delayed tab updates. Pending release.
+
+### EA-089 — Mobile WebKit category wrapping · 18 December 2026
+
+Kept the Home category text width stable after rotation. [WebKit evidence](../audits/UI_UX_AUDIT.md#mobile-webkit-check--ea-089) includes the keyboard limitation and remaining physical iPhone checks.
+
+### EA-090 — Native category keyboard navigation · 18 December 2026
+
+Added a browser-calibrated reverse Tab test and verified mobile footer dimensions. [Keyboard and accessibility evidence](../audits/UI_UX_AUDIT.md#native-category-keyboard-navigation--ea-090) distinguishes native link navigation from VoiceOver speech, which still needs a physical device.
+
+### EA-091 — Home tab swipe during loading · 18 December 2026
+
+Reduced footer flashing during a pending touch tab change. [Evidence and device checks](../audits/UI_UX_AUDIT.md#swipe-during-uncached-home-tab-changes--ea-091). Revert the Home pending attribute and its scoped global CSS together to restore previous behavior. Physical iPhone retest pending.
+
+### EA-092 — Home scroll range on touch tab changes · 18 December 2026
+
+Supersedes EA-091. Replaced spinner-only geometry and footer masking with the existing grid skeleton and temporary scroll reserve. [Evidence and limitations](../audits/UI_UX_AUDIT.md#home-scroll-range-during-tab-changes--ea-092). Roll back the Home viewport, feed and skeleton edits together if needed. Keep native footer behavior. The tester confirmed the reported vibration is resolved on iPhone Safari.
+
+### EA-093 — Balanced Modern grid cards · 18 December 2026
+
+Shared grid and loading geometry, compact type labels, native favorite state and dialog focus restoration. [Verification and limits](../audits/UI_UX_AUDIT.md#balanced-modern-grid-cards--ea-093). Revert the grid metadata, cover, actions and skeleton changes together if necessary. The EA-092 scroll implementation is unchanged.
+
+### EA-094 — Detail navigation and authenticated cards · 18 December 2026
+
+Aligned detail trails, loading and owner layout. Reused the shared grid for Seller and Saved with focus recovery. [Local evidence and pending device checks](../audits/UI_UX_AUDIT.md#detail-breadcrumbs-and-card-consumers--ea-094).
+
+### EA-095 — Mobile location search · 18 December 2026
+
+Follow the shared visual viewport during keyboard pan. [Evidence and device checks](../audits/UI_UX_AUDIT.md#location-keyboard--ea-095).
+
+### EA-096 — Mobile keyboard alignment · 18 December 2026
+
+Shared web focus and visible keyboard edge handling across search and editable overlays. [Results and device verification](../audits/UI_UX_AUDIT.md#mobile-keyboard-alignment--ea-096).
+
+### EA-097 — Dialog rotation and keyboard access · 18 December 2026
+
+Web picker continuity, landscape sign-in, focus return and promotion selection. Physical iPhone Safari and VoiceOver pending. [Audit and device steps](../audits/UI_UX_AUDIT.md#rotation-and-dialog-accessibility--ea-097)
+
+### EA-098 — User web form and CTA audit · 18 December 2026
+
+Implemented and verified locally. Physical Safari, VoiceOver, full workflow coverage and hosted CI remain open. [Original evidence, fixes and regression results](../audits/UI_UX_AUDIT.md#forms-dropdowns-and-calls-to-action--ea-098)
+
+### EA-099 — Conditional forms in dark mode · 18 December 2026
+
+System theme, control contrast, catalog states and reversible free pricing verified locally. Device, assistive technology and hosted CI checks remain open. [Evidence and limitations](../audits/UI_UX_AUDIT.md#conditional-forms-in-dark-mode--ea-099)
+
+### EA-100 — User web code quality · 18 December 2026
+
+Phase 1 verified locally for business name limits, OTP validation and listing prices. Phase 2 verified locally for responsive listing details, owner contrast, validation focus, attachment picking and business step navigation. Phase 3 removed verified unused web code. Phase 4 retired the four compatibility type re-exports and added regression coverage. Scoped Knip returned zero findings. Physical device checks remain open. [Audit and regression evidence](../audits/UI_UX_AUDIT.md#user-web-code-quality--ea-100)
+
+### EA-101 — WebKit seller screenshot evidence · 18 December 2026
+
+Web inventory now checks seller identity and rejects blank captures. Original transparent PNG rejected, populated control accepted. Local WebKit seller fixture passed at 390 and 1280px. The intermittent capture trigger remains open. No runtime change. See [audit evidence](../audits/UI_UX_AUDIT.md#seller-webkit-screenshot--ea-101).
+
+### EA-102 — Balanced Modern public seller and store profiles · 19 December 2026
+
+Shared profile header, stable store search, accessible catalog navigation and empty states verified locally. See [audit and limits](../audits/UI_UX_AUDIT.md#balanced-modern-public-profiles--ea-102--19-december-2026).
+
+### EA-103 — Mobile keyboard and search · 19 December 2026
+
+Extended the location surface behind browser chrome and scoped page scroll locking to mobile header editing. Automated geometry and gesture results in [the audit](../audits/UI_UX_AUDIT.md#iphone-search-keyboard-follow-up--ea-103). Awaiting physical Safari confirmation.
+
+### EA-104 — Mobile verification and viewport stability · 19 December 2026
+
+Shared OTP insertion and panel scrolling passed [local regression checks](../audits/UI_UX_AUDIT.md#mobile-input-and-verification--ea-104). Physical keyboard, autofill and screen reader confirmation remain open.
+
+### EA-104 follow-up · KB-01 through KB-07
+
+Profile tap interception, form focus, location timers and keyboard geometry were addressed in user web. [Local results](../audits/UI_UX_AUDIT.md#keyboard-follow-up--kb-01-through-kb-07) include synthetic GPS and new registration. Physical device verification is open.

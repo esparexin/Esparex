@@ -5,11 +5,11 @@ import { toObjectId } from './idUtils';
 import { buildHierarchyPath } from './locationHierarchy';
 import { locationRepository } from '../composition/location';
 import { resolveParentLocation } from './locationHierarchy';
-import { LOCATION_LEVELS, normalizeLocationLevel, normalizeLocationNameForSearch, buildLocationSlug } from '@esparex/shared';
+import { normalizeLocationLevel, normalizeLocationNameForSearch, buildLocationSlug } from '@esparex/shared';
 import type { LocationLevel } from '@esparex/contracts';
 import { extractCoordinates, normalizeAliases } from './locationInputFields';
 
-export { LOCATION_LEVELS, type LocationLevel, normalizeLocationLevel, normalizeLocationNameForSearch, buildLocationSlug };
+export { type LocationLevel, normalizeLocationLevel, normalizeLocationNameForSearch };
 
 type LocationLikeInput = {
     name?: unknown;

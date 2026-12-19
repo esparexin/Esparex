@@ -11,14 +11,13 @@
  *  - no `UserWallet` update call sites remain outside the entitlements domain
  *    (except the deprecated retired promotion flow, deletion Phase 4).
  */
+import { walletAdjustmentSchema } from '@esparex/contracts';
 import * as fs from 'fs';
 import * as path from 'path';
-
 const mockUpdateOne = jest.fn();
 const mockUpdateMany = jest.fn();
 const mockFindOne = jest.fn();
 const mockFindOneAndUpdate = jest.fn();
-
 jest.mock('../../../models/UserWallet', () => ({
     __esModule: true,
     default: {
@@ -43,12 +42,10 @@ jest.mock('../../../models/UserWallet', () => ({
         },
     },
 }));
-
 const mockStartSession = jest.fn();
 jest.mock('../../../config/db', () => ({
     getUserConnection: () => ({ startSession: (...args: unknown[]) => mockStartSession(...args) }),
 }));
-
 import {
     getMonthlyResetFields,
     getMonthlyCycleStart,
@@ -58,16 +55,13 @@ import {
     adjustWalletCredits,
     bootstrapWallet,
 } from '../../../domains/entitlements/application/EntitlementWalletWriter';
-
 const USER_ID = 'user_123';
-
 const mockSession = {
     startTransaction: jest.fn(),
     commitTransaction: jest.fn().mockResolvedValue(undefined),
     abortTransaction: jest.fn().mockResolvedValue(undefined),
     endSession: jest.fn(),
 };
-
 beforeEach(() => {
     jest.clearAllMocks();
     mockStartSession.mockResolvedValue(mockSession);
@@ -79,7 +73,6 @@ beforeEach(() => {
     mockUpdateMany.mockResolvedValue({ modifiedCount: 42 });
     mockFindOneAndUpdate.mockResolvedValue({ userId: USER_ID });
 });
-
 describe('EntitlementWalletWriter contract (P0-6)', () => {
     describe('schema-driven monthly reset field set (D-02 reconciliation)', () => {
         it('covers every monthly* schema path plus the reset marker', () => {
@@ -89,12 +82,9 @@ describe('EntitlementWalletWriter contract (P0-6)', () => {
                 ['monthlyFreeAdsUsed', 'monthlyFreeAlertsUsed'].sort()
             );
         });
-
         it('bulk reset zeroes ALL monthly counters and stamps the cycle start', async () => {
             const now = new Date('2026-10-06T12:00:00Z');
-
             const { cycleStart, modifiedCount } = await resetMonthlyCycleBulk({ now });
-
             expect(mockUpdateMany).toHaveBeenCalledTimes(1);
             const [, update] = mockUpdateMany.mock.calls[0];
             // UNION field set — the old bulk reset only set monthlyFreeAdsUsed.
@@ -105,11 +95,9 @@ describe('EntitlementWalletWriter contract (P0-6)', () => {
             expect(update.$set.lastMonthlyReset).toEqual(getMonthlyCycleStart(now));
             expect(modifiedCount).toBe(42);
         });
-
         it('bulk reset only touches wallets whose marker predates the cycle', async () => {
             const now = new Date('2026-10-06T12:00:00Z');
             const cycleStart = getMonthlyCycleStart(now);
-
             await resetMonthlyCycleBulk({ now });
 
             const [filter] = mockUpdateMany.mock.calls[0];
@@ -243,4 +231,20 @@ describe('EntitlementWalletWriter contract (P0-6)', () => {
             expect(offenders).toEqual([]);
         });
     });
+});
+
+describe('Wallet adjustment request contract', () => {
+    const request = { userId: '0123456789abcdef01234567', reason: 'Correction', type: 'credit', amount: 1 };
+
+    it.each(['credit', 'debit', 'refund', 'penalty', 'bonus', 'correction'])('accepts %s at either limit', type => {
+        for (const amount of [-100000, 100000]) {
+            const input = { ...request, type, amount, reference: '', metadata: { source: 'review' } };
+            expect(walletAdjustmentSchema.parse(input)).toEqual(input);
+        }
+    });
+
+    it.each([{ amount: 0 }, { amount: 100001 }, { amount: -100001 }, { userId: 'invalid' },
+        { reason: 'short' }, { reason: 'x'.repeat(501) }, { reference: 'x'.repeat(101) }, { type: 'invalid' }])(
+        'rejects invalid fields %j', fields => expect(walletAdjustmentSchema.safeParse({ ...request, ...fields }).success).toBe(false),
+    );
 });

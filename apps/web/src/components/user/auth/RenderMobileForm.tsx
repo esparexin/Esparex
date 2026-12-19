@@ -1,4 +1,5 @@
 "use client";
+import { OTP_LENGTH } from "@/lib/otpHelpers";
 import { cn } from "@/lib/utils";
 import { FieldRoot, FormItem, FieldControl, FieldDescription, FieldLabel, FieldMessage, Input, FormError as UiFormError, Loader2 } from "@esparex/ui";
 import { normalizeIndianMobileInput, type LoginFormValues } from "@esparex/contracts";
@@ -68,7 +69,7 @@ export function renderMobileForm(props: LoginMobileStepProps) {
                   {isSendRateLimited ? sendRateLimitMessage : undefined}
                 </FieldMessage>
                 <FieldDescription className="text-tiny text-muted-foreground mt-1">
-                  A 6-digit verification code will be sent to your WhatsApp
+                  A {OTP_LENGTH}-digit verification code will be sent to your WhatsApp
                 </FieldDescription>
               </FormItem>
             )}

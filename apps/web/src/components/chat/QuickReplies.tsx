@@ -19,7 +19,7 @@ export function QuickReplies({ onSelect, disabled }: QuickRepliesProps) {
         {DEFAULT_REPLIES.map((reply) => (
           <button
             key={reply}
-            className="inline-flex items-center shrink-0 px-3 py-1.5 rounded-full text-caption font-medium bg-success/10 hover:bg-success/20 text-success-dark dark:text-success border border-success/30 active:scale-95 transition-all shadow-sm whitespace-nowrap"
+            className="inline-flex min-h-11 md:min-h-0 items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 px-3 py-1.5 rounded-full text-caption font-medium bg-success/10 hover:bg-success/20 text-success-dark dark:text-success border border-success/30 active:scale-95 transition-all shadow-sm whitespace-nowrap"
             onClick={() => onSelect(reply)}
             disabled={disabled}
             type="button"

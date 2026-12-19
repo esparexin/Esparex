@@ -7,20 +7,22 @@ import * as React from "react";
 
 const MOBILE_BREAKPOINT = 768;
 
-export function useIsMobile() {
+export function useIsMobile(overlayOpen = false) {
   const [isMobile, setIsMobile] = React.useState<boolean | undefined>(
     undefined,
   );
 
   React.useEffect(() => {
+    // Preserve the open focus scope and its local query across rotation.
+    if (overlayOpen) return;
     const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
     const onChange = () => {
       setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
     };
     mql.addEventListener("change", onChange);
-    void (async () => { setIsMobile(window.innerWidth < MOBILE_BREAKPOINT); })();
+    onChange();
     return () => mql.removeEventListener("change", onChange);
-  }, []);
+  }, [overlayOpen]);
 
   return !!isMobile;
 }

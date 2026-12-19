@@ -6,7 +6,7 @@ import { useAlertLocation } from './useAlertLocation';
 
 export function useAlertLocationHandlers(alertLocationState: ReturnType<typeof useAlertLocation>) {
     const {
-        formData, updateFormData, setSelectedLocation, radiusRef, locationWrapperRef, brands, setModels,
+        formData, updateFormData, setSelectedLocation, brands, setModels,
         setIsLoadingModels,
     } = alertLocationState;
 
@@ -53,17 +53,7 @@ export function useAlertLocationHandlers(alertLocationState: ReturnType<typeof u
             location: loc.display || loc.name || loc.city || "",
             locationId: loc.locationId || loc.id || null,
         });
-
-        setTimeout(() => {
-            radiusRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }, 120);
     };
 
-    const handleLocationFocus = () => {
-        setTimeout(() => {
-            locationWrapperRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-        }, 100);
-    };
-
-    return { handleLocationSelect, handleLocationFocus };
+    return { handleLocationSelect };
 }

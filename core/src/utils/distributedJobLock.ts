@@ -76,5 +76,3 @@ export const runWithDistributedJobLock = async <T>(
         await releaseLock(client, lockKey, token);
     }
 };
-
-export default runWithDistributedJobLock;

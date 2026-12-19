@@ -456,7 +456,7 @@
 ## 🌐 1. Public Pages Audit (Guest Accessible)
 
 ### 1.1 Marketplace / Home Screen (`ROUTES.HOME_TAB`) — ✅ **AUDITED & VERIFIED**
-- **Frontend ([MarketplaceScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/listings/presentation/screens/MarketplaceScreen.tsx))**:
+- **Frontend ([MarketplaceScreen.tsx](apps/mobile/src/features/listings/presentation/screens/MarketplaceScreen.tsx))**:
   - [x] iOS & Android UI parity (feed rendering, header spacing, status bar inset)
   - [x] Location selector modal trigger & debounced city search
   - [x] Category pill horizontal scroll & selection state
@@ -471,7 +471,7 @@
   - [x] Contract compliance: Response adheres to `ListingDTO` contract in `@esparex/contracts`
 
 ### 1.2 Search & Discovery Screen (`ROUTES.SEARCH_TAB`) — ✅ **AUDITED & VERIFIED**
-- **Frontend ([SearchScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/listings/presentation/screens/SearchScreen.tsx))**:
+- **Frontend ([SearchScreen.tsx](apps/mobile/src/features/listings/presentation/screens/SearchScreen.tsx))**:
   - [x] iOS & Android keyboard auto-dismiss & clear search query (`X`) button
   - [x] Recent searches localStorage cache & "Clear All" action
   - [x] Trending searches chips tap-to-search behavior
@@ -482,7 +482,7 @@
   - [x] Rate limiting & empty search response handling
 
 ### 1.3 Listing Details Screen (`ROUTES.LISTING_DETAILS`) — ✅ **AUDITED & VERIFIED**
-- **Frontend ([ListingDetailsScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/listings/presentation/screens/ListingDetailsScreen.tsx))**:
+- **Frontend ([ListingDetailsScreen.tsx](apps/mobile/src/features/listings/presentation/screens/ListingDetailsScreen.tsx))**:
   - [x] Image carousel pagination dots & smooth swipe on iOS & Android
   - [x] Native share sheet trigger (`Share.share`)
   - [x] Dynamic sticky action bar: "Edit" for owner vs "Chat with Seller" for buyer
@@ -496,7 +496,7 @@
   - [x] `POST /api/v1/chat/conversations` (initiates conversation thread for buyer)
 
 ### 1.4 Login Screen (`ROUTES.LOGIN`) — ✅ **AUDITED & VERIFIED**
-- **Frontend ([LoginScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/auth/screens/LoginScreen.tsx))**:
+- **Frontend ([LoginScreen.tsx](apps/mobile/src/features/auth/screens/LoginScreen.tsx))**:
   - [x] Mobile input format (+91 prefix, 10-digit strict validation & paste normalization)
   - [x] Input font size >= 16px to prevent viewport zoom jumps
   - [x] "Send OTP" CTA button active/disabled states & loading spinner
@@ -506,7 +506,7 @@
   - [x] `POST /api/v1/auth/send-otp` (rate limiting, validation, response format)
 
 ### 1.5 OTP Verification Screen (`ROUTES.OTP`) — ✅ **AUDITED & VERIFIED**
-- **Frontend ([OTPScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/auth/screens/OTPScreen.tsx))**:
+- **Frontend ([OTPScreen.tsx](apps/mobile/src/features/auth/screens/OTPScreen.tsx))**:
   - [x] 6-digit segmented OTP input cells auto-focus progression
   - [x] SMS OTP auto-fill & clipboard paste support (iOS & Android)
   - [x] Resend OTP countdown timer & cooldown lock
@@ -518,7 +518,7 @@
   - [x] Error status handling (400 Invalid OTP, 423 Lockout, 429 Too Many Attempts)
 
 ### 1.6 Terms & Privacy Policy Screen (`ROUTES.TERMS_AND_PRIVACY`) — ✅ **AUDITED & VERIFIED**
-- **Frontend ([TermsAndPrivacyScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/user/presentation/screens/TermsAndPrivacyScreen.tsx))**:
+- **Frontend ([TermsAndPrivacyScreen.tsx](apps/mobile/src/features/user/presentation/screens/TermsAndPrivacyScreen.tsx))**:
   - [x] Accessible navigation back button (44px touch target, safe dismissal fallback to `MAIN_STACK`, Android `BackHandler`) & clean typography hierarchy
   - [x] Segmented section filter tabs (`All`, `Terms of Service`, `Privacy Policy`, `Safety & Grievance`) with badge indicators
   - [x] Statutory compliance review: Intermediary status (IT Act 2000 Sec 79), 18+ eligibility (Indian Contract Act 1872), in-person safety advisory, Rule 3(1)(b) prohibited goods, DPDP Act 2023 data rights & deletion
@@ -533,7 +533,7 @@
 ## 🔒 2. Hybrid / Gated Pages Audit (In-Screen Barrier for Guests)
 
 ### 2.1 Post Ad Screen (`ROUTES.POST_AD_TAB`)
-- **Frontend ([PostAdScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/postAd/presentation/PostAdScreen.tsx))**:
+- **Frontend ([PostAdScreen.tsx](apps/mobile/src/features/postAd/presentation/PostAdScreen.tsx))**:
   - [x] Guest gate: Unauthenticated users see "Sign in to post an ad" CTA
   - [x] 3-step wizard workflow (Category → Details & Pricing → Media & Publishing)
   - [x] Step-isolated form validation (cannot advance without required fields)
@@ -546,7 +546,7 @@
   - [x] FEFO ad credits check & deduction validation
 
 ### 2.2 Chat / Messages Screen (`ROUTES.CONVERSATION_LIST`)
-- **Frontend ([ConversationListScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/chat/presentation/screens/ConversationListScreen.tsx))**:
+- **Frontend ([ConversationListScreen.tsx](apps/mobile/src/features/chat/presentation/screens/ConversationListScreen.tsx))**:
   - [x] Guest gate: Unauthenticated users see "Sign in to view messages" CTA
   - [x] Real-time conversation list with participant avatar, listing snippet, last message, and timestamp
   - [x] Unread conversation badge counter
@@ -557,7 +557,7 @@
   - [x] Auth guard: 401 Unauthorized for unauthenticated requests
 
 ### 2.3 Profile Overview Screen (`ROUTES.PROFILE_OVERVIEW`)
-- **Frontend ([ProfileScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/user/presentation/screens/ProfileScreen.tsx))**:
+- **Frontend ([ProfileScreen.tsx](apps/mobile/src/features/user/presentation/screens/ProfileScreen.tsx))**:
   - [x] Guest gate: Welcome card with Guest Avatar & "Sign In / Register" CTA
   - [x] Authenticated view: User profile card, verification badge, and categorized menu sections
   - [x] Dynamic menu routing (My Listings, Saved Ads, Smart Alerts, Business, Plans, Settings)
@@ -571,7 +571,7 @@
 ## 🔐 3. Strictly Private Pages Audit (Auth Session Required)
 
 ### 3.1 Chat Thread Screen (`ROUTES.CHAT_THREAD`)
-- **Frontend ([ChatThreadScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/chat/presentation/screens/ChatThreadScreen.tsx))**:
+- **Frontend ([ChatThreadScreen.tsx](apps/mobile/src/features/chat/presentation/screens/ChatThreadScreen.tsx))**:
   - [x] Buyer vs. Seller message bubble styling & layout
   - [x] Message receipts (`MobileChatMessageReceipt`: Sent, Delivered, Read, Failed)
   - [x] Quick reply chips ("Is this still available?", etc.)
@@ -583,7 +583,7 @@
   - [x] WebSocket connection & real-time message broadcasting
 
 ### 3.2 Notifications Screen (`ROUTES.NOTIFICATIONS`)
-- **Frontend ([NotificationScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/notifications/presentation/screens/NotificationScreen.tsx))**:
+- **Frontend ([NotificationScreen.tsx](apps/mobile/src/features/notifications/presentation/screens/NotificationScreen.tsx))**:
   - [x] Categorized notification icons (Chat, Ad Status, Price Drop, Smart Alert)
   - [x] Deep-link navigation on tap (`esparex://chat/thread/:id`, `esparex://listing/:id`)
   - [x] "Mark all read" action & unread indicator badge
@@ -594,7 +594,7 @@
   - [x] `POST /api/v1/notifications/register` (Expo push token registration for iOS/Android)
 
 ### 3.3 Account Settings Screen (`ROUTES.PROFILE_SETTINGS`)
-- **Frontend ([SettingsScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/user/presentation/screens/SettingsScreen.tsx))**:
+- **Frontend ([SettingsScreen.tsx](apps/mobile/src/features/user/presentation/screens/SettingsScreen.tsx))**:
   - [x] Account details card with "Edit" modal (`EditProfileModal.tsx`)
   - [x] Push notification toggle switch with optimistic UI update
   - [x] Sign Out action with confirmation dialog & token cleanup
@@ -603,7 +603,7 @@
   - [x] `POST /api/v1/auth/logout` (session revocation & push token de-registration)
 
 ### 3.4 My Listings Screen (`ROUTES.MY_LISTINGS`)
-- **Frontend ([MyListingsScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/listings/presentation/screens/MyListingsScreen.tsx))**:
+- **Frontend ([MyListingsScreen.tsx](apps/mobile/src/features/listings/presentation/screens/MyListingsScreen.tsx))**:
   - [x] Status tabs filter (`All`, `Live`, `Pending`, `Sold`, `Expired`, `Draft`)
   - [x] Infinite scroll pagination & pull-to-refresh
   - [x] Tap to navigate to listing details or edit listing
@@ -611,7 +611,7 @@
   - [x] `GET /api/v1/listings/my-listings` (status filter parameter support)
 
 ### 3.5 Edit Listing Screen (`ROUTES.EDIT_LISTING`)
-- **Frontend ([EditListingScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/listings/presentation/screens/EditListingScreen.tsx))**:
+- **Frontend ([EditListingScreen.tsx](apps/mobile/src/features/listings/presentation/screens/EditListingScreen.tsx))**:
   - [x] Pre-filled form with current title, price, description
   - [x] Client-side validation: title required, non-negative price
   - [x] Optimistic mutation handling & back navigation upon success
@@ -619,7 +619,7 @@
   - [x] `PATCH /api/v1/listings/:id` (ad update validation & ownership guard)
 
 ### 3.6 Saved Ads Screen (`ROUTES.SAVED_ADS`)
-- **Frontend ([SavedAdsScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/listings/presentation/screens/SavedAdsScreen.tsx))**:
+- **Frontend ([SavedAdsScreen.tsx](apps/mobile/src/features/listings/presentation/screens/SavedAdsScreen.tsx))**:
   - [x] Grid/list of favorited ads with optimistic unsave/remove action
   - [x] Empty state with "Explore Listings" navigation button
 - **Backend API Integration**:
@@ -627,7 +627,7 @@
   - [x] `DELETE /api/v1/listings/:id/save` (removes bookmark)
 
 ### 3.7 Smart Alerts Screen (`ROUTES.SMART_ALERTS`)
-- **Frontend ([SmartAlertsScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/smartAlert/presentation/screens/SmartAlertsScreen.tsx))**:
+- **Frontend ([SmartAlertsScreen.tsx](apps/mobile/src/features/smartAlert/presentation/screens/SmartAlertsScreen.tsx))**:
   - [x] Active search alerts list with criteria overview (keyword, category, location, max price)
   - [x] "Create Smart Alert" modal dialog (`CreateSmartAlertModal.tsx`)
   - [x] Delete alert action with confirmation alert
@@ -637,7 +637,7 @@
   - [x] `DELETE /api/v1/smart-alerts/:id` (delete alert)
 
 ### 3.8 Business Registration Screen (`ROUTES.BUSINESS_REGISTRATION`)
-- **Frontend ([BusinessRegistrationWizardScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/business/presentation/screens/BusinessRegistrationWizardScreen.tsx))**:
+- **Frontend ([BusinessRegistrationWizardScreen.tsx](apps/mobile/src/features/business/presentation/screens/BusinessRegistrationWizardScreen.tsx))**:
   - [x] 4-step wizard (Business Info, Location Details, Document Uploads, Review & Submit)
   - [x] GSTIN format validation & document upload handling
   - [x] Cancellation & exit confirmation dialog
@@ -645,14 +645,14 @@
   - [x] `POST /api/v1/business/register` (creates KYC business verification request)
 
 ### 3.9 Business Status Screen (`ROUTES.BUSINESS_STATUS`)
-- **Frontend ([BusinessStatusScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/business/presentation/screens/BusinessStatusScreen.tsx))**:
+- **Frontend ([BusinessStatusScreen.tsx](apps/mobile/src/features/business/presentation/screens/BusinessStatusScreen.tsx))**:
   - [x] Status banner states (`Pending Verification`, `Verified Business`, `Application Rejected`)
   - [x] Rejection explanation & "Update Application" navigation
 - **Backend API Integration**:
   - [x] `GET /api/v1/business/profile` (returns business verification status)
 
 ### 3.10 Edit Business Profile Screen / Flow (`ROUTES.BUSINESS_REGISTRATION` / Edit Mode)
-- **Frontend ([BusinessRegistrationWizardScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/business/presentation/screens/BusinessRegistrationWizardScreen.tsx))**:
+- **Frontend ([BusinessRegistrationWizardScreen.tsx](apps/mobile/src/features/business/presentation/screens/BusinessRegistrationWizardScreen.tsx))**:
   - [x] Edit flow for active/verified businesses to update store information, shop address, and contact details
   - [x] Form pre-hydration with current business profile data
   - [x] Dynamic CTA in `BusinessStatusScreen` for verified businesses
@@ -661,7 +661,7 @@
   - [x] `ApiBusinessRepository.updateBusiness()` client implementation
 
 ### 3.11 Plan Selection & Wallet Screen (`ROUTES.PLAN_SELECTION`)
-- **Frontend ([PlanSelectionScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/payment/presentation/screens/PlanSelectionScreen.tsx))**:
+- **Frontend ([PlanSelectionScreen.tsx](apps/mobile/src/features/payment/presentation/screens/PlanSelectionScreen.tsx))**:
   - [x] Tier cards: Ad posting credit packages & Spotlight promotion slots
   - [x] Current credit balance overview
   - [x] Razorpay payment checkout integration with dismiss & error handlers
@@ -671,7 +671,7 @@
   - [x] `POST /api/v1/payments/verify` (webhook / signature verification)
 
 ### 3.12 Transaction History Screen (`ROUTES.TRANSACTION_HISTORY`)
-- **Frontend ([TransactionHistoryScreen.tsx](file:///Users/admin/Desktop/Esparex/apps/mobile/src/features/payment/presentation/screens/TransactionHistoryScreen.tsx))**:
+- **Frontend ([TransactionHistoryScreen.tsx](apps/mobile/src/features/payment/presentation/screens/TransactionHistoryScreen.tsx))**:
   - [x] Transaction cards: order amount, credits granted, date, and status (`SUCCESS`, `PENDING`, `FAILED`)
   - [x] Pull-to-refresh & empty history view
 - **Backend API Integration**:
@@ -704,4 +704,3 @@
 - [x] **Historical Audit Governance**: Standardized metadata headers across completed point-in-time audits (EA-063)
 - [x] **Hygiene & Log Cleanup**: Purged alien presentation debris and added log cleaning to `clean.js` (EA-064)
 - [x] **CODEOWNERS Expansion**: Extended `.github/CODEOWNERS` coverage to `packages/mobile-ui` and `apps/mobile` (EA-065)
-

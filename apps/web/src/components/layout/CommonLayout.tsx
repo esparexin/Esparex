@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import { BottomBarProvider } from '@/context/BottomBarContext';
 import { RouteScrollReset } from '@/components/common/RouteScrollReset';
 import { Footer } from '@/components/common/Footer';
-import { BusinessPostFAB } from '@/components/layout/BusinessPostFAB';
 import { UserAppProviders } from '@/components/providers/UserAppProviders';
 import { HeaderWrapper } from '@/app/HeaderWrapper';
 import { ClientChromeLoader } from '@/components/layout/ClientChromeLoader';
@@ -62,8 +61,6 @@ export function CommonLayout({
                     </Suspense>
 
                     {children}
-
-                    {!isWizardRoute && <BusinessPostFAB />}
                 </PageLayout>
             </BottomBarProvider>
         </UserAppProviders>

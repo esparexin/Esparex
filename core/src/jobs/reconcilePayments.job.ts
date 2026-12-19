@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import logger, { logBusiness } from "../utils/logger";
-import { Transaction } from "../models/Transaction";
+import Transaction from "../models/Transaction";
 import { processSuccessfulPayment, recoverPendingPayment } from "../domains/payments/application/PaymentProcessingService";
 import { jobRunner } from '../utils/jobRunner';
 import { runWithDistributedJobLock } from '../utils/distributedJobLock';
@@ -10,7 +10,7 @@ import { runWithDistributedJobLock } from '../utils/distributedJobLock';
  * 1. Repairs transactions already marked SUCCESS but not yet applied.
  * 2. Recovers INITIATED transactions older than 10 minutes in case the webhook was missed.
  */
-export async function reconcilePayments(): Promise<void> {
+async function reconcilePayments(): Promise<void> {
     const reconciliationRunId = crypto.randomUUID();
     logger.info("Starting Payment Reconciliation", { reconciliationRunId });
 

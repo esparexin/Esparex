@@ -1,25 +1,28 @@
 "use client";
-import { SafeImage } from "@/components/common/SafeImage";
-import Link from "next/link";
-import { formatPrice, formatDate } from "@/lib/formatters";
-import { toSafeImageSrc } from "@/lib/image/imageUrl";
-import { resolveListingLocationLabel } from "@/lib/listings/listingPresentation";
+import { useLayoutEffect, useRef } from "react";
+import { AdCardGrid } from "../../ad-card";
+import { gridCardLayout } from "../../ad-card/AdCardSkeleton";
+import { BrowseGridSkeleton } from "../../BrowseGridSkeleton";
 import { buildPublicListingDetailRoute } from "@/lib/publicListingRoutes";
-import { Button, Card, Spinner, EmptyState } from "@esparex/ui";
-import { Heart, MapPin, Calendar, ArrowRight } from "@esparex/ui";
+import { Button, Card, EmptyState, Heart } from "@esparex/ui";
 import { useSavedAdsTabModel } from './useSavedAdsTabModel';
 
 export function SavedAdsTab(...args: Parameters<typeof useSavedAdsTabModel>) {
-    const savedAdsTabModelState = useSavedAdsTabModel(...args);
-    const { navigateTo, savedAds, isLoading, isError, removingId, handleUnsave } = savedAdsTabModelState;
+  const { navigateTo, savedAds, isLoading, isError, removingId, handleUnsave, message } = useSavedAdsTabModel(...args);
 
-  if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-        <Spinner size="lg" label="Loading saved ads..." />
-      </div>
-    );
-  }
+  const region = useRef<HTMLDivElement>(null);
+  const pendingFocus = useRef<{ index: number; trigger: Element } | null>(null);
+
+  useLayoutEffect(() => {
+    const pending = pendingFocus.current;
+    if (!pending || pending.trigger.isConnected) return;
+    pendingFocus.current = null;
+    if (document.activeElement !== document.body) return;
+    const actions = region.current?.querySelectorAll("button");
+    if (actions?.length) actions[Math.min(pending.index, actions.length - 1)]?.focus();
+  }, [savedAds]);
+
+  if (isLoading) return <BrowseGridSkeleton className={gridCardLayout.grid} />;
 
   if (isError) {
     return (
@@ -31,7 +34,8 @@ export function SavedAdsTab(...args: Parameters<typeof useSavedAdsTabModel>) {
   }
 
   return (
-    <div className="space-y-4 w-full">
+    <div ref={region} className="w-full">
+      <span className="sr-only" role="status">{message}</span>
       {/* Empty State */}
       {savedAds.length === 0 ? (
         <Card className="rounded-2xl border border-border/80 bg-card shadow-sm">
@@ -43,7 +47,7 @@ export function SavedAdsTab(...args: Parameters<typeof useSavedAdsTabModel>) {
               <Button
                 type="button"
                 onClick={() => navigateTo("browse")}
-                className="h-10 rounded-xl px-6 font-semibold text-body shadow-sm cursor-pointer"
+                className="h-11 rounded-xl px-6 font-semibold text-body shadow-sm cursor-pointer"
               >
                 Explore Marketplace
               </Button>
@@ -51,91 +55,23 @@ export function SavedAdsTab(...args: Parameters<typeof useSavedAdsTabModel>) {
           />
         </Card>
       ) : (
-        /* Saved Ads Compact List View */
-        <div className="divide-y divide-border rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
-          {savedAds.map((ad) => {
-            const detailHref = buildPublicListingDetailRoute({
-              id: ad.id,
-              listingType: (ad as Record<string, unknown>).listingType,
-              slug: typeof ad.slug === "string" ? ad.slug : undefined,
-              title: typeof ad.title === "string" ? ad.title : undefined,
-            });
-            const imageSrc = toSafeImageSrc(
-              ad.images?.[0] || ad.primaryImage || null,
-              "/placeholder.svg"
-            );
-            const location = resolveListingLocationLabel(ad.location, "brief");
-            const isRemoving = removingId === String(ad.id);
-
-            return (
-              <div
-                key={ad.id}
-                className="group relative flex items-center justify-between gap-3 sm:gap-4 p-3 sm:p-4 hover:bg-muted/50 transition-colors"
-              >
-                {/* Left Thumbnail */}
-                <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-muted shrink-0 border border-border">
-                  <SafeImage
-                    src={imageSrc}
-                    alt={ad.title}
-                    fill
-                    sizes="80px"
-                    className="object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  {ad.category && (
-                    <span className="absolute bottom-1 left-1 bg-foreground/80 backdrop-blur-xs text-background text-tiny font-semibold px-1.5 py-0.5 rounded">
-                      {ad.category}
-                    </span>
-                  )}
-                </div>
-
-                {/* Middle Content */}
-                <div className="flex-1 min-w-0">
-                  <p className="text-body sm:text-body-lg font-bold text-success-dark dark:text-success tracking-tight tabular-nums">
-                    {formatPrice(ad.price)}
-                  </p>
-                  <h4 className="text-body font-medium text-foreground truncate mt-0.5 group-hover:text-primary transition-colors">
-                    <Link
-                      href={detailHref}
-                      className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm after:absolute after:inset-0 after:content-[''] after:z-10"
-                    >
-                      {ad.title}
-                    </Link>
-                  </h4>
-                  <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-tiny text-foreground-subtle mt-1">
-                    {location && (
-                      <span className="flex items-center gap-1 truncate">
-                        <MapPin className="h-3 w-3 shrink-0 text-foreground-subtle" />
-                        <span className="truncate">{location}</span>
-                      </span>
-                    )}
-                    {ad.createdAt && (
-                      <span className="flex items-center gap-1 text-foreground-subtle shrink-0">
-                        <Calendar className="h-3 w-3 shrink-0" />
-                        <span>{formatDate(ad.createdAt)}</span>
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Right Action: Unsave Button */}
-                <div className="relative z-20 flex items-center gap-1.5 shrink-0 ml-1">
-                  <button
-                    type="button"
-                    onClick={(e) => void handleUnsave(ad.id, e)}
-                    disabled={isRemoving}
-                    aria-label="Remove from saved"
-                    title="Remove from saved"
-                    className="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-destructive/10 hover:bg-destructive/20 text-destructive flex items-center justify-center shrink-0 border border-destructive/30 transition-transform active:scale-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none cursor-pointer"
-                  >
-                    <Heart className="h-4 w-4 fill-pink-600 dark:fill-pink-400" />
-                  </button>
-                  <div className="hidden sm:flex h-8 w-8 items-center justify-center text-muted-foreground/50 group-hover:text-primary transition-colors pointer-events-none">
-                    <ArrowRight className="h-4 w-4" />
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+        <div className={gridCardLayout.grid}>
+          {savedAds.map((ad, index) => (
+            <AdCardGrid
+              key={ad.id}
+              ad={ad}
+              isSaved
+              showBusinessBadge={false}
+              savePending={removingId === String(ad.id)}
+              href={buildPublicListingDetailRoute({
+                id: ad.id, listingType: ad.listingType, slug: typeof ad.slug === "string" ? ad.slug : undefined, title: ad.title,
+              })}
+              onToggleSave={(id, event) => {
+                pendingFocus.current = { index, trigger: event.currentTarget };
+                void handleUnsave(id, event);
+              }}
+            />
+          ))}
         </div>
       )}
     </div>

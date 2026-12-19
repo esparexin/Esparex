@@ -7,7 +7,7 @@ export function AccountAndPostingTerms() {
             <section>
                 <h2 className="text-h3 font-bold text-foreground mb-3">1. Agreement to Terms &amp; Eligibility</h2>
                 <p className="mb-3">
-                    These Terms of Service (&quot;Terms&quot;) constitute a legally binding agreement between you (&quot;User&quot;, &quot;you&quot;, or &quot;your&quot;) and {LEGAL_COMPANY_NAME} (&quot;Esparex&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;), governing your access to and use of the Esparex website (<Link href="/" className="text-primary hover:underline">esparex.in</Link>), mobile applications, APIs, and associated marketplace services (collectively, the &quot;Platform&quot;).
+                    These Terms of Service (&quot;Terms&quot;) constitute a legally binding agreement between you (&quot;User&quot;, &quot;you&quot;, or &quot;your&quot;) and {LEGAL_COMPANY_NAME} (&quot;Esparex&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;), governing your access to and use of the Esparex website (<Link href="/" className="text-link-dark underline underline-offset-2">esparex.in</Link>), mobile applications, APIs, and associated marketplace services (collectively, the &quot;Platform&quot;).
                 </p>
                 <p className="mb-3">
                     <strong>Age Requirement:</strong> By registering an account or using the Platform, you represent and warrant that you are at least <strong>18 years of age</strong> and have the legal capacity to enter into a valid contract under the Indian Contract Act, 1872. If you are under 18, you may use the Platform only under the direct supervision and with the express consent of a parent or legal guardian who agrees to be bound by these Terms.

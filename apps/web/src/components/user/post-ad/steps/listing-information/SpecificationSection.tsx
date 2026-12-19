@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useId } from "react";
 import { usePostAdCatalog, usePostAdFlow, usePostAdAction } from "../../context";
 import { Field } from "@esparex/ui";
 import { useStepFieldError } from "../common/Utils";
@@ -18,6 +18,7 @@ export function SpecificationSection() {
     const screenSize = String(watch("screenSize") || "");
 
     const getFieldError = useStepFieldError(1);
+    const sizeId = useId();
     const screenSizeError = getFieldError("screenSize");
 
     const onScreenSizeChange = useCallback((val: string) => {
@@ -48,25 +49,30 @@ export function SpecificationSection() {
                         <p className="text-tiny sm:text-caption font-bold uppercase tracking-wider text-foreground-tertiary">Category Details</p>
                     </div>
                     <div className="space-y-2.5">
-                        {dynamicAttributeFilters.map((f) => renderAttributeField(
-                            f, 
-                            getAttributeValue(attributes, f.id) ?? f.defaultValue, 
-                            getFieldError(`attributes.${f.id}`), 
-                            updateAttribute
-                        ))}
+                        {dynamicAttributeFilters.map((filter) => {
+                            const error = getFieldError(`attributes.${filter.id}`);
+                            return (
+                                <div key={filter.id} data-invalid={Boolean(error)}>
+                                    {renderAttributeField(filter, getAttributeValue(attributes, filter.id) ?? filter.defaultValue, error, updateAttribute)}
+                                </div>
+                            );
+                        })}
                     </div>
                 </fieldset>
             ) : null}
 
             {requiresScreenSize && (
                 <fieldset disabled={isEditMode} className="w-full border-0 p-0 m-0">
-                    <Field label="Screen Size" labelClassName="text-caption sm:text-small font-medium text-foreground-secondary" error={screenSizeError as string} className={cn(isEditMode && "opacity-60 cursor-not-allowed")}>
+                    <Field id={sizeId} label="Screen Size" labelClassName="text-caption sm:text-small font-medium text-foreground-secondary" error={screenSizeError as string} className={cn(isEditMode && "opacity-60 cursor-not-allowed")}>
                         <div className="flex flex-wrap gap-2 mt-1">
-                            {availableSizes.map((size) => {
+                            {availableSizes.map((size, index) => {
                                 const isSelected = screenSize === size;
                                 return (
                                     <button
                                         key={size}
+                                        id={index === 0 ? sizeId : undefined}
+                                        aria-invalid={Boolean(screenSizeError)}
+                                        aria-describedby={screenSizeError ? `error-${sizeId}` : undefined}
                                         type="button"
                                         disabled={isEditMode}
                                         onClick={() => onScreenSizeChange(size)}

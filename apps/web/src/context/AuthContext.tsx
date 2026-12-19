@@ -1,11 +1,10 @@
 "use client";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import type { AuthStatus, AuthStatusContextType, AuthUserContextType, AuthContextType, BackendReadyContextType } from "./auth/authTypes";
+import type { AuthStatusContextType, AuthUserContextType, AuthContextType, BackendReadyContextType } from "./auth/authTypes";
 import { useAuthSession } from './useAuthSession';
 import { useAuthActions } from './useAuthActions';
 
 export type {
-  AuthStatus,
   AuthStatusContextType,
   AuthUserContextType,
   AuthContextType,

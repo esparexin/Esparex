@@ -83,16 +83,3 @@ export const deactivateAdmin = async (req: Request, res: Response) => {
         sendAdminError(req, res, error);
     }
 };
-
-export const toggleAdminStatus = async (req: Request, res: Response) => {
-    try {
-        const targetId = typeof req.params.id === 'string' ? req.params.id : '';
-        if (!targetId || !isValidObjectId(targetId)) {
-            return sendAdminError(req, res, 'Invalid admin id', 400);
-        }
-        const adminObj = await adminUsersService.toggleAdminStatus(targetId, getActorId(req), buildLogFn(req));
-        sendSuccessResponse(res, adminObj, `Admin status updated`);
-    } catch (error: unknown) {
-        sendAdminError(req, res, error);
-    }
-};

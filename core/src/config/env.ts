@@ -119,5 +119,3 @@ if (!isTest) {
         bootstrapLogger.info('   node -e "const crypto=require(\'crypto\'); process.stdout.write(crypto.randomBytes(64).toString(\'base64\'))"');
     }
 }
-
-export default env;

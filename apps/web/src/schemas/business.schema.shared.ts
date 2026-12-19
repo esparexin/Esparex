@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { CONTACT_LIMITS, BUSINESS_LIMITS, emailSchema } from "@esparex/contracts";
+import { BaseBusinessPayloadSchema, CONTACT_LIMITS, BUSINESS_LIMITS, emailSchema } from "@esparex/contracts";
 import {
+    SHOP_PHOTO_LIMIT,
     businessImageFileValidator,
     businessDocumentFileValidator,
 } from "./businessUpload.validators";
@@ -24,11 +25,7 @@ const sanitizedBusinessText = (text: string): boolean => {
 };
 
 const requiredBusinessFields = {
-    name: z
-        .string()
-        .trim()
-        .min(3, "Business name must be at least 3 characters")
-        .max(100, "Business name must be less than 100 characters")
+    name: BaseBusinessPayloadSchema.shape.name
         .refine(sanitizedBusinessText, "Business name contains invalid characters"),
 
     description: z
@@ -130,7 +127,7 @@ const editOnlyFields = {
     idProof: businessDocumentFileValidator.nullable().optional(),
     businessProof: businessDocumentFileValidator.nullable().optional(),
     certificates: z.array(businessDocumentFileValidator).optional(),
-    images: z.array(businessImageFileValidator).max(5, "Maximum 5 shop images allowed").optional(),
+    images: z.array(businessImageFileValidator).max(SHOP_PHOTO_LIMIT, `Maximum ${SHOP_PHOTO_LIMIT} shop images allowed`).optional(),
 };
 
 export const createBusinessRegistrationSchema = () =>

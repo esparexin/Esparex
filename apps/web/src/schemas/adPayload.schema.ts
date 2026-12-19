@@ -1,13 +1,11 @@
 import { z } from "zod";
 import {
     AdPayloadSchema as SharedAdPayloadSchema,
-    BaseAdPayloadSchema as SharedBaseAdPayloadSchema,
     PartialAdPayloadSchema as SharedPartialAdPayloadSchema,
 } from "@esparex/contracts";
 
 // Re-export shared schemas directly so frontend form code consumes the same
 // contract objects without rebuilding them locally.
-export const BaseAdPayloadSchema = SharedBaseAdPayloadSchema;
 export const AdPayloadSchema = SharedAdPayloadSchema;
 export const PartialAdPayloadSchema = SharedPartialAdPayloadSchema;
 
@@ -25,5 +23,3 @@ type RemovedPostAdFields = "sparePartId";
 // Frontend forms work with schema input types (pre-transform/preprocess values),
 // but the current Post Ad UI no longer collects single spare-part IDs.
 export type AdPayload = Omit<z.input<typeof AdPayloadSchema>, RemovedPostAdFields> & AdFormExtras;
-export type BaseAdPayload = Omit<z.input<typeof BaseAdPayloadSchema>, RemovedPostAdFields> & AdFormExtras;
-export type PartialAdPayload = Omit<z.input<typeof PartialAdPayloadSchema>, RemovedPostAdFields> & AdFormExtras;

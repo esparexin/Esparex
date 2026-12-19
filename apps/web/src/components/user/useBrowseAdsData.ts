@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getCategories, type Category } from "@/lib/api/user/categories";
 import { appendUniqueBrowseItems } from "@/lib/browse/appendUniqueBrowseItems";
 import logger from "@/lib/logger";
 
 export type BrowsePageResult<T> = {
+  failed?: boolean;
   data: T[];
   pagination: {
     total?: number;
@@ -35,7 +36,7 @@ export function useBrowseAdsData<TItem, TFilters>({
   const [total, setTotal] = useState(initialResults?.pagination.total ?? 0);
   const [hasMore, setHasMore] = useState(initialResults?.pagination.hasMore ?? false);
   const [loading, setLoading] = useState(!initialResults);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialResults?.failed ? loadErrorMessage : null);
   const [categories, setCategories] = useState<Category[]>(initialCategories ?? []);
 
   useEffect(() => {
@@ -50,23 +51,28 @@ export function useBrowseAdsData<TItem, TFilters>({
       });
   }, [initialCategories, logScope]);
 
+  const latestRequest = useRef(0);
   const loadPageData = useCallback(
     async (requestedPage: number) => {
+      const request = ++latestRequest.current;
       setLoading(true);
       setError(null);
 
       try {
         const filters = buildFilters(requestedPage);
         const result = await fetchPage(filters);
+        if (request !== latestRequest.current) return;
+        if (result.failed) return setError(loadErrorMessage);
 
         setItems((prev) => (requestedPage === 1 ? result.data : appendUniqueBrowseItems(prev, result.data)));
         setTotal(result.pagination.total ?? result.data.length);
         setHasMore(result.pagination.hasMore ?? false);
       } catch (fetchError) {
+        if (request !== latestRequest.current) return;
         logger.error(`[${logScope}] Data loading error:`, fetchError);
         setError(loadErrorMessage);
       } finally {
-        setLoading(false);
+        if (request === latestRequest.current) setLoading(false);
       }
     },
     [buildFilters, fetchPage, loadErrorMessage, logScope]

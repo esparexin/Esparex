@@ -21,7 +21,7 @@ export function useHomeFeedClientModel({ initialData }: HomeFeedProps) {
     const [nextCursor, setNextCursor] = useState<{ createdAt: string; id: string } | null>(initialData?.nextCursor ?? null);
     const [feedAds, setFeedAds] = useState<Ad[]>(initialData?.ads ?? []);
     const [hasMore, setHasMore] = useState<boolean>(initialData?.hasMore === true);
-    const [selectedType, setSelectedType] = useState<PublicBrowseType>("all");
+    const [selectedType, selectType] = useState<PublicBrowseType>("all");
 
     const { location, isLoaded } = useLocationData();
     const latitude = getLatitude(location);
@@ -45,15 +45,14 @@ export function useHomeFeedClientModel({ initialData }: HomeFeedProps) {
         }
     }, [locationIdentity]);
 
-    // Reset pagination cursor when active listing tab changes; preserve ads until new page arrives
-    const prevSelectedTypeRef = useRef(selectedType);
-    useEffect(() => {
-        if (prevSelectedTypeRef.current !== selectedType) {
-            prevSelectedTypeRef.current = selectedType;
-            setCursor(undefined);
-            setNextCursor(null);
-        }
-    }, [selectedType]);
+    // Switch query and pagination together. A different tab must not expose stale links.
+    const setSelectedType = (type: PublicBrowseType) => {
+        if (type === selectedType) return;
+        selectType(type);
+        setCursor(undefined);
+        setNextCursor(null);
+        setFeedAds([]);
+    };
 
     const requestParams = useMemo(() => {
         const rawLocationId = hasUserLocation ? (location.locationId || location.id) : undefined;
@@ -74,7 +73,7 @@ export function useHomeFeedClientModel({ initialData }: HomeFeedProps) {
     // Reuse SSR payload on initial default page; background query refetches for client location.
     const shouldUseInitialData = !cursor && selectedType === "all" && !hasUserLocation;
 
-    const { data, isLoading, isFetching, isError, refetch } = useHomeAdsQuery(
+    const { data, isPlaceholderData, isLoading, isFetching, isError: queryError, refetch } = useHomeAdsQuery(
         requestParams,
         {
             enabled: shouldUseInitialData ? true : isLoaded,
@@ -86,27 +85,27 @@ export function useHomeFeedClientModel({ initialData }: HomeFeedProps) {
     // Aborted (superseded) pages resolve to an `aborted` sentinel and are skipped.
     /* eslint-disable react-hooks/set-state-in-effect -- sync query data with accumulated feed state */
     useEffect(() => {
-        if (!data || data.aborted) return;
+        if (isPlaceholderData || !data || data.aborted || data.failed) return;
         const pageAds = Array.isArray(data.ads) ? data.ads : [];
         if (!cursor) {
-            setFeedAds((previous) =>
-                pageAds.length > 0 || data.isFallback || previous.length === 0
-                    ? replaceFeedPage(previous, pageAds)
-                    : previous
-            );
+            setFeedAds(previous => replaceFeedPage(previous, pageAds));
         } else if (pageAds.length > 0) {
             setFeedAds((previous) => appendUniqueFeedPage(previous, pageAds));
         }
         setNextCursor(data.nextCursor ?? null);
         setHasMore(data.hasMore === true);
-    }, [cursor, data]);
+    }, [cursor, data, isPlaceholderData, selectedType]);
     /* eslint-enable react-hooks/set-state-in-effect */
 
-    const displayedAds = feedAds;
+    const isError = queryError || data?.failed === true;
+    // Render a cached first page immediately, before the accumulation effect runs.
+    const displayedAds = !cursor && !isPlaceholderData && data && !data.failed && !data.aborted
+        ? data.ads
+        : feedAds;
     const canLoadMore = hasMore && Boolean(nextCursor?.createdAt);
 
     return {
-        setCursor, nextCursor, selectedType, setSelectedType, isLoading, isFetching, isError, refetch,
+        setCursor, nextCursor, selectedType, setSelectedType, isPlaceholderData, isLoading, isFetching, isError, refetch,
         displayedAds, canLoadMore,
     };
 }

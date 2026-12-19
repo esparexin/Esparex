@@ -32,7 +32,7 @@ export function isWizardPathname(pathname: string | null | undefined): boolean {
   );
 }
 
-export const PROTECTED_USER_PAGE_KEYS = [
+const PROTECTED_USER_PAGE_KEYS = [
     "account",               // protects all /account/* paths via startsWith
     "post-ad",
     "profile",
@@ -62,7 +62,7 @@ const PROTECTED_PAGE_ROUTE_OVERRIDES: Partial<Record<UserPage, string>> = {
     "edit-spare-part": "/edit-spare-part",
 };
 
-export const PROTECTED_ROUTE_PREFIXES = Object.freeze(
+const PROTECTED_ROUTE_PREFIXES = Object.freeze(
     Array.from(
         new Set(
             PROTECTED_USER_PAGE_KEYS

@@ -1,3 +1,4 @@
+import type { HomeAdsPayload } from "@esparex/contracts";
 import type { BrowserContext, Page, Route } from "@playwright/test";
 
 export const SMOKE_FRONTEND_BASE_URL =
@@ -30,6 +31,8 @@ export const smokeUser = {
     },
   },
 };
+
+export const smokePostingBalance = { totalRemaining: 3, freeRemaining: 1, paidCredits: 2 };
 
 export const smokeLocation = {
   formattedAddress: "Hyderabad, Telangana",
@@ -98,6 +101,11 @@ export async function seedAuthenticatedUserSession(
   ]);
 }
 
+export async function installEmptyHomeFeed(page: Page) {
+  const empty: HomeAdsPayload = { ads: [], hasMore: false, nextCursor: null };
+  await page.route(/\/api\/v1\/listings\/home\/?(\?.*)?$/, route => fulfillJson(route, envelope(empty)));
+}
+
 export async function installAuthenticatedUserApiMocks(page: Page) {
   await page.route("**/**/api/v1/health**", (route) =>
     fulfillJson(route, { success: true, status: "ok", mode: "smoke" })
@@ -122,7 +130,7 @@ export async function installAuthenticatedUserApiMocks(page: Page) {
   await page.route("**/**/api/v1/users/me/posting-balance**", (route) =>
     fulfillJson(
       route,
-      envelope({ totalRemaining: 3, freeRemaining: 1, paidCredits: 2 })
+      envelope(smokePostingBalance)
     )
   );
 
@@ -142,13 +150,12 @@ export async function installAuthenticatedUserApiMocks(page: Page) {
     fulfillJson(route, envelope([]))
   );
 
-  await page.route("**/**/api/v1/listings/home**", (route) =>
-    fulfillJson(route, envelope({ featured: [], recent: [] }))
-  );
-
   await page.route("**/**/api/v1/listings**", (route) =>
     fulfillJson(route, envelope({ items: [], total: 0, page: 1, limit: 20 }))
   );
+
+  // Playwright dispatches the last matching route first.
+  await installEmptyHomeFeed(page);
 
   await page.route("**/**/api/v1/locations/log-event**", (route) =>
     fulfillJson(route, { success: true })
@@ -189,4 +196,28 @@ export async function installAuthenticatedUserApiMocks(page: Page) {
   await page.route("**/**/api/v1/monetization/resolve**", (route) =>
     fulfillJson(route, envelope([]))
   );
+}
+
+// Model a Safari toolbar change independently of the fixed CSS containing block.
+export async function simulateKeyboardPan(page: Page, geometry = { height: 360, offsetTop: 125, toolbar: 54 }) {
+  await page.evaluate(({ height, offsetTop, toolbar }) => {
+    const viewport = window.visualViewport!;
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: document.documentElement.clientHeight + toolbar });
+    Object.defineProperties(viewport, {
+      height: { configurable: true, value: height },
+      offsetTop: { configurable: true, value: offsetTop },
+    });
+    viewport.dispatchEvent(new Event("resize"));
+  }, geometry);
+}
+
+export function sheetMeetsKeyboard(element: Element) {
+  const { top, bottom } = element.getBoundingClientRect();
+  const viewport = window.visualViewport!;
+  return top >= viewport.offsetTop && Math.abs(bottom - viewport.offsetTop - viewport.height) <= 1;
+}
+
+export async function rotateWithKeyboard(page: Page) {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await simulateKeyboardPan(page, { height: 194, offsetTop: 0, toolbar: 0 });
 }

@@ -12,7 +12,7 @@ export function BrowseFiltersDrawerPanels(props: BrowseFiltersDrawerPanelsProps)
     const { activeTab, browseType, onTypeChange, onClose, categories, selectedCategory, onCategoryChange, getCategoryValue, deviceCondition, onDeviceConditionChange } = props;
 
   return (
-    <div className="flex-1 p-4 overflow-y-auto bg-card">
+    <div className="min-w-0 flex-1 p-3 sm:p-4 overflow-y-auto bg-card">
       {activeTab === "type" && onTypeChange && (
         <div className="space-y-1.5">
           {LISTING_TYPE_TABS.map((tab) => {
@@ -20,13 +20,14 @@ export function BrowseFiltersDrawerPanels(props: BrowseFiltersDrawerPanelsProps)
             return (
               <button
                 key={tab.id}
+                aria-pressed={isSelected}
                 type="button"
                 onClick={() => {
                   onTypeChange(tab.id);
                   onClose();
                 }}
                 className={cn(
-                  "flex w-full items-center justify-between px-3 py-2.5 rounded-lg text-caption font-medium transition-colors border min-h-[40px]",
+                  "flex w-full items-center justify-between px-3 py-2.5 rounded-lg text-caption font-medium transition-colors border min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   isSelected
                     ? "bg-primary text-primary-foreground border-primary font-semibold shadow-sm"
                     : "border-border/80 bg-background text-foreground-secondary hover:bg-muted"
@@ -44,9 +45,10 @@ export function BrowseFiltersDrawerPanels(props: BrowseFiltersDrawerPanelsProps)
         <div className="space-y-1">
           <button
             type="button"
+            aria-pressed={!selectedCategory || selectedCategory === "all"}
             onClick={() => onCategoryChange("all")}
             className={cn(
-              "flex w-full items-center justify-between px-3 py-2 rounded-lg text-caption font-medium transition-colors min-h-[36px]",
+              "flex w-full items-center justify-between px-3 py-2 rounded-lg text-caption font-medium transition-colors min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               !selectedCategory || selectedCategory === "all"
                 ? "bg-primary text-primary-foreground font-semibold"
                 : "text-foreground-secondary hover:bg-muted"
@@ -65,9 +67,10 @@ export function BrowseFiltersDrawerPanels(props: BrowseFiltersDrawerPanelsProps)
               <button
                 key={cat.id}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => onCategoryChange(val)}
                 className={cn(
-                  "flex w-full items-center justify-between px-3 py-2 rounded-lg text-caption font-medium transition-colors min-h-[36px]",
+                  "flex w-full items-center justify-between px-3 py-2 rounded-lg text-caption font-medium transition-colors min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   isSelected
                     ? "bg-primary text-primary-foreground font-semibold"
                     : "text-foreground-secondary hover:bg-muted"
@@ -94,7 +97,7 @@ export function BrowseFiltersDrawerPanels(props: BrowseFiltersDrawerPanelsProps)
             {CONDITION_OPTIONS.map((item) => {
               const isChecked = deviceCondition === item.id;
               return (
-                <div key={item.id} className="flex items-center gap-3 px-3 py-2 rounded-lg border border-border hover:bg-muted min-h-[38px]">
+                <div key={item.id} className="flex items-center gap-3 px-3 py-2 rounded-lg border border-border hover:bg-muted min-h-11">
                   <Checkbox
                     id={`drawer-cond-${item.id}`}
                     checked={isChecked}

@@ -10,7 +10,7 @@ import { execSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import logger from '../utils/logger';
-import env from '../config/env';
+import { env } from '../config/env';
 import { BACKUP_DIR, shellQuote } from './backupVerification';
 
 export { BACKUP_DIR, type VerificationResult, verifyBackup, verifyAllBackups, generateReport } from './backupVerification';

@@ -59,7 +59,7 @@ axiosRetry(apiClient, {
 let cachedCsrfToken: string | null = null;
 let csrfFetchPromise: Promise<string | null> | null = null;
 
-export const fetchCsrfToken = async (): Promise<string | null> => {
+const fetchCsrfToken = async (): Promise<string | null> => {
   if (cachedCsrfToken) return cachedCsrfToken;
   if (csrfFetchPromise) return csrfFetchPromise;
 
@@ -157,4 +157,3 @@ apiClient.interceptors.response.use(
     return Promise.reject(error);
   }
 );
-

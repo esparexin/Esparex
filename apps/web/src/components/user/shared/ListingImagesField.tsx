@@ -7,16 +7,16 @@ import { type ListingImagesFieldProps } from './listingImagesFieldTypes';
 
 export function ListingImagesField(props: ListingImagesFieldProps) {
     const imageFieldState = useImageField(props);
-    const { images, error, helperText } = imageFieldState;
+    const { maxImages, images, error, helperText } = imageFieldState;
 
     return (
         <Stack gap="sm">
             <div className="flex justify-between items-center mb-1.5">
-                <label className="text-caption sm:text-small font-medium text-foreground-secondary">
-                    Photos (up to 10)
-                </label>
+                <span className="text-caption sm:text-small font-medium text-foreground-secondary">
+                    Photos (up to {maxImages})
+                </span>
                 <span className="text-tiny font-medium text-muted-foreground">
-                    {images.length}/10 uploaded
+                    {images.length}/{maxImages} uploaded
                 </span>
             </div>
 

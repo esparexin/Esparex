@@ -4,7 +4,7 @@ Thank you for contributing to the Esparex Platform monorepo! To maintain enterpr
 
 ## Development Workflow & Rules
 
-1. **Branch Naming**: All branches must follow `feat/issue-{N}-{description}`, `fix/issue-{N}-{description}`, or `chore/issue-{N}-{description}`.
+1. Follow the [branch strategy](docs/governance/REPOSITORY-GOVERNANCE.md#2-branch-strategy) and [Git practices](docs/governance/REPOSITORY-GOVERNANCE.md#3-git-practices).
 2. **Single Responsibility PRs**: Each Pull Request must address a single problem category. Cross-cutting refactors or unapproved contract changes are prohibited.
 3. **Repository Discovery First**: Search existing packages (`@esparex/contracts`, `@esparex/ui`, `@esparex/shared`) before writing new utility functions, schemas, or components.
 4. **Mandatory Quality Gates**:
@@ -15,4 +15,4 @@ Thank you for contributing to the Esparex Platform monorepo! To maintain enterpr
 
 ## Pull Request Checklist
 
-Refer to `.github/PULL_REQUEST_TEMPLATE.md` when submitting Pull Requests. Ensure all items in the checklist are verified.
+Complete the [PR template](.github/PULL_REQUEST_TEMPLATE.md), including change impact, and verify the [mandatory gates](AGENTS.md) and [testing requirements](docs/governance/TESTING-GOVERNANCE.md).

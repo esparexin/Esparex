@@ -1,4 +1,5 @@
 "use client";
+import { focusSheetTrigger } from "@/hooks/useVisualViewport";
 import { Upload } from "@esparex/ui";
 import { cn } from "@/lib/utils";
 import { Stack } from "@esparex/ui";
@@ -8,7 +9,7 @@ import { useImageField } from './useImageField';
 
 export function renderImageGallery(imageFieldState: NonNullable<ReturnType<typeof useImageField>>) {
     const {
-        images, onUpload, onRemove, onSetMain, onReorder, firstImageBadgeLabel, disabled, pickerOpen,
+        maxImages, images, onUpload, onRemove, onSetMain, onReorder, firstImageBadgeLabel, disabled, pickerOpen,
         setPickerOpen, draggedIndex, setDraggedIndex, dropTargetIndex, setDropTargetIndex,
         cameraInputRef, galleryInputRef, isDraggingOver, dropzoneProps, handleOpenPicker, handleCamera,
         handleGallery, handleDrop,
@@ -26,8 +27,9 @@ export function renderImageGallery(imageFieldState: NonNullable<ReturnType<typeo
                         ) : (
                             <button
                                 type="button"
+                                name="images"
                                 disabled={disabled}
-                                onClick={handleOpenPicker}
+                                onClickCapture={focusSheetTrigger} onClick={handleOpenPicker}
                                 aria-label="Add product photos"
                                 className={cn(
                                     "flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed text-body font-semibold transition-all cursor-pointer select-none active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
@@ -39,7 +41,7 @@ export function renderImageGallery(imageFieldState: NonNullable<ReturnType<typeo
                                 <Upload className={cn("w-4 h-4 text-primary", isDraggingOver && "animate-bounce")} />
                                 <span>{isDraggingOver ? "Drop photos here" : "+ Add Photos"}</span>
                                 {!isDraggingOver && (
-                                    <span className="text-tiny font-normal text-muted-foreground ml-1">(First photo is cover)</span>
+                                    <span className="text-tiny font-normal text-foreground-secondary ml-1">(First photo is cover)</span>
                                 )}
                             </button>
                         )}
@@ -66,11 +68,12 @@ export function renderImageGallery(imageFieldState: NonNullable<ReturnType<typeo
                         ))}
 
                         {/* Compact Add Photo Tile inside grid */}
-                        {images.length < 10 && (
+                        {images.length < maxImages && (
                             <button
                                 type="button"
+                                name="images"
                                 disabled={disabled}
-                                onClick={handleOpenPicker}
+                                onClickCapture={focusSheetTrigger} onClick={handleOpenPicker}
                                 aria-label="Add more photos"
                                 className="aspect-square flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border bg-card hover:bg-muted/40 hover:border-primary/50 text-foreground transition-all cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-sm"
                             >

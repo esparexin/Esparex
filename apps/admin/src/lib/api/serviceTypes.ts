@@ -23,10 +23,6 @@ export async function getServiceTypes(filters?: Record<string, string | number |
     return adminFetch<ServiceTypeDTO[]>(`${ADMIN_ROUTES.SERVICE_TYPES}?${query}`);
 }
 
-export async function getServiceTypeById(id: string) {
-    return adminFetch<ServiceTypeDTO>(ADMIN_ROUTES.SERVICE_TYPE_BY_ID(id));
-}
-
 export async function createServiceType(data: ServiceTypeMutationPayload) {
     return adminFetch<ServiceTypeDTO>(ADMIN_ROUTES.SERVICE_TYPES, {
         method: "POST",

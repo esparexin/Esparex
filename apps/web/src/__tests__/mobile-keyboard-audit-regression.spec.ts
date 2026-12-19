@@ -17,7 +17,7 @@ describe("Mobile Keyboard Audit & Viewport Governance Regression Suite", () => {
     it("ensures useVisualViewport computes --keyboard-height and sets data-keyboard-open on documentElement", () => {
         const webHookPath = path.join(webSrc, "hooks", "useVisualViewport.ts");
         const webFileContent = fs.readFileSync(webHookPath, "utf-8");
-        expect(webFileContent).toContain('export { useVisualViewport } from "@esparex/ui"');
+        expect(webFileContent).toContain('import { useVisualViewport } from "@esparex/ui"');
 
         const canonicalHookPath = path.join(packagesUiSrc, "hooks", "useVisualViewport.ts");
         const fileContent = fs.readFileSync(canonicalHookPath, "utf-8");
@@ -82,12 +82,14 @@ describe("Mobile Keyboard Audit & Viewport Governance Regression Suite", () => {
         expect(fileContent).not.toContain("env(safe-area-inset-top)");
     });
 
-    it("ensures LocationOverlayHost safely delays focus with preventScroll and clamps sheet height", () => {
+    it("ensures LocationOverlayHost focuses on open with preventScroll and clamps sheet height", () => {
         const hostPath = path.join(webSrc, "components", "location", "LocationOverlayHost.tsx");
         const fileContent = fs.readFileSync(hostPath, "utf-8");
 
         expect(fileContent).toContain("onOpenAutoFocus");
-        expect(fileContent).toContain("preventScroll: true");
+        expect(fileContent).toContain("onOpenAutoFocus={focusSheetInput}");
+        expect(fileContent).not.toContain("setTimeout");
+        expect(fileContent).toContain('data-keyboard-anchor="bottom"');
         expect(fileContent).toContain("h-[min(480px,calc(var(--visual-viewport-height,100dvh)-1rem))]");
     });
 
@@ -99,7 +101,7 @@ describe("Mobile Keyboard Audit & Viewport Governance Regression Suite", () => {
         expect(fileContent).toContain("Sheet");
         expect(fileContent).toContain('side="bottom"');
         expect(fileContent).not.toContain("Drawer");
-        expect(fileContent).toContain("mobileInputRef.current?.focus({ preventScroll: true })");
+        expect(fileContent).toContain("onOpenAutoFocus={focusSheetInput}");
         expect(fileContent).toContain("var(--visual-viewport-height,100dvh)");
     });
 
@@ -157,7 +159,7 @@ describe("Mobile Keyboard Audit & Viewport Governance Regression Suite", () => {
         const fileContent = fs.readFileSync(authModalPath, "utf-8");
 
         expect(fileContent).toContain("hideClose");
-        expect(fileContent).not.toMatch(/onOpenAutoFocus=.*setTimeout/s);
+        expect(fileContent).toContain("onOpenAutoFocus={focusSheetInput}");
     });
 
     it("ensures UserAppProviders nests BottomSheetManagerProvider as ancestor of AuthModalProvider", () => {

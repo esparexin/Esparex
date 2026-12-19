@@ -1,7 +1,7 @@
 import { Field } from "@esparex/ui";
 import { Input } from "@esparex/ui";
 import { Textarea } from "@esparex/ui";
-import type { User } from "@esparex/contracts";
+import { TEXT_LIMITS, type User } from "@esparex/contracts";
 import { cn } from "@/lib/utils";
 import { type StepBaseProps } from "./types";
 
@@ -16,30 +16,29 @@ export function StepBasicDetails({
     return (
         <div className="space-y-3.5">
             <div className="grid gap-3 md:grid-cols-2">
-                <Field
+                <Field id="reg-business-name"
                     label="Business name"
                     labelClassName="text-body font-semibold text-foreground-secondary"
                     required
                     error={formData.errors?.name}
                     headerExtra={
-                        <span className={cn("text-tiny font-normal tabular-nums", formData.name.length > 100 ? "text-destructive" : "text-foreground-subtle")}>
-                            {formData.name.length}/100
+                        <span className={cn("text-tiny font-normal tabular-nums", formData.name.length > TEXT_LIMITS.BUSINESS_NAME.MAX ? "text-destructive" : "text-foreground-subtle")}>
+                            {formData.name.length}/{TEXT_LIMITS.BUSINESS_NAME.MAX}
                         </span>
                     }
                     className="space-y-1.5"
                 >
                     <Input
-                        id="reg-business-name"
                         value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value.slice(0, 100) })}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         placeholder="e.g. Tech Repair Solutions"
-                        maxLength={100}
+                        maxLength={TEXT_LIMITS.BUSINESS_NAME.MAX}
                         className="h-11 rounded-xl text-body-lg md:text-body font-normal placeholder:text-foreground-subtle border-border bg-card shadow-sm focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary"
                         aria-invalid={Boolean(formData.errors?.name)}
                     />
                 </Field>
 
-                <Field
+                <Field id="reg-email"
                     label="Business email"
                     labelClassName="text-body font-semibold text-foreground-secondary"
                     required
@@ -47,7 +46,6 @@ export function StepBasicDetails({
                     className="space-y-1.5"
                 >
                     <Input
-                        id="reg-email"
                         type="email"
                         autoComplete="email"
                         value={formData.email}
@@ -59,7 +57,7 @@ export function StepBasicDetails({
                 </Field>
             </div>
 
-            <Field
+            <Field id="reg-business-desc"
                 label="About your business"
                 labelClassName="text-body font-semibold text-foreground-secondary"
                 required
@@ -72,7 +70,6 @@ export function StepBasicDetails({
                 className="space-y-1.5"
             >
                 <Textarea
-                    id="reg-business-desc"
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value.slice(0, 2000) })}
                     placeholder="Describe your business, specialties, and services..."

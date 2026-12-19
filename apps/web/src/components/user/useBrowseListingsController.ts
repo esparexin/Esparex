@@ -71,8 +71,8 @@ export function useBrowseListingsController<TItem, TFilters>(...args: Parameters
   }, [setPage, fetchItems, page]);
 
   const handleRetry = useCallback(() => {
-    void fetchItems(1);
-  }, [fetchItems]);
+    void fetchItems(page);
+  }, [fetchItems, page]);
 
   return {
     query,

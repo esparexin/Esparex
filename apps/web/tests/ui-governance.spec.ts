@@ -1,82 +1,90 @@
 import { test, expect } from "@playwright/test";
-import { fulfillJson } from "./fixtures/authenticatedUserSession";
-
-// =============================================================================
-// CONFIGURATION: Critical Routes to Protect
-// =============================================================================
-
-const publicPages = [
-    { name: "Home", path: "/" },
-    { name: "Search", path: "/search" },
-];
-
-// =============================================================================
-// GLOBAL UI RULES
-// =============================================================================
+import { expectNoAxeViolations } from "./helpers/axeHelper";
+import { checkListingNavigation, checkPendingSwipe, holdResource, installPublicPageMocks, rowTransitionResponse } from "./fixtures/userExperience";
+import { rotateWithKeyboard, envelope, fulfillJson, installAuthenticatedUserApiMocks, seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
 
 test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
-    test.beforeEach(async ({ page }) => {
-        await page.route(/\/api\/v1\/health\/?$/, (route) =>
-            fulfillJson(route, { success: true, status: "ok", mode: "ui-governance" })
-        );
-        await page.route(/\/api\/v1\/catalog\/categories(\?.*)?$/, (route) =>
-            fulfillJson(route, {
-                success: true,
-                data: [
-                    {
-                        id: "64b000000000000000000001",
-                        _id: "64b000000000000000000001",
-                        name: "Smartphones",
-                        slug: "smartphones",
-                        icon: "smartphone",
-                        status: "live",
-                    },
-                ],
-            })
-        );
-        await page.route(/\/api\/v1\/listings\/home(\?.*)?$/, (route) =>
-            fulfillJson(route, { success: true, data: { featured: [], recent: [], promoted: [] } })
-        );
-        await page.route(/\/api\/v1\/listings(\?.*)?$/, (route) =>
-            fulfillJson(route, { success: true, data: { items: [], total: 0 } })
-        );
+    test.beforeEach(async ({ page }) => installPublicPageMocks(page));
+
+    test("detail breadcrumbs clear the header and saved controls retain focus", async ({ page, context }) => {
+        test.skip(!process.env.UI_UX_EVIDENCE_DIR, "Requires the local SSR listing fixtures");
+        await seedAuthenticatedUserSession(context);
+        await checkListingNavigation(page);
     });
 
-    // -------------------------------------------------------------------------
-    // 1. PUBLIC PAGES (No Auth Required)
-    // -------------------------------------------------------------------------
+    test("late font delivery keeps mobile feed text in place", async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        const release = await holdResource(page, "**/*.woff2");
+        await page.goto("/", { waitUntil: "commit" });
+        const labels = page.locator("#home-feed-heading, [aria-label='Listing type filter'] [role=tab]");
+        const widths = () => labels.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().width));
+        await expect(labels.first()).toBeVisible();
+        await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
+        const before = await widths();
+        release();
+        await page.evaluate(() => document.fonts.ready);
+        expect(before.length).toBeGreaterThan(1);
+        expect(await widths()).toEqual(before);
+    });
 
-    for (const { name, path } of publicPages) {
+    for (const [name, path] of [["Home", "/"], ["Search", "/search"]]) {
         test(`[Public] ${name} (${path}) must follow strict UI rules`, async ({ page }) => {
             await page.goto(path);
-
-            // ✅ Rule 1: One Primary Section
-            // Ensures content doesn't double-render
             const primarySections = page.locator("section[data-primary]");
-            await expect(primarySections, `[${name}] Must have exactly 1 primary section`).toHaveCount(1);
-
-            // ✅ Rule 2: Header Appears Once (Visible Only)
             const headers = page.locator("header").filter({ visible: true });
-            await expect(headers, `[${name}] Must have exactly 1 visible header`).toHaveCount(1);
-
-            // ✅ Rule 3: Empty State vs Content (Heuristic)
-            // If explicit empty state exists, heavy content grids should NOT exist
-            const emptyState = page.locator('[data-testid="empty-state"]');
-            const dataGrid = page.locator('[data-testid="data-grid"]');
-
-            if (await emptyState.isVisible()) {
-                await expect(dataGrid, `[${name}] Empty state is visible, so data grid must be hidden`).not.toBeVisible();
+            if (await page.locator('[data-testid="empty-state"]').isVisible()) {
+                await expect(page.locator('[data-testid="data-grid"]')).not.toBeVisible();
             }
-
-            // ✅ Rule 4: Mobile Layout Guard
-            // Switch to Mobile
-            await page.setViewportSize({ width: 375, height: 812 });
-
-            // Re-verify: Mobile should NOT duplicate DOM
-            await expect(primarySections, `[${name}] Mobile: Must still have 1 primary section`).toHaveCount(1);
-            await expect(headers, `[${name}] Mobile: Must still have 1 header`).toHaveCount(1);
+            for (const viewport of [null, { width: 375, height: 812 }]) {
+                if (viewport) await page.setViewportSize(viewport);
+                await expect(primarySections).toHaveCount(1);
+                await expect(headers).toHaveCount(1);
+            }
         });
     }
+
+    for (const signedIn of [false, true]) {
+        test(`desktop header stays in place during session restore (signed in: ${signedIn})`, async ({ page, context }) => {
+            await page.setViewportSize({ width: 1280, height: 844 });
+            if (signedIn) {
+                await seedAuthenticatedUserSession(context);
+                await installAuthenticatedUserApiMocks(page);
+            }
+            const release = await holdResource(page, "**/_next/static/**/*.js*");
+            await page.goto("/", { waitUntil: "commit" });
+            const search = page.locator("#header-desktop-search");
+            const post = page.locator("header").getByRole("button", { name: "Post Ad", exact: true });
+            const bounds = () => Promise.all([search.boundingBox(), post.boundingBox(), post.locator("..").boundingBox()]);
+            await expect(search).toBeVisible();
+            const before = await bounds();
+            release();
+            await expect(page.getByRole("button", { name: signedIn ? "Open account menu" : "Login", exact: true })).toBeVisible();
+            expect(await bounds()).toEqual(before);
+        });
+    }
+
+    test("tablet search and footer stay stable as the local feed empties", async ({ page, context }) => {
+        await page.setViewportSize({ width: 768, height: 844 });
+        await seedAuthenticatedUserSession(context);
+        await installAuthenticatedUserApiMocks(page);
+        await page.route("**/api/v1/users/saved-ads**", route => {
+            const devices = rowTransitionResponse(new URL("/?listingType=ad", route.request().url()).href);
+            return fulfillJson(route, envelope(devices.data.ads.slice(0, 1)));
+        });
+        const release = await holdResource(page, "**/_next/static/**/*.js*");
+        await page.goto("/", { waitUntil: "commit" });
+        const footer = page.getByRole("contentinfo");
+        const before = await footer.boundingBox();
+        release();
+        await expect(page.getByText("No listings available right now.")).toBeVisible();
+        expect(await footer.boundingBox()).toEqual(before);
+        expect(before?.y).toBe(page.viewportSize()?.height);
+        expect((await page.locator("#header-desktop-search").boundingBox())?.width).toBeGreaterThan(180);
+        await page.setViewportSize({ width: 390, height: 844 });
+        expect((await footer.boundingBox())?.y).toBe(page.viewportSize()?.height);
+        await page.route("**/api/v1/listings/home?**", route => fulfillJson(route, rowTransitionResponse(route.request().url())));
+        await checkPendingSwipe(page);
+    });
 
     test("public content has one main landmark and a working keyboard bypass", async ({ page }) => {
         await page.goto("/about");
@@ -98,7 +106,6 @@ test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
 
         const menu = page.getByRole("button", { name: "Open navigation drawer" });
         const dismiss = page.getByRole("button", { name: "Dismiss cookie banner" });
-        await expect(menu).toBeVisible();
         await expect(dismiss).toHaveCount(1);
         for (const control of [menu, dismiss]) {
             await expect(control).toBeVisible();
@@ -146,6 +153,97 @@ test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
         await submit.scrollIntoViewIfNeeded();
         await expect(submit).toBeInViewport({ ratio: 1 });
         await expect(dialog.getByRole("button", { name: "Close", exact: true })).toBeInViewport({ ratio: 1 });
+        await rotateWithKeyboard(page);
+        await expect.poll(() => dialog.locator('input[name="mobile"]').evaluate(el => el.getBoundingClientRect().bottom <= window.visualViewport!.height)).toBe(true);
     });
 
+    for (const width of [320, 390, 768]) {
+        test(`filter drawer stays in bounds and restores keyboard focus at ${width}px`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 700 });
+            await page.goto("/search");
+            const trigger = page.getByRole("button", { name: "Open search filters" });
+            await trigger.click();
+            const dialog = page.getByRole("dialog", { name: "Filters", exact: true });
+            await expect(dialog).toBeVisible();
+            await expect.poll(() => dialog.evaluate(element => {
+                const box = element.getBoundingClientRect();
+                return box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight;
+            })).toBe(true);
+            const budget = dialog.getByRole("button", { name: "Budget", exact: true });
+            await budget.click();
+            await expect(budget).toHaveAttribute("aria-pressed", "true");
+            for (const name of ["Minimum price in rupees", "Maximum price in rupees"]) {
+                const input = dialog.getByRole("spinbutton", { name });
+                await expect(input).toBeVisible();
+                if (width < 768) await expect(input).toHaveCSS("font-size", "16px");
+            }
+            for (const name of ["Clear All", "Apply Filters", "Close sheet"]) {
+                const action = dialog.getByRole("button", { name, exact: true });
+                await expect(action).toBeInViewport({ ratio: 1 });
+                if (width < 768) expect((await action.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+            }
+            await expectNoAxeViolations(page, { include: ['[role="dialog"]'] });
+            for (let step = 0; step < 24; step++) {
+                await page.keyboard.press(step < 12 ? "Tab" : "Shift+Tab");
+                expect(await dialog.evaluate(element => element.contains(document.activeElement))).toBe(true);
+            }
+            await page.keyboard.press("Escape");
+            await expect(dialog).toBeHidden();
+            await expect(trigger).toBeFocused();
+        });
+    }
+
+    test("footer destinations render once and mobile discovery actions have full touch targets", async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto("/search");
+        const footer = page.getByRole("contentinfo");
+        await expect(footer.getByRole("navigation", { name: "Footer", exact: true }).getByRole("link")).toHaveCount(8);
+        await expect(footer.locator('a[href="/privacy"]')).toHaveCount(1);
+        for (const name of ["Open search filters", "Switch to list view", "Sort listings, current Newest"]) {
+            const control = page.getByRole("button", { name, exact: true });
+            const box = await control.boundingBox();
+            expect(box?.width).toBeGreaterThanOrEqual(44);
+            expect(box?.height).toBeGreaterThanOrEqual(44);
+        }
+        await page.getByRole('button', { name: 'Switch to list view' }).click();
+        const grid = page.getByRole('button', { name: 'Switch to grid view' });
+        await expect(grid).toBeFocused();
+        await grid.press('Enter');
+        await expect(page.getByRole('button', { name: 'Switch to list view' })).toBeFocused();
+        await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 390);
+    });
+
+    test("sorting results preserves the reader's scroll position", async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 520 });
+        await page.goto("/search");
+        const sort = page.getByRole("button", { name: "Sort listings, current Newest" });
+        await expect(sort).toBeVisible();
+        await page.evaluate(() => window.scrollTo(0, 24));
+        await expect.poll(() => page.evaluate(() => scrollY)).toBe(24);
+        await sort.click();
+        await page.getByRole("menuitem", { name: "Price: Low to High" }).click();
+        await expect(page).toHaveURL(/sort=price_low_high/);
+        await expect(page.getByRole("button", { name: "Sort listings, current Price: Low to High" })).toBeFocused();
+        await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+        expect(await page.evaluate(() => scrollY)).toBe(24);
+    });
+
+    test("authenticated shortcuts move keyboard focus into the alert dialog", async ({ page, context }) => {
+        await seedAuthenticatedUserSession(context);
+        await installAuthenticatedUserApiMocks(page);
+        await page.setViewportSize({ width: 360, height: 740 });
+        await page.goto("/");
+        const trigger = page.getByRole("button", { name: "More actions" });
+        await trigger.press("Enter");
+        const create = page.getByRole("menuitem", { name: "Create Smart Alert" });
+        await page.keyboard.press("End");
+        await expect(create).toBeFocused();
+        await page.keyboard.press("Enter");
+        const dialog = page.getByRole("dialog", { name: "Create Smart Alert" });
+        await expect(dialog).toBeVisible();
+        await expect.poll(() => dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
+        await page.keyboard.press("Escape");
+        await expect(dialog).toBeHidden();
+        await expect(trigger).toBeFocused();
+    });
 });

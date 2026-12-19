@@ -2,13 +2,13 @@
 import { createContext, useContext, ReactNode, useMemo } from "react";
 import { useLocationInit } from "./hooks/useLocationInit";
 import { useMultiTabLocationSync } from "./hooks/useMultiTabLocationSync";
-import type { LocationStatus, LocationData } from "@/types/location";
+import type { LocationData } from "@/types/location";
 import { type LocationActionsContextType, type LocationDataContextType, type LocationStatusContextType, getLocationStatus, type LocationDispatchContextType } from './locationState';
 import { useLocationPersistence } from './useLocationPersistence';
 import { useLocationDetection } from './useLocationDetection';
 
 export { type LocationDataContextType, type LocationStatusContextType, type LocationDispatchContextType } from './locationState';
-export type { LocationStatus, LocationData };
+export type { LocationData };
 
 /* -------------------------------------------------------------------------- */
 /* CONTEXT */

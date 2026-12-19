@@ -1,5 +1,4 @@
 "use client";
-import { useState } from "react";
 import type { Business } from "@/lib/api/user/businesses";
 
 export interface BusinessHeaderCardProps {
@@ -23,39 +22,16 @@ export function useBusinessHeader({
   shareUrl,
 }: BusinessHeaderCardProps) {
 
-  const [copied, setCopied] = useState(false);
-  const primaryBusinessType = business.businessTypes?.[0] || "Verified Business";
+  const primaryBusinessType = business.businessTypes?.[0];
 
   const rawCover = business.coverImage || null;
   const rawLogo = business.logo || business.images?.[0] || null;
   const hasValidCover = isRenderableUserPhoto(rawCover);
   const hasValidLogo = isRenderableUserPhoto(rawLogo);
 
-  const handleShare = async () => {
-    const url = shareUrl || (typeof window !== "undefined" ? window.location.href : "");
-    if (!url) return;
-    try {
-      if (typeof navigator !== "undefined" && navigator.share) {
-        await navigator.share({
-          title: business.name,
-          text: business.tagline || business.description || business.name,
-          url,
-        });
-      } else if (typeof navigator !== "undefined" && navigator.clipboard) {
-        await navigator.clipboard.writeText(url);
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 2000);
-      }
-    } catch {
-      setCopied(false);
-    }
+  const whatsappNumber = business.whatsappNumber || business.mobile;
+  return {
+    business, locationLabel, shareUrl, primaryBusinessType, rawCover, rawLogo,
+    hasValidCover, hasValidLogo, whatsappNumber,
   };
-
-  const hasContactActions = Boolean(business.whatsappNumber || business.mobile);
-  const hasBothContactActions = Boolean((business.whatsappNumber || business.mobile) && business.mobile);
-
-    return {
-        business, locationLabel, copied, primaryBusinessType, rawCover, rawLogo, hasValidCover,
-        hasValidLogo, handleShare, hasContactActions, hasBothContactActions,
-    };
 }

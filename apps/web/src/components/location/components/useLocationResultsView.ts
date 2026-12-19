@@ -1,4 +1,5 @@
 "use client";
+import { getPreferredScrollBehavior } from "@/lib/utils";
 import { useEffect } from "react";
 import type { Location } from "@/lib/api/user/locations";
 
@@ -10,11 +11,9 @@ export function useLocationResultsView({
     locations,
     isSearching: _isSearching,
     selectedIndex,
-    selectedCityName,
+    selectedLocation,
     onRetry,
     onSelect,
-    getLocationPrimaryLabel,
-    getLocationSecondaryLabel,
 }: {
     query: string;
     showSkeleton: boolean;
@@ -23,29 +22,27 @@ export function useLocationResultsView({
     locations: Location[];
     isSearching?: boolean;
     selectedIndex: number;
-    selectedCityName?: string;
+    selectedLocation?: import("@/types/location").AppLocation;
     onRetry: () => void;
     onSelect: (loc: Location) => void;
-    getLocationPrimaryLabel: (loc: Location) => string;
-    getLocationSecondaryLabel: (loc: Location) => string;
 }) {
 
     useEffect(() => {
         if (selectedIndex < 0) return;
-        const optionId = query ? `location-option-${selectedIndex}` : `popular-option-${selectedIndex}`;
+        const optionId = `location-option-${selectedIndex}`;
         const el = document.getElementById(optionId) || document.getElementById(`location-fallback-option-${selectedIndex}`);
         if (el) {
-            el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+            el.scrollIntoView({ block: "nearest", behavior: getPreferredScrollBehavior() });
         }
     }, [selectedIndex, query]);
 
-    const isCurrentCity = (cityName?: string) => {
-        if (!cityName || !selectedCityName) return false;
-        return cityName.trim().toLowerCase() === selectedCityName.trim().toLowerCase();
+    const isCurrentLocation = (candidate: Location) => {
+        const selectedId = selectedLocation?.locationId || selectedLocation?.id;
+        return Boolean(selectedId && selectedId === (candidate.locationId || candidate.id));
     };
 
     return {
         query, showSkeleton, searchError, retryCount, locations, selectedIndex, onRetry, onSelect,
-        getLocationPrimaryLabel, getLocationSecondaryLabel, isCurrentCity,
+        isCurrentLocation,
     };
 }

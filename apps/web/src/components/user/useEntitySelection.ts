@@ -31,9 +31,9 @@ export function useEntitySelection<T>({
     const [search, setSearch] = useState("");
     const [isEditing, setIsEditing] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
-    const mobileInputRef = useRef<HTMLInputElement>(null);
     // responsive-exception: dynamic sheet-vs-dropdown routing (layout itself is single-instance CSS).
-    const isMobile = useIsMobile();
+    const isListOpen = Boolean((isEditing || search) && !disabled);
+    const isMobile = useIsMobile(isListOpen);
 
     const selectedName = displayValue || value || "";
 
@@ -48,8 +48,6 @@ export function useEntitySelection<T>({
         const query = search.toLowerCase().trim();
         return items.filter((item) => getLabel(item).toLowerCase().includes(query));
     }, [items, search, getLabel]);
-
-    const isListOpen = Boolean((isEditing || search) && !disabled);
 
     // F-Z7: portalled dropdown position (fixed, viewport-relative).
     const dropdownRect = useDropdownPosition(containerRef, isListOpen && !isMobile);
@@ -70,12 +68,12 @@ export function useEntitySelection<T>({
         onClose: handleClose,
     });
 
-    const activeOptionId = activeIndex >= 0 ? `select-option-${sanitizedTitle}-${activeIndex}` : undefined;
+    const activeOptionId = isListOpen && activeIndex >= 0 && activeIndex < filteredItems.length ? `select-option-${sanitizedTitle}-${activeIndex}` : undefined;
 
     return {
         loading, value, placeholder, title, emptyMessage, disabled, isCustom, className, id, autoFocus,
         onClear, onSearchChange, onProposeCustom, proposeType, getLabel, getId, renderItem, search,
-        setSearch, isEditing, setIsEditing, containerRef, mobileInputRef, isMobile, selectedName,
+        setSearch, isEditing, setIsEditing, containerRef, isMobile, selectedName,
         sanitizedTitle, listboxId, filteredItems, isListOpen, dropdownRect, handleItemSelect,
         handleProposeCustom, handleClose, activeIndex, setActiveIndex, handleKeyDown, activeOptionId,
     };

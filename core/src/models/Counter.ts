@@ -21,7 +21,7 @@ const CounterSchema = new Schema<ICounter>({
 CounterSchema.index({ key: 1 }, { name: 'idx_counter_key_unique_idx', unique: true });
 
 const connection = getUserConnection();
-export const Counter: Model<ICounter> =
+const Counter: Model<ICounter> =
     (connection.models.Counter as Model<ICounter>) ||
     connection.model<ICounter>("Counter", CounterSchema);
 applyToJSONTransform(CounterSchema);

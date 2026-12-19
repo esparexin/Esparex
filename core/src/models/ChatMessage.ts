@@ -122,5 +122,3 @@ const conn = getUserConnection();
 export const ChatMessage: Model<IChatMessage> =
   (conn.models.ChatMessage as Model<IChatMessage>) ||
   conn.model<IChatMessage>('ChatMessage', ChatMessageSchema);
-
-export default ChatMessage;

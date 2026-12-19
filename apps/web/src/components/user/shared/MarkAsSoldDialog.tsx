@@ -1,5 +1,5 @@
 "use client";
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, FormError, Label, RadioGroup, RadioGroupItem, CheckCircle, Store, ExternalLink, MoreHorizontal } from "@esparex/ui";
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, FormError, RadioGroup, RadioGroupItem, CheckCircle, Store, ExternalLink, MoreHorizontal } from "@esparex/ui";
 import { type SoldReason, useMarkAsSoldDialogModel } from './useMarkAsSoldDialogModel';
 
 export { type SoldReason, type MarkAsSoldDialogProps } from './useMarkAsSoldDialogModel';
@@ -60,8 +60,9 @@ export function MarkAsSoldDialog(...args: Parameters<typeof useMarkAsSoldDialogM
           )}
 
           <div className="space-y-2">
-            <Label className="text-caption font-semibold text-foreground">Where was it sold?</Label>
+            <p id="sold-reason-label" className="text-caption font-semibold text-foreground">Where was it sold?</p>
             <RadioGroup
+              aria-labelledby="sold-reason-label"
               value={activeReason || ""}
               onValueChange={handleReasonChange}
               className="gap-2"
@@ -107,7 +108,7 @@ export function MarkAsSoldDialog(...args: Parameters<typeof useMarkAsSoldDialogM
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={isSubmitting}
-            className="w-full sm:w-auto h-10 rounded-xl text-caption font-semibold cursor-pointer"
+            className="w-full sm:w-auto h-11 rounded-xl text-caption font-semibold cursor-pointer"
           >
             Cancel
           </Button>
@@ -115,7 +116,7 @@ export function MarkAsSoldDialog(...args: Parameters<typeof useMarkAsSoldDialogM
             type="button"
             onClick={handleSubmit}
             disabled={!activeReason || isSubmitting}
-            className="w-full sm:w-auto h-10 bg-primary hover:bg-primary/90 text-primary-foreground text-caption font-bold rounded-xl shadow-sm cursor-pointer"
+            className="w-full sm:w-auto h-11 bg-primary hover:bg-primary/90 text-primary-foreground text-caption font-bold rounded-xl shadow-sm cursor-pointer"
           >
             {isSubmitting ? "Updating..." : "Confirm Sold"}
           </Button>

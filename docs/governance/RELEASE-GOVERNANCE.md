@@ -37,11 +37,11 @@
 
 | Trigger | Action |
 | --- | --- |
-| Failed `POST /health` post-deploy | immediate rollback of tag + notify |
+| Failed [`GET /health`](../../backend/api/src/routes/rootRoutes.ts) post-deploy | immediate rollback of tag + notify |
 | Data migration issue | R3 (migration back or feature-flag off) |
 | Critical bug in soft categories | feature-flag off before rollback; revert PR |
 
-**Rollback readiness is a release gate today — currently missing (Vol 4 §45) → Wave 4 implements versioned deploys.**
+**Rollback readiness is a release gate.** Require a versioned rollback target and verified recovery evidence before release. Use the [configured Render health check](../../render.yaml). The [beta procedure](../releases/v1.0.0/rollback.md) assumes separate liveness and readiness routes. Verify those capabilities independently before certification. A passing health check alone cannot establish readiness.
 
 ## 6. Sign-off matrix
 

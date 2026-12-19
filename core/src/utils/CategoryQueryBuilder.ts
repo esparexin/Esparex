@@ -19,7 +19,7 @@ export interface CategoryQueryInput {
     categoryIds?: string[] | null;
 }
 
-export class CategoryQueryBuilder {
+class CategoryQueryBuilder {
     private readonly field: CategoryFieldType;
     private input: CategoryQueryInput = {};
 

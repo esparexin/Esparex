@@ -1,6 +1,7 @@
 "use client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@esparex/ui";
 import { Button } from "@esparex/ui";
+import { scrollToFirstError } from "@/lib/formHelpers";
 import { Bell, Check } from "@esparex/ui";
 import { type CreateSmartAlertDialogProps } from './alertDialogProps';
 import { useAlertLocation } from './useAlertLocation';
@@ -15,7 +16,7 @@ export function CreateSmartAlertDialog(props: CreateSmartAlertDialogProps) {
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent
-                variant="bottomSheet"
+                variant="bottomSheet" data-keyboard-anchor="responsive"
                 className="sm:max-w-[500px] w-full p-4 sm:p-6 gap-0 shadow-2xl flex flex-col overflow-hidden"
             >
                 {/* Fixed Header */}
@@ -35,7 +36,9 @@ export function CreateSmartAlertDialog(props: CreateSmartAlertDialogProps) {
                 <form
                     onSubmit={async (e) => {
                         e.preventDefault();
+                        const current = e.currentTarget;
                         await onSubmit(selectedLocation);
+                        requestAnimationFrame(() => current.isConnected && scrollToFirstError({ current }));
                     }}
                     className="flex flex-col flex-1 min-h-0"
                 >
@@ -57,9 +60,9 @@ export function CreateSmartAlertDialog(props: CreateSmartAlertDialogProps) {
                         </Button>
                         <Button
                             type="submit"
-                            variant="primary"
+                            variant="contrast"
                             disabled={isMutating}
-                            className="flex-1 h-11 text-body font-bold rounded-xl shadow-md cursor-pointer"
+                            className="flex-1 font-bold shadow-md cursor-pointer"
                         >
                             {isMutating ? (
                                 "Saving..."
