@@ -48,3 +48,22 @@ test('a failed scan cannot reuse a saved passing audit', () => {
   auditor.run({ error: message => errors.push(message) }, { knip: null });
   assert.match(errors[0], /failed Knip scan/);
 });
+
+test('Metro config discovery leaves a clean workspace and Knip stdout untouched', t => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { execFileSync } = require('node:child_process');
+  const root = path.resolve(__dirname, '../..');
+  const cwd = fs.mkdtempSync(path.join(root, '.knip-metro-'));
+  t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+  for (const file of ['package.json', 'tsconfig.json']) {
+    fs.copyFileSync(path.join(root, file), path.join(cwd, file));
+  }
+  const stdout = execFileSync(process.execPath, [path.join(root, 'apps/mobile/metro.config.js')], {
+    cwd, encoding: 'utf8', env: { ...process.env, CI: 'true' },
+  });
+  assert.equal(stdout.trim(), '');
+  assert.equal(fs.existsSync(path.join(cwd, 'nativewind-env.d.ts')), false);
+  assert.equal(fs.readFileSync(path.join(cwd, 'tsconfig.json'), 'utf8'),
+    fs.readFileSync(path.join(root, 'tsconfig.json'), 'utf8'));
+});
