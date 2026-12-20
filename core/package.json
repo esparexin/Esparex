@@ -23,11 +23,7 @@
     "./domains/monetization": "./dist/domains/monetization/index.js",
     "./domains/notifications": "./dist/domains/notifications/index.js",
     "./domains/payments": "./dist/domains/payments/index.js",
-    "./domains/trust": "./dist/domains/trust/index.js",
-    "./services/AdminLocationService": {
-      "types": "./dist/services/AdminLocationService.d.ts",
-      "default": "./dist/services/AdminLocationService.js"
-    }
+    "./domains/trust": "./dist/domains/trust/index.js"
   },
   "scripts": {
     "build": "npx tsc --build && npx tsc-alias",

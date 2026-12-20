@@ -1,6 +1,6 @@
 import type { Query } from 'mongoose';
 import LocationAnalytics, { type ILocationAnalytics } from '../../../../models/LocationAnalytics';
-import { LocationAnalyticsRepositoryPort } from '../../../../domains/location';
+import type { LocationAnalyticsRepositoryPort } from '../../../../domains/location/ports/LocationAnalyticsRepositoryPort';
 
 export class MongoLocationAnalyticsRepositoryAdapter implements LocationAnalyticsRepositoryPort {
     public findAnalytics(query: Record<string, unknown>): Query<ILocationAnalytics[], ILocationAnalytics> {

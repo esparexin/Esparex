@@ -52,15 +52,8 @@ jest.mock("@esparex/core/services/business/BusinessUtils", () => ({
     buildBusinessLocationPayload: jest.fn(),
 }));
 
-jest.mock("@esparex/core/services/AdminBusinessService", () => ({
-    __esModule: true,
-    getBusinessOverview: jest.fn(),
-    getBusinessAccountsQuery: jest.fn(),
-    transformBusinessDocs: jest.fn(),
-    findBusinessForAdmin: jest.fn(),
-    updateAdminBusiness: jest.fn(),
+jest.mock("@esparex/core/services/adminBusiness/mutations", () => ({
     updateAdminBusinessFields: jest.fn(),
-    serializeBusinessForAdmin: jest.fn().mockImplementation((b) => b),
 }));
 
 jest.mock("@esparex/core/domains/listings/application/lifecycle/StatusMutationService", () => ({

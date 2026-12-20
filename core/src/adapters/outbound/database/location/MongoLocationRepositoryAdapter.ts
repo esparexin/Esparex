@@ -1,6 +1,6 @@
 import mongoose, { type Query } from 'mongoose';
 import Location, { type ILocation } from '../../../../models/Location';
-import { LocationRepositoryPort } from '../../../../domains/location';
+import type { LocationRepositoryPort } from '../../../../domains/location/ports/LocationRepositoryPort';
 
 export class MongoLocationRepositoryAdapter implements LocationRepositoryPort {
     public findById(id: unknown): Query<ILocation | null, ILocation> {

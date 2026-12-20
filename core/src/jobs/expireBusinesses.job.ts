@@ -2,7 +2,7 @@ import { jobRunner } from '../utils/jobRunner';
 import logger from '../utils/logger';
 import { runWithDistributedJobLock } from '../utils/distributedJobLock';
 import { expireBusinesses } from '../services/business/BusinessLifecycleService';
-import { cascadeExpireBusinessListings } from '../services/AdminBusinessService';
+import { cascadeExpireBusinessListings } from '../services/adminBusiness/business';
 import { dispatchTemplatedNotification } from '../domains/notifications/application/NotificationService';
 import { renderBusinessExpiredEmail } from '../domains/notifications/templates/EmailLayout';
 import { getFrontendAppUrl } from '../utils/appUrl';

@@ -3,7 +3,7 @@
   "baselines": {
     "controllers-via-composition-facades": {
       "count": 0,
-      "note": "C-11: controllers must import core via root/domain barrels only. 1 pre-existing deep import (adminLocationController -> services/AdminLocationService, circular type dep) grandfathered; burn down to 0.",
+      "note": "C-11: controllers must import core via root/domain barrels only. No deep imports are grandfathered.",
       "unit": "depcruise error lines"
     },
     "domain-cannot-import-infrastructure-or-adapters": {

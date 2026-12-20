@@ -1,5 +1,5 @@
 import LocationEvent, { type ILocationEvent } from '../../../../models/LocationEvent';
-import { LocationEventRepositoryPort } from '../../../../domains/location';
+import type { LocationEventRepositoryPort } from '../../../../domains/location/ports/LocationEventRepositoryPort';
 
 export class MongoLocationEventRepositoryAdapter implements LocationEventRepositoryPort {
     public async createLocationEvent(payload: Partial<ILocationEvent>): Promise<ILocationEvent> {
