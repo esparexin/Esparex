@@ -40,6 +40,13 @@ describe('CatalogCategoryHierarchy & CategoryQueryBuilder Safety', () => {
         expect(category.validate.assignableCategoryIdSet([{ id: 'a', isActive: true }])).toEqual(new Set(['a']));
     });
 
+    it('trims collapsed separators at both slug boundaries', () => {
+        const { normalizeToken } = CatalogFacade.category.normalize;
+        expect(normalizeToken('---TV / / Audio___')).toBe('tv-audio');
+        expect(normalizeToken('---')).toBe('');
+        expect(normalizeToken('TV-4K')).toBe('tv-4k');
+    });
+
     it('should canonicalize category slugs using CatalogFacade in @esparex/shared', () => {
         expect(CatalogFacade.category.normalize.canonicalizeCategorySlug('mobiles')).toBe('mobiles');
         expect(CatalogFacade.category.normalize.canonicalizeCategorySlug('smartphones')).toBe('mobiles');
