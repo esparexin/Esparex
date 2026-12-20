@@ -34,51 +34,11 @@ process.argv.forEach(val => {
     }
 });
 
-function resolveBaseRef() {
-    if (baseRef) return baseRef;
-
-    // CI (GitHub Actions): GITHUB_BASE_REF names the PR target branch (e.g. "develop").
-    // Prefer it so the gate diffs the full PR, not just HEAD~1.
-    const ghBase = process.env.GITHUB_BASE_REF;
-    if (ghBase) {
-        const ref = `origin/${ghBase}`;
-        if (runGit(`git rev-parse --verify --quiet ${ref}`)) return ref;
-        // Ref not fetched (shallow/limited PR checkout) — fetch just the base branch.
-        runGit(`git fetch --no-tags --depth=50 origin ${ghBase}:refs/remotes/${ref}`);
-        if (runGit(`git rev-parse --verify --quiet ${ref}`)) return ref;
-    }
-
-    const upstream = runGit('git rev-parse --abbrev-ref --symbolic-full-name @{upstream}');
-    if (upstream) return upstream;
-
-    const develop = runGit('git show-ref --verify --quiet refs/remotes/origin/develop');
-    if (develop) return 'origin/develop';
-
-    const main = runGit('git show-ref --verify --quiet refs/remotes/origin/main');
-    if (main) return 'origin/main';
-
-    return '';
-}
-
-let targetBaseRef = resolveBaseRef();
-if (targetBaseRef && !runGit(`git rev-parse --verify --quiet ${targetBaseRef}`)) {
-    console.log(`[governance] Base ref '${targetBaseRef}' was not found locally; falling back to HEAD~1.`);
-    targetBaseRef = '';
-}
-
-let changedFilesRaw = '';
-let diffRange = '';
-let useHeadFallback = false;
-if (targetBaseRef) {
-    console.log(`[governance] Schema migration gate diff base: ${targetBaseRef}`);
-    diffRange = `${targetBaseRef}...HEAD`;
-    changedFilesRaw = runGit(`git diff --name-only ${diffRange}`);
-} else {
-    console.log('[governance] Schema migration gate diff base: HEAD~1');
-    diffRange = 'HEAD~1..HEAD';
-    useHeadFallback = true;
-    changedFilesRaw = runGit(`git diff --name-only ${diffRange}`);
-}
+const { resolveMergeBase } = require('./git/esparex/diff-scope');
+const baseCommit = resolveMergeBase(process.cwd(), baseRef);
+console.log('[governance] Schema migration gate diff base:', baseCommit);
+const diffRange = `${baseCommit}...HEAD`;
+const changedFilesRaw = execSync(`git diff --name-only ${diffRange}`, { encoding: 'utf8' });
 
 const untrackedFilesRaw = runGit('git ls-files --others --exclude-standard');
 
@@ -176,10 +136,6 @@ function stripToSchemaSignificant(content) {
 }
 
 function hasSchemaSignificantChange(file) {
-    const baseCommit = useHeadFallback
-        ? runGit('git rev-parse --verify --quiet HEAD~1')
-        : runGit(`git merge-base ${targetBaseRef} HEAD`);
-    if (!baseCommit) return true; // cannot determine base — fail safe (flag it)
     const baseContent = runGit(`git show ${baseCommit}:"${file}"`);
     let headContent = '';
     try {

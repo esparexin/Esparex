@@ -212,7 +212,7 @@ Complete this checklist before triggering the first build for each platform.
 ## 5. Validated Build Workflow
 
 ```
-develop branch
+Temporary task branch from the latest origin/main
     │
     CI passes (expo export bundle check + all monorepo tests)
     │
@@ -234,9 +234,9 @@ develop branch
     │     ↳ iOS functional QA can begin on registered devices
     │     ↳ Push testing requires APNs credentials (see §3.4)
     │
-    QA finds issues → fix on develop → rebuild preview
+    QA finds issues → fix on the task branch → rebuild preview
     │
-    Production build (after QA sign-off + credential verification)
+    Production build from main (after QA sign-off, credential verification and owner-approved merge)
     │
     ├── Android AAB
     │     eas build --platform android --profile production

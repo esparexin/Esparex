@@ -24,9 +24,8 @@ Rules: no app-local `types/` or `schemas/` (goes to contracts); no per-app UI pr
 
 | Branch | Purpose | Protection |
 | --- | --- | --- |
-| `main` | production (tagged) | protected — merging via PR + CI+gate |
-| `develop` | integration | protected · CI gate |
-| `live` | protected release branch | protected by BRANCH-001 |
+| `main` | only permanent branch, production (tagged) | protected — merging via PR + CI+gate |
+| `live` | reserved name, not a release target | protected by BRANCH-001 |
 | `feat/issue-{N}-{description}` / `fix/issue-{N}-{description}` / `chore/issue-{N}-{description}` | issue work | open a PR |
 | `archive/*` | dead experiment barn | read-only |
 | release tags | `vMAJOR.MINOR.PATCH` (+`-rc.N`) | — |
@@ -62,7 +61,7 @@ Run the [required checks](../../AGENTS.md) locally. The [pre-commit hook](../../
 
 ## 5. Lifecycle of branches & tags
 
-- Feature branch → PR → squash → delete source branch.
+- One task → one temporary branch from the latest `origin/main` → one PR targeting `main`. Run local tests and required CI, obtain explicit owner approval before merge, verify deployment health, then delete the merged task branch. Keep the previous release tag for rollback.
 - Create tags only after [release sign-off](RELEASE-GOVERNANCE.md#6-sign-off-matrix) and update the release record.
 
 ---

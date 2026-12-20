@@ -10,28 +10,7 @@ function run(cmd) {
   return execSync(cmd, { stdio: ["ignore", "pipe", "pipe"], encoding: "utf8" }).trim();
 }
 
-function resolveBaseRef() {
-  const ghBase = process.env.GITHUB_BASE_REF;
-  if (ghBase) return `origin/${ghBase}`;
-  try {
-    run('git rev-parse --verify origin/develop');
-    return 'origin/develop';
-  } catch {
-    return 'origin/main';
-  }
-}
-
-function resolveMergeBase(baseRef) {
-  try {
-    return run(`git merge-base HEAD ${baseRef}`);
-  } catch {
-    try {
-      return run("git rev-parse HEAD~1");
-    } catch {
-      return "";
-    }
-  }
-}
+const { resolveMergeBase } = require('./git/esparex/diff-scope');
 
 function getChangedTsFiles(baseSha, isStaged) {
   let diffCmd = "";
@@ -43,17 +22,13 @@ function getChangedTsFiles(baseSha, isStaged) {
     return [];
   }
 
-  try {
-    const raw = run(diffCmd);
-    return raw
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .filter((file) => /\.(ts|tsx)$/.test(file))
-      .filter((file) => WORKSPACE_ROOTS.some((root) => file.startsWith(`${root}/src/`)));
-  } catch {
-    return [];
-  }
+  const raw = run(diffCmd);
+  return raw
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .filter((file) => /\.(ts|tsx)$/.test(file))
+    .filter((file) => WORKSPACE_ROOTS.some((root) => file.startsWith(`${root}/src/`)));
 }
 
 function groupByWorkspace(files) {
@@ -156,8 +131,7 @@ function main() {
   } else if (isStaged) {
     changed = getChangedTsFiles("", true);
   } else {
-    const baseRef = resolveBaseRef();
-    const baseSha = resolveMergeBase(baseRef);
+    const baseSha = resolveMergeBase();
     changed = getChangedTsFiles(baseSha, false);
   }
 

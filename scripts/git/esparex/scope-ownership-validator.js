@@ -38,46 +38,14 @@ function loadRegistry() {
 }
 
 const { matchHighRisk, isDocsOnlyChange, scanAddedLines, scanNewFilePath, parseDeclaredScope, evaluateScope, detectOscillation, hasScopeEvidence, hasScopeOverride } = require('./scope-evidence');
-function getBaseRef() {
-  for (const ref of ['origin/develop', 'origin/main']) {
-    try {
-      execSync(`git rev-parse --verify ${ref}`, { cwd: ROOT, stdio: 'ignore' });
-      try {
-        return execSync(`git merge-base HEAD ${ref}`, { cwd: ROOT, encoding: 'utf8' }).trim();
-      } catch {
-        continue;
-      }
-    } catch {
-      continue;
-    }
-  }
-  try {
-    return execSync('git rev-parse HEAD~1', { cwd: ROOT, encoding: 'utf8' }).trim();
-  } catch {
-    return '';
-  }
-}
+const { resolveMergeBase } = require('./diff-scope');
 
 function run(val) {
   const { highRiskPaths } = loadRegistry();
-  let baseSha = '';
-  try {
-    baseSha = getBaseRef();
-  } catch {
-    baseSha = '';
-  }
-  if (!baseSha) {
-    val.info('SCOPE-001 skipped: merge base could not be resolved.');
-    return;
-  }
-
-  let statusOut = '';
-  try {
-    statusOut = execSync(`git diff --name-status ${baseSha}...HEAD`, { cwd: ROOT, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
-  } catch {
-    val.info('SCOPE-001 skipped: branch diff unavailable.');
-    return;
-  }
+  const baseSha = resolveMergeBase(ROOT);
+  const statusOut = execSync(`git diff --name-status ${baseSha}...HEAD`, {
+    cwd: ROOT, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
+  });
 
   const changedFiles = [];
   const newFiles = [];

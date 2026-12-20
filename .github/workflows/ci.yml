@@ -4,11 +4,9 @@ on:
   push:
     branches:
       - main
-      - develop
   pull_request:
     branches:
       - main
-      - develop
   workflow_dispatch:
 
 permissions:
@@ -16,10 +14,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  # Integration branches (develop, main, live) must never have runs cancelled —
-  # every merge commit must produce a completed CI result for audit purposes.
-  # Feature branches and PRs cancel stale runs to keep feedback fast.
-  cancel-in-progress: ${{ !contains(fromJSON('["refs/heads/main","refs/heads/develop","refs/heads/live"]'), github.ref) }}
+  # Preserve every main run. Only superseded PR runs may be cancelled.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # ── Job 1: Governance, unit tests, and build ─────────────────────────────────

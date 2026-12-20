@@ -341,12 +341,11 @@ Release-tag evidence: git tags `v2.9.0` pattern — keep; branches empty on tags
 | Env | Deploys from | Gate to promote | Owner |
 | --- | --- | --- | --- |
 | Local | feature branch | — | dev |
-| Development | develop (CI) | guard set | ENG |
-
+| Development | PR to main (CI) | guard set | ENG |
 | QA | RC candidate | QA suite + gate §6 | QA |
-| Staging | RC (full cert suite) | cert §6 green + SLO smoke | Release mgr |
-| UAT | staging snapshot | UAT sign-off | PM/Product |
-| Production | prod branch / tag vX.Y.Z | RC card + ARB + rollback plan | Release mgr + CTO |
+| Pre-release verification | Local RC and CI (full cert suite) | cert §6 green + SLO smoke | Release mgr |
+| UAT | isolated local fixtures or sandbox | UAT sign-off | PM/Product |
+| Production | main / tag vX.Y.Z | RC card + ARB + rollback plan | Release mgr + CTO |
 
 ### 16.2 Promotion rules
 - No skip of levels (except hotfix, with ARB + revert-window).
@@ -359,7 +358,7 @@ Release-tag evidence: git tags `v2.9.0` pattern — keep; branches empty on tags
 
 | Concern | Standard |
 | --- | --- |
-| Branch naming | `main` (protected) · `develop` · `feat/<issue>-<slug>` · `fix/<slug>` · `chore/<slug>` · `archive/*` |
+| Branch naming | `main` (protected) · `feat/<issue>-<slug>` · `fix/<slug>` · `chore/<slug>` · `archive/*` |
 | Commit messages | Conventional Commits `<type>(<scope>): <summary>` |
 | PR naming | `<type>(<scope>): <issue?summary>` |
 | Labels | required: `feature|fix|chore|security|refactor` + severity + `wave-N` |

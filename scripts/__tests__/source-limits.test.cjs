@@ -46,37 +46,39 @@ test('a PR cannot raise historical ceilings or reported debt', () => {
   assert.throws(() => verifyCaps(baseline, baseline, { ...empty, Hook: baseline.caps.Hook + 1 }), /ceiling/);
 });
 
-test('staged census accepts only a shared upstream tightening and prevents rollback', () => {
+test('staged census accepts only a main-approved tightening and prevents rollback', () => {
   const prior = structuredClone(baseline);
   prior.caps.Service++;
   prior.counts.Service++;
   const old = JSON.stringify(prior);
   const next = JSON.stringify(baseline);
-  const check = (candidate, head = old, main = next, develop = next) =>
-    verifyStagedPolicy(candidate, old, head, ref => ({ 'refs/remotes/origin/main': main, 'refs/remotes/origin/develop': develop })[ref]);
+  const check = (candidate, head = old, main = next) =>
+    verifyStagedPolicy(candidate, old, head, ref => {
+      assert.equal(ref, 'refs/remotes/origin/main');
+      return main;
+    });
 
   assert.doesNotThrow(() => check(old));
   assert.doesNotThrow(() => check(next));
   assert.doesNotThrow(() => check(next, next));
   assert.throws(() => check(old, next), /policy review/);
   assert.throws(() => check(next, old, old), /policy review/);
-  assert.throws(() => check(next, old, next, old), /policy review/);
-  assert.throws(() => check(next, old, next, ''), /policy review/);
+  assert.throws(() => check(next, old, ''), /policy review/);
   assert.throws(() => check(next + ' '), /policy review/);
   assert.throws(() => check('{}'));
   for (const field of ['caps', 'counts']) {
     const relaxed = structuredClone(baseline);
     relaxed[field].Controller++;
     const text = JSON.stringify(relaxed);
-    assert.throws(() => check(text, old, text, text), /ceiling/);
+    assert.throws(() => check(text, old, text), /ceiling/);
   }
   const stricter = structuredClone(baseline);
   stricter.caps.Service--;
   assert.throws(() => check(next, JSON.stringify(stricter)), /ceiling/);
   const unexpected = JSON.stringify({ ...baseline, waiver: true });
-  assert.throws(() => check(unexpected, old, unexpected, unexpected), /policy review/);
+  assert.throws(() => check(unexpected, old, unexpected), /policy review/);
   const metadata = JSON.stringify({ ...prior, updatedAt: 'changed' });
-  assert.throws(() => check(metadata, old, metadata, metadata), /policy review/);
+  assert.throws(() => check(metadata, old, metadata), /policy review/);
 });
 
 test('an unresolved integration base blocks the check', () => {
@@ -122,4 +124,37 @@ test('design-token tree enforces zero without creating or rewriting a baseline',
   fs.writeFileSync(source, '// design-token-ignore\n<button className="text-sm" />');
   assert.equal(run().status, 1);
   assert.equal(fs.readFileSync(policy, 'utf8'), zero);
+});
+
+test('main-only checkout checks the entire PR and the full push after main advances', t => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { execFileSync } = require('node:child_process');
+  const cwd = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'main-scope-'));
+  t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+  const env = { ...process.env, CI: 'true', GITHUB_BASE_REF: '', GITHUB_EVENT_NAME: '' };
+  const run = (bin, args, vars = {}) =>
+    execFileSync(bin, args, { cwd, encoding: 'utf8', env: { ...env, ...vars } }).trim();
+  const git = (...args) => run('git', args);
+  const scope = require.resolve('../git/esparex/diff-scope');
+  const files = vars => run(process.execPath, ['-e',
+    'console.log(require(process.argv[1]).getChangedFiles(process.cwd()).files.join(","))', scope], vars);
+  git('init', '-q', '-b', 'main');
+  const commit = file => {
+    fs.writeFileSync(path.join(cwd, file), file);
+    git('add', file);
+    git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test', 'commit', '-qm', file);
+  };
+  commit('base');
+  const before = git('rev-parse', 'HEAD');
+  git('update-ref', 'refs/remotes/origin/main', before);
+  commit('first');
+  commit('second');
+  assert.equal(files({ GITHUB_BASE_REF: 'main' }), 'first,second');
+  assert.equal(files({}), 'first,second');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  const event = path.join(cwd, 'push.json');
+  fs.writeFileSync(event, JSON.stringify({ before }));
+  assert.equal(files({ GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/heads/main',
+    GITHUB_EVENT_PATH: event }), 'first,second');
 });

@@ -25,7 +25,7 @@ It does **not** apply to:
 - TestFlight distribution
 - App Store production releases
 - Production code signing
-- Release / Integration branches (`develop`, `main`)
+- Protected production branch (`main`)
 
 ---
 

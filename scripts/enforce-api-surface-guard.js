@@ -17,32 +17,11 @@ function run(cmd) {
   return execSync(cmd, { stdio: ["ignore", "pipe", "pipe"], encoding: "utf8" }).trim();
 }
 
-function resolveBaseRef() {
-  const ghBase = process.env.GITHUB_BASE_REF;
-  if (ghBase) return `origin/${ghBase}`;
-  return "origin/main";
-}
-
-function safeResolveMergeBase(baseRef) {
-  try {
-    return run(`git merge-base HEAD ${baseRef}`);
-  } catch {
-    try {
-      return run("git rev-parse HEAD~1");
-    } catch {
-      return "";
-    }
-  }
-}
+const { resolveMergeBase } = require('./git/esparex/diff-scope');
 
 function getDiff(baseSha) {
-  if (!baseSha) return "";
   const scope = ROUTE_SCOPE.join(" ");
-  try {
-    return run(`git diff --unified=0 --no-color ${baseSha}...HEAD -- ${scope}`);
-  } catch {
-    return "";
-  }
+  return run(`git diff --unified=0 --no-color ${baseSha}...HEAD -- ${scope}`);
 }
 
 function findViolations(diffText) {
@@ -70,9 +49,7 @@ function findViolations(diffText) {
 }
 
 function main() {
-  const baseRef = resolveBaseRef();
-  const baseSha = safeResolveMergeBase(baseRef);
-  const diffText = getDiff(baseSha);
+  const diffText = getDiff(resolveMergeBase());
 
   if (!diffText) {
     console.log("✅ API surface guard passed (no route-surface additions detected).");

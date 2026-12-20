@@ -99,7 +99,7 @@ core/src/config/db.ts owns cached user/admin connections and health/retry/shutdo
 
 ## Deployment and verification
 
-render.yaml declares the API service build/start/health settings. OTP_PROVIDER is dashboard-managed through a single sync-false declaration. The deployed value is unverified. Metro resolves peer roots from apps/mobile to support hoisted and nested packages. For Metro 0.81, the root postinstall script adapts image-size 2.x to its asset reader. Standard npm ci runs that step. Both clean Expo exports passed. CI workflows run build, governance, lint, typecheck, tests and security tooling; [GitHub protection settings](docs/audits/evidence/post/branch-protection.json) require the CI job on develop and main but require zero approving reviews.
+render.yaml declares the API service build/start/health settings. OTP_PROVIDER is dashboard-managed through a single sync-false declaration. The deployed value is unverified. Metro resolves peer roots from apps/mobile to support hoisted and nested packages. For Metro 0.81, the root postinstall script adapts image-size 2.x to its asset reader. Standard npm ci runs that step. Both clean Expo exports passed. CI workflows run build, governance, lint, typecheck, tests and security checks on PRs to `main` and after merge. Follow the [branch strategy](docs/governance/REPOSITORY-GOVERNANCE.md#2-branch-strategy).
 
 Root npm scripts orchestrate workspace checks sequentially. Jest/Vitest unit suites and Playwright E2E exist. [REGRESSION_REPORT.md](docs/audits/REGRESSION_REPORT.md) is the current command-result ledger; historical PASS reports are not current certification.
 

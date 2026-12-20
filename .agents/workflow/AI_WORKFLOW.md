@@ -253,8 +253,8 @@ Classification: Execution Gate
 Process
 Branch:
 
-git branch — confirm not on main/develop.
-If on main/develop, create branch per Naming Policy: git checkout -b feat/issue-{N}-{description}.
+Confirm the task branch starts from the latest origin/main.
+If on main, fetch origin and create the task branch per Naming Policy: git switch --no-track -c feat/issue-{N}-{description} origin/main.
 If a stale/merged branch exists, delete it, sync with base, create fresh.
 git push -u origin {branch-name}.
 
@@ -290,7 +290,7 @@ Before modifying a high-risk shared file (CANONICAL_OWNERSHIP_REGISTRY.json `hig
 
 Tier 2 — Required for Code Changes (added to Tier 1):
 7. API Mapping
-8. Branch Divergence Audit (Compare against develop/main)
+8. Branch Divergence Audit (Compare against origin/main)
 9. Git History Audit (Recent commits, merges, blame history, related issues/PRs)
 10. Environment Audit (.env.example vs runtime configuration)
 11. CI/CD Audit (Lint, typecheck, tests, build, security scans)
@@ -445,7 +445,7 @@ Phase 12 — Implementation
 Classification: Execution Phase
 Trigger: Only after Phases 3–11.5 all PASS.
 
-⛔ Before writing code, confirm: on a feature branch (not main/develop), branch exists on remote, draft PR open and linked. If any fails, return to Phase 6.
+⛔ Before writing code, confirm: on a feature branch (not main), branch exists on remote, draft PR open and linked. If any fails, return to Phase 6.
 
 Build Order
 

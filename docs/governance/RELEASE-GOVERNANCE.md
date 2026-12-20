@@ -6,9 +6,9 @@
 
 | Release | Certification level required | Route |
 | --- | --- | --- |
-| Development | — | any branch |
-| QA | — | staging |
-| UAT | — | staging snapshot |
+| Development | — | temporary branch from main |
+| QA | — | local release candidate and CI |
+| UAT | — | isolated local fixtures or sandbox |
 | **Beta** | Beta Only (Manual §5) | invited cohort |
 | **Soft Launch** | Soft Launch Only | web-only |
 | **GA** | Certified for Production | full |
@@ -18,7 +18,7 @@
 
 ## 2. RC (Release Candidate) process
 
-1. RC branch/tag `vX.Y.Z-rcN` cut from develop.
+1. Use a temporary branch from the latest `origin/main` for the release PR to `main`. Tag the candidate `vX.Y.Z-rcN`.
 2. Run full certification suite (Manual §6 checklists C-1..C-8) — green required.
 3. RC card artifact (docs/releases/release-vX.Y.Z/) with evidence links (REV-001).
 4. ARB + Release-Manager sign-off (Manual §14 quorum).
@@ -55,9 +55,9 @@
 
 ## 7. Hotfix process
 
-1. On prod incident → `hotfix/<slug>` from last release tag.
+1. On prod incident → `hotfix/<slug>` from the latest `origin/main`. Keep the last release tag for rollback.
 2. Min changes; tests; release-level: React preserve.
-3. After: hotfix cherry-picks back to develop + tag patch (`vX.Y.Z+1`).
+3. After required checks and owner approval, merge the hotfix PR into `main` and tag the patch (`vX.Y.Z+1`).
 
 ## 8. Versioning ties (Manual §15)
 

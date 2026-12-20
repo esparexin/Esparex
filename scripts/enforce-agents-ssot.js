@@ -192,16 +192,12 @@ if (violations.length > 0) {
 
   const newFiles = new Set();
   const collectNew = (cmd) => {
-    try {
-      const out = execSync(cmd, { cwd: process.cwd(), encoding: "utf8" });
-      for (const f of out.split("\n").map((l) => l.trim()).filter(Boolean)) newFiles.add(f);
-    } catch { /* no diff available */ }
+    const out = execSync(cmd, { cwd: process.cwd(), encoding: "utf8" });
+    for (const f of out.split("\n").map((l) => l.trim()).filter(Boolean)) newFiles.add(f);
   };
   collectNew("git diff --cached --name-only --diff-filter=A");
-  try {
-    const base = execSync("git merge-base HEAD origin/develop", { cwd: process.cwd(), encoding: "utf8" }).trim();
-    if (base) collectNew(`git diff --name-only --diff-filter=A ${base}...HEAD`);
-  } catch { /* no merge-base */ }
+  const { resolveMergeBase } = require('./git/esparex/diff-scope');
+  collectNew(`git diff --name-only --diff-filter=A ${resolveMergeBase()}...HEAD`);
 
   const sprawlViolations = [];
   for (const file of newFiles) {
