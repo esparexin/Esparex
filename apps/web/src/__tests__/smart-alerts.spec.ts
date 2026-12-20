@@ -127,7 +127,7 @@ describe('SmartAlerts API Tests', () => {
             expect(alerts[1]?.id).toBe('a2');
         });
 
-        it('keeps legacy IDs, false, zero and empty text when mapping stored alerts', async () => {
+        it('maps _id to id and preserves false, zero and empty text', async () => {
             vi.mocked(apiClient.get).mockResolvedValueOnce([
                 { _id: 'old', active: true, isActive: false, totalMatches: 0, name: '', criteria: { locationId: null } },
             ]);
