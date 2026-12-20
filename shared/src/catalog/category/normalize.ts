@@ -1,10 +1,4 @@
-export function normalizeToken(value: string): string {
-    return (value || "")
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-}
+import { buildSlug } from '../normalize';
 
 function singularize(token: string): string {
     if (token.endsWith('ies') && token.length > 4) return `${token.slice(0, -3)}y`;
@@ -14,7 +8,7 @@ function singularize(token: string): string {
 
 function toCanonicalKey(value?: string): string | null {
     if (!value) return null;
-    const normalized = normalizeToken(value);
+    const normalized = buildSlug(value);
     if (!normalized) return null;
     return singularize(normalized).replace(/-/g, '');
 }
@@ -50,7 +44,7 @@ export const CANONICAL_CATEGORY_SLUG_ALIASES: Record<string, string> = {
 
 export function canonicalizeCategorySlug(inputSlug?: string | null): string {
     if (!inputSlug) return '';
-    const normalized = normalizeToken(inputSlug);
+    const normalized = buildSlug(inputSlug);
     if (!normalized) return '';
     return CANONICAL_CATEGORY_SLUG_ALIASES[normalized] || normalized;
 }

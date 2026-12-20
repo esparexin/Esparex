@@ -30,15 +30,15 @@
 - [ ] **Single Responsibility**: Every new/modified file has one clear domain responsibility.
 
 
-## 2. Code Quality & Discipline Statement (Code Quality Skill)
-<!-- Required per code-quality skill. Enforces principal engineering standards. -->
+## 2. Code Quality & Discipline Statement
+<!-- Use the review checklist in .agents/skills/esparex_engineering_stack/SKILL.md. -->
 
 - **New files introduced:** _N_
 - **Existing files modified:** _N_
 - **Files deleted:** _N_
 
 ### File Size & Modularization Check
-- [ ] New and modified files satisfy the AGENTS.md §7 matrix and existing debt did not grow. Attach the PR quality guard result.
+- [ ] New and modified files satisfy the executable policy in `scripts/policy/source-limits.cjs` and existing debt did not grow. Attach the PR quality guard result.
 - [ ] Explain shared API compatibility, caller and fixture updates, migrations and rollback. Link test evidence or justify why these checks do not apply.
 - [ ] Document dependency changes, production configuration impact, architecture decisions and regression risks. Link the relevant checks.
 
@@ -56,7 +56,7 @@
 - [ ] `npm run guard:knip` passes locally (0 unused files, 0 unused dependencies)
 - [ ] `npm run guard:type-casts` passes locally (within baseline count)
 - [ ] `npm run guard:unused-imports` passes locally (0 unused imports in changed files)
-- [ ] `npm run guard:duplicate-code` passes locally (JSCPD duplicate rate ≤ 0.12%)
+- [ ] `npm run guard:duplicate-code` passes locally and `repo:gate` confirms the JSCPD ratchet
 - [ ] `npm run repo:gate` passes locally (Health Score: 100%)
 - [ ] `npm test` passes with 100% green status
 

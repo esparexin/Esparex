@@ -40,6 +40,8 @@ jest.mock('../../domains/payments', () => ({
     },
 }));
 
+import { SmartAlertMatchesEnvelopeSchema, SmartAlertQuotaEnvelopeSchema } from '@esparex/contracts';
+import { optionalDocumentField } from '../../utils/serialize';
 import mongoose from 'mongoose';
 import Notification from '../../models/Notification';
 import Ad from '../../models/Ad';
@@ -97,7 +99,7 @@ describe('SmartAlertQueryService - getSmartAlertMatchesForUser', () => {
                 images: ['https://example.com/iphone.jpg'],
                 status: 'active',
                 location: { city: 'New York', state: 'NY', display: 'New York, NY' },
-                seoSlug: 'iphone-13-pro-max',
+                seoSlug: null,
                 listingType: 'ad',
                 isSold: false,
             },
@@ -121,6 +123,10 @@ describe('SmartAlertQueryService - getSmartAlertMatchesForUser', () => {
 
         const result = await getSmartAlertMatchesForUser(userId, { page: 1, limit: 10 });
 
+        const envelope = SmartAlertMatchesEnvelopeSchema.parse({ success: true, data: result });
+        expect(envelope.data.matches[0].ad?.seoSlug).toBeUndefined();
+        expect(envelope.data.matches[1].ad).toBeNull();
+        expect(() => SmartAlertMatchesEnvelopeSchema.parse({ ...envelope, data: { ...result, page: 0 } })).toThrow();
         expect(result.total).toBe(2);
         expect(result.matches).toHaveLength(2);
         expect(result.page).toBe(1);
@@ -182,6 +188,7 @@ describe('SmartAlertQueryService - getSmartAlertQuotaForUser', () => {
 
         const quota = await getSmartAlertQuotaForUser(userId);
 
+        expect(SmartAlertQuotaEnvelopeSchema.parse({ success: true, data: quota }).data).toEqual(quota);
         expect(quota.limit).toBe(2);
         expect(quota.used).toBe(1);
         expect(quota.remaining).toBe(1);
@@ -211,4 +218,10 @@ describe('SmartAlertQueryService - getSmartAlertQuotaForUser', () => {
         expect(quota.used).toBe(2);
         expect(quota.remaining).toBe(3); // 0 free + 3 paid
     });
+});
+
+it('removes only absent optional document values', () => {
+    for (const field of [false, 0, '']) expect(optionalDocumentField(field)).toBe(field);
+    expect(optionalDocumentField(null)).toBeUndefined();
+    expect(optionalDocumentField(undefined)).toBeUndefined();
 });

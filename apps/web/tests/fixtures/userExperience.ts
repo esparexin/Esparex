@@ -4,6 +4,7 @@ import { expect, type Page } from '@playwright/test';
 import { mockListing } from '../editListingFixtures';
 import { smokeCategory, CATEGORY_ID, BRAND_ID, MODEL_ID, installPostAdCatalogMocks } from '../postAdCatalogFixtures';
 import { smokePostingBalance, smokeUser, smokeLocation, envelope, fulfillJson, installEmptyHomeFeed, installAuthenticatedUserApiMocks } from './authenticatedUserSession';
+const { SMART_ALERT_MATCH_PAGE, SmartAlertQuotaEnvelopeSchema, SmartAlertMatchesEnvelopeSchema } = createRequire(import.meta.url)('@esparex/contracts') as typeof import('@esparex/contracts');
 export const { API_ROUTES } = createRequire(import.meta.url)('@esparex/shared') as typeof import('@esparex/shared');
 export const reviewApi = new URL(`http://127.0.0.1:${process.env.UI_FIXTURE_PORT || 3101}`);
 const photos = process.env.UI_REVIEW_PHOTOS?.split(',').filter(Boolean);
@@ -63,8 +64,8 @@ export function reviewResponse(rawPath: string): unknown | undefined {
   if (path === 'chat/list') return envelope([reviewConversation]);
   if (/^chat\/[^/]+\/messages$/.test(path)) return envelope([]);
   if (path === `chat/${reviewConversation.id}`) return envelope(reviewConversation);
-  if (path.includes('smart-alerts/quota')) return envelope({ maxAlerts: 5, activeAlerts: 0, remaining: 5, canCreate: true });
-  if (path.includes('smart-alerts/matches')) return envelope({ items: [], total: 0, page: 1, totalPages: 0 });
+  if (path === `${API_ROUTES.USER.SMART_ALERTS}/quota`) return SmartAlertQuotaEnvelopeSchema.parse(envelope({ limit: 5, used: 0, remaining: 5, resetsAt: '2027-01-01T00:00:00.000Z' }));
+  if (path === API_ROUTES.USER.SMART_ALERTS_MATCHES) return SmartAlertMatchesEnvelopeSchema.parse(envelope({ matches: [], total: 0, page: SMART_ALERT_MATCH_PAGE.page, limit: SMART_ALERT_MATCH_PAGE.limit, totalPages: 1 }));
   if (path.includes('smart-alerts') || path.includes('saved-searches')) return envelope([]);
   if (path === API_ROUTES.USER.LOCATIONS) return envelope(smokeLocation.display.toLowerCase().includes(url.searchParams.get('q')?.toLowerCase() ?? '') ? [smokeLocation] : []);
   return undefined;
@@ -75,7 +76,6 @@ export async function holdResource(page: Page, pattern: string) {
     await page.route(pattern, async route => { await held; await route.fallback(); });
     return release;
 }
-
 export async function checkPendingSwipe(page: Page) {
   const touch = await page.evaluate(() => matchMedia('(pointer: coarse)').matches);
   const footer = page.getByRole('contentinfo');

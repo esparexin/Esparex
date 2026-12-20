@@ -1,39 +1,14 @@
 import { apiClient, type EsparexRequestConfig } from '@/lib/api/client';
 import { toApiResult } from '@/lib/api/result';
 import { API_ROUTES } from '@esparex/shared';
-import type { GeoJSONPoint } from '@/types/location';
+import type { CreateBusinessInput, UpdateBusinessInput } from '@esparex/contracts';
 import logger from "@/lib/logger";
 import { fetchUserApiJson } from './server';
 import { type Business, type ApiBusiness, normalizeBusiness } from './businessNormalization';
 import { shouldLogBusinessApiError, type BusinessRequestOptions } from './businessRequestOptions';
 
-export { type ApiBusiness, type Business, type Service, normalizeBusiness } from './businessNormalization';
+export { type Business, type Service, normalizeBusiness } from './businessNormalization';
 export { type BusinessStats, getBusinessStats, getMyBusinessStats, getBusinessServices, getBusinessAds, getBusinessSpareParts, withdrawBusiness, deactivateBusiness, reactivateBusiness, closeBusiness, renewBusiness } from './businessOperations';
-export interface CreateBusinessDTO {
-    name: string;
-    description: string;
-    businessTypes?: string[];
-    location: {
-        locationId?: string;
-        address: string;
-        display?: string;
-        city?: string;
-        state?: string;
-        country?: string;
-        pincode?: string;
-        coordinates?: GeoJSONPoint;
-    };
-    mobile: string;
-    email?: string;
-    images: string[];
-    documents: {
-        idProof: string[];
-        businessProof: string[];
-        certificates: string[];
-        idProofType?: string;
-    };
-}
-
 // --- API Functions ---
 export const getBusinesses = async (
     filters: {
@@ -74,7 +49,7 @@ export const getBusinesses = async (
 };
 
 export const registerBusiness = async (
-    data: CreateBusinessDTO,
+    data: CreateBusinessInput,
     options?: { idempotencyKey?: string }
 ): Promise<Business | null> => {
     try {
@@ -183,7 +158,7 @@ export const getBusinessById = async (
 
 export const updateBusiness = async (
     id: string,
-    updateData: Partial<ApiBusiness> | Partial<CreateBusinessDTO>
+    updateData: UpdateBusinessInput
 ): Promise<Business | null> => {
     try {
         const { data: apiData } = await toApiResult<ApiBusiness>(

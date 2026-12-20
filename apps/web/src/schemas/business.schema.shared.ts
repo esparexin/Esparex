@@ -1,12 +1,10 @@
 import { z } from "zod";
-import { BaseBusinessPayloadSchema, CONTACT_LIMITS, BUSINESS_LIMITS, emailSchema } from "@esparex/contracts";
+import { BaseBusinessPayloadSchema, businessPhoneSchema, BUSINESS_LIMITS, emailSchema } from "@esparex/contracts";
 import {
     SHOP_PHOTO_LIMIT,
     businessImageFileValidator,
     businessDocumentFileValidator,
 } from "./businessUpload.validators";
-
-const ALLOWED_ID_PROOF_TYPES = ["aadhaar", "pan", "driving_license", "voter_id"] as const;
 
 const sanitizedBusinessText = (text: string): boolean => {
     if (!text || typeof text !== "string") return false;
@@ -35,13 +33,7 @@ const requiredBusinessFields = {
         .max(2000, "Description must be less than 2000 characters")
         .refine(sanitizedBusinessText, "Description contains invalid characters"),
 
-    mobile: z
-        .string()
-        .transform((value) => value.replace(/\D/g, "").slice(-10))
-        .refine(
-            (value) => CONTACT_LIMITS.PHONE.PATTERN.test(value),
-            "Contact number must be a valid 10-digit Indian mobile starting with 6-9",
-        ),
+    mobile: businessPhoneSchema,
 
     email: emailSchema,
 
@@ -92,19 +84,11 @@ const requiredBusinessFields = {
         .refine((value) => value !== null, "Use current location to continue"),
 };
 
-const requiredIdProofType = z
-    .string()
-    .refine((val) => !val || ALLOWED_ID_PROOF_TYPES.includes(val as (typeof ALLOWED_ID_PROOF_TYPES)[number]), "Invalid ID proof type")
-    .optional()
-    .default("aadhaar");
-
-const optionalIdProofType = z
-    .string()
-    .refine((val) => !val || ALLOWED_ID_PROOF_TYPES.includes(val as (typeof ALLOWED_ID_PROOF_TYPES)[number]), "Invalid ID proof type")
-    .optional();
+const proofType = BaseBusinessPayloadSchema.shape.documents.shape.idProofType;
+const proofInput = z.string().optional().transform(value => value === "" ? undefined : value);
 
 const registrationOnlyFields = {
-    idProofType: requiredIdProofType,
+    idProofType: proofInput.pipe(proofType),
     idProof: businessDocumentFileValidator.nullable().refine((val) => val !== undefined, "ID Proof is required"),
     businessProof: businessDocumentFileValidator.nullable().refine((val) => val !== undefined, "Business Proof is required"),
     certificates: z.array(businessDocumentFileValidator).optional(),
@@ -123,7 +107,7 @@ const registrationOnlyFields = {
 };
 
 const editOnlyFields = {
-    idProofType: optionalIdProofType,
+    idProofType: proofInput.pipe(proofType.removeDefault()),
     idProof: businessDocumentFileValidator.nullable().optional(),
     businessProof: businessDocumentFileValidator.nullable().optional(),
     certificates: z.array(businessDocumentFileValidator).optional(),

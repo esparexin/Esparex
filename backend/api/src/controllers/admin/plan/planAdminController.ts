@@ -2,14 +2,13 @@ import { Request, Response } from 'express';
 import { logAdminAction } from '../../../utils/adminLogger';
 import { respond } from "../../../utils/respond";
 import { sendErrorResponse } from "../../../utils/errorResponse";
-import { AppError } from '@esparex/core';
-import { escapeRegExp } from '@esparex/core';
+import { AppError, escapeRegExp } from '@esparex/core';
 import { buildPlanPayload, getErrorMessage, getRequiredPlanId } from './shared';
 import {
     adminCreatePlan,
     adminUpdatePlan,
     adminGetPlans,
-    adminGetPlanById,
+    getPlanById as adminGetPlanById,
     adminArchivePlan,
     adminRestorePlan,
 } from '@esparex/core/domains/payments';

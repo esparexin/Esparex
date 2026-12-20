@@ -4,7 +4,7 @@ import { getUserConnection } from "../config/db";
 import type { Model } from "mongoose";
 import { applyToJSONTransform } from '../utils/schemaOptions';
 
-export interface ICounter extends Document {
+interface ICounter extends Document {
     key: string;
     value: number;
 }

@@ -1,3 +1,5 @@
+import type { Coordinates } from '../schema/coordinates.schema';
+
 export type LocationLevel =
     | "country"
     | "state"
@@ -6,10 +8,7 @@ export type LocationLevel =
     | "area"
     | "village";
 
-export type GeoJSONPoint = {
-    type: "Point";
-    coordinates: [number, number]; // [lng, lat]
-};
+export type GeoJSONPoint = Coordinates;
 export type CanonicalGeoPoint = GeoJSONPoint;
 
 /**

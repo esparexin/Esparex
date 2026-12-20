@@ -1,58 +1,43 @@
-const { execSync } = require('child_process');
-const { ROOT } = require('../shared');
+const { spawnSync } = require('node:child_process');
+const { ROOT, runStandalone } = require('../shared');
 
-exports.meta = {
+const META = {
   id: 'UI-001',
   name: 'Design System Primitive Guard',
 };
 
-exports.run = (v) => {
-  // Baseline counts (established at the start of Phase 2.4A)
-  const baselines = {
-    'space-y-': 355,
-    'max-w-7xl': 15,
-    'grid-cols-': 125
-  };
+const checks = [
+  ['space-y-', 355, 'Stack'],
+  ['max-w-7xl', 15, 'Container'],
+  ['grid-cols-', 125, 'Grid'],
+];
 
-  const countPattern = (pattern) => {
-    try {
-      const output = execSync(`git grep -c '${pattern}' -- 'apps/**/*.ts*' 'packages/**/*.ts*' || true`, {
-        cwd: ROOT,
-        encoding: 'utf8'
-      });
-      if (!output.trim()) return 0;
-      
-      // Output is lines of `path/to/file:count`
-      return output.trim().split('\n').reduce((acc, line) => {
-        const parts = line.split(':');
-        const count = parseInt(parts[parts.length - 1], 10);
-        return acc + count;
-      }, 0);
-    } catch {
-      return 0;
+function run(val) {
+  for (const [pattern, baseline, primitive] of checks) {
+    const { status, stdout, stderr, error } = spawnSync(
+      'git', ['grep', '-c', '-F', '-e', pattern, '--', 'apps/**/*.ts*', 'packages/**/*.ts*'],
+      { cwd: ROOT, encoding: 'utf8' }
+    );
+    // git grep exits with 1 when no lines match.
+    if (status === 1 && !error && !stderr) continue;
+    if (error || status !== 0) {
+      val.error(`Cannot count ${pattern}: ${error?.message || stderr || status}`);
+      continue;
     }
-  };
 
-  const spaceY = countPattern('space-y-');
-  const maxW = countPattern('max-w-7xl');
-  const gridCols = countPattern('grid-cols-');
-
-  // Verify against baselines
-  if (spaceY > baselines['space-y-']) {
-    v.error(`Primitive Guard Violation: 'space-y-*' usage increased to ${spaceY} (baseline ${baselines['space-y-']}). Please use <Stack gap="*"> from @esparex/ui instead.`);
-  } else if (spaceY > 0) {
-    v.info(`'space-y-*' legacy usages remaining: ${spaceY} (baseline ${baselines['space-y-']})`);
+    const count = stdout.trim().split('\n').reduce((sum, line) =>
+      sum + Number(/:(\d+)$/.exec(line)?.[1]), 0);
+    if (!Number.isSafeInteger(count) || count <= 0) {
+      val.error(`Invalid git grep count for ${pattern}`);
+    } else if (count > baseline) {
+      val.error(`'${pattern}' matched ${count} lines (baseline ${baseline}). Use ${primitive} from @esparex/ui.`);
+    } else {
+      val.info(`'${pattern}' matched ${count} lines (baseline ${baseline})`);
+    }
   }
+}
 
-  if (maxW > baselines['max-w-7xl']) {
-    v.error(`Primitive Guard Violation: 'max-w-7xl' usage increased to ${maxW} (baseline ${baselines['max-w-7xl']}). Please use <Container variant="wide"> from @esparex/ui instead.`);
-  } else if (maxW > 0) {
-    v.info(`'max-w-7xl' legacy usages remaining: ${maxW} (baseline ${baselines['max-w-7xl']})`);
-  }
-
-  if (gridCols > baselines['grid-cols-']) {
-    v.error(`Primitive Guard Violation: 'grid-cols-*' usage increased to ${gridCols} (baseline ${baselines['grid-cols-']}). Please use <Grid cols={*}> from @esparex/ui instead.`);
-  } else if (gridCols > 0) {
-    v.info(`'grid-cols-*' legacy usages remaining: ${gridCols} (baseline ${baselines['grid-cols-']})`);
-  }
-};
+if (require.main === module) {
+  runStandalone(META, run);
+}
+module.exports = { meta: META, run };

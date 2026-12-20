@@ -1,3 +1,8 @@
+/** Apply only to non-nullable optional fields when reading stored documents. */
+export function optionalDocumentField<T>(value: T | null | undefined): T | undefined {
+    return value ?? undefined;
+}
+
 interface ToObjectCapable {
     toObject: (options?: { virtuals?: boolean; versionKey?: boolean }) => Record<string, unknown>;
 }

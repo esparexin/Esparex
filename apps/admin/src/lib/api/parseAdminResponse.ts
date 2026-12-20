@@ -1,6 +1,6 @@
 type UnknownRecord = Record<string, unknown>;
 
-export type AdminPagination = {
+type AdminPagination = {
     page?: number;
     limit?: number;
     total?: number;

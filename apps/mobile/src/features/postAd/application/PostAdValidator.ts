@@ -9,7 +9,7 @@ import {
   MAX_AD_IMAGES,
 } from '@esparex/contracts';
 
-export interface ValidationError {
+interface ValidationError {
   field: keyof PostAdDraft;
   message: string;
 }

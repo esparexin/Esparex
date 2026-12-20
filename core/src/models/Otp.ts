@@ -2,7 +2,7 @@ import { Schema, Document, Model } from 'mongoose';
 import { getUserConnection } from '../config/db';
 import { applyToJSONTransform } from '../utils/schemaOptions';
 
-export interface IOtp extends Document {
+interface IOtp extends Document {
     mobile: string;
     otpHash?: string;
     reqId?: string;

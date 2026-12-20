@@ -204,7 +204,7 @@ Classification: Execution Gate
 
 Before planning or changing code on every task:
 
-1. Use Gate 0 discovery, Phase 2 classification and the [classifier](../skills/skill-orchestrator/SKILL.md). Check live skill roots and configured mappings including skills.json when present. Evaluate names, scope and descriptions.
+1. Classify from Gate 0 and Phase 2 evidence. Check live skill roots and configured mappings. For implementation or review apply the [engineering skill](../skills/esparex_engineering_stack/SKILL.md). For UI work also apply the [UI skill](../skills/esparex-ui-ux/SKILL.md). Combine policy verification rows for affected workspaces and risks. Include regression cases for fixes, compatibility checks for refactors, authorization and input checks for security changes and measurements for performance changes.
 2. Load applicable skills once. Resolve overlaps by AGENTS.md precedence and the most specific owner. Read supporting references only for the affected surface. Links to an already resolved owner do not restart a phase.
 3. Record evaluated, loaded, applied and skipped skills with reasons once per task. Reference this record in the plan and completion report. Reuse unchanged content in the session. Revalidate when scope, instructions, skills or mappings change or prior context is unavailable.
 4. Keep the Phase 0 session check, approval gates, verification and retry limit. Never reuse test results for a different revision.

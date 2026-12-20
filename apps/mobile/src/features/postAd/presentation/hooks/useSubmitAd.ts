@@ -17,7 +17,7 @@ import type { SubmitResult, SubmitError } from '../../application/PostAdService'
  *   success   — Transition complete; screen navigates away
  *   error     — Error displayed; resetError() restores idle
  */
-export type SubmissionStatus =
+type SubmissionStatus =
   | 'idle'
   | 'uploading'
   | 'creating'

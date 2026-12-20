@@ -1,7 +1,15 @@
-import { test, expect } from "@playwright/test";
+import { devices, test, expect, type Locator } from "@playwright/test";
 import { expectNoAxeViolations } from "./helpers/axeHelper";
 import { checkListingNavigation, checkPendingSwipe, holdResource, installPublicPageMocks, rowTransitionResponse } from "./fixtures/userExperience";
 import { rotateWithKeyboard, envelope, fulfillJson, installAuthenticatedUserApiMocks, seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
+
+async function expectTouchTarget(control: Locator) {
+    // Wait for actionability and stable bounds without activating the control.
+    await control.click({ trial: true });
+    const box = await control.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+}
 
 test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
     test.beforeEach(async ({ page }) => installPublicPageMocks(page));
@@ -35,10 +43,11 @@ test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
             if (await page.locator('[data-testid="empty-state"]').isVisible()) {
                 await expect(page.locator('[data-testid="data-grid"]')).not.toBeVisible();
             }
-            for (const viewport of [null, { width: 375, height: 812 }]) {
-                if (viewport) await page.setViewportSize(viewport);
+            for (const width of [320, 360, 375, 390, 430, 768, 1024, 1280, 1366, 1440, 1920]) {
+                await page.setViewportSize({ width, height: width === 375 ? 812 : 844 });
                 await expect(primarySections).toHaveCount(1);
                 await expect(headers).toHaveCount(1);
+                await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: `${name} at ${width}px` }).toBeLessThanOrEqual(width);
             }
         });
     }
@@ -101,17 +110,14 @@ test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
     });
 
     test("mobile navigation drawer and consent dismiss expose full touch targets", async ({ page }) => {
-        await page.setViewportSize({ width: 375, height: 812 });
+        await page.setViewportSize(devices["iPhone 13 Mini"].viewport);
         await page.goto("/");
 
         const menu = page.getByRole("button", { name: "Open navigation drawer" });
         const dismiss = page.getByRole("button", { name: "Dismiss cookie banner" });
         await expect(dismiss).toHaveCount(1);
         for (const control of [menu, dismiss]) {
-            await expect(control).toBeVisible();
-            const box = await control.boundingBox();
-            expect(box?.width).toBeGreaterThanOrEqual(44);
-            expect(box?.height).toBeGreaterThanOrEqual(44);
+            await expectTouchTarget(control);
         }
     });
 
@@ -124,9 +130,7 @@ test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
         await expect(dialog.locator('input[name="mobile"]')).toBeFocused();
 
         for (const name of ["Back", "Close"]) {
-            const box = await dialog.getByRole("button", { name, exact: true }).boundingBox();
-            expect(box?.width).toBeGreaterThanOrEqual(44);
-            expect(box?.height).toBeGreaterThanOrEqual(44);
+            await expectTouchTarget(dialog.getByRole("button", { name, exact: true }));
         }
         await page.keyboard.press("Escape");
         await expect(dialog).toHaveCount(0);
@@ -200,10 +204,7 @@ test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
         await expect(footer.getByRole("navigation", { name: "Footer", exact: true }).getByRole("link")).toHaveCount(8);
         await expect(footer.locator('a[href="/privacy"]')).toHaveCount(1);
         for (const name of ["Open search filters", "Switch to list view", "Sort listings, current Newest"]) {
-            const control = page.getByRole("button", { name, exact: true });
-            const box = await control.boundingBox();
-            expect(box?.width).toBeGreaterThanOrEqual(44);
-            expect(box?.height).toBeGreaterThanOrEqual(44);
+            await expectTouchTarget(page.getByRole("button", { name, exact: true }));
         }
         await page.getByRole('button', { name: 'Switch to list view' }).click();
         const grid = page.getByRole('button', { name: 'Switch to grid view' });

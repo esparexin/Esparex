@@ -4,15 +4,14 @@ import { validateObjectId } from '../middleware/validateObjectId';
 import { validateRequest } from '../middleware/validateRequest';
 import { adminLimiter } from '../middleware/rateLimiter';
 import {
-    adminCatalogRequestListQuerySchema,
+    catalogRequestListQuerySchema,
     adminCatalogRequestStatsQuerySchema,
     approveCatalogRequestSchema,
     rejectCatalogRequestSchema,
     markCatalogRequestDuplicateSchema,
-    bulkApproveCatalogRequestSchema,
+    bulkCatalogRequestIdsSchema,
     bulkRejectCatalogRequestSchema,
     bulkMarkCatalogRequestDuplicateSchema,
-    bulkDeleteCatalogRequestSchema,
 } from '@esparex/core';
 import {
     getAdminCatalogRequests,
@@ -35,12 +34,12 @@ router.use(adminLimiter);
 router.use(requireMutationPermission('catalog:write'));
 
 router.get('/stats', validateRequest({ query: adminCatalogRequestStatsQuerySchema }), getAdminCatalogRequestStats);
-router.get('/', validateRequest({ query: adminCatalogRequestListQuerySchema }), getAdminCatalogRequests);
+router.get('/', validateRequest({ query: catalogRequestListQuerySchema }), getAdminCatalogRequests);
 
 // Bulk Operations
 router.post(
     '/bulk/approve',
-    validateRequest(bulkApproveCatalogRequestSchema),
+    validateRequest(bulkCatalogRequestIdsSchema),
     bulkApproveCatalogRequestsByAdmin
 );
 router.post(
@@ -55,7 +54,7 @@ router.post(
 );
 router.post(
     '/bulk/delete',
-    validateRequest(bulkDeleteCatalogRequestSchema),
+    validateRequest(bulkCatalogRequestIdsSchema),
     bulkDeleteCatalogRequestsByAdmin
 );
 

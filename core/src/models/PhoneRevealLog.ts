@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document, Model } from 'mongoose';
 import { getUserConnection } from '../config/db';
 
-export interface IPhoneRevealLog extends Document {
+interface IPhoneRevealLog extends Document {
     buyerId: mongoose.Types.ObjectId;
     sellerId: mongoose.Types.ObjectId;
     entityId: mongoose.Types.ObjectId;

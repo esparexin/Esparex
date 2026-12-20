@@ -1,58 +1,39 @@
-import * as categoryNormalize from './category/normalize';
-import * as categoryValidate from './category/validate';
-import * as categoryFormat from './category/format';
-
-import * as brandNormalize from './brand/normalize';
-import * as brandValidate from './brand/validate';
-import * as brandFormat from './brand/format';
-
-import * as modelNormalize from './model/normalize';
-import * as modelValidate from './model/validate';
-import * as modelFormat from './model/format';
-
-import * as sparePartNormalize from './sparePart/normalize';
-import * as sparePartValidate from './sparePart/validate';
-import * as sparePartFormat from './sparePart/format';
-
-import * as serviceTypeNormalize from './serviceType/normalize';
-import * as serviceTypeValidate from './serviceType/validate';
-import * as serviceTypeFormat from './serviceType/format';
-
-import * as screenSizeNormalize from './screenSize/normalize';
-import * as screenSizeValidate from './screenSize/validate';
-import * as screenSizeFormat from './screenSize/format';
+import { CANONICAL_CATEGORY_SLUG_ALIASES, canonicalizeCategorySlug, categoryKeys, keysOverlap } from './category/normalize';
+import { assignableCategoryIdSet } from './category/validate';
+import { buildSlug, normalizeName } from './normalize';
+import { validateCatalogName } from './common/validation';
 
 export const CatalogFacade = {
     category: {
-        normalize: categoryNormalize,
-        validate: categoryValidate,
-        format: categoryFormat,
+        normalize: { normalizeToken: buildSlug, categoryKeys, keysOverlap, CANONICAL_CATEGORY_SLUG_ALIASES, canonicalizeCategorySlug },
+        validate: { assignableCategoryIdSet },
+        format: { formatCategoryDisplayName: normalizeName },
     },
     brand: {
-        normalize: brandNormalize,
-        validate: brandValidate,
-        format: brandFormat,
+        normalize: { normalizeBrandName: normalizeName, buildBrandSlug: buildSlug },
+        validate: { validateBrandName: validateCatalogName },
+        format: { formatBrandDisplayName: normalizeName },
     },
     model: {
-        normalize: modelNormalize,
-        validate: modelValidate,
-        format: modelFormat,
+        normalize: { normalizeModelName: normalizeName, buildModelSlug: buildSlug },
+        validate: { validateModelName: validateCatalogName },
+        format: { formatModelDisplayName: normalizeName },
     },
     sparePart: {
-        normalize: sparePartNormalize,
-        validate: sparePartValidate,
-        format: sparePartFormat,
+        normalize: { normalizeSparePartName: normalizeName, buildSparePartSlug: buildSlug },
+        validate: { validateSparePartName: validateCatalogName },
+        format: { formatSparePartDisplayName: normalizeName },
     },
     serviceType: {
-        normalize: serviceTypeNormalize,
-        validate: serviceTypeValidate,
-        format: serviceTypeFormat,
+        normalize: { normalizeServiceTypeName: normalizeName, buildServiceTypeSlug: buildSlug },
+        validate: { validateServiceTypeName: validateCatalogName },
+        format: { formatServiceTypeDisplayName: normalizeName },
     },
     screenSize: {
-        normalize: screenSizeNormalize,
-        validate: screenSizeValidate,
-        format: screenSizeFormat,
-    }
+        normalize: { normalizeScreenSizeName: normalizeName, buildScreenSizeSlug: buildSlug },
+        validate: { validateScreenSizeName: validateCatalogName },
+        format: { formatScreenSizeDisplayName: normalizeName },
+    },
 };
 
 export { validateCatalogName, hasCatalogPollution } from './common/validation';

@@ -2,7 +2,7 @@ import { Schema, Model, Types, Document } from 'mongoose';
 import { getUserConnection } from '../config/db';
 import { applyToJSONTransform } from '../utils/schemaOptions';
 
-export interface ISavedSearch extends Document {
+interface ISavedSearch extends Document {
     userId: Types.ObjectId;
     query?: string;
     categoryId?: Types.ObjectId;

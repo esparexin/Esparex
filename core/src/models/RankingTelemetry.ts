@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document, Model } from 'mongoose';
 import { getUserConnection } from '../config/db';
 
-export interface IRankingTelemetry extends Document {
+interface IRankingTelemetry extends Document {
     eventId: string;
     adId: mongoose.Types.ObjectId;
     position: number;

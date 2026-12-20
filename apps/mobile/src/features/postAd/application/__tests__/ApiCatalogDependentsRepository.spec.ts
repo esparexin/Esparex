@@ -1,3 +1,4 @@
+import { ApiCategoryRepository } from '../ApiCategoryRepository';
 import { ApiCatalogDependentsRepository } from '../ApiCatalogDependentsRepository';
 import { apiClient } from '../../../../infrastructure/api/apiClient';
 
@@ -82,4 +83,20 @@ describe('ApiCatalogDependentsRepository', () => {
       ]);
     });
   });
+});
+
+describe('ApiCategoryRepository', () => {
+  const items = [{ id: 'public', _id: 'mongo', name: 'Mobile' }, { slug: 'parts', name: 'Parts', icon: 'Tool' }];
+
+  it.each([items, { items }, { data: items }, { data: { items } }].map(data => ({ data })))(
+    'accepts catalog response variant %# and preserves category fallback order',
+    async response => {
+      jest.mocked(apiClient.get).mockResolvedValueOnce(response);
+      expect(await new ApiCategoryRepository().getCategories()).toEqual([
+        { id: 'public', name: 'Mobile', icon: undefined },
+        { id: 'parts', name: 'Parts', icon: 'Tool' },
+      ]);
+      expect(apiClient.get).toHaveBeenLastCalledWith('/catalog/categories');
+    },
+  );
 });

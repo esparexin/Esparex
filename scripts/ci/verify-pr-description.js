@@ -1,14 +1,6 @@
 #!/usr/bin/env node
 
-/**
- * 🛡️ PR Description Quality & Governance Guard
- * 
- * Verifies that PR descriptions comply with `.github/PULL_REQUEST_TEMPLATE.md`:
- * 1. Checks that Phase 0 search proof was documented per clean-code skill
- * 2. Checks that Code Quality statement (file size & discipline) is filled
- * 3. Non-blocking when run locally without a PR context
- */
-
+// Check the repository discovery and ownership evidence in the PR template.
 const prBody = process.env.PR_BODY || process.env.GITHUB_PR_BODY || '';
 
 // If running locally or without PR body context, exit cleanly
@@ -23,33 +15,27 @@ if (!prBody || prBody.trim().length === 0) {
 
 const errors = [];
 
-// 1. Check Phase 0 search proof
-if (!prBody.includes('Phase 0 Search Executed') || !prBody.includes('[x]')) {
-  errors.push('PR body must acknowledge "[x] Phase 0 Search Executed" per clean-code skill.');
+const lines = prBody.replaceAll('**', '').split(/\r?\n/).map(line => line.trim());
+const checked = lines.map(line => line.match(/^(?:[-*] )?\[[xX]\]\s+([^:]+)/)?.[1]);
+for (const label of ['Phase 0 Search Executed', 'SSOT & Canonical Ownership Verified']) {
+  if (!checked.includes(label)) {
+    errors.push(`PR body must acknowledge "[x] ${label}".`);
+  }
 }
 
-// 2. Check SSOT verification
-if (!prBody.includes('SSOT & Canonical Ownership Verified') || !prBody.includes('[x]')) {
-  errors.push('PR body must acknowledge "[x] SSOT & Canonical Ownership Verified".');
+function evidence(label) {
+  const prefix = label.toLowerCase() + ':';
+  const row = lines.map(line => line.replace(/^[-*]\s+/, '')).find(line => line.toLowerCase().startsWith(prefix));
+  return row?.slice(prefix.length).trim() || '';
 }
 
-// 3. Check SCOPE-001 evidence when high-risk shared owners are declared touched.
-// Non-high-risk PRs (no scope markers, §6 answered N/A/None) pass as before.
-const declaresHighRisk = (() => {
-  const m = prBody.match(/high-risk touched\s*:\s*([^\n]+)/i);
-  if (m && !/^(none|n\/a|-)\s*$/i.test(m[1].trim())) return true;
-  return /scope-contract/i.test(prBody) || /declared files\s*:/i.test(prBody);
-})();
-if (declaresHighRisk) {
-  for (const [label, pattern] of [
-    ['High-Risk Touched', /high-risk touched\s*:/i],
-    ['Ownership Evidence', /ownership evidence\s*:/i],
-    ['Blast Radius', /blast radius\s*:/i],
-    ['Regression Rows', /regression rows\s*:/i],
-  ]) {
-    if (!pattern.test(prBody)) {
-      errors.push(`PR body declares shared-owner scope but is missing "${label}" (§6 Scope / Ownership / Blast-Radius Evidence).`);
-    }
+const risk = evidence('High-Risk Touched');
+const absent = /^(none|n\/a|-|_.*_)$/i;
+const declared = evidence('Declared Files');
+if (/scope-contract/i.test(prBody) || (risk && !/^(none|n\/a|-)$/i.test(risk)) || (declared && !absent.test(declared))) {
+  for (const label of ['High-Risk Touched', 'Ownership Evidence', 'Blast Radius', 'Regression Rows']) {
+    const field = evidence(label);
+    if (!field || absent.test(field)) errors.push(`Provide "${label}" evidence in section 6.`);
   }
 }
 

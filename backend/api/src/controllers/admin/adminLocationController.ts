@@ -5,7 +5,7 @@ import {
     sendAdminError as sendBaseAdminError,
     buildLogFn
 } from '../../utils/adminBaseController';
-import * as adminLocationService from '@esparex/core/services/AdminLocationService';
+import * as adminLocationService from '@esparex/core/domains/location';
 
 // ---------------------------------------------------------
 // Controllers

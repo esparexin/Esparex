@@ -1,5 +1,5 @@
 import Geofence, { type IGeofence } from '../../../../models/Geofence';
-import { GeofenceRepositoryPort } from '../../../../domains/location';
+import type { GeofenceRepositoryPort } from '../../../../domains/location/ports/GeofenceRepositoryPort';
 import type { UpdateQuery } from 'mongoose';
 
 export class MongoGeofenceRepositoryAdapter implements GeofenceRepositoryPort {

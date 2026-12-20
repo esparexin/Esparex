@@ -3,13 +3,11 @@ import { MongoLocationAnalyticsRepositoryAdapter } from '../adapters/outbound/da
 import { MongoAdminBoundaryRepositoryAdapter } from '../adapters/outbound/database/location/MongoAdminBoundaryRepositoryAdapter';
 import { MongoGeofenceRepositoryAdapter } from '../adapters/outbound/database/location/MongoGeofenceRepositoryAdapter';
 import { MongoLocationEventRepositoryAdapter } from '../adapters/outbound/database/location/MongoLocationEventRepositoryAdapter';
-import {
-    LocationRepositoryPort,
-    LocationAnalyticsRepositoryPort,
-    AdminBoundaryRepositoryPort,
-    GeofenceRepositoryPort,
-    LocationEventRepositoryPort
-} from '../domains/location';
+import type { LocationRepositoryPort } from '../domains/location/ports/LocationRepositoryPort';
+import type { LocationAnalyticsRepositoryPort } from '../domains/location/ports/LocationAnalyticsRepositoryPort';
+import type { AdminBoundaryRepositoryPort } from '../domains/location/ports/AdminBoundaryRepositoryPort';
+import type { GeofenceRepositoryPort } from '../domains/location/ports/GeofenceRepositoryPort';
+import type { LocationEventRepositoryPort } from '../domains/location/ports/LocationEventRepositoryPort';
 
 export const locationRepository: LocationRepositoryPort = new MongoLocationRepositoryAdapter();
 export const locationAnalyticsRepository: LocationAnalyticsRepositoryPort = new MongoLocationAnalyticsRepositoryAdapter();

@@ -179,12 +179,14 @@ export const SmartAlertMatchSchema = z.object({
 
 export type SmartAlertMatchDTO = z.infer<typeof SmartAlertMatchSchema>;
 
+export const SMART_ALERT_MATCH_PAGE = { page: 1, limit: 10, maxLimit: 50 } as const;
+
 export const SmartAlertMatchesResponseSchema = z.object({
     matches: z.array(SmartAlertMatchSchema),
-    total: z.number(),
-    page: z.number(),
-    limit: z.number(),
-    totalPages: z.number(),
+    total: z.number().int().nonnegative(),
+    page: z.number().int().positive(),
+    limit: z.number().int().positive(),
+    totalPages: z.number().int().positive(),
 });
 
 export type SmartAlertMatchesResponseDTO = z.infer<typeof SmartAlertMatchesResponseSchema>;
@@ -197,3 +199,15 @@ export const SmartAlertQuotaSchema = z.object({
 });
 
 export type SmartAlertQuotaDTO = z.infer<typeof SmartAlertQuotaSchema>;
+
+export const SmartAlertMatchesEnvelopeSchema = z.object({
+    success: z.literal(true),
+    data: SmartAlertMatchesResponseSchema,
+});
+
+export type SmartAlertMatchesEnvelope = z.infer<typeof SmartAlertMatchesEnvelopeSchema>;
+
+export const SmartAlertQuotaEnvelopeSchema = z.object({
+    success: z.literal(true),
+    data: SmartAlertQuotaSchema,
+});

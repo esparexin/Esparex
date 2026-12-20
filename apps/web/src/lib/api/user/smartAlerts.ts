@@ -1,7 +1,7 @@
 import { API_ROUTES } from "@esparex/shared";
 import { apiClient } from "@/lib/api/client";
 import type { SmartAlert } from "@/hooks/useSmartAlerts";
-import type { FetchSmartAlertMatchesResponse, SmartAlertCreatePayload, SmartAlertQuotaDTO } from "@esparex/contracts";
+import { SMART_ALERT_MATCH_PAGE, type FetchSmartAlertMatchesResponse, type SmartAlertMatchesEnvelope, type SmartAlertCreatePayload, type SmartAlertQuotaDTO } from "@esparex/contracts";
 
 const normalizeSmartAlert = (raw: unknown): SmartAlert | null => {
   if (!raw || typeof raw !== "object") return null;
@@ -95,19 +95,17 @@ export const fetchSmartAlertMatches = async (
   if (params.limit !== undefined) queryParams.limit = params.limit;
   if (params.alertId) queryParams.alertId = params.alertId;
 
-  const response = await apiClient.get<FetchSmartAlertMatchesResponse | { data: FetchSmartAlertMatchesResponse }>(
+  const response = await apiClient.get<FetchSmartAlertMatchesResponse | SmartAlertMatchesEnvelope | null>(
     API_ROUTES.USER.SMART_ALERTS_MATCHES,
     { params: queryParams }
   );
-  const payload = response && typeof response === 'object' && 'data' in response && response.data && typeof response.data === 'object' && 'matches' in response.data
-    ? (response.data as FetchSmartAlertMatchesResponse)
-    : (response as FetchSmartAlertMatchesResponse);
+  const payload = response && "data" in response ? response.data : response;
 
   return {
     matches: Array.isArray(payload?.matches) ? payload.matches : [],
     total: typeof payload?.total === "number" ? payload.total : 0,
-    page: typeof payload?.page === "number" ? payload.page : 1,
-    limit: typeof payload?.limit === "number" ? payload.limit : 10,
+    page: typeof payload?.page === "number" ? payload.page : SMART_ALERT_MATCH_PAGE.page,
+    limit: typeof payload?.limit === "number" ? payload.limit : SMART_ALERT_MATCH_PAGE.limit,
     totalPages: typeof payload?.totalPages === "number" ? payload.totalPages : 1,
   };
 };

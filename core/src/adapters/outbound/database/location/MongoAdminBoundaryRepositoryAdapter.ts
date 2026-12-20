@@ -1,6 +1,6 @@
 import type { Query, UpdateQuery } from 'mongoose';
 import AdminBoundary, { type IAdminBoundary } from '../../../../models/AdminBoundary';
-import { AdminBoundaryRepositoryPort } from '../../../../domains/location';
+import type { AdminBoundaryRepositoryPort } from '../../../../domains/location/ports/AdminBoundaryRepositoryPort';
 
 export class MongoAdminBoundaryRepositoryAdapter implements AdminBoundaryRepositoryPort {
     public findBoundaries(query: Record<string, unknown>): Query<IAdminBoundary[], IAdminBoundary> {

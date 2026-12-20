@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { UpdateBusinessInput } from "@esparex/contracts";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,7 +9,7 @@ import { notify } from "@/lib/feedback";
 import { mapErrorToMessage } from "@/lib/errorMapper";
 import { injectApiErrors } from "@/lib/injectApiErrors";
 import logger from "@/lib/logger";
-import { getMyBusiness, updateBusiness, type Business as UserBusiness, type CreateBusinessDTO } from "@/lib/api/user/businesses";
+import { getMyBusiness, updateBusiness, type Business as UserBusiness } from "@/lib/api/user/businesses";
 import { normalizeBusinessStatus } from "@/lib/status/statusNormalization";
 import { BusinessProfileWizard } from "../BusinessProfileWizard";
 import { businessEditSchema, type BusinessEditFormData, type BusinessEditFormInput } from "@/schemas/businessEditPayload.schema";
@@ -70,7 +71,7 @@ export function BusinessEditProfileFlow({ user, initialBusiness, onRefreshUser, 
             const idProof = data.idProof ? await processStagedFiles([data.idProof as File | string], { label: "Uploading ID proof", onProgress: setSubmissionStatus }) : [];
             const businessProof = data.businessProof ? await processStagedFiles([data.businessProof as File | string], { label: "Uploading business proof", onProgress: setSubmissionStatus }) : [];
             const certificates = await processStagedFiles((data.certificates ?? []) as Array<File | string>, { label: "Uploading certificates", onProgress: setSubmissionStatus });
-            const payload: Partial<CreateBusinessDTO> = { ...buildBusinessPayloadBase(data), images, documents: { idProof, idProofType: data.idProofType, businessProof, certificates } };
+            const payload: UpdateBusinessInput = { ...buildBusinessPayloadBase(data), images, documents: { idProof, idProofType: data.idProofType, businessProof, certificates } };
             setSubmissionStatus({ title: "Saving business profile", detail: "Applying updates." });
             const updated = await updateBusiness(businessId, payload);
             if (!updated) throw new Error("Update failed");

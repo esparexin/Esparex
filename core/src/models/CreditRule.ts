@@ -8,7 +8,7 @@ import { applyToJSONTransform } from '../utils/schemaOptions';
  * Inline CreditRule model is superseded by `MonetizationRulesEngine.ts` (ADR-004).
  * All posting deduction and credit requirement logic is now evaluated by the central rules engine.
  */
-export interface ICreditRule {
+interface ICreditRule {
     categoryId?: Types.ObjectId;
     locationId?: Types.ObjectId;
     userRole?: 'normal' | 'business' | 'all';
