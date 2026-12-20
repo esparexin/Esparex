@@ -1,11 +1,6 @@
-import type { SmartAlertCreatePayload } from '@esparex/contracts';
-import { SmartAlertFormState } from '../../domain/SmartAlertFormState';
+import { SmartAlertCreateSchema, type SmartAlertCreatePayload } from '@esparex/contracts';
+import { INITIAL_SMART_ALERT_FORM_STATE, type SmartAlertFormState } from '../../domain/SmartAlertFormState';
 
-/**
- * Phase 3a (§5): the local `CreateSmartAlertPayload` interface that shadowed
- * the canonical contract type is deleted. This mapper now targets the
- * canonical `SmartAlertCreatePayload` from `@esparex/contracts`.
- */
 export class CreateSmartAlertMapper {
   static toPayload(state: SmartAlertFormState): SmartAlertCreatePayload {
     const minP = state.minPrice.trim() ? parseFloat(state.minPrice.trim()) : undefined;
@@ -17,7 +12,7 @@ export class CreateSmartAlertMapper {
 
     const alertName = state.name.trim() || state.keywords.trim() || state.category.trim() || 'Smart Alert';
 
-    return {
+    return SmartAlertCreateSchema.parse({
       name: alertName,
       criteria: {
         keywords: state.keywords.trim() || undefined,
@@ -26,9 +21,9 @@ export class CreateSmartAlertMapper {
         maxPrice: maxP,
         location: state.location.trim() || undefined,
       },
-      radiusKm: state.radiusKm || 25,
-      frequency: state.frequency || 'instant',
+      radiusKm: state.radiusKm ?? INITIAL_SMART_ALERT_FORM_STATE.radiusKm,
+      frequency: state.frequency,
       notificationChannels: ['push'],
-    };
+    });
   }
 }
