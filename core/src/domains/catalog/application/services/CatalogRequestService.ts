@@ -9,7 +9,7 @@ export const findOrCreateCatalogRequest = async (payload: CatalogRequestPayload)
     const dedupeQuery = {
         requestType: payload.requestType,
         categoryId: payload.categoryId,
-        // MongoDB matches both missing and legacy null references in this lookup.
+        // MongoDB matches both missing and explicitly null references in this lookup.
         parentBrandId: parentBrandId ?? null,
         $or: [
             { canonicalName: payload.canonicalName },
