@@ -1,18 +1,11 @@
-// core/src/models/CreditTransaction.ts
+import { CREDIT_LEDGER_ACTIONS, CREDIT_LEDGER_POOLS, type CreditLedgerDTO } from "@esparex/contracts";
 import { Schema, Model, Types } from "mongoose";
 import { getUserConnection } from "../config/db";
 import { applyToJSONTransform } from '../utils/schemaOptions';
 
-export type CreditPoolType = 'PROMOTIONAL' | 'MONTHLY_FREE' | 'PURCHASED' | 'SUBSCRIPTION';
-export type CreditActionType = 'CREDIT' | 'DEBIT' | 'EXPIRE' | 'RESET';
-
-export interface ICreditTransaction {
+interface ICreditTransaction extends Pick<CreditLedgerDTO, 'creditPool' | 'type' | 'amount' | 'reason'> {
     userId: Types.ObjectId;
     listingId?: Types.ObjectId;
-    creditPool: CreditPoolType;
-    amount: number;
-    type: CreditActionType;
-    reason: string;
     metadata?: Record<string, unknown>;
     createdAt: Date;
     updatedAt: Date;
@@ -24,13 +17,13 @@ const CreditTransactionSchema = new Schema<ICreditTransaction>(
         listingId: { type: Schema.Types.ObjectId, ref: "Ad" },
         creditPool: {
             type: String,
-            enum: ['PROMOTIONAL', 'MONTHLY_FREE', 'PURCHASED', 'SUBSCRIPTION'],
+            enum: [...CREDIT_LEDGER_POOLS],
             required: true
         },
         amount: { type: Number, required: true },
         type: {
             type: String,
-            enum: ['CREDIT', 'DEBIT', 'EXPIRE', 'RESET'],
+            enum: [...CREDIT_LEDGER_ACTIONS],
             required: true
         },
         reason: { type: String, required: true },

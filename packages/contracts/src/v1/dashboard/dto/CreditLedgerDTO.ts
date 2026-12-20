@@ -1,9 +1,12 @@
 import type { EntitlementType } from '../../entitlement/schema/entitlement.schema';
 
+export const CREDIT_LEDGER_ACTIONS = ['CREDIT', 'DEBIT', 'EXPIRE', 'RESET'] as const;
+export const CREDIT_LEDGER_POOLS = ['PROMOTIONAL', 'MONTHLY_FREE', 'PURCHASED', 'SUBSCRIPTION'] as const;
+
 export interface CreditLedgerDTO {
   transactionId: string;
-  type: 'CREDIT' | 'DEBIT' | 'EXPIRE' | 'RESET';
-  creditPool: 'PROMOTIONAL' | 'MONTHLY_FREE' | 'PURCHASED' | 'SUBSCRIPTION';
+  type: typeof CREDIT_LEDGER_ACTIONS[number];
+  creditPool: typeof CREDIT_LEDGER_POOLS[number];
   amount: number;
   entitlementType?: EntitlementType;
   reason: string;
