@@ -13,7 +13,7 @@ export interface SellerSummary {
   joinedAt?: Date;
 }
 
-export interface ListingImage {
+interface ListingImage {
   url: string;
   isPrimary: boolean;
   thumbnailUrl?: string;

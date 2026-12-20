@@ -6,7 +6,7 @@ import { IPushTokenRegistrationService } from '../features/notifications/applica
 import { TokenProvider } from '../infrastructure/api/TokenProvider';
 import { onUnauthorized } from '../infrastructure/api/apiClient';
 
-export type AuthStatus = 'loading' | 'authenticated' | 'anonymous';
+type AuthStatus = 'loading' | 'authenticated' | 'anonymous';
 
 export interface AuthContextType {
   status: AuthStatus;

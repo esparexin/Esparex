@@ -7,7 +7,7 @@ import { fetchUserApiJson } from './server';
 import { type Business, type ApiBusiness, normalizeBusiness } from './businessNormalization';
 import { shouldLogBusinessApiError, type BusinessRequestOptions } from './businessRequestOptions';
 
-export { type ApiBusiness, type Business, type Service, normalizeBusiness } from './businessNormalization';
+export { type Business, type Service, normalizeBusiness } from './businessNormalization';
 export { type BusinessStats, getBusinessStats, getMyBusinessStats, getBusinessServices, getBusinessAds, getBusinessSpareParts, withdrawBusiness, deactivateBusiness, reactivateBusiness, closeBusiness, renewBusiness } from './businessOperations';
 // --- API Functions ---
 export const getBusinesses = async (
