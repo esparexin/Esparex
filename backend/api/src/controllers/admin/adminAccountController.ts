@@ -7,7 +7,7 @@ export const getAdmins = async (req: Request, res: Response) => {
     try {
         const { page, limit, skip } = getPaginationParams(req);
         const { data, total } = await adminUsersService.getAdmins({ skip, limit });
-        sendPaginatedResponse(res, data, total, page, limit);
+        sendPaginatedResponse(res, { items: data, total, page, limit });
     } catch (error: unknown) {
         sendAdminError(req, res, error);
     }

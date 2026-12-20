@@ -27,7 +27,7 @@ export const getAllTransactions = async (req: Request, res: Response) => {
             { skip, limit }
         );
 
-        sendPaginatedResponse(res, data, total, page, limit);
+        sendPaginatedResponse(res, { items: data, total, page, limit });
     } catch (error) {
         return sendAdminError(req, res, error);
     }

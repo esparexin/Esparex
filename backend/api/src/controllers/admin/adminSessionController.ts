@@ -27,7 +27,7 @@ export const getAdminSessions = async (req: Request, res: Response) => {
 
         const { items, total } = await fetchAdminSessions(query, skip, limit);
 
-        sendPaginatedResponse(res, items, total, page, limit);
+        sendPaginatedResponse(res, { items, total, page, limit });
     } catch (error: unknown) {
         sendAdminError(req, res, error);
     }

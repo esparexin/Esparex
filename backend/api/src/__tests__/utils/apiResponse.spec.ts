@@ -1,0 +1,44 @@
+import express from 'express';
+import inject from 'light-my-request';
+import { errorEnvelopeSchema, paginatedEnvelopeSchema, successEnvelopeSchema } from '@esparex/contracts';
+import { sendPaginatedResponse, sendSuccessResponse } from '../../utils/respond';
+import { sendErrorResponse } from '../../utils/errorResponse';
+
+describe('serialized API envelopes', () => {
+    const app = express();
+    app.get('/empty', (_req, res) => sendPaginatedResponse(res, { items: [], total: 0, page: 1, limit: 10 }));
+    app.get('/items', (_req, res) => sendPaginatedResponse(res, { items: [{ _id: 'one' }], total: 2, page: 1, limit: 1 }));
+    app.get('/invalid', (_req, res) => {
+        expect(() => sendPaginatedResponse(res, { items: [], total: 0, page: 1, limit: 0 })).toThrow('Invalid server response');
+        expect(res.headersSent).toBe(false);
+        res.end();
+    });
+    app.get('/deleted', (_req, res) => sendSuccessResponse(res, null, 'Deleted'));
+    app.get('/replay', (req, res) => sendErrorResponse(req, res, 200, 'Event already processed'));
+
+    it('serializes IDs before returning verified page metadata', async () => {
+        const response = await inject(app, { method: 'GET', url: '/items' });
+        const result = paginatedEnvelopeSchema.parse(response.json());
+        expect(result.data.items).toEqual([{ id: 'one' }]);
+        expect(result.meta.pagination).toEqual({ page: 1, limit: 1, total: 2, pages: 2, totalPages: 2, hasMore: true });
+    });
+
+    it('accepts zero pages but rejects invalid pagination and missing data', async () => {
+        const invalid = await inject(app, { method: 'GET', url: '/invalid' });
+        expect(invalid.payload).toBe('');
+        const response = await inject(app, { method: 'GET', url: '/empty' });
+        const result = paginatedEnvelopeSchema.parse(response.json());
+        expect(result.meta.pagination).toMatchObject({ totalPages: 0, hasMore: false });
+        const pagination = { ...result.meta.pagination, limit: 0 };
+        expect(() => paginatedEnvelopeSchema.parse({ ...result, meta: { ...result.meta, pagination } })).toThrow();
+        expect(() => successEnvelopeSchema.parse({ ...result, data: undefined })).toThrow();
+    });
+
+    it('preserves explicit null success data and payment replay acknowledgements', async () => {
+        const deleted = await inject(app, { method: 'GET', url: '/deleted' });
+        expect(successEnvelopeSchema.parse(deleted.json())).toMatchObject({ data: null, message: 'Deleted' });
+        const replay = await inject(app, { method: 'GET', url: '/replay' });
+        expect(replay.statusCode).toBe(200);
+        expect(errorEnvelopeSchema.parse(replay.json()).error).toBe('Event already processed');
+    });
+});

@@ -18,7 +18,7 @@ export const getApiKeys = async (req: Request, res: Response) => {
         if (status && status !== 'all') query.status = status;
 
         const { items, total } = await getApiKeysService(query, skip, limit);
-        sendPaginatedResponse(res, items, total, page, limit);
+        sendPaginatedResponse(res, { items, total, page, limit });
     } catch (error: unknown) {
         sendAdminError(req, res, error);
     }

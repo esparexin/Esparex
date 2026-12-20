@@ -46,7 +46,7 @@ export const getAdminCatalogRequests = async (req: Request, res: Response) => {
 
         const { items, total } = await CatalogRequestService.getCatalogRequests(filter, skip, limit, true);
 
-        return sendPaginatedResponse(res, items, total, page, limit);
+        return sendPaginatedResponse(res, { items, total, page, limit });
     } catch (error) {
         return sendControllerError(req, res, error);
     }
