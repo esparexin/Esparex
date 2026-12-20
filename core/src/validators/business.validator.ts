@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { commonSchemas, sanitizeString } from './common';
 import {
     BUSINESS_LIMITS,
+    DEFAULT_BUSINESS_TYPES,
     BUSINESS_STATUS,
     CreateBusinessPayloadSchema,
     UpdateBusinessPayloadSchema,
@@ -16,7 +17,6 @@ const optionalTrimmedString = (max: number) =>
         .max(max)
         .transform((value) => value.trim());
 
-const DEFAULT_BUSINESS_TYPES = ['Repair services', 'Spare parts'] as const;
 const LEGACY_BUSINESS_CITY_ALIAS_MESSAGE = '`city` is no longer accepted in business query filters. Use `locationId` or coordinates instead.';
 const LEGACY_BUSINESS_CATEGORY_ALIAS_MESSAGE = '`category` is no longer accepted in business query filters. Use `listingCategoryId` instead.';
 const LEGACY_BUSINESS_SEARCH_ALIAS_MESSAGE = '`search` is no longer accepted in admin business filters. Use `q` instead.';

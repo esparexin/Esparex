@@ -12,7 +12,7 @@ import {
     bulkCatalogRequestIdsSchema,
     bulkRejectCatalogRequestSchema,
     bulkMarkCatalogRequestDuplicateSchema,
-} from '@esparex/core';
+} from '@esparex/contracts';
 import {
     getAdminCatalogRequests,
     getAdminCatalogRequestById,

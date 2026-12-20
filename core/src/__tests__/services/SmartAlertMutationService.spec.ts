@@ -48,7 +48,7 @@ jest.mock('../../utils/masterDataResolver', () => ({
     resolveMasterDataIds: jest.fn(),
 }));
 
-jest.mock('../../services/location/LocationNormalizer', () => ({
+jest.mock('../../domains/location/application/LocationNormalizer', () => ({
     normalizeCoordinates: jest.fn(),
     normalizeLocation: jest.fn(),
 }));
@@ -62,7 +62,7 @@ import { resolveMasterDataIds } from '../../utils/masterDataResolver';
 import {
     normalizeCoordinates,
     normalizeLocation,
-} from '../../services/location/LocationNormalizer';
+} from '../../domains/location/application/LocationNormalizer';
 import {
     createSmartAlertMutation,
     deleteSmartAlertMutation,

@@ -1,3 +1,4 @@
+import { isValidObjectId, requireObjectId } from '../../../../utils/idUtils';
 
 import redis from '../../../../config/redis';
 import User from '../../../../models/User';
@@ -6,7 +7,6 @@ import Business from '../../../../models/Business';
 import SmartAlert from '../../../../models/SmartAlert';
 import { logAdminActionDirect } from '../../../../utils/adminLogger';
 import logger from '../../../../utils/logger';
-import mongoose from 'mongoose';
 
 import { USER_STATUS, UserStatusValue, BusinessErrorCode } from '@esparex/contracts';
 import { LISTING_STATUS } from '@esparex/contracts';
@@ -58,10 +58,10 @@ export const updateUserStatus = async (
     // 🔒 SECURITY: Inline ObjectId validation — CodeQL recognizes this exact pattern
     // as a sanitization barrier. Cross-file helper calls (toObjectId) are not tracked
     // by CodeQL's interprocedural taint analysis for custom sanitizers.
-    if (!mongoose.Types.ObjectId.isValid(userId)) {
+    if (!isValidObjectId(userId)) {
         throw new AppError('Invalid user ID', 400, BusinessErrorCode.VALIDATION_ERROR);
     }
-    const normalizedUserId = new mongoose.Types.ObjectId(userId);
+    const normalizedUserId = requireObjectId(userId);
     // Canonical safe string — used for all post-validation DB/cache sinks.
     const safeUserId = normalizedUserId.toHexString();
 

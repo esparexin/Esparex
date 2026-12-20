@@ -1,5 +1,7 @@
+import type { AdminAlertQuery } from './SmartAlertQueryService';
+import { adminAlertFilter, deliveryAd, deliveryAlert } from './SmartAlertMatchUtils';
 import SmartAlert from '../../../models/SmartAlert';
-import AlertDeliveryLog from '../../../models/AlertDeliveryLog';
+import AlertDeliveryLog, { type IAlertDeliveryLog } from '../../../models/AlertDeliveryLog';
 import logger from '../../../utils/logger';
 import { formatAppDate } from '@esparex/shared';
 import { dispatchTemplatedNotification } from './NotificationService';
@@ -76,26 +78,27 @@ export const expireSmartAlerts = async () => {
     return expiring;
 };
 
-export const getAlertDeliveryLogs = async (skip: number, limit: number, query?: string) => {
-    const filter: Record<string, unknown> = {};
-    if (query && query.trim().length > 0) {
-        const searchRegex = new RegExp(query.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-        filter.$or = [
-            { userId: searchRegex.test(query.trim()) && query.trim().length === 24 ? query.trim() : { $regex: searchRegex } },
-        ];
+export const getAlertDeliveryLogs = async ({ skip, limit, q }: AdminAlertQuery) => {
+    const query = AlertDeliveryLog.aggregate<{ items: IAlertDeliveryLog[]; counts: { total: number }[] }>();
+    if (q?.trim()) {
+        query.lookup({
+            from: SmartAlert.collection.name,
+            localField: 'alertId',
+            foreignField: '_id',
+            pipeline: [{ $match: adminAlertFilter(q) }, { $project: { _id: 1 } }],
+            as: 'matched',
+        }).match({ 'matched.0': { $exists: true } }).project({ matched: 0 });
     }
 
-    const [logs, total] = await Promise.all([
-        AlertDeliveryLog.find(filter)
-            .sort({ deliveredAt: -1 })
-            .skip(skip)
-            .limit(limit)
-            .populate('alertId', 'name criteria user')
-            .populate('adId', 'title price location status')
-            .lean(),
-        AlertDeliveryLog.countDocuments(filter),
+    const [page] = await query.facet({
+        items: [{ $sort: { deliveredAt: -1, _id: -1 } }, { $skip: skip }, { $limit: limit }],
+        counts: [{ $count: 'total' }],
+    });
+    const items = await AlertDeliveryLog.populate(page.items, [
+        { path: 'alertId', select: 'name criteria', transform: deliveryAlert, options: { lean: true } },
+        { path: 'adId', select: 'title price location status', transform: deliveryAd, options: { lean: true } },
     ]);
-    return { logs, total };
+    return { items, total: page.counts[0]?.total ?? 0 };
 };
 
 // ── Typed model wrapper for controller shared files ───────────────────────────

@@ -1,6 +1,6 @@
 import { logger } from '../../../../../domains/listings/application/ad/_shared/adServiceBase';
 import type { AdFilters } from '../../../../../domains/listings/application/ad/_shared/adServiceBase';
-import { resolveCanonicalLocationForQuery } from '../../../../../services/location/LocationQueryService';
+import { resolveCanonicalLocationForQuery } from '../../../../location/application/LocationQueryService';
 
 export async function enrichLocationFilters(effectiveFilters: AdFilters) {
     if (effectiveFilters.locationId && !effectiveFilters.lat && !effectiveFilters.lng && !effectiveFilters.coordinates) {

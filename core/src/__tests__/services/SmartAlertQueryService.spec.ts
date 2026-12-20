@@ -49,6 +49,26 @@ import UserWallet from '../../models/UserWallet';
 import Entitlement from '../../models/Entitlement';
 import { UserPlanModel, PlanModel, calculateUserPlan } from '../../domains/payments';
 import { getSmartAlertMatchesForUser, getSmartAlertQuotaForUser } from '../../domains/notifications/application/SmartAlertQueryService';
+import { adminAlertFilter, deliveryAd, deliveryAlert } from '../../domains/notifications/application/SmartAlertMatchUtils';
+
+it('escapes text filters and only queries user IDs with valid identifiers', () => {
+    const userId = new mongoose.Types.ObjectId();
+    expect(adminAlertFilter(userId.toString()).$or).toContainEqual({ userId });
+    expect(adminAlertFilter('a.b').$or).toContainEqual({ name: /a\.b/i });
+    expect(adminAlertFilter('a.b').$or).not.toContainEqual(expect.objectContaining({ userId: expect.anything() }));
+});
+
+it('retains missing delivery references and normalizes optional listing locations', () => {
+    const id = new mongoose.Types.ObjectId();
+    const ad = { _id: id, title: 'Phone', price: 0, status: 'active' } as const;
+    expect(deliveryAd(null, id)).toBe(id);
+    expect(deliveryAlert(null, id)).toBe(id);
+    expect(deliveryAlert({ _id: id, criteria: { minPrice: 0 } }, id)).toMatchObject({ criteria: { minPrice: 0 } });
+    expect(deliveryAd({ ...ad, location: null }, id)).toMatchObject({ location: undefined, price: 0 });
+    expect(deliveryAd({ ...ad, location: '' }, id)).toMatchObject({ location: '' });
+    const location = { display: 'Hyderabad', coordinates: { type: 'Point' as const, coordinates: [0, 0] as [number, number] } };
+    expect(deliveryAd({ ...ad, location }, id)).toMatchObject({ location: location.display });
+});
 
 describe('SmartAlertQueryService - getSmartAlertMatchesForUser', () => {
     const userId = new mongoose.Types.ObjectId().toString();

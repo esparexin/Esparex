@@ -1,10 +1,4 @@
-/**
- * Boost window math — canonical owner: boosts domain (DECISION-GATE §3, P0-1).
- * Moved here from core/src/domains/payments/utils/promotionDateUtils.ts so both the
- * unified applyPromotion and the retired listings flow share one implementation.
- * The inline `endsAt.setDate(endsAt.getDate() + days)` math in the retired
- * AdPromotionService loses to this function.
- */
+import { MS_IN_DAY } from '../../../config/constants';
 
 export interface BoostWindow {
     startsAt: Date;
@@ -22,10 +16,10 @@ export function computeBoostWindow(
     durationDays: number,
     startsAt: Date = new Date()
 ): BoostWindow {
-    const requestedMs = startsAt.getTime() + durationDays * 24 * 60 * 60 * 1000;
+    const requestedMs = startsAt.getTime() + durationDays * MS_IN_DAY;
     const adExpiresMs = adDoc.expiresAt ? new Date(adDoc.expiresAt).getTime() : requestedMs;
     const effectiveMs = Math.min(requestedMs, adExpiresMs);
     const endsAt = new Date(effectiveMs);
-    const effectiveDays = Math.max(1, Math.round((effectiveMs - startsAt.getTime()) / (24 * 60 * 60 * 1000)));
+    const effectiveDays = Math.max(1, Math.round((effectiveMs - startsAt.getTime()) / MS_IN_DAY));
     return { startsAt, endsAt, effectiveDays };
 }

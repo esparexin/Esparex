@@ -27,7 +27,7 @@ export const getUsers = async (req: Request, res: Response) => {
             { skip, limit }
         );
 
-        sendPaginatedResponse(res, data, total, page, limit);
+        sendPaginatedResponse(res, { items: data, total, page, limit });
     } catch (error: unknown) {
         sendAdminError(req, res, error);
     }

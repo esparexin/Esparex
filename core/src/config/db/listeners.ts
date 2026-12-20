@@ -10,7 +10,7 @@ export function attachUserDBLogs(conn: Connection, userCache: ConnectionCache, a
     conn.on('connected', () => {
         userCache.isReady = true;
         if (isUnified) adminCache.isReady = true;
-        logger.info('User DB connected', { database: 'esparex_user' });
+        logger.info('User DB connected', { database: conn.name });
     });
 
     conn.on('error', (err: Error) => {
@@ -36,7 +36,7 @@ export function attachAdminDBLogs(conn: Connection, userCache: ConnectionCache, 
     conn.on('connected', () => {
         adminCache.isReady = true;
         if (isUnified) userCache.isReady = true;
-        logger.info('Admin DB connected', { database: 'esparex_admin' });
+        logger.info('Admin DB connected', { database: conn.name });
     });
 
     conn.on('error', (err: Error) => {

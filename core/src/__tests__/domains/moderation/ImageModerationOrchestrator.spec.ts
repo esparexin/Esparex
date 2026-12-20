@@ -3,7 +3,7 @@ import { EarlyExitCostControlPipeline } from '../../../domains/moderation/pipeli
 import { ProviderFailoverManager } from '../../../domains/moderation/pipeline/ProviderFailoverManager';
 import { ModerationDecisionPolicy } from '../../../domains/moderation/policy/ModerationDecisionPolicy';
 import { Stage3Processor, Stage3Result } from '../../../domains/moderation/pipeline/Stage3Processor';
-import { ImageModerationResponse } from '../../../services/ai/moderation/types';
+import { ImageModerationResponse } from '../../../domains/moderation/vision/types';
 import sharp from 'sharp';
 
 describe('ImageModerationOrchestrator (PR 5 — 3-Stage Pipeline Composition)', () => {

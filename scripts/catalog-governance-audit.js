@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+const mongoOptions = require('../core/src/config/db/driver-options.json');
 const path = require('path');
 const mongoose = require('mongoose');
 
@@ -28,7 +29,7 @@ function flattenCount(result) {
 }
 
 async function main() {
-    await mongoose.connect(adminUri, { serverSelectionTimeoutMS: 20000, maxPoolSize: 10 });
+    await mongoose.connect(adminUri, { ...mongoOptions, serverSelectionTimeoutMS: 20000, maxPoolSize: 10 });
     const db = mongoose.connection.db;
     const collections = await activeCollections(db);
     const audits = {};

@@ -1,68 +1,40 @@
-"use client";
-
-import { useCallback, useState } from "react";
-import { adminFetch } from "@/lib/api/adminClient";
-import { parseAdminResponse } from "@/lib/api/parseAdminResponse";
-import { ADMIN_ROUTES } from "@/lib/api/routes";
+import { useCallback, useEffect, useState } from "react";
+import { bulkResendAlertWarnings, deleteSmartAlert, fetchSmartAlerts } from "@/lib/api/smartAlerts";
+import { mapErrorToMessage } from "@/lib/mapErrorToMessage";
 import { showAdminPopup } from "@/lib/popup/popupEvents";
-import { bulkResendAlertWarnings } from "@/lib/api/smartAlerts";
 
-type AlertItem = {
-    _id?: string;
-    id?: string;
-    name?: string;
-    userId: string;
-    criteria?: Record<string, unknown>;
-    isActive: boolean;
-    expiresAt?: string;
-    expiryWarningCount?: number;
-    expiryWarningSentAt?: string;
-};
+type AlertPage = Awaited<ReturnType<typeof fetchSmartAlerts>>;
 
-export function useAdminSmartAlerts() {
-    const [alerts, setAlerts] = useState<AlertItem[]>([]);
-    const [loading, setLoading] = useState(false);
+export function useAdminSmartAlerts({ view, page, q }: { view: AlertPage['view']; page: number; q?: string }) {
+    const [data, setData] = useState<AlertPage>();
+    const [isLoading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [pagination, setPagination] = useState({
-        page: 1,
-        limit: 50,
-        total: 0,
-        pages: 1
-    });
+    const [revision, setRevision] = useState(0);
+    const refresh = useCallback(() => setRevision(value => value + 1), []);
 
-    const getAlerts = useCallback(async (params: { page: number; limit: number; q?: string }) => {
+    useEffect(() => {
+        const controller = new AbortController();
+        const { signal } = controller;
         setLoading(true);
         setError("");
-        try {
-            const query = new URLSearchParams({
-                page: String(params.page),
-                limit: String(params.limit),
+        fetchSmartAlerts(view, { page, limit: 50, q }, signal)
+            .then(result => {
+                if (!signal.aborted) setData(result);
+            })
+            .catch(err => {
+                if (!signal.aborted) setError(mapErrorToMessage(err, "Failed to load smart alerts"));
+            })
+            .finally(() => {
+                if (!signal.aborted) setLoading(false);
             });
-            if (params.q && params.q.trim()) {
-                query.set("q", params.q.trim());
-            }
-            const response = await adminFetch(`${ADMIN_ROUTES.SMART_ALERTS}?${query.toString()}`);
-            const parsed = parseAdminResponse<AlertItem>(response);
-            
-            setAlerts(parsed.items);
-            setPagination({
-                page: parsed.pagination?.page || params.page,
-                limit: parsed.pagination?.limit || params.limit,
-                total: parsed.pagination?.total || parsed.items.length,
-                pages: parsed.pagination?.pages || parsed.pagination?.totalPages || 1
-            });
-        } catch (err) {
-            setError(err instanceof Error ? err.message : "Failed to load alerts");
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+        return () => controller.abort();
+    }, [view, page, q, revision]);
 
     const handleDeleteAlert = async (id: string) => {
         try {
-            await adminFetch(ADMIN_ROUTES.SMART_ALERTS + `/${id}`, { method: "DELETE" });
+            await deleteSmartAlert(id);
             showAdminPopup({ type: "success", title: "Success", message: "Alert deleted" });
-            await getAlerts({ page: pagination.page, limit: pagination.limit });
+            refresh();
         } catch {
             showAdminPopup({ type: "error", title: "Error", message: "Failed to delete alert" });
         }
@@ -72,19 +44,18 @@ export function useAdminSmartAlerts() {
         try {
             await bulkResendAlertWarnings(ids);
             showAdminPopup({ type: "success", title: "Success", message: `Resent warnings for ${ids.length} alerts` });
-            await getAlerts({ page: pagination.page, limit: pagination.limit });
+            refresh();
         } catch {
             showAdminPopup({ type: "error", title: "Error", message: "Failed to resend warnings" });
         }
     };
 
+    const current = data?.view === view ? data : undefined;
     return {
-        alerts,
-        loading,
-        error,
-        pagination,
-        getAlerts,
-        handleDeleteAlert,
-        handleBulkResend
+        logs: current?.view === 'logs' ? current.items : [],
+        alerts: current?.view === 'management' ? current.items : [],
+        items: current?.items ?? [],
+        pagination: { pages: current?.pagination.totalPages ?? 0 },
+        isLoading, error, refresh, handleDeleteAlert, handleBulkResend,
     };
 }

@@ -1,3 +1,4 @@
+import { countImportedRecords } from '../../db/mutations/bulkWrite';
 import  {
     mockLocationModel,
     mockAdminBoundary,
@@ -12,6 +13,11 @@ import { registerReverseGeocoding } from './LocationService.ReverseGeocoding';
 import { registerHierarchy } from './LocationService.Hierarchy';
 
 describe("locationService regression", () => {
+
+    it('counts modified rows only once in bulk import totals', () => {
+        const write = { insertedCount: 2, upsertedCount: 1, matchedCount: 3, modifiedCount: 2 };
+        expect(countImportedRecords(write)).toBe(6);
+    });
 
     beforeEach(() => {
         mockLocationModel.findOne.mockReset();

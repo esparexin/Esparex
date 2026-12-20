@@ -1,7 +1,7 @@
 import logger from '../../utils/logger';
 import { lifecycleEvents } from '../LifecycleEventDispatcher';
 import type { PaymentCompletedEvent } from '../LifecycleEventDispatcher';
-import { upgradePlan } from '../../services/business/BusinessSubscriptionService';
+import { upgradePlan } from '../../domains/identity/application/business/BusinessSubscriptionService';
 import User from '../../models/User';
 import { emailService } from '../../domains/notifications/application/EmailService';
 import { renderPurchaseConfirmationEmail } from '../../domains/notifications/templates/EmailLayout';

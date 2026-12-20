@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { smartAlertFormSchema } from "@/schemas/smartAlertForm.schema";
-import { smartAlertCriteriaBaseSchema, smartAlertBodyBaseSchema } from "@esparex/contracts";
+import { SmartAlertCreateSchema, SmartAlertUpdateSchema, smartAlertCriteriaBaseSchema, smartAlertBodyBaseSchema } from "@esparex/contracts";
 
 describe("smartAlertFormSchema", () => {
+    it("applies create defaults only on creation and preserves explicit location clearing", () => {
+        const criteria = { locationId: null, minPrice: 0 };
+        expect(SmartAlertCreateSchema.parse({ name: 'Local', criteria }).frequency).toBe('instant');
+        const patch = SmartAlertUpdateSchema.parse({ criteria });
+        expect(JSON.parse(JSON.stringify(patch))).toEqual({ criteria });
+        expect(SmartAlertUpdateSchema.safeParse({}).success).toBe(false);
+        expect(SmartAlertUpdateSchema.safeParse({ name: null }).success).toBe(false);
+    });
+
     it("initializes without throwing top-level module evaluation errors", () => {
         expect(smartAlertFormSchema).toBeDefined();
     });

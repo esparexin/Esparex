@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 import { SmartAlertFormState, INITIAL_SMART_ALERT_FORM_STATE } from '../../domain/SmartAlertFormState';
 import { useCreateSmartAlert } from '../hooks/useCreateSmartAlert';
-import { SmartAlert } from '../../domain/SmartAlert';
+import type { SmartAlertRecord as SmartAlert } from '@esparex/contracts';
 
 interface CreateSmartAlertModalProps {
   visible: boolean;
@@ -30,11 +30,11 @@ export function useCreateSmartAlertModalModel({
         name: initialAlert.name || '',
         keywords: initialAlert.criteria?.keywords || '',
         category: initialAlert.criteria?.category || '',
-        minPrice: initialAlert.criteria?.minPrice ? String(initialAlert.criteria.minPrice) : '',
-        maxPrice: initialAlert.criteria?.maxPrice ? String(initialAlert.criteria.maxPrice) : '',
+        minPrice: String(initialAlert.criteria?.minPrice ?? ''),
+        maxPrice: String(initialAlert.criteria?.maxPrice ?? ''),
         location: initialAlert.criteria?.location || '',
-        radiusKm: initialAlert.radiusKm || 25,
-        frequency: initialAlert.frequency || 'instant',
+        radiusKm: initialAlert.radiusKm ?? INITIAL_SMART_ALERT_FORM_STATE.radiusKm,
+        frequency: initialAlert.frequency ?? INITIAL_SMART_ALERT_FORM_STATE.frequency,
       });
     } else {
       setFormState(INITIAL_SMART_ALERT_FORM_STATE);

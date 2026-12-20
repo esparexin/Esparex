@@ -1,19 +1,12 @@
 import type { Request, Response } from 'express';
-import { escapeRegExp } from '@esparex/core';
-import { CatalogRequestService } from '@esparex/core';
+import { AppError, CatalogRequestService, escapeRegExp } from '@esparex/core';
+import { catalogRequestResponses, type CatalogRequestListFilters } from '@esparex/contracts';
 import { sendPaginatedResponse, sendSuccessResponse } from '../utils/respond';
-import { AppError } from '@esparex/core';
 import { sendControllerError, getParamId } from './catalogRequestContext';
 
 export const getAdminCatalogRequests = async (req: Request, res: Response) => {
     try {
-        const query = req.query as {
-            status?: 'all' | 'pending' | 'approved' | 'rejected' | 'duplicate' | 'resolved';
-            requestType?: 'brand' | 'model';
-            q?: string;
-            page?: number;
-            limit?: number;
-        };
+        const query: CatalogRequestListFilters = req.query;
 
         const page = Math.min(1000, Math.max(1, Number(query.page ?? 1)));
         const limit = Math.min(50, Math.max(1, Number(query.limit ?? 20)));
@@ -46,7 +39,7 @@ export const getAdminCatalogRequests = async (req: Request, res: Response) => {
 
         const { items, total } = await CatalogRequestService.getCatalogRequests(filter, skip, limit, true);
 
-        return sendPaginatedResponse(res, items, total, page, limit);
+        return sendPaginatedResponse(res, { items, total, page, limit }, catalogRequestResponses.list);
     } catch (error) {
         return sendControllerError(req, res, error);
     }
@@ -60,7 +53,7 @@ export const getAdminCatalogRequestById = async (req: Request, res: Response) =>
             throw new AppError('Catalog request not found.', 404, 'CATALOG_REQUEST_NOT_FOUND');
         }
 
-        return sendSuccessResponse(res, request);
+        return sendSuccessResponse(res, request, { schema: catalogRequestResponses.detail });
     } catch (error) {
         return sendControllerError(req, res, error);
     }
@@ -68,47 +61,15 @@ export const getAdminCatalogRequestById = async (req: Request, res: Response) =>
 
 export const getAdminCatalogRequestStats = async (req: Request, res: Response) => {
     try {
-        const query = req.query as { requestType?: 'brand' | 'model' };
+        const query: CatalogRequestListFilters = req.query;
         const match: Record<string, unknown> = {};
 
         if (query.requestType) {
             match.requestType = query.requestType;
         }
 
-        const { groupedCounts, totalCount } = await CatalogRequestService.getCatalogRequestStats(match);
-
-        const emptyBuckets = {
-            pending: 0,
-            approved: 0,
-            rejected: 0,
-            duplicate: 0,
-            resolved: 0,
-            total: 0,
-        };
-
-        const stats = {
-            total: totalCount,
-            byStatus: { ...emptyBuckets },
-            byRequestType: {
-                brand: { ...emptyBuckets },
-                model: { ...emptyBuckets },
-            },
-        };
-
-        type StatusKey = 'pending' | 'approved' | 'rejected' | 'duplicate' | 'resolved';
-        type RequestTypeKey = 'brand' | 'model';
-
-        groupedCounts.forEach((row: { _id: { requestType: RequestTypeKey, status: StatusKey }, count: number }) => {
-            const requestType = row._id.requestType;
-            const status = row._id.status;
-
-            stats.byStatus[status] += row.count;
-            stats.byStatus.total += row.count;
-            stats.byRequestType[requestType][status] += row.count;
-            stats.byRequestType[requestType].total += row.count;
-        });
-
-        return sendSuccessResponse(res, stats);
+        const stats = await CatalogRequestService.getCatalogRequestStats(match);
+        return sendSuccessResponse(res, stats, { schema: catalogRequestResponses.stats });
     } catch (error) {
         return sendControllerError(req, res, error);
     }

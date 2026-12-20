@@ -1,5 +1,5 @@
-import { createGoogleAdPlacement, updateGoogleAdPlacement } from '../../services/GoogleAdsService';
-import { MonetizationService } from '../../services/MonetizationService';
+import { createGoogleAdPlacement, updateGoogleAdPlacement } from '../../domains/monetization/application/GoogleAdsService';
+import { MonetizationService } from '../../domains/monetization/application/MonetizationService';
 
 const mockFind = jest.fn();
 const mockCampaign = jest.fn();

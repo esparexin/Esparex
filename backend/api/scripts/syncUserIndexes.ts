@@ -5,6 +5,7 @@
  */
 
 import 'dotenv/config';
+import mongoOptions from '../../../core/src/config/db/driver-options.json';
 import mongoose from 'mongoose';
 
 async function syncIndexes() {
@@ -14,7 +15,7 @@ async function syncIndexes() {
         process.exit(1);
     }
 
-    await mongoose.connect(uri, { dbName: 'esparex_user' });
+    await mongoose.connect(uri, { ...mongoOptions, dbName: 'esparex_user' });
     console.log('Connected to MongoDB');
 
     // Dynamic import to avoid circular deps at module level

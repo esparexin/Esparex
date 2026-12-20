@@ -1,4 +1,5 @@
-import mongoose, { Types } from 'mongoose';
+import { isValidObjectId, requireObjectId, toObjectId } from '../../../../utils/idUtils';
+import type { Types } from 'mongoose';
 import type { NotificationTypeValue } from '@esparex/contracts';
 import SavedSearch from '../../../../models/SavedSearch';
 import { getListingRepository } from '../../../../composition/listings';
@@ -7,7 +8,6 @@ import { releaseQueueIdempotencySlot, reserveQueueIdempotencySlot } from '../../
 import { withQueueDefaults } from '../../../../queues/queueDefaults';
 import logger from '../../../../utils/logger';
 import { isPublicAdVisible } from '../../../../utils/FeedVisibilityGuard';
-import { toObjectId } from '../../../../utils/idUtils';
 import { addJobWithTrace } from '../../../../utils/queueWrapper';
 import { isQueueConnectionAvailable } from '../../../../queues/redisConnection';
 import { emitReliabilityAlert } from '../../../../utils/reliabilityAlerts';
@@ -43,7 +43,7 @@ export const createSavedSearch = async (
     payload: SavedSearchCreatePayload
 ) => {
     const record = await SavedSearch.create({
-        userId: new Types.ObjectId(userId),
+        userId: requireObjectId(userId),
         query: payload.query?.trim() || '',
         categoryId: toObjectId(payload.categoryId) || undefined,
         locationId: toObjectId(payload.locationId) || undefined,
@@ -55,7 +55,7 @@ export const createSavedSearch = async (
 };
 
 export const getSavedSearches = async (userId: string) => {
-    const searches = await SavedSearch.find({ userId: new Types.ObjectId(userId) })
+    const searches = await SavedSearch.find({ userId: requireObjectId(userId) })
         .sort({ createdAt: -1 })
         .lean<(SavedSearchRecord & { id?: string; userId: Types.ObjectId; createdAt?: Date })[]>();
 
@@ -63,10 +63,10 @@ export const getSavedSearches = async (userId: string) => {
 };
 
 export const deleteSavedSearch = async (userId: string, id: string): Promise<boolean> => {
-    if (!mongoose.Types.ObjectId.isValid(id)) return false;
+    if (!isValidObjectId(id)) return false;
     const removed = await SavedSearch.findOneAndDelete({
-        _id: new Types.ObjectId(id),
-        userId: new Types.ObjectId(userId)
+        _id: requireObjectId(id),
+        userId: requireObjectId(userId)
     });
     return Boolean(removed);
 };
@@ -115,7 +115,7 @@ export const enqueueSavedSearchAlertDispatch = async (adId: string): Promise<voi
 };
 
 export const processSavedSearchAlertDispatch = async (adId: string): Promise<void> => {
-    if (!mongoose.Types.ObjectId.isValid(adId)) {
+    if (!isValidObjectId(adId)) {
         logger.warn('Skipping saved-search alert dispatch: invalid adId', { adId });
         return;
     }
@@ -127,15 +127,15 @@ export const processSavedSearchAlertDispatch = async (adId: string): Promise<voi
     }
 
     const ad: MinimalAdRecord = {
-        _id: new Types.ObjectId(listing.id),
+        _id: requireObjectId(listing.id),
         title: listing.title,
         description: listing.description,
         price: listing.price,
         status: listing.status,
         seoSlug: listing.seoSlug,
-        categoryId: listing.categoryId ? new Types.ObjectId(listing.categoryId) : undefined,
+        categoryId: listing.categoryId ? requireObjectId(listing.categoryId) : undefined,
         location: {
-            locationId: listing.location.locationId ? new Types.ObjectId(listing.location.locationId) : undefined,
+            locationId: listing.location.locationId ? requireObjectId(listing.location.locationId) : undefined,
             city: listing.location.city,
             display: listing.location.display,
             coordinates: {

@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events';
 
 const mockFindOne = jest.fn();
 const mockGet = jest.fn();
-jest.mock('../../services/location/_shared/locationServiceBase', () => ({
+jest.mock('../../domains/location/application/_shared/locationServiceBase', () => ({
     https: { get: (...args: unknown[]) => mockGet(...args) },
     logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn() },
     locationRepository: { findOne: (...args: unknown[]) => mockFindOne(...args) },
@@ -11,7 +11,7 @@ jest.mock('../../services/location/_shared/locationServiceBase', () => ({
     withPublicCanonicalLocationFilter: (filter: object) => ({ ...filter, isActive: true }),
 }));
 
-import { resolveSettlementWithNominatim } from '../../services/location/NominatimGeocode';
+import { resolveSettlementWithNominatim } from '../../domains/location/application/NominatimGeocode';
 
 const canonicalCity = {
     _id: '69464c1414759c4fa9b94b64', name: 'Macherla', country: 'India', level: 'city',

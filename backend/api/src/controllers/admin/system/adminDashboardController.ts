@@ -91,7 +91,7 @@ export const getContactSubmissions = async (req: Request, res: Response) => {
         }
 
         const [submissions, total] = await getContactSubmissionsPaginated(query, skip, limit);
-        sendPaginatedResponse(res, submissions, total, page, limit);
+        sendPaginatedResponse(res, { items: submissions, total, page, limit });
     } catch (error: unknown) {
         sendDashboardError(req, res, error);
     }

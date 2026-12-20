@@ -1,4 +1,5 @@
 "use client";
+import { ADMIN_UI_ROUTES } from "@/lib/adminUiRoutes";
 import Link from "next/link";
 import { Lock, Eye, EyeOff, FieldRoot, FormItem, FieldControl, FieldLabel, FieldMessage, InputGroup, InputPrefix, InputSuffix, Input } from "@esparex/ui";
 import { useAdminLogin, type LoginFormValues } from './useAdminLogin';
@@ -15,7 +16,7 @@ export function renderLoginPassword(adminLoginState: ReturnType<typeof useAdminL
                   Password
                 </FieldLabel>
                 <Link
-                  href="/forgot-password"
+                  href={ADMIN_UI_ROUTES.forgotPassword()}
                   className="text-caption font-medium text-primary hover:text-primary/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
                 >
                   Forgot password?

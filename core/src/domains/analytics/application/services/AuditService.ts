@@ -1,4 +1,5 @@
-import mongoose from 'mongoose';
+import { requireObjectId } from '../../../../utils/idUtils';
+import type mongoose from 'mongoose';
 import AdminLog from '../../../../models/AdminLog';
 import logger from '../../../../utils/logger';
 
@@ -46,7 +47,7 @@ export class AuditService {
             try {
                 // We use AdminLog as our persistent audit trail
                 await AdminLog.create({
-                    adminId: actorId ? new mongoose.Types.ObjectId(actorId) : undefined,
+                    adminId: actorId ? requireObjectId(actorId) : undefined,
                     action,
                     targetType,
                     targetId,

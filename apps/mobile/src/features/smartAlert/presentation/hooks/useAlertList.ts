@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../../../../providers/AuthProvider';
 import { useSmartAlertsList } from './useSmartAlertsList';
 import { useDeleteSmartAlert } from './useDeleteSmartAlert';
-import { SmartAlert } from '../../domain/SmartAlert';
+import type { SmartAlertRecord as SmartAlert } from '@esparex/contracts';
 
 export interface SmartAlertsScreenProps {
   onUpgradePlan?: () => void;

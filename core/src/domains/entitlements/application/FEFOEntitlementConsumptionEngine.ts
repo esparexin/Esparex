@@ -1,4 +1,5 @@
-import { Types, ClientSession } from 'mongoose';
+import { parseHexObjectId } from '../../../utils/idUtils';
+import type { ClientSession } from 'mongoose';
 import Entitlement from '../../../models/Entitlement';
 import CreditTransaction from '../../../models/CreditTransaction';
 import type { EntitlementType } from '@esparex/contracts';
@@ -9,6 +10,7 @@ export interface ConsumeEntitlementParams {
   amount?: number;
   reason?: string;
   listingId?: string;
+  metadata?: Record<string, unknown>;
   session?: ClientSession;
 }
 
@@ -19,6 +21,22 @@ export interface ConsumptionResult {
 }
 
 export class FEFOEntitlementConsumptionEngine {
+  static async recordDebit(entry: Pick<ConsumeEntitlementParams, 'userId' | 'listingId' | 'session' | 'metadata'> & {
+    amount: number;
+    reason: string;
+  }): Promise<void> {
+    const { userId, listingId, amount, reason, metadata, session } = entry;
+    await CreditTransaction.create([{
+      userId: parseHexObjectId(userId) ?? userId,
+      listingId: parseHexObjectId(listingId) ?? undefined,
+      type: 'DEBIT',
+      creditPool: 'PURCHASED',
+      amount,
+      reason,
+      metadata,
+    }], { session });
+  }
+
   /**
    * Consumes entitlements according to strict FEFO (First Expiring, First Out) policy.
    * Priority: Packs with earliest expiresAt ASC. Null expiresAt (never expiring) placed LAST.
@@ -31,7 +49,7 @@ export class FEFOEntitlementConsumptionEngine {
       throw new Error('Valid userId and positive amount are required for FEFO entitlement consumption.');
     }
 
-    const userObjId = Types.ObjectId.isValid(userId) ? new Types.ObjectId(userId) : userId;
+    const userObjId = parseHexObjectId(userId) ?? userId;
 
     // Fetch active entitlement packs with remaining quota
     const packs = await Entitlement.find({
@@ -92,21 +110,11 @@ export class FEFOEntitlementConsumptionEngine {
     }
 
     if (consumedTotal > 0) {
-      // Record audit ledger debit transaction
-      await CreditTransaction.create(
-        [
-          {
-            userId: userObjId,
-            listingId: listingId && Types.ObjectId.isValid(listingId) ? new Types.ObjectId(listingId) : undefined,
-            type: 'DEBIT',
-            creditPool: 'PURCHASED',
-            amount: consumedTotal,
-            reason: `${reason} (FEFO consumed ${packsAffected.length} packs)`,
-            metadata: { packsAffected },
-          },
-        ],
-        { session: session || undefined }
-      );
+      await this.recordDebit({
+        userId, listingId, session, amount: consumedTotal,
+        reason: `${reason} (FEFO consumed ${packsAffected.length} packs)`,
+        metadata: { ...params.metadata, packsAffected },
+      });
     }
 
     return {

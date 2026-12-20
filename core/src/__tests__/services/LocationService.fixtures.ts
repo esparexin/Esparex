@@ -56,7 +56,7 @@ jest.mock("@esparex/core/utils/redisCache", () => ({
     CACHE_TTLS: { REVERSE_GEOCODE: 300 },
 }));
 
-jest.mock('../../services/location/NominatimGeocode', () => ({
+jest.mock('../../domains/location/application/NominatimGeocode', () => ({
     resolveSettlementWithNominatim: jest.fn().mockResolvedValue(null),
     reverseGeocodeViaNominatim: jest.fn().mockResolvedValue(null),
 }));
@@ -68,10 +68,10 @@ import {
     getCitiesByStateId,
     getDefaultCenterLocation,
     getStateLocations
-} from "../../services/location/LocationHierarchyService";
-import { lookupLocationByPincode } from "../../services/location/LocationSearchService";
-import { normalizeLocation } from "../../services/location/LocationNormalizer";
-import { reverseGeocode } from "../../services/location/ReverseGeocodeService";
+} from "../../domains/location/application/LocationHierarchyService";
+import { lookupLocationByPincode } from "../../domains/location/application/LocationSearchService";
+import { normalizeLocation } from "../../domains/location/application/LocationNormalizer";
+import { reverseGeocode } from "../../domains/location/application/ReverseGeocodeService";
 
 const mockLocationModel = Location as any;
 

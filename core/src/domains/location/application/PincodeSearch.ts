@@ -1,6 +1,6 @@
-import { Location, logger, escapeRegExp, AppError, normalizeLocationNameForSearch, withPublicCanonicalLocationFilter, mapLocationDocsToResponses, mapToLocationResponse } from '../../../services/location/_shared/locationServiceBase';
-import type { NormalizedLocationResponse } from '../../../services/location/_shared/locationServiceBase';
-import { fetchNominatimJson } from '../../../services/location/NominatimGeocode';
+import { Location, logger, escapeRegExp, AppError, normalizeLocationNameForSearch, withPublicCanonicalLocationFilter, mapLocationDocsToResponses, mapToLocationResponse } from './_shared/locationServiceBase';
+import type { NormalizedLocationResponse } from './_shared/locationServiceBase';
+import { fetchNominatimJson } from './NominatimGeocode';
 
 const lookupPincodeViaNominatim = async (pincode: string): Promise<NormalizedLocationResponse | null> => {
     const url = `https://nominatim.openstreetmap.org/search?postalcode=${encodeURIComponent(pincode)}&country=India&format=json&limit=1&addressdetails=1`;

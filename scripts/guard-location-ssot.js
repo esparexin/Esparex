@@ -94,11 +94,12 @@ if (violations.length > 0) {
 
 function checkNominatimFirst() {
     const fs = require('fs');
-    const nominatimFile = path.join(ROOT, 'core/src/services/location/NominatimGeocode.ts');
-    const reverseGeocodeFile = path.join(ROOT, 'core/src/services/location/ReverseGeocodeService.ts');
+    const locationDir = 'core/src/domains/location/application';
+    const nominatimFile = path.join(ROOT, locationDir, 'NominatimGeocode.ts');
+    const reverseGeocodeFile = path.join(ROOT, locationDir, 'ReverseGeocodeService.ts');
 
     if (!fs.existsSync(nominatimFile)) {
-        violations.push('Missing canonical Nominatim integration: core/src/services/location/NominatimGeocode.ts');
+        violations.push(`Missing canonical Nominatim integration: ${nominatimFile}`);
         return;
     }
     const nominatimSource = fs.readFileSync(nominatimFile, 'utf8');
@@ -110,7 +111,7 @@ function checkNominatimFirst() {
     }
 
     if (!fs.existsSync(reverseGeocodeFile)) {
-        violations.push('Missing canonical reverse geocode service: core/src/services/location/ReverseGeocodeService.ts');
+        violations.push(`Missing canonical reverse geocode service: ${reverseGeocodeFile}`);
         return;
     }
     const reverseSource = fs.readFileSync(reverseGeocodeFile, 'utf8');

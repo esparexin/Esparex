@@ -1,4 +1,4 @@
-import { Types } from 'mongoose';
+import { isValidObjectId, requireObjectId } from '../../../../../utils/idUtils';
 import { Conversation } from '../../../../../models/Conversation';
 import { ChatMessage } from '../../../../../models/ChatMessage';
 import { ChatReport } from '../../../../../models/ChatReport';
@@ -79,8 +79,8 @@ export async function adminListConversations(
         const adIds = adMatches.map((ad) => ad._id);
         const searchConditions: Record<string, unknown>[] = [];
 
-        if (Types.ObjectId.isValid(normalizedSearch)) {
-            const objectId = new Types.ObjectId(normalizedSearch);
+        if (isValidObjectId(normalizedSearch)) {
+            const objectId = requireObjectId(normalizedSearch);
             searchConditions.push(
                 { _id: objectId },
                 { buyerId: objectId },
@@ -175,12 +175,12 @@ export async function adminMuteConversation(
     if (!conv) throw Object.assign(new Error('Conversation not found'), { status: 404 });
 
     conv.isBlocked = true;
-    conv.blockedBy = new Types.ObjectId(adminId);
+    conv.blockedBy = requireObjectId(adminId);
     await conv.save();
 
     await ChatMessage.create({
-        conversationId: new Types.ObjectId(conversationId),
-        senderId: new Types.ObjectId(adminId),
+        conversationId: requireObjectId(conversationId),
+        senderId: requireObjectId(adminId),
         receiverId: conv.buyerId,
         text: `This conversation has been restricted by Esparex support${reason ? ': ' + reason : ''}.`,
         isSystemMessage: true,
@@ -210,7 +210,7 @@ export async function resolveReport(params: ResolveChatReportParams) {
     }
 
     report.status = status;
-    report.resolvedBy = new Types.ObjectId(adminId);
+    report.resolvedBy = requireObjectId(adminId);
     report.resolvedAt = new Date();
     if (adminNote) report.adminAction = adminNote;
     await report.save();

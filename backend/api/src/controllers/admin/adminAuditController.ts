@@ -24,7 +24,7 @@ export const getAuditLogs = async (req: Request, res: Response) => {
             correlationId 
         }, skip, limit);
 
-        sendPaginatedResponse(res, logs, total, page, limit);
+        sendPaginatedResponse(res, { items: logs, total, page, limit });
     } catch (error: unknown) {
 
         sendAdminError(req, res, error);

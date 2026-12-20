@@ -1,25 +1,14 @@
-/**
- * Phase 3a (§5) — canonical catalog service-layer payloads.
- *
- * Relocated from the catalog domain application layer (DECISION-GATE §5;
- * evidence `areas/04-contract-ssot.md` Finding 3 — unique API payloads with
- * no contract home):
- * - `CatalogRequestPayload` from
- *   `core/src/domains/catalog/application/services/CatalogRequestService.ts:5`
- * - `SparePartRelationPayload` / `ScreenSizeRelationPayload` from
- *   `core/src/domains/catalog/application/services/CatalogValidationService.ts:348,358`
- * - `ModelHierarchyMutationPayload` from
- *   `core/src/domains/catalog/application/hierarchy/types.ts:60`
- */
+import type { CatalogRequestType } from '../schema/catalogRequest.schema';
+
 export interface CatalogRequestPayload {
-    requestType: 'brand' | 'model';
+    requestType: CatalogRequestType;
     categoryId: string;
     parentBrandId?: string;
     requestedName: string;
     canonicalName: string;
     slug: string;
     requestedBy: string;
-    /** Optional soft reference to the related listing. Null for new-ad flow. */
+    /** Optional soft reference to the related listing. Omitted for new listings. */
     listingId?: string;
 }
 

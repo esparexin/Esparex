@@ -26,7 +26,7 @@ export const getDistinctStates = async (req: Request, res: Response) => {
 export const getAllLocations = async (req: Request, res: Response) => {
     try {
         const { items, total, page, limit } = await adminLocationService.adminGetAllLocations(req.query);
-        return sendPaginatedResponse(res, items, total, page, limit);
+        return sendPaginatedResponse(res, { items, total, page, limit });
     } catch (error: unknown) {
         return sendBaseAdminError(req, res, error);
     }
@@ -132,7 +132,7 @@ export const deleteGeofence = async (req: Request, res: Response) => {
 export const getModerationQueue = async (req: Request, res: Response) => {
     try {
         const { locations, total, page, limit } = await adminLocationService.adminGetModerationQueue(req.query);
-        return sendPaginatedResponse(res, locations, total, page, limit);
+        return sendPaginatedResponse(res, { items: locations, total, page, limit });
     } catch (error: unknown) {
         return sendBaseAdminError(req, res, error);
     }

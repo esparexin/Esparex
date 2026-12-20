@@ -1,7 +1,8 @@
+import { adminImportResponseSchema } from '@esparex/contracts';
 import { Request, Response } from 'express';
 import { bulkImportService } from '@esparex/core';
 import { sendErrorResponse } from "../../../utils/errorResponse";
-import { respond } from "../../../utils/respond";
+import { sendSuccessResponse } from "../../../utils/respond";
 
 /**
  * ImportContentController
@@ -36,11 +37,10 @@ export const bulkImport = async (req: Request, res: Response) => {
                 return sendErrorResponse(req, res, 400, `Invalid import type: ${String(type)}.`);
         }
 
-        res.status(200).json(respond({
-            success: true,
+        sendSuccessResponse(res, result, {
+            schema: adminImportResponseSchema,
             message: `Bulk import for ${String(type)} processed successfully`,
-            data: result
-        }));
+        });
     } catch (error: unknown) {
         sendErrorResponse(req, res, 500, error instanceof Error ? error.message : 'Failed to import content');
     }
@@ -59,11 +59,10 @@ export const seedDevices = async (req: Request, res: Response) => {
 
         const result = await bulkImportService.seedDevices(devices as Parameters<typeof bulkImportService.seedDevices>[0]);
 
-        res.status(200).json(respond({
-            success: true,
+        sendSuccessResponse(res, result, {
+            schema: adminImportResponseSchema,
             message: 'Device seeding processed',
-            data: result
-        }));
+        });
     } catch (error: unknown) {
         sendErrorResponse(req, res, 500, error instanceof Error ? error.message : 'Failed to seed devices');
     }

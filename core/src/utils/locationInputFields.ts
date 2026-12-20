@@ -1,5 +1,5 @@
 import { hasValidCoordinateArray } from '@esparex/shared';
-import { asString } from '../services/location/LocationService.helpers';
+import { asString } from '../domains/location/application/LocationService.helpers';
 import { toTitleCase } from './stringUtils';
 
 export const extractCoordinates = (value: unknown): [number, number] => {

@@ -120,7 +120,7 @@ describe('CreateSmartAlertModal', () => {
     });
   });
 
-  it('pre-fills fields when initialAlert is provided', () => {
+  it.each([0, 50000])('preserves a minimum price of %i when editing', minPrice => {
     const onClose = jest.fn();
     const initialAlert = {
       id: 'alert-existing',
@@ -128,7 +128,7 @@ describe('CreateSmartAlertModal', () => {
       criteria: {
         keywords: 'macbook m2',
         category: 'Laptops',
-        minPrice: 50000,
+        minPrice,
         maxPrice: 80000,
         location: 'Bengaluru',
       },
@@ -150,7 +150,7 @@ describe('CreateSmartAlertModal', () => {
     expect(getByDisplayValue('MacBook M2')).toBeTruthy();
     expect(getByDisplayValue('macbook m2')).toBeTruthy();
     expect(getByDisplayValue('Laptops')).toBeTruthy();
-    expect(getByDisplayValue('50000')).toBeTruthy();
+    expect(getByDisplayValue(String(minPrice))).toBeTruthy();
     expect(getByDisplayValue('80000')).toBeTruthy();
     expect(getByDisplayValue('Bengaluru')).toBeTruthy();
   });

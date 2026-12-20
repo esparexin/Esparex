@@ -1,8 +1,9 @@
+import { paginatedEnvelopeSchema, responseTimestampSchema, successEnvelopeSchema, type Pagination } from '../../common/dto/api';
 import { z } from 'zod';
 import { objectIdSchema, optionalTrimmedStringSchema as optionalTrimmedString } from '../../common/schema/common.schemas';
 import { coordinatesSchema } from '../../common/schema/coordinates.schema';
 
-const frequencySchema = z.enum(['daily', 'instant']);
+export const smartAlertFrequencySchema = z.enum(['daily', 'instant']);
 const notificationChannelSchema = z.enum(['email', 'sms', 'push', 'whatsapp', 'in-app']);
 
 export const smartAlertCriteriaBaseSchema = z.object({
@@ -42,7 +43,7 @@ export const smartAlertBodyBaseSchema = z
         alertName: optionalTrimmedString,
         name: optionalTrimmedString,
         criteria: smartAlertCriteriaSchema.optional(),
-        frequency: frequencySchema.optional(),
+        frequency: smartAlertFrequencySchema.optional(),
         coordinates: coordinatesSchema.optional(),
         radiusKm: z.coerce.number().min(1).max(500).optional(),
         notificationChannels: z.array(notificationChannelSchema).min(1).max(3).optional(),
@@ -119,21 +120,21 @@ export const SmartAlertUpdateSchema = smartAlertBodySchema
 export type SmartAlertCreatePayload = z.infer<typeof SmartAlertCreateSchema>;
 export type SmartAlertUpdatePayload = z.infer<typeof SmartAlertUpdateSchema>;
 
-export const SmartAlertDeliveryLogSchema = z.object({
-    _id: z.string(),
+const deliveryLog = <T extends z.ZodRawShape>(identity: T) => z.object({
+    ...identity,
     alertId: z.union([
         z.string(),
         z.object({
-            _id: z.string(),
+            ...identity,
             name: z.string(),
-            criteria: z.record(z.string(), z.any()),
+            criteria: z.record(z.string(), z.unknown()),
             user: z.string().optional()
         })
     ]),
     adId: z.union([
         z.string(),
         z.object({
-            _id: z.string(),
+            ...identity,
             title: z.string(),
             price: z.number(),
             location: z.string().optional(),
@@ -146,7 +147,31 @@ export const SmartAlertDeliveryLogSchema = z.object({
     adTitle: z.string().optional()
 });
 
+export const SmartAlertDeliveryLogSchema = deliveryLog({ _id: z.string() });
 export type SmartAlertDeliveryLogDTO = z.infer<typeof SmartAlertDeliveryLogSchema>;
+
+// API serialization converts Mongo identifiers on the log and both populated references.
+const serializedLog = deliveryLog({ id: z.string() }).extend({ deliveredAt: responseTimestampSchema });
+const adminPage = <T extends z.ZodType>(item: T) => successEnvelopeSchema.extend({
+    data: z.object({
+        items: z.array(item),
+        pagination: paginatedEnvelopeSchema.shape.meta.shape.pagination.pick({
+            page: true, limit: true, total: true, totalPages: true,
+        }),
+    }),
+});
+export const SmartAlertLogsEnvelopeSchema = adminPage(serializedLog);
+export const AdminSmartAlertsEnvelopeSchema = adminPage(z.looseObject({
+    id: z.string(),
+    userId: z.string(),
+    name: z.string().optional(),
+    criteria: z.record(z.string(), z.unknown()).optional(),
+    isActive: z.boolean(),
+    expiresAt: responseTimestampSchema.optional(),
+    expiryWarningCount: z.number().int().nonnegative().optional(),
+    expiryWarningSentAt: responseTimestampSchema.optional(),
+}));
+export type AdminSmartAlertFilters = Pick<Pagination, 'page' | 'limit'> & { q?: string };
 
 export const SmartAlertMatchAdSummarySchema = z.object({
     id: z.string(),

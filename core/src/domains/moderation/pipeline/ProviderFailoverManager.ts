@@ -6,7 +6,7 @@
  * Reuses the enterprise CircuitBreaker from core/src/utils/resilience.ts.
  */
 import { CircuitBreaker, CircuitBreakerOptions } from '../../../utils/resilience';
-import type { ImageModerationProvider, ImageModerationRequest, ImageModerationResponse } from '../../../services/ai/moderation';
+import type { ImageModerationProvider, ImageModerationRequest, ImageModerationResponse } from '../vision';
 import logger from '../../../utils/logger';
 
 export interface ProviderHealthStatus {

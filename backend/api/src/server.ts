@@ -30,8 +30,9 @@ async function ensureLiveAdminPresence() {
         const liveAdminCount = await countLiveAdmins();
         if (liveAdminCount === 0) {
             logger.warn('🛡️ SECURITY ALARM: No LIVE administrators detected in database.');
-            logger.warn('Admin login will fail until the default account is seeded.');
-            logger.warn('FIX: Run "ALLOW_DEFAULT_ADMIN_SEED=true npm run seed:admin" in the backend directory.');
+            if (env.NODE_ENV === 'development' && !env.CI) {
+                logger.warn('For local bootstrap, configure the admin seed settings described in backend/api/.env.example before signing in.');
+            }
         } else {
             logger.info('Admin presence verified', { count: liveAdminCount });
         }

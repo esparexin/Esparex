@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { OtpProvider } from '@esparex/contracts';
+import { adminPasswordSchema, optionalEmailSchema, OtpProvider } from '@esparex/contracts';
 
 /**
  * Environment variable schema with strict validation
@@ -37,6 +37,8 @@ export const envSchema = z.object({
     ADMIN_SESSION_TTL_MS: z.string().transform(Number).pipe(z.number().positive()).optional(),
     AUTH_LOCAL_RELAXED: z.string().transform(val => val === 'true').prefault('false'),
     ALLOW_DEFAULT_ADMIN_SEED: z.string().transform(val => val === 'true').prefault('false'),
+    ADMIN_SEED_EMAIL: optionalEmailSchema,
+    ADMIN_SEED_PASSWORD: z.union([adminPasswordSchema, z.literal('')]).optional(),
 
     // 5. WhatsApp OTP
     OTP_PROVIDER: z.nativeEnum(OtpProvider).default(OtpProvider.TEST),

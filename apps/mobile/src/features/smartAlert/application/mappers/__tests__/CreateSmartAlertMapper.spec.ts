@@ -1,5 +1,5 @@
 import { CreateSmartAlertMapper } from '../CreateSmartAlertMapper';
-import { SmartAlertFormState } from '../../../domain/SmartAlertFormState';
+import { INITIAL_SMART_ALERT_FORM_STATE, type SmartAlertFormState } from '../../../domain/SmartAlertFormState';
 
 describe('CreateSmartAlertMapper', () => {
   it('correctly maps valid SmartAlertFormState to CreateSmartAlertPayload', () => {
@@ -26,6 +26,14 @@ describe('CreateSmartAlertMapper', () => {
     expect(payload.criteria?.location).toBe('Mumbai');
     expect(payload.radiusKm).toBe(25);
     expect(payload.frequency).toBe('instant');
+  });
+
+  it('keeps zero prices, omits blank prices and rejects an invalid radius', () => {
+    const state = { ...INITIAL_SMART_ALERT_FORM_STATE, name: 'Free items', minPrice: '0' };
+    const payload = CreateSmartAlertMapper.toPayload(state);
+    expect(payload.criteria?.minPrice).toBe(0);
+    expect(payload.criteria?.maxPrice).toBeUndefined();
+    expect(() => CreateSmartAlertMapper.toPayload({ ...state, radiusKm: 0 })).toThrow();
   });
 
   it('throws an error if maxPrice < minPrice', () => {

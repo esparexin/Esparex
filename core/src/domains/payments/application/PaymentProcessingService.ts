@@ -6,7 +6,7 @@ import UserPlan from '../../../models/UserPlan';
 import { credit, buildWalletIncrement, hasWalletIncrement } from './WalletService';
 import { recordRevenue } from './RevenueAnalytics';
 import { buildInvoicePayload, ensureInvoicePdf } from './InvoiceService';
-import { GatewayService } from '../../../services/GatewayService';
+import { GatewayService } from './GatewayService';
 import { resolveCategoryName } from './TransactionService';
 import logger, { logBusiness } from '../../../utils/logger';
 import AdminLog from '../../../models/AdminLog';

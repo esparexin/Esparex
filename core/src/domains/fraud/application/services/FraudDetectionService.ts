@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import type mongoose from 'mongoose';
 import User from '../../../../models/User';
 import FraudSignal from '../../../../models/FraudSignal';
 import FraudScore from '../../../../models/FraudScore';

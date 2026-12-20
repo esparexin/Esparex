@@ -40,19 +40,19 @@ jest.mock("@esparex/core/domains/trust", () => ({
     recalculateTrustScore: jest.fn().mockResolvedValue(undefined),
 }));
 
-jest.mock("@esparex/core/services/business/BusinessLifecycleService", () => ({
+jest.mock("@esparex/core/domains/identity/application/business/BusinessLifecycleService", () => ({
     __esModule: true,
     approveBusiness: jest.fn(),
     rejectBusiness: jest.fn(),
     softDeleteBusiness: jest.fn(),
 }));
 
-jest.mock("@esparex/core/services/business/BusinessUtils", () => ({
+jest.mock("@esparex/core/domains/identity/application/business/BusinessUtils", () => ({
     __esModule: true,
     buildBusinessLocationPayload: jest.fn(),
 }));
 
-jest.mock("@esparex/core/services/adminBusiness/mutations", () => ({
+jest.mock("@esparex/core/domains/admin/application/business/mutations", () => ({
     updateAdminBusinessFields: jest.fn(),
 }));
 
@@ -67,7 +67,7 @@ jest.mock("../../utils/content-handler", () => ({
     handlePaginatedContent: jest.fn(),
 }));
 
-jest.mock("@esparex/core/services/location/LocationNormalizer", () => ({
+jest.mock("@esparex/core/domains/location/application/LocationNormalizer", () => ({
     normalizeLocation: jest.fn()
 }));
 

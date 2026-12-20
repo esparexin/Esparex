@@ -1,7 +1,6 @@
 import { Request } from 'express';
-import { normalizeLocationResponse } from '@esparex/core';
-import { serializeDoc } from '@esparex/core';
-import { AppError } from '@esparex/core';
+import { AppError, normalizeLocationResponse, optionalDocumentField, serializeDoc } from '@esparex/core';
+import { SmartAlertRecordSchema } from '@esparex/contracts';
 
 export const getErrorMessage = (error: unknown): string =>
     error instanceof Error ? error.message : 'Unexpected error';
@@ -29,14 +28,30 @@ export const toAlertContract = (alert: unknown) => {
         coordinates: serialized.coordinates
     });
 
-    return {
+    return SmartAlertRecordSchema.parse({
         ...serialized,
+        name: optionalDocumentField(serialized.name),
+        isActive: optionalDocumentField(serialized.isActive),
+        active: optionalDocumentField(serialized.active),
+        frequency: optionalDocumentField(serialized.frequency),
+        radiusKm: optionalDocumentField(serialized.radiusKm),
+        notificationChannels: optionalDocumentField(serialized.notificationChannels),
+        createdAt: optionalDocumentField(serialized.createdAt),
+        lastMatch: optionalDocumentField(serialized.lastMatch),
+        totalMatches: optionalDocumentField(serialized.totalMatches),
         coordinates: location?.coordinates || serialized.coordinates,
         location: location || undefined,
         criteria: {
             ...serializedCriteria,
-            location: location?.display || serializedCriteria.location,
+            keywords: optionalDocumentField(serializedCriteria.keywords),
+            category: optionalDocumentField(serializedCriteria.category),
+            brand: optionalDocumentField(serializedCriteria.brand),
+            model: optionalDocumentField(serializedCriteria.model),
+            radiusKm: optionalDocumentField(serializedCriteria.radiusKm),
+            minPrice: optionalDocumentField(serializedCriteria.minPrice),
+            maxPrice: optionalDocumentField(serializedCriteria.maxPrice),
+            location: location?.display || optionalDocumentField(serializedCriteria.location),
             locationId: location?.id || serializedCriteria.locationId
         }
-    };
+    });
 };

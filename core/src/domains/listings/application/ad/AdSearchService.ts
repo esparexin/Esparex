@@ -1,6 +1,7 @@
+import { parseHexObjectIds, toObjectId } from '../../../../utils/idUtils';
+import type mongoose from 'mongoose';
 import { getStatusMatchCriteria } from '../../../../utils/statusQueryMapper';
 import {
-    mongoose,
     Report,
     buildAdFilterFromCriteria,
     getCache,
@@ -94,23 +95,19 @@ export const buildAdMatchStage = async (
     }
 
     // Spare Part Specific Filter
-    if (filters.sparePartId && mongoose.Types.ObjectId.isValid(String(filters.sparePartId))) {
-        match.sparePartIds = new mongoose.Types.ObjectId(String(filters.sparePartId));
-    }
+    const sparePartId = toObjectId(filters.sparePartId);
+    if (sparePartId) match.sparePartIds = sparePartId;
 
     if (Array.isArray(filters.excludeIds) && filters.excludeIds.length > 0) {
-        const excludedObjectIds = filters.excludeIds
-            .filter((id) => mongoose.Types.ObjectId.isValid(id))
-            .map((id) => new mongoose.Types.ObjectId(id));
+        const excludedObjectIds = parseHexObjectIds(filters.excludeIds);
         if (excludedObjectIds.length > 0) {
             match._id = { ...(match._id || {}), $nin: excludedObjectIds };
         }
     }
 
     // Business Storefront Filter
-    if (filters.businessId && mongoose.Types.ObjectId.isValid(String(filters.businessId))) {
-        match.businessId = new mongoose.Types.ObjectId(String(filters.businessId));
-    }
+    const businessId = toObjectId(filters.businessId);
+    if (businessId) match.businessId = businessId;
 
     // Admin moderation flagged filter: include ads with elevated fraud/duplicate
     // signals and/or ads crossing a report-count threshold.
@@ -129,9 +126,7 @@ export const buildAdMatchStage = async (
 
         const cachedIds = await getCache<string[]>(cacheKey);
         if (cachedIds) {
-            reportedAdIds = cachedIds
-                .filter((id) => mongoose.Types.ObjectId.isValid(id))
-                .map((id) => new mongoose.Types.ObjectId(id));
+            reportedAdIds = parseHexObjectIds(cachedIds);
         } else {
             const reportGroups = await Report.aggregate<{ _id: mongoose.Types.ObjectId }>([
                 { $match: { status: { $in: ['open', 'pending', 'reviewed'] } } },

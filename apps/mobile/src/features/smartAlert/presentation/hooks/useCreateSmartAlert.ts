@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { SmartAlert } from '../../domain/SmartAlert';
+import type { SmartAlertRecord as SmartAlert } from '@esparex/contracts';
 import { SmartAlertFormState } from '../../domain/SmartAlertFormState';
 import { services } from '../../../../bootstrap';
 

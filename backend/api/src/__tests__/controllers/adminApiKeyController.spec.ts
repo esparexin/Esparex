@@ -1,4 +1,4 @@
-jest.mock("@esparex/core/services/ApiKeyService", () => ({
+jest.mock("@esparex/core/domains/admin/application/ApiKeyService", () => ({
     __esModule: true,
     getApiKeys: jest.fn(),
     createApiKey: jest.fn(),

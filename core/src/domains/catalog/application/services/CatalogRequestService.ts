@@ -1,19 +1,16 @@
 import CatalogRequest from '../../../../models/CatalogRequest';
 import Brand from '../../../../models/Brand';
 import Model from '../../../../models/Model';
-import type { CatalogRequestPayload } from '@esparex/contracts';
-
-/**
- * Phase 3a (§5): the local `CatalogRequestPayload` interface is relocated to
- * `@esparex/contracts` (canonical owner per DECISION-GATE §3) and imported
- * here. Deletion of the local name (unused beyond this file) is Phase 4 (§10).
- */
+import type { CatalogRequestData, CatalogRequestPayload, CatalogRequestStatus, CatalogRequestType } from '@esparex/contracts';
+import { normalizeCatalogCanonicalName } from '../../../../utils/catalogGovernance';
 
 export const findOrCreateCatalogRequest = async (payload: CatalogRequestPayload) => {
+    const parentBrandId = payload.requestType === 'model' ? payload.parentBrandId : undefined;
     const dedupeQuery = {
         requestType: payload.requestType,
         categoryId: payload.categoryId,
-        parentBrandId: payload.requestType === 'model' ? payload.parentBrandId ?? null : null,
+        // MongoDB matches both missing and explicitly null references in this lookup.
+        parentBrandId: parentBrandId ?? null,
         $or: [
             { canonicalName: payload.canonicalName },
             { normalizedName: payload.canonicalName },
@@ -48,8 +45,8 @@ export const findOrCreateCatalogRequest = async (payload: CatalogRequestPayload)
     const createdRequest = await CatalogRequest.create({
         requestType: payload.requestType,
         categoryId: payload.categoryId,
-        parentBrandId: payload.requestType === 'model' ? payload.parentBrandId : null,
-        listingId: payload.listingId ?? null,
+        parentBrandId,
+        listingId: payload.listingId,
         requestedName: payload.requestedName,
         canonicalName: payload.canonicalName,
         normalizedName: payload.canonicalName,
@@ -58,20 +55,22 @@ export const findOrCreateCatalogRequest = async (payload: CatalogRequestPayload)
         requestedByUsers: [payload.requestedBy],
         requestCount: 1,
         status: 'pending',
-    } as Record<string, unknown>);
+    });
 
     return { request: createdRequest, isNew: true };
 };
 
+// Preserve the original ID if a previously linked document is no longer available.
+const preserveReference = (doc: unknown, id: unknown) => doc ?? id;
+const requestReferences = [
+    { path: 'requestedBy', select: 'firstName lastName email mobile', transform: preserveReference },
+    { path: 'categoryId', select: 'name slug', transform: preserveReference },
+    { path: 'parentBrandId', select: 'name slug', transform: preserveReference },
+];
+
 export const getCatalogRequests = async (filter: Record<string, unknown>, skip: number, limit: number, populateRequestedBy = false) => {
-    let query = CatalogRequest.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit);
-    
-    if (populateRequestedBy) {
-        query = query
-            .populate('requestedBy', 'firstName lastName email mobile')
-            .populate('categoryId', 'name slug')
-            .populate('parentBrandId', 'name slug');
-    }
+    const query = CatalogRequest.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit);
+    if (populateRequestedBy) query.populate(requestReferences);
 
     const [items, total] = await Promise.all([
         query,
@@ -82,14 +81,8 @@ export const getCatalogRequests = async (filter: Record<string, unknown>, skip: 
 };
 
 export const getCatalogRequestById = async (id: string, populateRequestedBy = false) => {
-    let query = CatalogRequest.findById(id);
-    
-    if (populateRequestedBy) {
-        query = query
-            .populate('requestedBy', 'firstName lastName email mobile')
-            .populate('categoryId', 'name slug')
-            .populate('parentBrandId', 'name slug');
-    }
+    const query = CatalogRequest.findById(id);
+    if (populateRequestedBy) query.populate(requestReferences);
 
     return await query;
 };
@@ -106,7 +99,7 @@ export const bulkDeleteCatalogRequests = async (requestIds: string[]) => {
 export const getCatalogRequestStats = async (match: Record<string, unknown>) => {
     const [groupedCounts, totalCount] = await Promise.all([
         CatalogRequest.aggregate<{
-            _id: { requestType: 'brand' | 'model'; status: 'pending' | 'approved' | 'rejected' | 'duplicate' };
+            _id: { requestType: CatalogRequestType; status: CatalogRequestStatus };
             count: number;
         }>([
             { $match: match },
@@ -123,7 +116,20 @@ export const getCatalogRequestStats = async (match: Record<string, unknown>) => 
         CatalogRequest.countDocuments(match),
     ]);
 
-    return { groupedCounts, totalCount };
+    const buckets = () => ({ pending: 0, approved: 0, rejected: 0, duplicate: 0, resolved: 0, total: 0 });
+    const stats: CatalogRequestData<'stats'> = {
+        total: totalCount,
+        byStatus: buckets(),
+        byRequestType: { brand: buckets(), model: buckets() },
+    };
+    for (const { _id: { requestType, status }, count } of groupedCounts) {
+        const key = status === 'merged' ? 'duplicate' : status;
+        for (const bucket of [stats.byStatus, stats.byRequestType[requestType]]) {
+            bucket[key] += count;
+            bucket.total += count;
+        }
+    }
+    return stats;
 };
 
 export const resolveCatalogRequestsForSubmission = async (params: {
@@ -147,7 +153,7 @@ export const resolveCatalogRequestsForSubmission = async (params: {
     // Handle proposed custom brand
     if (!resolvedBrandId && params.customBrandName && params.customBrandName.trim().length > 0) {
         const trimmedBrand = params.customBrandName.trim();
-        const canonicalBrand = trimmedBrand.toLowerCase().replace(/\s+/g, ' ');
+        const canonicalBrand = normalizeCatalogCanonicalName(trimmedBrand);
 
         // 1. Canonical DB Pre-Check: If brand already exists in category, re-bind and skip request creation
         const existingBrand = await Brand.findOne({
@@ -174,7 +180,7 @@ export const resolveCatalogRequestsForSubmission = async (params: {
     // Handle proposed custom model
     if (!resolvedModelId && params.customModelName && params.customModelName.trim().length > 0) {
         const trimmedModel = params.customModelName.trim();
-        const canonicalModel = trimmedModel.toLowerCase().replace(/\s+/g, ' ');
+        const canonicalModel = normalizeCatalogCanonicalName(trimmedModel);
 
         // 2. Canonical DB Pre-Check: If model already exists under parent brand, re-bind and skip request creation
         let existingModel = null;

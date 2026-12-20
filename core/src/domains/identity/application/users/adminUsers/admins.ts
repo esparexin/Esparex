@@ -1,4 +1,4 @@
-import { Types } from 'mongoose';
+import { isValidObjectId } from '../../../../../utils/idUtils';
 import Admin, { IAdmin } from '../../../../../models/Admin';
 import User from '../../../../../models/User';
 import { USER_STATUS, Role } from '@esparex/contracts';
@@ -40,7 +40,7 @@ export const countLiveAdmins = async (): Promise<number> => {
 };
 
 export const updateAdminUser = async (userId: string, data: Record<string, unknown>, actorId: string, logFn: AdminLogFn) => {
-    if (!Types.ObjectId.isValid(userId)) throw new AppError('Invalid User ID format', 400);
+    if (!isValidObjectId(userId)) throw new AppError('Invalid User ID format', 400);
     const { name, email, mobile } = data as { name?: string; email?: string; mobile?: string };
     const safeEmail = typeof email === 'string' && email.trim() ? email.trim().toLowerCase() : undefined;
     const safeMobile = typeof mobile === 'string' && mobile.trim() ? mobile.trim() : undefined;
@@ -68,7 +68,7 @@ export const updateAdminUser = async (userId: string, data: Record<string, unkno
 };
 
 export const verifyUserById = async (id: string, isVerified: boolean, actorId: string, logFn: AdminLogFn) => {
-    if (!Types.ObjectId.isValid(id)) throw new AppError('Invalid User ID format', 400);
+    if (!isValidObjectId(id)) throw new AppError('Invalid User ID format', 400);
     const user = await User.findByIdAndUpdate(id, { $set: { isVerified: !!isVerified } }, { returnDocument: 'after' }).select('-password');
     if (!user) throw new AppError('User not found', 404);
     await logFn('VERIFY_USER', 'User', String(user._id), { isVerified });

@@ -36,7 +36,7 @@ import Plan from '../../models/Plan';
 import UserPlan from '../../models/UserPlan';
 import { getListingRepository } from '../../composition/listings';
 import { calculateUserPlan } from '../../domains/payments/application/PlanService';
-import { syncPriorityScore } from '../../services/business/BusinessPlanSyncService';
+import { syncPriorityScore } from '../../domains/identity/application/business/BusinessPlanSyncService';
 
 
 const mockPlan = Plan as any;

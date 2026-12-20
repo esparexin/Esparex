@@ -1,6 +1,5 @@
 import { useCallback } from "react";
-import { showAdminPopup } from "@/lib/popup/popupEvents";
-import { type AdminCollectionFilters, type AdminResponseLike, type MutationOptions, extractAdminApiErrorMessage } from './catalogCollectionQuery';
+import { type AdminCollectionFilters, type UseAdminCatalogCollectionOptions } from './catalogCollectionQuery';
 import { useCatalogPage } from './useCatalogPage';
 
 export { type AdminResponseLike } from './catalogCollectionQuery';
@@ -9,46 +8,16 @@ export function useAdminCatalogCollection<
     F extends AdminCollectionFilters,
     CreatePayload,
     UpdatePayload = CreatePayload,
->(...args: Parameters<typeof useCatalogPage<T, F, CreatePayload, UpdatePayload>>) {
-    const catalogPageState = useCatalogPage<T, F, CreatePayload, UpdatePayload>(...args);
+>(
+    config: UseAdminCatalogCollectionOptions<F, CreatePayload, UpdatePayload>,
+    options?: Parameters<typeof useCatalogPage<T, F>>[1]
+) {
     const {
         createItem, createSuccessMessage, createErrorMessage, updateItem, updateSuccessMessage,
-        updateErrorMessage, deleteItem, deleteSuccessMessage, deleteErrorMessage, deleteStrategy,
-        items, setItems, loading, error, pagination, filters, setFilters, setPage, refresh,
-    } = catalogPageState;
-
-    const runAction = useCallback(
-        async (
-            operation: () => Promise<AdminResponseLike>,
-            { successMessage, errorMessage, onSuccess, onError }: MutationOptions & { onError?: (error: unknown) => void | Promise<void> }
-        ) => {
-            try {
-                const response = await operation();
-                if (!response.success) {
-                    const message = response.message || errorMessage;
-                    showAdminPopup({ type: "error", title: "Error", message });
-                    if (onError) {
-                        await onError(new Error(message));
-                    }
-                    return false;
-                }
-
-                showAdminPopup({ type: "success", title: "Success", message: successMessage });
-                if (onSuccess) {
-                    await onSuccess();
-                }
-                return true;
-            } catch (error) {
-                const message = extractAdminApiErrorMessage(error, errorMessage);
-                showAdminPopup({ type: "error", title: "Error", message });
-                if (onError) {
-                    await onError(error);
-                }
-                return false;
-            }
-        },
-        []
-    );
+        updateErrorMessage, deleteItem, deleteSuccessMessage, deleteErrorMessage, deleteStrategy = "filter",
+    } = config;
+    const page = useCatalogPage<T, F>(config, options);
+    const { setItems, refresh, runAction } = page;
 
     const handleDelete = useCallback(
         async (id: string, options?: { onError?: (error: unknown) => void | Promise<void>; onSuccess?: () => void | Promise<void> }) => {
@@ -84,9 +53,7 @@ export function useAdminCatalogCollection<
             runAction(() => createItem(data), {
                 successMessage: createSuccessMessage,
                 errorMessage: createErrorMessage,
-                onSuccess: async () => {
-                    await refresh();
-                },
+                onSuccess: refresh,
             }),
         [createErrorMessage, createItem, createSuccessMessage, refresh, runAction]
     );
@@ -96,26 +63,10 @@ export function useAdminCatalogCollection<
             runAction(() => updateItem(id, data), {
                 successMessage: updateSuccessMessage,
                 errorMessage: updateErrorMessage,
-                onSuccess: async () => {
-                    await refresh();
-                },
+                onSuccess: refresh,
             }),
         [refresh, runAction, updateErrorMessage, updateItem, updateSuccessMessage]
     );
 
-    return {
-        items,
-        setItems,
-        loading,
-        error,
-        pagination,
-        filters,
-        setFilters,
-        setPage,
-        refresh,
-        runAction,
-        handleDelete,
-        handleCreate,
-        handleUpdate,
-    };
+    return { ...page, handleDelete, handleCreate, handleUpdate };
 }

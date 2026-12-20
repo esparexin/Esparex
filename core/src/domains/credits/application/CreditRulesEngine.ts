@@ -1,9 +1,9 @@
+import { parseHexObjectId } from '../../../utils/idUtils';
 /**
  * ESPAREX — CREDIT RULES ENGINE
  * Single Source of Truth for dynamic credit cost calculation.
  * Evaluates Category, Location, and UserRole rules against CreditRule model.
  */
-import mongoose from 'mongoose';
 import CreditRule from '../../../models/CreditRule';
 import { getAdPostingBalance } from '../../../domains/boosts/application/services/AdSlotService';
 import type { CreditEvaluationInput, CreditEvaluationOutput } from '@esparex/contracts';
@@ -20,12 +20,10 @@ export class CreditRulesEngine {
 
     const query: Record<string, unknown> = { active: true };
 
-    if (categoryId && mongoose.Types.ObjectId.isValid(categoryId)) {
-      query.categoryId = new mongoose.Types.ObjectId(categoryId);
-    }
-    if (locationId && mongoose.Types.ObjectId.isValid(locationId)) {
-      query.locationId = new mongoose.Types.ObjectId(locationId);
-    }
+    const category = parseHexObjectId(categoryId);
+    const location = parseHexObjectId(locationId);
+    if (category) query.categoryId = category;
+    if (location) query.locationId = location;
 
     query.userRole = { $in: [userRole, 'all'] };
 

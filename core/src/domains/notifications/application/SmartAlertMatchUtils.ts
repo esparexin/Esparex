@@ -1,3 +1,8 @@
+import { escapeRegExp } from '../../../utils/stringUtils';
+import type { ISmartAlert } from '../../../models/SmartAlert';
+import type { IAd } from '../../../models/Ad';
+import { optionalDocumentField } from '../../../utils/serialize';
+import { normalizeLocationResponse } from '../../location/application/LocationNormalizer';
 import type { Types } from 'mongoose';
 import { toObjectId } from '../../../utils/idUtils';
 
@@ -126,3 +131,39 @@ export const matchesAlertKeywords = (alertKeywords: unknown, adText: unknown): b
     if (tokens.length === 0) return true;
     return tokens.every((token) => text.includes(token));
 };
+
+// Keep the original reference when a delivered alert or listing has since been removed.
+export function deliveryAlert(doc: Pick<ISmartAlert, '_id' | 'name' | 'criteria'> | null, id: unknown) {
+    return doc ? { _id: doc._id, name: doc.name ?? '', criteria: doc.criteria ?? {} } : id;
+}
+
+export function deliveryAd(doc: Pick<IAd, '_id' | 'title' | 'price' | 'status'> & { location?: IAd['location'] | string | null } | null, id: unknown) {
+    if (!doc) return id;
+    const stored = optionalDocumentField(doc.location);
+    const location = typeof stored === 'string' ? stored : stored?.display ?? normalizeLocationResponse(stored)?.display;
+    return { _id: doc._id, title: doc.title, price: doc.price, status: doc.status, location };
+}
+
+export function adminAlertFilter(query?: string) {
+    const text = query?.trim();
+    if (!text) return {};
+    const pattern = new RegExp(escapeRegExp(text), 'i');
+    const userId = toObjectId(text);
+    return { $or: [
+        { name: pattern },
+        { 'criteria.keywords': pattern },
+        { 'criteria.location': pattern },
+        ...(userId ? [{ userId }] : []),
+    ] };
+}
+
+export function adminAlertRecord<T extends Pick<ISmartAlert, 'name' | 'criteria' | 'expiresAt' | 'expiryWarningCount' | 'expiryWarningSentAt'>>(alert: T) {
+    return {
+        ...alert,
+        name: optionalDocumentField(alert.name),
+        criteria: optionalDocumentField(alert.criteria),
+        expiresAt: optionalDocumentField(alert.expiresAt),
+        expiryWarningCount: optionalDocumentField(alert.expiryWarningCount),
+        expiryWarningSentAt: optionalDocumentField(alert.expiryWarningSentAt),
+    };
+}

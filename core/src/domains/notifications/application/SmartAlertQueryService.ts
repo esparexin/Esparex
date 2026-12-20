@@ -1,5 +1,6 @@
-import { Types } from 'mongoose';
-import { SMART_ALERT_MATCH_PAGE, NOTIFICATION_TYPE, PLAN_STATUS, PLATFORM_QUOTAS, type SmartAlertMatchesResponseDTO, type SmartAlertQuotaDTO } from '@esparex/contracts';
+import { parseHexObjectId, parseHexObjectIds } from '../../../utils/idUtils';
+import { adminAlertFilter, adminAlertRecord } from './SmartAlertMatchUtils';
+import { SMART_ALERT_MATCH_PAGE, NOTIFICATION_TYPE, PLAN_STATUS, PLATFORM_QUOTAS, type FetchSmartAlertMatchesParams, type SmartAlertMatchesResponseDTO, type SmartAlertQuotaDTO } from '@esparex/contracts';
 import { optionalDocumentField } from '../../../utils/serialize';
 import SmartAlert from '../../../models/SmartAlert';
 import Notification from '../../../models/Notification';
@@ -13,23 +14,15 @@ import { resetMonthlyCycleForUser } from '../../entitlements/application/Entitle
  * Smart Alert Query Service
  * Handles read-only operations for Smart Alerts
  */
-export const getAllSmartAlerts = async (skip: number, limit: number, query?: string) => {
-    const filter: Record<string, unknown> = {};
-    if (query && query.trim().length > 0) {
-        const searchRegex = new RegExp(query.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-        filter.$or = [
-            { name: { $regex: searchRegex } },
-            { 'criteria.keywords': { $regex: searchRegex } },
-            { 'criteria.location': { $regex: searchRegex } },
-            { userId: searchRegex.test(query.trim()) && query.trim().length === 24 ? query.trim() : { $regex: searchRegex } },
-        ];
-    }
+export type AdminAlertQuery = { skip: number; limit: number; q?: string };
 
+export const getAllSmartAlerts = async ({ skip, limit, q }: AdminAlertQuery) => {
+    const filter = adminAlertFilter(q);
     const [alerts, total] = await Promise.all([
         SmartAlert.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
         SmartAlert.countDocuments(filter),
     ]);
-    return { alerts, total };
+    return { items: alerts.map(adminAlertRecord), total };
 };
 
 export const getSmartAlertsForUser = async (userId?: string) => {
@@ -37,24 +30,20 @@ export const getSmartAlertsForUser = async (userId?: string) => {
     return SmartAlert.find(query).sort({ createdAt: -1 }).lean();
 };
 
-export interface GetSmartAlertMatchesOptions {
-    page?: number;
-    limit?: number;
-    alertId?: string;
-}
+export type { FetchSmartAlertMatchesParams as GetSmartAlertMatchesOptions } from '@esparex/contracts';
 
 /**
  * Fetch delivered smart alert matches for a user with batched listing hydration
  */
 export const getSmartAlertMatchesForUser = async (
     userId: string,
-    options: GetSmartAlertMatchesOptions = {}
+    options: FetchSmartAlertMatchesParams = {}
 ): Promise<SmartAlertMatchesResponseDTO> => {
     const page = Math.max(1, options.page ?? SMART_ALERT_MATCH_PAGE.page);
     const limit = Math.max(1, Math.min(options.limit ?? SMART_ALERT_MATCH_PAGE.limit, SMART_ALERT_MATCH_PAGE.maxLimit));
     const skip = (page - 1) * limit;
 
-    const userObjectId = Types.ObjectId.isValid(userId) ? new Types.ObjectId(userId) : userId;
+    const userObjectId = parseHexObjectId(userId) ?? userId;
     const filter: Record<string, unknown> = {
         userId: userObjectId,
         type: NOTIFICATION_TYPE.SMART_ALERT,
@@ -77,9 +66,7 @@ export const getSmartAlertMatchesForUser = async (
         .map((n) => (n.data?.adId as string) || n.entityRef?.id)
         .filter((id): id is string => typeof id === 'string' && id.length > 0);
 
-    const validObjectIds = Array.from(new Set(adIdStrings.filter((id) => Types.ObjectId.isValid(id)))).map(
-        (id) => new Types.ObjectId(id)
-    );
+    const validObjectIds = parseHexObjectIds([...new Set(adIdStrings)]);
 
     const ads = validObjectIds.length > 0
         ? await Ad.find({ _id: { $in: validObjectIds } })

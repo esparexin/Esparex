@@ -1,4 +1,5 @@
 "use client";
+import { ADMIN_UI_ROUTES } from "@/lib/adminUiRoutes";
 import { AdminAuthCard } from "@/components/auth/AdminAuthCard";
 import { CheckCircle2 } from "@esparex/ui";
 import { useResetPassword } from './useResetPassword';
@@ -31,7 +32,7 @@ export default function ResetPasswordPage() {
               <div className="pt-2">
                 <button
                   type="button"
-                  onClick={() => router.push("/login")}
+                  onClick={() => router.push(ADMIN_UI_ROUTES.login())}
                   className="w-full h-11 bg-primary text-primary-foreground rounded-xl font-semibold text-body shadow-md shadow-primary/25 hover:bg-primary/90 active:scale-[0.99] transition-all flex items-center justify-center gap-2 group cursor-pointer"
                 >
                   <span>Sign In Now</span>

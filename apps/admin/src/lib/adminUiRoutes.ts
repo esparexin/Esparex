@@ -1,5 +1,3 @@
-"use client";
-
 import { buildQueryString, type QueryParamValue } from "@/lib/api/queryParams";
 
 type QueryShape = Record<string, QueryParamValue>;
@@ -85,6 +83,8 @@ export const adminListingModerationRoute = (
 
 export const ADMIN_UI_ROUTES = {
     login: (next?: string | null) => toRoute("/login", next ? { next } : undefined),
+    forgotPassword: () => "/forgot-password",
+    resetPassword: (token: string) => `/reset-password/${encodeURIComponent(token)}`,
     dashboard: () => "/dashboard",
     ads: (query?: QueryShape) => toRoute("/ads", query),
     services: (query?: QueryShape) => toRoute("/services", query),
@@ -99,3 +99,9 @@ export const ADMIN_UI_ROUTES = {
     catalogRequests: (query?: QueryShape) => toRoute("/categories", { tab: "catalog-requests", ...query }),
     emailTemplates: (query?: QueryShape) => toRoute("/email-templates", query),
 } as const;
+
+export function isPublicAdminPage(pathname: string) {
+    if (pathname === ADMIN_UI_ROUTES.login() || pathname === ADMIN_UI_ROUTES.forgotPassword()) return true;
+    const token = pathname.split('/').at(-1);
+    return !!token && pathname === ADMIN_UI_ROUTES.resetPassword(token);
+}

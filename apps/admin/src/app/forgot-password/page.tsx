@@ -1,4 +1,5 @@
 "use client";
+import { ADMIN_UI_ROUTES } from "@/lib/adminUiRoutes";
 import Link from "next/link";
 import { AdminAuthCard } from "@/components/auth/AdminAuthCard";
 import { ArrowLeft, CheckCircle2 } from "@esparex/ui";
@@ -31,7 +32,7 @@ export default function ForgotPasswordPage() {
 
               <div className="pt-2">
                 <Link
-                  href="/login"
+                  href={ADMIN_UI_ROUTES.login()}
                   className="w-full h-11 bg-primary text-primary-foreground rounded-xl font-semibold text-body shadow-md shadow-primary/25 hover:bg-primary/90 active:scale-[0.99] transition-all flex items-center justify-center gap-2 group cursor-pointer"
                 >
                   <ArrowLeft size={16} className="group-hover:-translate-x-0.5 transition-transform" />

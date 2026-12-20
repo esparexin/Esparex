@@ -1,4 +1,4 @@
-import { reverseGeocode } from '../../services/location/ReverseGeocodeService';
+import { reverseGeocode } from '../../domains/location/application/ReverseGeocodeService';
 import Location from '../../models/Location';
 import AdminBoundary from '../../models/AdminBoundary';
 import { getCache, setCache } from '../../utils/redisCache';
@@ -21,12 +21,12 @@ jest.mock('@esparex/core/models/AdminBoundary', () => ({
 jest.mock('@esparex/core/utils/redisCache');
 
 // Mock NominatimGeocode — prevents real HTTP calls and allows Nominatim-enhanced tests
-jest.mock('../../services/location/NominatimGeocode', () => ({
+jest.mock('../../domains/location/application/NominatimGeocode', () => ({
     resolveSettlementWithNominatim: jest.fn().mockResolvedValue(null),
     reverseGeocodeViaNominatim: jest.fn().mockResolvedValue(null),
 }));
 
-import { resolveSettlementWithNominatim } from '../../services/location/NominatimGeocode';
+import { resolveSettlementWithNominatim } from '../../domains/location/application/NominatimGeocode';
 
 describe('ReverseGeocodeService', () => {
     beforeEach(() => {

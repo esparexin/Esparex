@@ -1,7 +1,7 @@
 import { LIFECYCLE_STATUS, type LifecycleStatus } from '@esparex/contracts';
 import { LISTING_TYPE, type ListingTypeValue } from '@esparex/contracts';
 import { LISTING_STATUS_VALUES } from '@esparex/contracts';
-import { getSystemConfigForRead } from '../../../../services/SystemConfigService';
+import { getSystemConfigForRead } from '../../../admin/application/SystemConfigService';
 
 export type AdStatus = LifecycleStatus;
 

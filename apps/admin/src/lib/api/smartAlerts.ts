@@ -1,50 +1,19 @@
+import { AdminSmartAlertsEnvelopeSchema, SmartAlertLogsEnvelopeSchema, type AdminSmartAlertFilters } from "@esparex/contracts";
 import { adminFetch } from "./adminClient";
-import { parseAdminResponse } from "./parseAdminResponse";
+import { buildQueryString } from "./queryParams";
 import { ADMIN_ROUTES } from "./routes";
-import type { SmartAlertDeliveryLogDTO } from "@esparex/contracts";
 
-interface FetchLogsParams {
-    page: number;
-    limit: number;
-    q?: string;
+export async function fetchSmartAlerts(view: 'logs' | 'management', filters: AdminSmartAlertFilters, signal: AbortSignal) {
+    const query = buildQueryString({ ...filters, q: filters.q?.trim() });
+    const route = view === 'logs' ? ADMIN_ROUTES.SMART_ALERT_LOGS : ADMIN_ROUTES.SMART_ALERTS;
+    const response = await adminFetch<unknown>(`${route}?${query}`, { signal });
+    return view === 'logs'
+        ? { view, ...SmartAlertLogsEnvelopeSchema.parse(response).data } as const
+        : { view, ...AdminSmartAlertsEnvelopeSchema.parse(response).data } as const;
 }
 
-export interface PaginatedSmartAlertLogs {
-    items: SmartAlertDeliveryLogDTO[];
-    pagination: {
-        page: number;
-        limit: number;
-        total: number;
-        pages: number;
-    };
-}
-
-export async function fetchSmartAlertLogs({
-    page = 1,
-    limit = 50,
-    q,
-}: FetchLogsParams): Promise<PaginatedSmartAlertLogs> {
-    const query = new URLSearchParams({
-        page: String(page),
-        limit: String(limit),
-    });
-    if (q && q.trim()) {
-        query.set("q", q.trim());
-    }
-
-    const response = await adminFetch<unknown>(`${ADMIN_ROUTES.SMART_ALERT_LOGS}?${query.toString()}`);
-    const parsed = parseAdminResponse<SmartAlertDeliveryLogDTO>(response);
-    const pagination = parsed.pagination;
-
-    return {
-        items: parsed.items,
-        pagination: {
-            page: pagination?.page ?? page,
-            limit: pagination?.limit ?? limit,
-            total: pagination?.total ?? parsed.items.length,
-            pages: pagination?.pages ?? pagination?.totalPages ?? 1,
-        },
-    };
+export async function deleteSmartAlert(id: string) {
+    await adminFetch(`${ADMIN_ROUTES.SMART_ALERTS}/${id}`, { method: "DELETE" });
 }
 
 export async function bulkResendAlertWarnings(ids: string[]): Promise<void> {

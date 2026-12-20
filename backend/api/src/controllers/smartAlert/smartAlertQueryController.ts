@@ -3,7 +3,7 @@ import { Request, Response } from 'express';
 import { respond } from "../../utils/respond";
 import { SMART_ALERT_MATCH_PAGE, type ApiResponse, SmartAlertMatchesEnvelopeSchema, SmartAlertQuotaEnvelopeSchema, SmartAlertQuotaSchema } from "@esparex/contracts";
 import { sendErrorResponse } from "../../utils/errorResponse";
-import { toAlertContract } from './shared';
+import { toAlertContract } from '../../utils/smartAlertHelpers';
 import { getSmartAlertsForUser, getSmartAlertMatchesForUser, getSmartAlertQuotaForUser } from '@esparex/core/domains/notifications';
 
 export const getSmartAlerts = async (req: Request, res: Response) => {
@@ -15,7 +15,7 @@ export const getSmartAlerts = async (req: Request, res: Response) => {
             const alerts = await getSmartAlertsForUser();
             return res.json(respond<ApiResponse<unknown>>({
                 success: true,
-                data: alerts.map((alert) => toAlertContract(alert))
+                data: alerts.map(toAlertContract)
             }));
         }
 
@@ -27,7 +27,7 @@ export const getSmartAlerts = async (req: Request, res: Response) => {
             ]);
             return res.json(respond({
                 success: true,
-                data: alerts.map((alert) => toAlertContract(alert)),
+                data: alerts.map(toAlertContract),
                 quota: SmartAlertQuotaSchema.parse(quota),
             }));
         }

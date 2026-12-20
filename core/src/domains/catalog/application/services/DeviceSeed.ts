@@ -1,15 +1,15 @@
+import { createImportResult } from '../../../../db/mutations/bulkWrite';
 import { requireObjectId } from '../../../../utils/idUtils';
 import type mongoose from 'mongoose';
 import Category from '../../../../models/Category';
 import Brand from '../../../../models/Brand';
 import Model from '../../../../models/Model';
-import { CatalogOrchestrator } from '../services/CatalogOrchestrator';
-import { CATALOG_APPROVAL_STATUS } from '@esparex/contracts';
+import { CatalogOrchestrator } from './CatalogOrchestrator';
+import { CATALOG_APPROVAL_STATUS, type AdminImportResult } from '@esparex/contracts';
 import { escapeRegExp } from '../../../../utils/stringUtils';
-import { type ImportResult } from './catalogImportServiceTypes';
 
-export async function seedDevices(devices: { type: string, brand: string, name: string, specs?: Record<string, unknown> }[]): Promise<ImportResult> {
-    const result: ImportResult = { success: 0, failed: 0, errors: [] };
+export async function seedDevices(devices: { type: string, brand: string, name: string, specs?: Record<string, unknown> }[]): Promise<AdminImportResult> {
+    const result = createImportResult();
 
     try {
         const types = [...new Set(devices.map((d) => d.type))];

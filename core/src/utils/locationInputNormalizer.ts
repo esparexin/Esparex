@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { asString } from '../services/location/LocationService.helpers';
+import { asString } from '../domains/location/application/LocationService.helpers';
 import { toTitleCase } from './stringUtils';
 import { toObjectId } from './idUtils';
 import { buildHierarchyPath } from './locationHierarchy';

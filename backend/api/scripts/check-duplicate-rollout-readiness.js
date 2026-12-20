@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+const mongoOptions = require('../../../core/src/config/db/driver-options.json');
 const STRICT_ENV_FLAG = 'ENABLE_STRICT_DUPLICATE_INDEX';
 const DEFAULT_MIGRATION_TAG = '20260219193000_backfill_duplicate_fingerprint_and_image_hashes';
 const REPORT_COLLECTION = 'duplicate_fingerprint_backfill_reports';
@@ -56,7 +57,7 @@ const main = async () => {
         return;
     }
 
-    const client = new MongoClient(mongoUri);
+    const client = new MongoClient(mongoUri, { ...mongoOptions });
     try {
         await client.connect();
         const dbName = resolveDatabaseName();

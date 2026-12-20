@@ -1,3 +1,4 @@
+import { countImportedRecords } from '../../../../db/mutations/bulkWrite';
 import mongoose, { type Query } from 'mongoose';
 import Location, { type ILocation } from '../../../../models/Location';
 import type { LocationRepositoryPort } from '../../../../domains/location/ports/LocationRepositoryPort';
@@ -38,8 +39,9 @@ export class MongoLocationRepositoryAdapter implements LocationRepositoryPort {
         return Location.create(data) as Promise<ILocation[]>;
     }
 
-    public async bulkWriteLocations(ops: unknown[]): Promise<unknown> {
-        return Location.bulkWrite(ops as Parameters<typeof Location.bulkWrite>[0]);
+    public async bulkWriteLocations(ops: unknown[]): Promise<number> {
+        const result = await Location.bulkWrite(ops as Parameters<typeof Location.bulkWrite>[0]);
+        return countImportedRecords(result);
     }
 
     public async aggregate(pipeline: unknown[]): Promise<unknown[]> {

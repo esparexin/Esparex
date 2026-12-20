@@ -11,7 +11,6 @@
  *   2. Otherwise fall back to the canonical wallet debit, which enforces the
  *      wallet balance, syncs the entitlement ledger FEFO, and writes the audit record.
  */
-import type { ClientSession } from 'mongoose';
 import UserWallet from '../../../models/UserWallet';
 import type {
     PromotionCreditPort,
@@ -37,15 +36,15 @@ export const paymentsPromotionCreditPort: PromotionCreditPort = {
         metadata,
         session,
     }: DebitPromotionCreditParams): Promise<void> {
+        const listingId = typeof metadata?.listingId === 'string' ? metadata.listingId : undefined;
+        const entry = { userId, listingId, amount, reason, metadata, session };
+
         // Leg 1 — entitlement-first (retired flow A semantics): a live entitlement
         // pack alone funds the promotion; the wallet projection follows, clamped at 0.
         for (const entitlementType of ENTITLEMENT_TYPES[creditType]) {
             const consumed = await FEFOEntitlementConsumptionEngine.consumeFEFO({
-                userId,
+                ...entry,
                 type: entitlementType,
-                amount,
-                reason,
-                session: session as ClientSession | undefined,
             });
             if (consumed.success) {
                 const wallet = await UserWallet.findOne({ userId })
@@ -63,7 +62,7 @@ export const paymentsPromotionCreditPort: PromotionCreditPort = {
         }
 
         // Leg 2 — wallet fallback: canonical debit enforces the wallet balance,
-        // syncs the entitlement ledger FEFO, and records the audit transaction.
+        // and writes the wallet transaction. No pack funded the credit ledger entry.
         await debit({
             userId,
             amount: { [creditType]: amount },
@@ -71,5 +70,6 @@ export const paymentsPromotionCreditPort: PromotionCreditPort = {
             metadata,
             session,
         });
+        await FEFOEntitlementConsumptionEngine.recordDebit(entry);
     },
 };

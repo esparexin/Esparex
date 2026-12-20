@@ -2,7 +2,7 @@ import { resolveMasterDataIds } from '../../../utils/masterDataResolver';
 import { AppError } from '../../../shared-kernel/errors/AppError';
 import { GOVERNANCE, MS_IN_DAY } from '../../../config/constants';
 import { sanitizeMongoObjectId } from '@esparex/shared';
-import { normalizeCoordinates, normalizeLocation } from "../../../services/location/LocationNormalizer";
+import { normalizeCoordinates, normalizeLocation } from "../../location/application/LocationNormalizer";
 import type { SmartAlertCriteriaPayload, SmartAlertPayload } from '@esparex/contracts';
 
 export const SMART_ALERT_MUTABLE_FIELDS = [

@@ -12,11 +12,11 @@
       "unit": "depcruise error lines"
     },
     "mongooseValueImportsInDomains": {
-      "count": 55,
+      "count": 0,
       "note": "C-7: files under core/src/domains (excluding adapters/) with a non-`import type` mongoose import. Audit found 79; burn down to 0. Type-only imports are erased at compile and excluded.",
       "unit": "files"
     }
   },
   "description": "Burn-down baselines for domain boundary rules (DECISION-GATE C-7, C-11). Each count is a ceiling: the gate FAILS if the current count exceeds the baseline, and the baseline auto-tightens when the count drops (burn-down toward zero).",
-  "updatedAt": "2026-12-19T05:14:11.902Z"
+  "updatedAt": "2026-12-20T11:28:08.748Z"
 }

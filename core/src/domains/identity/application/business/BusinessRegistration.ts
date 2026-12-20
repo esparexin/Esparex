@@ -2,11 +2,11 @@ import { generateId } from '../../../../utils/idUtils';
 import Business from '../../../../models/Business';
 import User from '../../../../models/User';
 import { AppError } from '../../../../shared-kernel/errors/AppError';
-import { normalizeLocation } from "../../../../services/location/LocationNormalizer";
-import { BUSINESS_STATUS } from '@esparex/contracts';
+import { normalizeLocation } from "../../../location/application/LocationNormalizer";
+import { BUSINESS_STATUS, DEFAULT_BUSINESS_TYPES } from '@esparex/contracts';
 import { processImages } from '../../../../utils/imageProcessor';
-import { tryLocalAutoApproveBusiness } from '../../../../services/business/BusinessLifecycleService';
-import { asBusinessDocView, getUniquenessConditions, toStringArray, toImageUrls, normalizeDocuments, buildBusinessLocationPayload, BusinessPayload, BusinessLocationInput, DEFAULT_BUSINESS_TYPES, cleanupRemovedS3Objects } from '../../../../services/business/BusinessUtils';
+import { tryLocalAutoApproveBusiness } from './BusinessLifecycleService';
+import { asBusinessDocView, getUniquenessConditions, toStringArray, toImageUrls, normalizeDocuments, buildBusinessLocationPayload, BusinessPayload, BusinessLocationInput, cleanupRemovedS3Objects } from './BusinessUtils';
 
 export function getConflictFieldName(
     existing: { mobile?: string; email?: string; gstNumber?: string; registrationNumber?: string },

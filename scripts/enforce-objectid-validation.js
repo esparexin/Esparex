@@ -18,7 +18,6 @@ const BASELINE = [
   'backend/api/src/controllers/notification/notificationMutationController.ts',
   'backend/api/src/controllers/payment/paymentQueryController.ts',
   'backend/api/src/controllers/smartAlert/savedSearchController.ts',
-  'backend/api/src/controllers/smartAlert/shared.ts',
   'backend/api/src/controllers/admin/adminBusinessController.ts',
   'backend/api/src/controllers/admin/adminInvoiceController.ts',
   'backend/api/src/controllers/admin/adminLocationController.ts',

@@ -1,4 +1,5 @@
-import mongoose from 'mongoose';
+import { isValidObjectId } from '../../../../utils/idUtils';
+import type mongoose from 'mongoose';
 import { userRepository } from '../../../../composition/identity';
 import { LISTING_STATUS, type SellerPublicUser, type SellerProfileServiceResult } from '@esparex/contracts';
 import * as AdAggregationService from '../../../../domains/listings/application/ad/AdAggregationService';
@@ -34,7 +35,7 @@ export type SellerProfilePayload = SellerProfileServiceResult;
 export const getUserProfileById = async (
     userId: string
 ): Promise<SellerProfilePayload | null> => {
-    if (!mongoose.Types.ObjectId.isValid(userId)) {
+    if (!isValidObjectId(userId)) {
         return null;
     }
 
@@ -100,7 +101,7 @@ export const getPublicSellers = async (
     ]);
     const validSellerIds = distinctResults
         .map((r) => r._id)
-        .filter((id) => mongoose.Types.ObjectId.isValid(String(id)));
+        .filter((id) => isValidObjectId(String(id)));
 
     if (!validSellerIds.length) {
         return { items: [], total: 0 };

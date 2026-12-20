@@ -6,7 +6,7 @@ import { SmartAlertModel, type SmartAlertDocument } from './SmartAlertService';
 import { fetchSmartAlertSlotState } from './smartAlertSlotState';
 import { resetMonthlyCycleForUser, incrementMonthlyUsage } from '../../entitlements/application/EntitlementWalletWriter';
 import { AppError } from '../../../shared-kernel/errors/AppError';
-import { UnifiedMutationEngine } from '../../../services/mutations/UnifiedMutationEngine';
+import { UnifiedMutationEngine } from '../../../db/mutations/UnifiedMutationEngine';
 import type { SmartAlertPayload } from '@esparex/contracts';
 import { pickMutableFields, normalizeSmartAlertLocationPayload, resolveSmartAlertCriteriaIds, buildAlertExpiry, SMART_ALERT_MUTABLE_FIELDS } from './SmartAlertInput';
 

@@ -1,5 +1,5 @@
 import { ProviderFailoverManager, AllProvidersFailedError } from '../../../domains/moderation/pipeline/ProviderFailoverManager';
-import { ImageModerationProvider, ImageModerationRequest, ImageModerationResponse } from '../../../services/ai/moderation/types';
+import { ImageModerationProvider, ImageModerationRequest, ImageModerationResponse } from '../../../domains/moderation/vision/types';
 
 describe('ProviderFailoverManager (PR 4 — Multi-Cloud Resilience)', () => {
     let mockPrimaryProvider: jest.Mocked<ImageModerationProvider>;

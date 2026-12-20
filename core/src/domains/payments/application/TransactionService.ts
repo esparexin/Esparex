@@ -1,4 +1,5 @@
-import mongoose from 'mongoose';
+import { isValidObjectId } from '../../../utils/idUtils';
+import type mongoose from 'mongoose';
 import Transaction, { type ITransaction } from '../../../models/Transaction';
 import User from '../../../models/User';
 import { escapeRegExp } from '../../../utils/stringUtils';
@@ -167,7 +168,7 @@ export async function getUserTransactions(userId: string | mongoose.Types.Object
 }
 
 export async function getTransactionWithUser(transactionId: string) {
-    if (mongoose.isValidObjectId(transactionId)) {
+    if (isValidObjectId(transactionId)) {
         const byId = await Transaction.findById(transactionId).populate('userId', 'name email mobile address');
         if (byId) return byId;
     }
@@ -180,7 +181,7 @@ export async function getTransactionWithUser(transactionId: string) {
 }
 
 export async function findTransactionForUpdate(id: string) {
-    if (!mongoose.isValidObjectId(id)) return null;
+    if (!isValidObjectId(id)) return null;
     return Transaction.findById(id);
 }
 

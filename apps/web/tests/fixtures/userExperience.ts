@@ -64,7 +64,7 @@ export function reviewResponse(rawPath: string): unknown | undefined {
   if (path === 'chat/list') return envelope([reviewConversation]);
   if (/^chat\/[^/]+\/messages$/.test(path)) return envelope([]);
   if (path === `chat/${reviewConversation.id}`) return envelope(reviewConversation);
-  if (path === `${API_ROUTES.USER.SMART_ALERTS}/quota`) return SmartAlertQuotaEnvelopeSchema.parse(envelope({ limit: 5, used: 0, remaining: 5, resetsAt: '2027-01-01T00:00:00.000Z' }));
+  if (path === API_ROUTES.USER.SMART_ALERTS_QUOTA) return SmartAlertQuotaEnvelopeSchema.parse(envelope({ limit: 5, used: 0, remaining: 5, resetsAt: '2027-01-01T00:00:00.000Z' }));
   if (path === API_ROUTES.USER.SMART_ALERTS_MATCHES) return SmartAlertMatchesEnvelopeSchema.parse(envelope({ matches: [], total: 0, page: SMART_ALERT_MATCH_PAGE.page, limit: SMART_ALERT_MATCH_PAGE.limit, totalPages: 1 }));
   if (path.includes('smart-alerts') || path.includes('saved-searches')) return envelope([]);
   if (path === API_ROUTES.USER.LOCATIONS) return envelope(smokeLocation.display.toLowerCase().includes(url.searchParams.get('q')?.toLowerCase() ?? '') ? [smokeLocation] : []);

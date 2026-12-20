@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import { parseHexObjectId } from '../../../../../utils/idUtils';
 import type { HomeFeedCursor, HomeFeedRequest } from '@esparex/contracts';
 
 /**
@@ -26,9 +26,7 @@ const parseCursorObject = (raw: unknown): ParsedHomeFeedCursor | null => {
     if (typeof createdAtValue !== 'string') return null;
     const createdAt = new Date(createdAtValue);
     if (Number.isNaN(createdAt.getTime())) return null;
-    const normalizedId = typeof idValue === 'string' && mongoose.Types.ObjectId.isValid(idValue)
-        ? new mongoose.Types.ObjectId(idValue).toHexString()
-        : null;
+    const normalizedId = parseHexObjectId(idValue)?.toHexString() ?? null;
     return {
         createdAt,
         id: normalizedId,

@@ -38,7 +38,7 @@ export const getReportedAds = async (req: Request, res: Response) => {
         const data = reportedResult.data as unknown[];
         const total = reportedResult.total;
 
-        sendPaginatedResponse(res, data, total, page, limit);
+        sendPaginatedResponse(res, { items: data, total, page, limit });
     } catch (err) {
         logger.error('GET_REPORTED_ADS_ERROR', err);
         sendAdminError(req, res, err);

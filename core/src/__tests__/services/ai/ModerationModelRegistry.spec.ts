@@ -4,7 +4,7 @@ import {
     ModelNotFoundError,
     type ModelAdapter,
     type ModelType,
-} from '../../../services/ai/moderation';
+} from '../../../domains/moderation/vision';
 
 class MockModelAdapter implements ModelAdapter<string, { score: number }> {
     readonly modelId: string;

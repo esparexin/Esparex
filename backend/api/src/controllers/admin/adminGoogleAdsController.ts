@@ -35,7 +35,7 @@ export const getGoogleAdPlacements = async (req: Request, res: Response) => {
             limit,
         });
 
-        sendPaginatedResponse(res, items, total, page, limit);
+        sendPaginatedResponse(res, { items, total, page, limit });
     } catch (error: unknown) {
         sendAdminError(req, res, error);
     }

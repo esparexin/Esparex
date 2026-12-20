@@ -1,19 +1,27 @@
 import type { Request, Response } from 'express';
 import mongoose from 'mongoose';
-import { type ICatalogRequest } from '@esparex/core';
-import { CatalogRequestService } from '@esparex/core';
+import {
+    AppError, CatalogRequestService,
+    approveCatalogRequest, markCatalogRequestDuplicate, rejectCatalogRequest,
+} from '@esparex/core';
+import {
+    catalogRequestResponses, type CatalogRequestData, type approveCatalogRequestSchema, type rejectCatalogRequestSchema,
+    type markCatalogRequestDuplicateSchema, type bulkCatalogRequestIdsSchema,
+    type bulkRejectCatalogRequestSchema, type bulkMarkCatalogRequestDuplicateSchema,
+} from '@esparex/contracts';
+import type { z } from 'zod';
 import { sendSuccessResponse } from '../utils/respond';
 import { sendErrorResponse } from '../utils/errorResponse';
 import { logAdminAction } from '../utils/adminLogger';
-import { AppError } from '@esparex/core';
-import { approveCatalogRequest, markCatalogRequestDuplicate, rejectCatalogRequest } from '@esparex/core';
 import { getAdminActorId, getParamId, sendControllerError } from './catalogRequestContext';
 
 export { getAdminCatalogRequests, getAdminCatalogRequestById, getAdminCatalogRequestStats } from './catalogRequestQueries';
-export const approveCatalogRequestByAdmin = async (req: Request, res: Response) => {
+type ValidatedRequest<S extends z.ZodType> = Request<Request['params'], unknown, z.output<S>>;
+
+export const approveCatalogRequestByAdmin = async (req: ValidatedRequest<typeof approveCatalogRequestSchema>, res: Response) => {
     try {
         const adminId = getAdminActorId(req);
-        const body = req.body as { adminNotes?: string };
+        const { body } = req;
 
         const result = await approveCatalogRequest({
             requestId: getParamId(req),
@@ -25,16 +33,16 @@ export const approveCatalogRequestByAdmin = async (req: Request, res: Response) 
             request: result.request,
             approvedEntityId: result.resolvedEntityId,
             createdCanonicalEntity: result.createdCanonicalEntity,
-        }, 'Catalog request approved successfully');
+        }, { schema: catalogRequestResponses.approve, message: 'Catalog request approved successfully' });
     } catch (error) {
         return sendControllerError(req, res, error);
     }
 };
 
-export const rejectCatalogRequestByAdmin = async (req: Request, res: Response) => {
+export const rejectCatalogRequestByAdmin = async (req: ValidatedRequest<typeof rejectCatalogRequestSchema>, res: Response) => {
     try {
         const adminId = getAdminActorId(req);
-        const body = req.body as { rejectionReason: string; adminNotes?: string };
+        const { body } = req;
 
         const result = await rejectCatalogRequest({
             requestId: getParamId(req),
@@ -45,26 +53,21 @@ export const rejectCatalogRequestByAdmin = async (req: Request, res: Response) =
 
         return sendSuccessResponse(res, {
             request: result.request,
-        }, 'Catalog request rejected successfully');
+        }, { schema: catalogRequestResponses.reject, message: 'Catalog request rejected successfully' });
     } catch (error) {
         return sendControllerError(req, res, error);
     }
 };
 
-export const markCatalogRequestMergedByAdmin = async (req: Request, res: Response) => {
+export const markCatalogRequestMergedByAdmin = async (req: ValidatedRequest<typeof markCatalogRequestDuplicateSchema>, res: Response) => {
     try {
         const adminId = getAdminActorId(req);
-        const body = req.body as { duplicateOfEntityId?: string; mergedIntoEntityId?: string; adminNotes?: string };
-        const targetEntityId = body.duplicateOfEntityId ?? body.mergedIntoEntityId;
-
-        if (!targetEntityId) {
-            throw new AppError('duplicateOfEntityId or mergedIntoEntityId is required', 400, 'DUPLICATE_TARGET_REQUIRED');
-        }
+        const { body } = req;
 
         const result = await markCatalogRequestDuplicate({
             requestId: getParamId(req),
             adminId,
-            duplicateOfEntityId: targetEntityId,
+            duplicateOfEntityId: body.duplicateOfEntityId,
             adminNotes: body.adminNotes,
         });
 
@@ -72,84 +75,50 @@ export const markCatalogRequestMergedByAdmin = async (req: Request, res: Respons
             request: result.request,
             mergedIntoEntityId: result.resolvedEntityId,
             duplicateOfEntityId: result.resolvedEntityId,
-        }, 'Catalog request merged into existing entity successfully');
+        }, { schema: catalogRequestResponses.merge, message: 'Catalog request merged into existing entity successfully' });
     } catch (error) {
         return sendControllerError(req, res, error);
     }
 };
 
-const processBulkCatalogAction = async <T extends { request: ICatalogRequest; resolvedEntityId?: unknown }>(
-    requestIds: string[],
-    actionFn: (id: string) => Promise<T>
-) => {
-    const results = [];
-    for (const requestId of requestIds) {
-        try {
-            await actionFn(requestId);
-            results.push({ id: requestId, status: 'success' });
-        } catch (err) {
-            results.push({ id: requestId, status: 'error', message: err instanceof Error ? err.message : String(err) });
+async function processBulkCatalogAction(
+    req: ValidatedRequest<typeof bulkCatalogRequestIdsSchema>,
+    res: Response,
+    action: (input: { requestId: string; adminId: string }) => Promise<unknown>
+) {
+    try {
+        const adminId = getAdminActorId(req);
+        const results: CatalogRequestData<'bulk'>['results'] = [];
+        for (const requestId of req.body.requestIds) {
+            try {
+                await action({ requestId, adminId });
+                results.push({ id: requestId, status: 'success' });
+            } catch (error) {
+                const message = error instanceof AppError && error.statusCode < 500
+                    ? error.message : 'Catalog request operation failed';
+                results.push({ id: requestId, status: 'error', message });
+            }
         }
-    }
-    return results;
-};
-
-export const bulkApproveCatalogRequestsByAdmin = async (req: Request, res: Response) => {
-    try {
-        const adminId = getAdminActorId(req);
-        const { requestIds } = req.body as { requestIds: string[] };
-
-        const results = await processBulkCatalogAction(
-            requestIds,
-            (requestId) => approveCatalogRequest({ requestId, adminId })
-        );
-
-        return sendSuccessResponse(res, { results }, `Processed ${requestIds.length} catalog requests`);
+        return sendSuccessResponse(res, { results }, {
+            schema: catalogRequestResponses.bulk,
+            message: `Processed ${results.length} catalog requests`,
+        });
     } catch (error) {
         return sendControllerError(req, res, error);
     }
-};
+}
 
-export const bulkRejectCatalogRequestsByAdmin = async (req: Request, res: Response) => {
-    try {
-        const adminId = getAdminActorId(req);
-        const { requestIds, reason } = req.body as { requestIds: string[]; reason: string };
+export const bulkApproveCatalogRequestsByAdmin = (req: ValidatedRequest<typeof bulkCatalogRequestIdsSchema>, res: Response) =>
+    processBulkCatalogAction(req, res, approveCatalogRequest);
 
-        const results = await processBulkCatalogAction(
-            requestIds,
-            (requestId) => rejectCatalogRequest({ requestId, adminId, rejectionReason: reason })
-        );
+export const bulkRejectCatalogRequestsByAdmin = (req: ValidatedRequest<typeof bulkRejectCatalogRequestSchema>, res: Response) =>
+    processBulkCatalogAction(req, res, input => rejectCatalogRequest({ ...input, rejectionReason: req.body.reason }));
 
-        return sendSuccessResponse(res, { results }, `Processed ${requestIds.length} catalog requests`);
-    } catch (error) {
-        return sendControllerError(req, res, error);
-    }
-};
-
-export const bulkMarkCatalogRequestsMergedByAdmin = async (req: Request, res: Response) => {
-    try {
-        const adminId = getAdminActorId(req);
-        const { requestIds, mergedIntoEntityId, duplicateOfId } = req.body as {
-            requestIds: string[];
-            mergedIntoEntityId?: string;
-            duplicateOfId?: string;
-        };
-        const targetEntityId = duplicateOfId ?? mergedIntoEntityId;
-
-        if (!targetEntityId) {
-            throw new AppError('duplicateOfId or mergedIntoEntityId is required', 400, 'DUPLICATE_TARGET_REQUIRED');
-        }
-
-        const results = await processBulkCatalogAction(
-            requestIds,
-            (requestId) => markCatalogRequestDuplicate({ requestId, adminId, duplicateOfEntityId: targetEntityId })
-        );
-
-        return sendSuccessResponse(res, { results }, `Processed ${requestIds.length} catalog requests`);
-    } catch (error) {
-        return sendControllerError(req, res, error);
-    }
-};
+export const bulkMarkCatalogRequestsMergedByAdmin = (
+    req: ValidatedRequest<typeof bulkMarkCatalogRequestDuplicateSchema>, res: Response
+) => processBulkCatalogAction(req, res, input => markCatalogRequestDuplicate({
+    ...input, duplicateOfEntityId: req.body.duplicateOfId,
+}));
 
 export const deleteCatalogRequestByAdmin = async (req: Request, res: Response) => {
     try {
@@ -168,15 +137,15 @@ export const deleteCatalogRequestByAdmin = async (req: Request, res: Response) =
             requestType: request.requestType,
         }});
 
-        return sendSuccessResponse(res, { id }, 'Catalog request deleted successfully');
+        return sendSuccessResponse(res, { id }, { schema: catalogRequestResponses.delete, message: 'Catalog request deleted successfully' });
     } catch (error) {
         return sendControllerError(req, res, error);
     }
 };
 
-export const bulkDeleteCatalogRequestsByAdmin = async (req: Request, res: Response) => {
+export const bulkDeleteCatalogRequestsByAdmin = async (req: ValidatedRequest<typeof bulkCatalogRequestIdsSchema>, res: Response) => {
     try {
-        const { requestIds } = req.body as { requestIds: string[] };
+        const { requestIds } = req.body;
 
         const { deletedCount } = await CatalogRequestService.bulkDeleteCatalogRequests(requestIds);
 
@@ -185,7 +154,7 @@ export const bulkDeleteCatalogRequestsByAdmin = async (req: Request, res: Respon
             requestIds,
         }});
 
-        return sendSuccessResponse(res, { deletedCount }, `Deleted ${deletedCount} catalog requests`);
+        return sendSuccessResponse(res, { deletedCount }, { schema: catalogRequestResponses.bulkDelete, message: `Deleted ${deletedCount} catalog requests` });
     } catch (error) {
         return sendControllerError(req, res, error);
     }

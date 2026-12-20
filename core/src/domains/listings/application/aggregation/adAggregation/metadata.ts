@@ -1,4 +1,5 @@
-import mongoose from 'mongoose';
+import { isObjectIdInstance } from '../../../../../utils/idUtils';
+import type mongoose from 'mongoose';
 import { CACHE_KEYS, getMultiCache, setMultiCache } from '../../../../../domains/listings/application/ad/_shared/adServiceBase';
 
 type MetadataRef = mongoose.Types.ObjectId | string;
@@ -54,11 +55,11 @@ export async function hydrateAdMetadata(ads: HydratedAd[]): Promise<HydratedAd[]
         if (typeof val === 'object') {
             const record = val as Record<string, unknown>;
             const objectId = record._id;
-            if (typeof objectId === 'string' || objectId instanceof mongoose.Types.ObjectId) return objectId.toString();
+            if (typeof objectId === 'string' || isObjectIdInstance(objectId)) return objectId.toString();
             const id = record.id;
-            if (typeof id === 'string' || id instanceof mongoose.Types.ObjectId) return id.toString();
+            if (typeof id === 'string' || isObjectIdInstance(id)) return id.toString();
         }
-        if (val instanceof mongoose.Types.ObjectId) return val.toString();
+        if (isObjectIdInstance(val)) return val.toString();
         return null;
     };
     ads.forEach(ad => {

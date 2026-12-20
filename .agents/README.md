@@ -8,8 +8,8 @@ for architectural governance). It follows the **Single Responsibility Principle*
 
 If you need to add or update knowledge, refer to this routing table:
 
-| I want to add... | Target | Add it to... | Example |
-| :--- | :--- | :--- | :--- |
+| Task | Owner | Example |
+| :--- | :--- | :--- |
 | **I want to add a step to the process.** | `.agents/workflow/` | "Always run tests before PR." |
 | **I want to add an absolute policy/rule.** | `AGENTS.md` | "Never skip the linter." |
 | **I want to change what context loads.** | `.agents/policy_engine/` | "UI tasks need accessibility rules." |
@@ -19,4 +19,9 @@ If you need to add or update knowledge, refer to this routing table:
 | **I want to document WHY we built this.** | `.agents/decisions/` | "ADR-001: Policy Engine Design" |
 | **Reusable document template** | `.agents/templates/` | Standard format for audit reports. |
 
-*Note: New Skills, Templates, and Decisions must only be created if they are highly reusable and distinct.*
+## Creation rules
+
+Follow [repository documentation policy](../AGENTS.md). Keep new skills, templates and decisions distinct and reusable.
+
+- Create a skill only after the same task has been performed at least three times and existing skills cannot cover it. Include purpose, scope, a checklist, examples and anti-patterns.
+- Create a template only when developers or agents repeatedly need the same document format.

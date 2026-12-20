@@ -4,18 +4,12 @@ import { useParams, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { adminResetPasswordSchema, adminRecoveryResponseSchema } from "@esparex/contracts";
 import { adminFetch } from "@/lib/api/adminClient";
 import { ADMIN_ROUTES } from "@/lib/api/routes";
 
-const resetPasswordSchema = z
-  .object({
-    password: z
-      .string()
-      .min(8, "Password must be at least 8 characters long")
-      .regex(
-        /(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
-        "Password must contain at least one uppercase letter, one lowercase letter, and one number"
-      ),
+const resetPasswordSchema = adminResetPasswordSchema
+  .extend({
     confirmPassword: z.string().min(1, "Please confirm your password"),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -55,11 +49,12 @@ export function useResetPassword() {
       setSubmitting(true);
       setErrorMessage(null);
 
-      await adminFetch(ADMIN_ROUTES.RESET_PASSWORD(token), {
+      const response = await adminFetch(ADMIN_ROUTES.RESET_PASSWORD(token), {
         method: "POST",
-        body: { password: values.password },
+        body: adminResetPasswordSchema.parse(values),
       });
 
+      adminRecoveryResponseSchema.parse(response);
       setIsSuccess(true);
     } catch (err: unknown) {
       const message =

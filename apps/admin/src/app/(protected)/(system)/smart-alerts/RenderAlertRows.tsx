@@ -2,18 +2,18 @@
 import { Trash2 } from "@esparex/ui";
 import { formatAppDate, formatAppDateTime } from "@esparex/shared";
 import { useAlertMonitoring } from './useAlertMonitoring';
-import { type AlertItem } from './alertRecords';
 
 export function renderAlertRows(alertMonitoringState: ReturnType<typeof useAlertMonitoring>) {
-    const { handleDeleteAlert, selectedIds, items, toggleSelect } = alertMonitoringState;
+    const { handleDeleteAlert, selectedIds, alerts, toggleSelect } = alertMonitoringState;
     return (
-        (items as AlertItem[]).map((alert) => (
-            <tr key={String(alert._id || alert.id)} className="hover:bg-muted/40 transition-colors group">
+        alerts.map((alert) => (
+            <tr key={alert.id} className="hover:bg-muted/40 transition-colors group">
                 <td className="px-4 py-4">
                     <input
                         type="checkbox"
-                        checked={selectedIds.has(String(alert._id || alert.id))}
-                        onChange={() => toggleSelect(String(alert._id || alert.id))}
+                        aria-label={`Select alert ${alert.name || alert.id}`}
+                        checked={selectedIds.has(alert.id)}
+                        onChange={() => toggleSelect(alert.id)}
                         className="rounded border-input text-primary focus-visible:ring-primary/40 h-4 w-4"
                     />
                 </td>
@@ -26,7 +26,7 @@ export function renderAlertRows(alertMonitoringState: ReturnType<typeof useAlert
                 <td className="px-6 py-4">
                     <div className="flex gap-1 flex-wrap max-w-xs">
                         {Object.entries(alert.criteria || {}).map(([k, v]) =>
-                            v ? (
+                            v != null && v !== "" ? (
                                 <span key={k} className="px-1.5 py-0.5 bg-muted text-foreground-secondary rounded text-tiny border border-border">
                                     {k}: {String(v)}
                                 </span>
@@ -52,7 +52,8 @@ export function renderAlertRows(alertMonitoringState: ReturnType<typeof useAlert
                 </td>
                 <td className="px-6 py-4 text-right">
                     <button
-                        onClick={() => handleDeleteAlert(String(alert._id || alert.id))}
+                        aria-label={`Delete alert ${alert.name || alert.id}`}
+                        onClick={() => handleDeleteAlert(alert.id)}
                         className="p-1.5 text-foreground-subtle hover:text-destructive transition-colors"
                     >
                         <Trash2 size={16} />

@@ -21,7 +21,7 @@ import {
     SystemConfigValidationError,
     getSystemConfigForRead,
     updateSystemConfigSections,
-} from "../../services/SystemConfigService";
+} from "../../domains/admin/application/SystemConfigService";
 
 type MutableRecord = Record<string, unknown>;
 

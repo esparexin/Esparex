@@ -8,6 +8,9 @@ import  {
     mockBoostCreate,
     mockAdUpdateOne,
     mockCreditTxCreate,
+    mockPackFind,
+    mockPackUpdate,
+    mockWalletDebit,
     Types,
     futureDate,
     mockBoostFindOne,
@@ -43,6 +46,18 @@ describe('applyPromotion — unified promotion contract (P0-1)', () => {
             );
         });
 
+        it('closes the session without replaying a failed credit debit', async () => {
+            const port = makePort();
+            const failure = new Error('Debit rejected');
+            port.debitPromotionCredit.mockRejectedValueOnce(failure);
+            await expect(applyPromotion(baseParams({ creditPort: port }))).rejects.toBe(failure);
+            expect(port.debitPromotionCredit).toHaveBeenCalledTimes(1);
+            expect(mockSession.abortTransaction).toHaveBeenCalledTimes(1);
+            expect(mockSession.endSession).toHaveBeenCalledTimes(1);
+            expect(mockBoostCreate).not.toHaveBeenCalled();
+            expect(mockCreditTxCreate).not.toHaveBeenCalled();
+        });
+
         it('debits 1 spotlightCredits via the port for spotlight_hp', async () => {
             const port = makePort();
 
@@ -53,10 +68,12 @@ describe('applyPromotion — unified promotion contract (P0-1)', () => {
             );
         });
 
-        it('writes the promotion audit record and syncs the ad document', async () => {
-            const port = makePort();
-
-            const { boost, effectiveDays } = await applyPromotion(baseParams({ creditPort: port }));
+        it.each([true, false])('records one debit and syncs the listing with entitlement funding %s', async funded => {
+            const packId = new Types.ObjectId();
+            mockPackFind.mockResolvedValue(funded ? [{ _id: packId, remaining: 1, consumed: 0 }] : []);
+            const { boost, effectiveDays } = await applyPromotion(baseParams({ creditPort: undefined }));
+            expect(mockPackUpdate).toHaveBeenCalledTimes(funded ? 1 : 0);
+            expect(mockWalletDebit).toHaveBeenCalledTimes(funded ? 0 : 1);
 
             expect(mockBoostCreate).toHaveBeenCalledTimes(1);
             const [docs, opts] = mockBoostCreate.mock.calls[0];
@@ -68,6 +85,13 @@ describe('applyPromotion — unified promotion contract (P0-1)', () => {
                 { session: mockSession }
             );
             expect(mockCreditTxCreate).toHaveBeenCalledTimes(1);
+            const [[entry], options] = mockCreditTxCreate.mock.calls[0];
+            expect(options.session).toBe(mockSession);
+            expect(entry.listingId.toString()).toBe(LISTING_ID);
+            expect(entry).toMatchObject({ type: 'DEBIT', amount: 1, metadata: { boostId: boost._id } });
+            if (funded) expect(entry.metadata.packsAffected).toEqual([packId.toString()]);
+            expect(mockSession.commitTransaction).toHaveBeenCalledTimes(1);
+            expect(mockSession.endSession).toHaveBeenCalledTimes(1);
             expect(effectiveDays).toBeGreaterThanOrEqual(1);
             expect(boost.endsAt).toBeInstanceOf(Date);
         });
@@ -91,7 +115,9 @@ describe('applyPromotion — unified promotion contract (P0-1)', () => {
             });
             expect(port.debitPromotionCredit).not.toHaveBeenCalled();
             expect(mockBoostCreate).not.toHaveBeenCalled();
-            expect(mockSession.abortTransaction).toHaveBeenCalled();
+            expect(mockSession.abortTransaction).toHaveBeenCalledTimes(1);
+            expect(mockSession.commitTransaction).not.toHaveBeenCalled();
+            expect(mockSession.endSession).toHaveBeenCalledTimes(1);
         });
     });
 
@@ -145,6 +171,7 @@ describe('applyPromotion — unified promotion contract (P0-1)', () => {
                 baseParams({ promotionType: 'spotlight_hp', isAdmin: true, durationDays: 7, creditPort: port })
             );
 
+            expect(mockCreditTxCreate).not.toHaveBeenCalled();
             expect(port.debitPromotionCredit).not.toHaveBeenCalled();
             expect(mockBoostUpdateOne).toHaveBeenCalledWith(
                 { _id: existing._id },

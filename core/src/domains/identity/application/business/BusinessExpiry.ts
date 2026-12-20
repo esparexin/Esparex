@@ -1,3 +1,4 @@
+import { GOVERNANCE, MS_IN_DAY } from '../../../../config/constants';
 import Business from '../../../../models/Business';
 import { mutateStatus } from '../../../listings/application/lifecycle/StatusMutationService';
 import { BUSINESS_STATUS } from '@esparex/contracts';
@@ -10,7 +11,7 @@ export const renewBusiness = async (id: string, actor: { type: ActorTypeValue; i
     // Standard renewal: +1 year from current expiry or now, whichever is later.
     const currentExpiry = business.expiresAt ? new Date(business.expiresAt).getTime() : 0;
     const baseDate = Math.max(currentExpiry, Date.now());
-    const nextExpiry = new Date(baseDate + 365 * 24 * 60 * 60 * 1000);
+    const nextExpiry = new Date(baseDate + GOVERNANCE.BUSINESS.EXPIRY_DAYS * MS_IN_DAY);
 
     const result = await mutateStatus({
         domain: 'business',
@@ -30,7 +31,7 @@ export const renewBusiness = async (id: string, actor: { type: ActorTypeValue; i
     if (result && business.userId) {
         setImmediate(async () => {
             try {
-                const { assignDefaultPlan } = await import('../../../../services/business/BusinessSubscriptionService');
+                const { assignDefaultPlan } = await import('./BusinessSubscriptionService');
                 await assignDefaultPlan(business.userId.toString());
             } catch {
                 // Non-fatal async hook failure
@@ -67,7 +68,7 @@ export const expireBusinesses = async () => {
             if (biz.userId) {
                 setImmediate(async () => {
                     try {
-                        const { expirePlan } = await import('../../../../services/business/BusinessSubscriptionService');
+                        const { expirePlan } = await import('./BusinessSubscriptionService');
                         await expirePlan(biz.userId.toString());
                     } catch {
                         // Non-fatal async hook failure

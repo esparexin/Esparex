@@ -6,7 +6,6 @@
  * and AdAggregationService.
  */
 
-export { default as mongoose } from 'mongoose';
 
 export { default as Ad } from '../../../../../models/Ad';
 
@@ -14,7 +13,7 @@ export { default as Business } from '../../../../../models/Business';
 export { default as Report } from '../../../../../models/Report';
 
 export { serializeDoc } from '../../../../../utils/serialize';
-export { normalizeLocationResponse } from '../../../../../services/location/LocationNormalizer';
+export { normalizeLocationResponse } from '../../../../location/application/LocationNormalizer';
 export { touchLocationSearchAnalytics } from '../../../../analytics/application/services/location/LocationAnalyticsService';
 export { buildGeoNearStage, normalizeGeoInput } from '../../../../../utils/mongoGeoUtils';
 export { normalizeAdStatus } from '../../lifecycle/AdStatusService';

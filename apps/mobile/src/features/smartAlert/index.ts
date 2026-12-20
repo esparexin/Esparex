@@ -1,4 +1,3 @@
-export * from './domain/SmartAlert';
 export * from './domain/SmartAlertFormState';
 export * from './application/ISmartAlertRepository';
 export * from './application/ApiSmartAlertRepository';

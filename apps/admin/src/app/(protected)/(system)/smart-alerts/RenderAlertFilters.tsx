@@ -4,7 +4,7 @@ import { useAlertMonitoring } from './useAlertMonitoring';
 
 export function renderAlertFilters(alertMonitoringState: ReturnType<typeof useAlertMonitoring>) {
     const {
-        activeView, setActiveView, getLogs, getAlerts, handleBulkResend, page, setPage, selectedIds,
+        activeView, setActiveView, refresh, handleBulkResend, setPage, selectedIds,
         setSelectedIds, isLoading,
     } = alertMonitoringState;
     return (
@@ -38,7 +38,7 @@ export function renderAlertFilters(alertMonitoringState: ReturnType<typeof useAl
                     </button>
                 )}
                 <button
-                    onClick={() => activeView === 'logs' ? getLogs({ page, limit: 50 }) : getAlerts({ page, limit: 50 })}
+                    onClick={refresh}
                     disabled={isLoading}
                     className="flex items-center gap-2 px-3 py-1.5 text-body bg-card border border-border rounded-lg shadow-sm hover:bg-muted/50 transition-colors text-foreground-secondary font-medium cursor-pointer"
                 >

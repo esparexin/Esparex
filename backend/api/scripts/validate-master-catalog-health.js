@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 require('dotenv').config({ path: require('path').resolve(__dirname, '..', '.env') });
+const mongoOptions = require('../../../core/src/config/db/driver-options.json');
 const mongoose = require('mongoose');
 const Redis = require('ioredis');
 
@@ -12,7 +13,7 @@ async function runValidation() {
     let exitCode = 0;
 
     // 1. Connect to MongoDB
-    await mongoose.connect(MONGODB_URI);
+    await mongoose.connect(MONGODB_URI, { ...mongoOptions });
     const db = mongoose.connection.db;
     console.log(`📡 Connected to database: ${mongoose.connection.name}`);
 

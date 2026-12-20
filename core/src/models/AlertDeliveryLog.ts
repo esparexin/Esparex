@@ -1,9 +1,9 @@
-import { Schema, Document, Model } from 'mongoose';
+import { Schema, Document, Model, Types } from 'mongoose';
 import { getUserConnection } from '../config/db';
 
 export interface IAlertDeliveryLog extends Document {
-    alertId: Schema.Types.ObjectId;
-    adId: Schema.Types.ObjectId;
+    alertId: Types.ObjectId;
+    adId: Types.ObjectId;
     deliveredAt: Date;
 }
 

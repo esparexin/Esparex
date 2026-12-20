@@ -1,7 +1,7 @@
 import { getAiConfig } from '../../config/ai';
 import { AiErrorCode } from '@esparex/contracts/v1/common/enums';
 import { getCache } from '../../utils/redisCache';
-import { AIServiceFailure } from '../../services/ai/aiFallback';
+import { AIServiceFailure } from './aiFallback';
 
 export type AIRequestType = 'identify' | 'generate' | 'moderate';
 

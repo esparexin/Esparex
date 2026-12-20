@@ -1,4 +1,4 @@
-import { Types } from 'mongoose';
+import { parseHexObjectId } from '../../../utils/idUtils';
 import UserPlan from '../../../models/UserPlan';
 import Entitlement from '../../../models/Entitlement';
 import UserWallet from '../../../models/UserWallet';
@@ -20,7 +20,7 @@ export class PlansWalletNotificationService {
       return { expiringSubscription: false, expiringPacksCount: 0, lowCreditWarning: false };
     }
 
-    const userObjId = Types.ObjectId.isValid(userId) ? new Types.ObjectId(userId) : userId;
+    const userObjId = parseHexObjectId(userId) ?? userId;
     const now = new Date();
     const sevenDaysFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
 

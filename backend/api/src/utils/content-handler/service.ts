@@ -34,7 +34,7 @@ export async function handlePaginatedContent<T extends Document>(req: Request, r
                 const etag = `W/"${Buffer.from(JSON.stringify(cp)).toString('base64').substring(0, 24)}"`;
                 res.setHeader('ETag', etag);
                 if (req.headers['if-none-match'] === etag) return res.status(304).end();
-                if (isUrlAdmin && Array.isArray(cp.items) && typeof cp.total === 'number' && typeof cp.page === 'number' && typeof cp.limit === 'number') return sendPaginatedResponse(res, cp.items, cp.total, cp.page, cp.limit);
+                if (isUrlAdmin && Array.isArray(cp.items) && typeof cp.total === 'number' && typeof cp.page === 'number' && typeof cp.limit === 'number') return sendPaginatedResponse(res, { items: cp.items, total: cp.total, page: cp.page, limit: cp.limit });
                 return sendSuccessResponse(res, cp);
             }
         }
@@ -44,7 +44,7 @@ export async function handlePaginatedContent<T extends Document>(req: Request, r
             const rs = eq.q || eq.search; const sv = Array.isArray(rs) ? rs[0] : rs;
             const st = Date.now(); const search = typeof sv === 'string' ? (sv as string).trim().slice(0, 120) : '';
             const incDel = eq.includeDeleted === 'true';
-            if (search && limit <= 50 && shouldSuppressAutocomplete({ key: req.ip || 'admin', search, limit })) return sendPaginatedResponse(res, [], 0, page, limit);
+            if (search && limit <= 50 && shouldSuppressAutocomplete({ key: req.ip || 'admin', search, limit })) return sendPaginatedResponse(res, { items: [], total: 0, page, limit });
             const q: Record<string, unknown> = { ...adminQuery };
             if (!incDel && !('isDeleted' in q)) q.isDeleted = { $ne: true };
             if (search && searchFields.length > 0) q.$or = buildRegexSearchClauses(search, searchFields);
@@ -76,13 +76,17 @@ export async function handlePaginatedContent<T extends Document>(req: Request, r
             if (search) recordCatalogSearchTelemetry({ search, latencyMs: Date.now() - st, resultCount: Array.isArray(rk) ? rk.length : 0, autocomplete: limit <= 50 });
             if (uACR && Array.isArray(rk)) {
                 const ar = await tryAdminCatalogReadSwitch<T>({ req, model, query: q, sort: aSort, skip, limit, populate, select, includeDeleted: incDel, transformResponse, userItems: rk, userTotal: total });
-                if (ar) { const p = { items: ar.items, total: ar.total, page, limit }; if (ck) await setCache(ck, p, CACHE_TTLS.CATEGORIES); return sendPaginatedResponse(res, ar.items, ar.total, page, limit); }
+                if (ar) {
+                    const result = { items: ar.items, total: ar.total, page, limit };
+                    if (ck) await setCache(ck, result, CACHE_TTLS.CATEGORIES);
+                    return sendPaginatedResponse(res, result);
+                }
             }
             if (!uACR && Array.isArray(rk)) void runCatalogShadowRead({ modelName: model.modelName, query: q, sort: aSort, skip, limit, userRows: rk as Record<string, unknown>[], requestPath: req.originalUrl || req.path, requestMethod: req.method });
             if (!Array.isArray(rk)) { if (ck) await setCache(ck, rk, CACHE_TTLS.CATEGORIES); return sendSuccessResponse(res, rk); }
             const p = { items: rk, total, page, limit };
             if (ck) await setCache(ck, p, CACHE_TTLS.CATEGORIES);
-            return sendPaginatedResponse(res, rk, total, page, limit);
+            return sendPaginatedResponse(res, { items: rk, total, page, limit });
         }
 
         // Public view

@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import type mongoose from 'mongoose';
 import { LISTING_STATUS, type ActorMetadata } from '@esparex/contracts';
 import { pLimit } from '../../../../utils/pLimit';
 import { lifecycleEvents } from '../../../../events';

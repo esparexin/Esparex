@@ -30,15 +30,15 @@ jest.mock('../../models/Ad', () => ({
     },
 }));
 
-jest.mock('../../services/business/BusinessLifecycleService');
+jest.mock('../../domains/identity/application/business/BusinessLifecycleService');
 jest.mock('../../domains/notifications/application/NotificationService');
-jest.mock('../../services/business/BusinessSubscriptionService');
+jest.mock('../../domains/identity/application/business/BusinessSubscriptionService');
 jest.mock('../../domains/trust');
 
-import { approveAdminBusiness, rejectAdminBusiness } from '../../services/adminBusiness/business';
-import * as businessLifecycleService from '../../services/business/BusinessLifecycleService';
+import { approveAdminBusiness, rejectAdminBusiness } from '../../domains/admin/application/business/business';
+import * as businessLifecycleService from '../../domains/identity/application/business/BusinessLifecycleService';
 import * as NotificationService from '../../domains/notifications/application/NotificationService';
-import * as BusinessSubscriptionService from '../../services/business/BusinessSubscriptionService';
+import * as BusinessSubscriptionService from '../../domains/identity/application/business/BusinessSubscriptionService';
 import * as TrustService from '../../domains/trust';
 
 describe('Admin Business Approval & Rejection Email Integration', () => {

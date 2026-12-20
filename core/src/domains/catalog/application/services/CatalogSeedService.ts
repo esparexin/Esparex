@@ -1,3 +1,4 @@
+import { generateObjectId } from '../../../../utils/idUtils';
 /**
  * ESPAREX — CatalogSeedService.ts
  *
@@ -7,7 +8,6 @@
  * backend seed layer. Relocated from `spareParts.seed.ts`, `serviceTypes.seed.ts`,
  * `screenSizes.seed.ts`, and the screen-size step of `brands-models-expansion.seed.ts`.
  */
-import mongoose from 'mongoose';
 import slugify from 'slugify';
 import Category from '../../../../models/Category';
 import SparePart from '../../../../models/SparePart';
@@ -82,7 +82,7 @@ export class CatalogSeedService {
                             isDeleted: false,
                             usageCount: 0,
                             sortOrder: 0,
-                            createdBy: new mongoose.Types.ObjectId(), // system seed
+                            createdBy: generateObjectId(), // system seed
                         },
                     },
                     { upsert: true, returnDocument: 'after' }

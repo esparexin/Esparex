@@ -1,7 +1,8 @@
+import { GOVERNANCE, MS_IN_DAY } from '../../../../config/constants';
 import type mongoose from 'mongoose';
 import Plan from '../../../../models/Plan';
 import UserPlan from '../../../../models/UserPlan';
-import { syncPriorityScore } from '../../../../services/business/BusinessPlanSyncService';
+import { syncPriorityScore } from './BusinessPlanSyncService';
 import logger from '../../../../utils/logger';
 
 /**
@@ -24,7 +25,7 @@ import logger from '../../../../utils/logger';
 
 // ─── Internal helpers ─────────────────────────────────────────────────────────
 export function daysFromNow(days: number): Date {
-    return new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+    return new Date(Date.now() + days * MS_IN_DAY);
 }
 
 /**
@@ -66,7 +67,7 @@ export async function assignDefaultPlan(
 
         const now = new Date();
         const planId = (defaultPlan as { _id: mongoose.Types.ObjectId })._id;
-        const durationDays = (defaultPlan as { durationDays?: number }).durationDays ?? 365;
+        const durationDays = (defaultPlan as { durationDays?: number }).durationDays ?? GOVERNANCE.BUSINESS.EXPIRY_DAYS;
 
         await UserPlan.findOneAndUpdate(
             { userId: userIdStr, planId },

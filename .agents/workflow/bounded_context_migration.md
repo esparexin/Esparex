@@ -5,7 +5,7 @@ This workflow provides a step-by-step checklist for migrating legacy bounded con
 ---
 
 ## 1. Discovery
-- [ ] Run live codebase discovery on the target context files under `core/src/services/<context>` and `backend/api/src/controllers/<context>`.
+- [ ] Run live codebase discovery on the target context files under `core/src/domains/<context>/application` and `backend/api/src/controllers/<context>`.
 - [ ] Inspect external dependencies (e.g., Mongoose models, Redis cache helpers, third-party libraries).
 
 ## 2. Repository Capability Audit

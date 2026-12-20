@@ -24,7 +24,7 @@ export const getAllInvoices = async (req: Request, res: Response) => {
             { skip, limit }
         );
 
-        return sendPaginatedResponse(res, items, total, page, limit);
+        return sendPaginatedResponse(res, { items, total, page, limit });
 
     } catch (error: unknown) {
         return sendAdminError(req, res, error);

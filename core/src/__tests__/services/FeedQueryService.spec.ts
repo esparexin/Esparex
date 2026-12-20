@@ -12,7 +12,7 @@ jest.mock('../../composition/listings', () => ({
 }));
 
 const mockResolveCanonical = jest.fn();
-jest.mock('../../services/location/LocationQueryService', () => ({
+jest.mock('../../domains/location/application/LocationQueryService', () => ({
     resolveCanonicalLocationForQuery: (...args: unknown[]) => mockResolveCanonical(...args),
 }));
 

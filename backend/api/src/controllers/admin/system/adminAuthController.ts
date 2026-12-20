@@ -28,9 +28,6 @@ export const adminLogin = async (req: Request, res: Response) => {
         const twoFactorCode = typeof loginBody.twoFactorCode === 'string' ? loginBody.twoFactorCode : undefined;
         if (!email || !password) return sendAdminError(req, res, 'Email and password are required', 400);
 
-        // 🛡️ GOVERNANCE: Ensure default admin exists in local dev environments
-        await seedAdmin(email);
-
         // 🛡️ SECURITY AUDIT: Load dynamic security settings
         const systemConfig = await getSystemConfigDoc();
         const requestIp = normalizeIp(
@@ -47,6 +44,7 @@ export const adminLogin = async (req: Request, res: Response) => {
             return sendAdminError(req, res, 'Sign-in is not allowed from this IP address', 403);
         }
 
+        await seedAdmin(email);
         const admin = await findAdminForLogin(email);
         if (!admin) {
             logger.warn('Admin login failed: Account not found in database', { email, ip: req.ip });
