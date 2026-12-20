@@ -573,7 +573,7 @@ Every artifact across the Esparex platform must have exactly one canonical owner
 | --- | --- | --- |
 | **UI Primitives** | `@esparex/ui` (`packages/ui`) | `apps/*/src/components/ui` |
 | **DTOs & Contracts** | `@esparex/contracts` (`packages/contracts`) | `apps/*/types`, `apps/*/schemas` |
-| **Shared Utilities & Formatters**| `packages/shared`, `core/src/domains/<context>/application` | Feature sub-folders, inline helpers |
+| **Shared Utilities & Formatters**| `shared`, `core/src/domains/<context>/application` | Feature sub-folders, inline helpers |
 | **Business Logic & Services** | `@esparex/core` | React components, hooks |
 | **API Client Methods** | Shared API layer (`listingMutationAPI`, `client`) | Individual pages or components |
 | **Validation Schemas** | `@esparex/contracts` | Duplicate feature schemas |

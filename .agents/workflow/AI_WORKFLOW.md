@@ -115,37 +115,13 @@ Exit Criteria
 ## Workflow Gate 0 — Repository Discovery & Reuse
 
 Classification: Execution Gate
-Process
 
-Before creating any new component, hook, schema, utility, service, API, context, provider, or helper, the AI must perform a repository-wide search for an existing implementation.
-
-### Mandatory Process
-1. Search the repository for existing implementations.
-2. Identify the canonical Single Source of Truth (SSOT).
-3. Determine whether the existing implementation can:
-   - Be reused,
-   - Be extended, or
-   - Be composed.
-4. Only create a new implementation if no suitable reusable implementation exists.
-5. If a new implementation is required, document the architectural justification.
-6. If a new implementation replaces an existing one, include migration and cleanup of the legacy implementation in the same workstream whenever it is safe to do so.
-
-### Prohibited
-- Creating duplicate components.
-- Creating duplicate hooks.
-- Creating duplicate schemas.
-- Creating duplicate utilities.
-- Creating duplicate API clients.
-- Creating duplicate validation logic.
-- Creating parallel implementations without documented justification.
-
-### Required Output
-Before implementation, report:
-- Existing implementations found.
-- Canonical SSOT selected.
-- Reuse decision.
-- Architectural justification (only if creating something new).
-- Legacy cleanup plan (if applicable).
+Before creating any artifact, follow the [AGENTS.md ownership matrix](../../AGENTS.md#2-ownership-matrix-canonical-owners-vs-prohibited-locations)
+and discovery checklist. Search repository-wide by canonical name, path and export first.
+Read matching implementations, callers, tests and applicable rules. Record the owner,
+reuse, extension or composition decision and safe cleanup plan for Phase 9.
+If no existing owner fits, document the architectural justification before coding.
+Migrate and remove superseded implementations in the same workstream when safe.
 
 Exit Criteria
 | PASS | Repository-wide search completed, SSOT selected, reuse/cleanup plan documented |
@@ -372,12 +348,14 @@ Exit Criteria
 Phase 9 — Duplication & Reuse Gate
 Classification: Execution Gate
 
-This is the single duplicate-detection gate in this workflow. All other phases (Conflict Detection, Repository Hygiene, Audit) reference this gate's Evidence Standard rather than defining their own.
+Use the [Gate 0 discovery record](#workflow-gate-0--repository-discovery--reuse).
+For each match or near-match, record file and line, duplicate risk and action
+(reuse, extend, compose or remove). Reject duplicate owners. Require evidence
+that no existing owner fits before approving a new artifact.
 
-Process
-Before creating any new artifact, search existing locations:
-ArtifactSearch LocationHookapps/*/src/hooks/Componentapps/*/src/components/Service methodcore/src/domains/<context>/application/API endpointbackend/api/src/routes/Utility functioncore/src/utils/, shared/src/Validator / schemacore/src/validators/Type / interfaceshared/src/types/Constant / enumshared/src/constants/Middlewarebackend/api/src/middleware/Business logiccore/src/domains/<context>/application/
-For every match or near-match, record it using the Evidence Standard (file:line, Type: Duplicate, Action: Reuse/Extend/Remove). Extend existing files instead of creating new ones whenever practical. Before creating a new utility, hook, manager, provider, abstraction, or ownership mechanism, prove the existing SSOT cannot satisfy the requirement; a second owner for an already-owned behavior is prohibited.
+Reuse unchanged evidence across phases. Recheck affected paths and consumers
+when the revision, scope or rules change. Run verification on the current revision.
+
 Exit Criteria
 | PASS | Every required artifact resolved to Reuse/Extend, or new creation is justified with evidence that no existing artifact fits |
 | FAIL | A duplicate would be created without evidence-backed justification |
@@ -449,8 +427,7 @@ Trigger: Only after Phases 3–11.5 all PASS.
 
 Build Order
 
-Contract types — shared/src/types/
-DTO schemas — core/src/validators/
+API contracts and DTO schemas — packages/contracts/
 Database models — core/src/models/
 Domain services — core/src/domains/<context>/application/
 Unit tests
