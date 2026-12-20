@@ -1,3 +1,4 @@
+import type { ClientSession } from 'mongoose';
 /**
  * ESPAREX — EntitlementWalletWriter.ts
  *
@@ -27,7 +28,6 @@
  * counters. The unified reset below covers the UNION, derived from the schema so it
  * cannot drift: every `monthly*` schema path plus `lastMonthlyReset`.
  */
-import { ClientSession } from 'mongoose';
 import UserWallet from '../../../models/UserWallet';
 import { getUserConnection } from '../../../config/db';
 import { AppError } from '../../../shared-kernel/errors/AppError';

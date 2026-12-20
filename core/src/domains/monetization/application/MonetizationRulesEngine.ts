@@ -1,4 +1,5 @@
-import { ClientSession, Types } from 'mongoose';
+import { requireObjectId } from '../../../utils/idUtils';
+import type { ClientSession, Types } from 'mongoose';
 import Entitlement, { IEntitlement } from '../../../models/Entitlement';
 import Ad from '../../../models/Ad';
 import Boost from '../../../models/Boost';
@@ -24,7 +25,7 @@ export class MonetizationRulesEngine {
         session?: ClientSession
     ): Promise<IEntitlement | null> {
         const query = Entitlement.find({
-            userId: new Types.ObjectId(userId),
+            userId: requireObjectId(userId),
             type: 'AD_POSTING',
             status: 'ACTIVE',
             remaining: { $gt: 0 },
@@ -87,7 +88,7 @@ export class MonetizationRulesEngine {
 
         // Check if same boost is already active in Boost model
         const boostQuery = Boost.findOne({
-            entityId: new Types.ObjectId(listingId),
+            entityId: requireObjectId(listingId),
             boostType: promoType,
             isActive: true,
             endsAt: { $gt: new Date() },

@@ -1,4 +1,5 @@
-import mongoose from 'mongoose';
+import { parseHexObjectId, requireObjectId, toObjectId } from '../../../../utils/idUtils';
+import type mongoose from 'mongoose';
 import { getListingRepository } from '../../../../composition/listings';
 import User from '../../../../models/User';
 import PhoneRevealLog from '../../../../models/PhoneRevealLog';
@@ -49,10 +50,10 @@ export const logPhoneReveal = async (params: LogPhoneRevealParams): Promise<void
   
     try {
         const logData = {
-            entityId: new mongoose.Types.ObjectId(entityId),
+            entityId: requireObjectId(entityId),
             entityType: entityType,
-            sellerId: new mongoose.Types.ObjectId(sellerId),
-            buyerId: new mongoose.Types.ObjectId(buyerId),
+            sellerId: requireObjectId(sellerId),
+            buyerId: requireObjectId(buyerId),
             ipAddress,
             device,
             revealedAt: new Date()
@@ -92,11 +93,8 @@ export const getSellerPhone = async (
     masked?: string;
     error?: string;
 } | null> => {
-    if (!mongoose.Types.ObjectId.isValid(String(entityId))) {
-        return null;
-    }
-
-    const id = new mongoose.Types.ObjectId(String(entityId));
+    const id = toObjectId(entityId);
+    if (!id) return null;
 
     try {
         const listing = await getListingRepository().findById(String(id));
@@ -120,8 +118,10 @@ export const getSellerPhone = async (
                 return { error: 'HIDDEN' };
             }
             if (sellerMobileVisibility === MOBILE_VISIBILITY.ON_REQUEST) {
+                const buyer = parseHexObjectId(buyerId);
+                if (!buyer) return { error: 'REQUEST_REQUIRED' };
                 const approvedRequest = await PhoneRequest.findOne({
-                    buyerId: new mongoose.Types.ObjectId(buyerId),
+                    buyerId: buyer,
                     sellerId: seller._id,
                     entityId: id,
                     entityType: resolvedEntityType,

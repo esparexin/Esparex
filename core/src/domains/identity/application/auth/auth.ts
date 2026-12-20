@@ -1,8 +1,8 @@
+import type { Types } from 'mongoose';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
 import { env } from '../../../../config/env';
-import { Types } from 'mongoose';
 import { normalizeRole } from '../roles/roleNormalization';
 
 const JWT_SECRET = env.JWT_SECRET;

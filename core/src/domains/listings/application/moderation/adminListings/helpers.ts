@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import { isValidObjectId } from '../../../../../utils/idUtils';
 import { AppError } from '../../../../../shared-kernel/errors/AppError';
 import { getAdForModerationById } from '../../../../../domains/listings/application/ad/AdDetailService';
 import { isValidListingType } from '../ListingModerationQueryService';
@@ -52,7 +52,7 @@ export const buildAdminActor = (actorId: string) => ({
 });
 
 export const validateListingId = (id: string): string => {
-    if (!id || !mongoose.Types.ObjectId.isValid(id)) throw new AppError('Invalid listing id', 400);
+    if (!id || !isValidObjectId(id)) throw new AppError('Invalid listing id', 400);
     return id;
 };
 

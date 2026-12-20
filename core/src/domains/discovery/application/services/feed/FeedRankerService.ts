@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import { isObjectIdInstance, parseHexObjectId } from '../../../../../utils/idUtils';
 import { ParsedHomeFeedCursor } from './FeedCursorService';
 
 export const PROMOTED_RATIO_CAP = 0.3;
@@ -45,13 +45,8 @@ export const compareObjectIdHex = (left: string, right: string): number => {
 
 export const extractObjectIdHex = (ad: FeedAdRecord): string | null => {
     const raw = ad._id ?? ad.id;
-    if (raw instanceof mongoose.Types.ObjectId) {
-        return raw.toHexString();
-    }
-    if (typeof raw === 'string' && mongoose.Types.ObjectId.isValid(raw)) {
-        return new mongoose.Types.ObjectId(raw).toHexString();
-    }
-    return null;
+    if (isObjectIdInstance(raw)) return raw.toHexString();
+    return parseHexObjectId(raw)?.toHexString() ?? null;
 };
 
 export const filterBeforeCursor = (ads: FeedAdRecord[], cursor: ParsedHomeFeedCursor | null): FeedAdRecord[] => {

@@ -1,4 +1,5 @@
-import { ClientSession, Types } from 'mongoose';
+import { generateObjectId, requireObjectId } from '../../../utils/idUtils';
+import type { ClientSession } from 'mongoose';
 import UserWallet from '../../../models/UserWallet';
 import Transaction from '../../../models/Transaction';
 import Entitlement from '../../../models/Entitlement';
@@ -59,8 +60,8 @@ export const credit = async ({
 }: WalletOperationParams) => {
     return withWalletTransaction(session, async (activeSession) => {
         const incrementPayload: Record<string, number> = {};
-        const userObjId = new Types.ObjectId(userId);
-        const sourceId = metadata?.transactionId ? new Types.ObjectId(String(metadata.transactionId)) : new Types.ObjectId();
+        const userObjId = requireObjectId(userId);
+        const sourceId = metadata?.transactionId ? requireObjectId(String(metadata.transactionId)) : generateObjectId();
 
         const durationDays = Number(metadata?.durationDays || 30);
         const startsAt = new Date();

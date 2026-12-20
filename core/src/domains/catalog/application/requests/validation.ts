@@ -1,4 +1,5 @@
-import mongoose, { type Types, type ClientSession } from 'mongoose';
+import { parseHexObjectId } from '../../../../utils/idUtils';
+import type { Types, ClientSession } from 'mongoose';
 import slugify from 'slugify';
 import { nanoid } from 'nanoid';
 import Category from '../../../../models/Category';
@@ -19,10 +20,11 @@ const ACTIVE_BRAND_APPROVAL_QUERY = {
 export { NON_DELETED_QUERY, ACTIVE_BRAND_APPROVAL_QUERY };
 
 export const assertValidObjectId = (value: string, fieldName: string): Types.ObjectId => {
-    if (!mongoose.Types.ObjectId.isValid(value)) {
+    const parsed = parseHexObjectId(value);
+    if (!parsed) {
         throw new AppError(`Invalid ${fieldName}`, 400, 'INVALID_OBJECT_ID', { field: fieldName, value });
     }
-    return new mongoose.Types.ObjectId(value);
+    return parsed;
 };
 
 export const buildCatalogSlug = (name: string, prefix: 'brand' | 'model'): string => {

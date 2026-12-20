@@ -1,7 +1,8 @@
+import { requireObjectId } from '../../../../utils/idUtils';
+import type mongoose from 'mongoose';
 import redis, { shouldDisableRedis } from '../../../../config/redis';
 import AdMetrics from '../../../../models/AdMetrics';
 import logger from '../../../../utils/logger';
-import mongoose from 'mongoose';
 
 /**
  * 🛡️ STAFF+ PRODUCTION HARDENING: View Buffering Service
@@ -75,7 +76,7 @@ export class ViewBufferingService {
 
             // 3. Atomically update AdMetrics with the delta and trending score
             await AdMetrics.updateOne(
-                { adId: new mongoose.Types.ObjectId(adId) },
+                { adId: requireObjectId(adId) },
                 { 
                     $inc: { 
                         'views.total': delta,
@@ -107,7 +108,7 @@ export class ViewBufferingService {
     private static async directWrite(adId: string, count: number): Promise<void> {
         try {
             await AdMetrics.updateOne(
-                { adId: new mongoose.Types.ObjectId(adId) },
+                { adId: requireObjectId(adId) },
                 { 
                     $inc: { 
                         'views.total': count,

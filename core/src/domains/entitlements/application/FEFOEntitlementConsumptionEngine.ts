@@ -1,4 +1,5 @@
-import { Types, ClientSession } from 'mongoose';
+import { parseHexObjectId } from '../../../utils/idUtils';
+import type { ClientSession } from 'mongoose';
 import Entitlement from '../../../models/Entitlement';
 import CreditTransaction from '../../../models/CreditTransaction';
 import type { EntitlementType } from '@esparex/contracts';
@@ -31,7 +32,7 @@ export class FEFOEntitlementConsumptionEngine {
       throw new Error('Valid userId and positive amount are required for FEFO entitlement consumption.');
     }
 
-    const userObjId = Types.ObjectId.isValid(userId) ? new Types.ObjectId(userId) : userId;
+    const userObjId = parseHexObjectId(userId) ?? userId;
 
     // Fetch active entitlement packs with remaining quota
     const packs = await Entitlement.find({
@@ -97,7 +98,7 @@ export class FEFOEntitlementConsumptionEngine {
         [
           {
             userId: userObjId,
-            listingId: listingId && Types.ObjectId.isValid(listingId) ? new Types.ObjectId(listingId) : undefined,
+            listingId: parseHexObjectId(listingId) ?? undefined,
             type: 'DEBIT',
             creditPool: 'PURCHASED',
             amount: consumedTotal,

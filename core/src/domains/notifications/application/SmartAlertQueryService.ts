@@ -1,5 +1,5 @@
+import { parseHexObjectId, parseHexObjectIds } from '../../../utils/idUtils';
 import { adminAlertFilter, adminAlertRecord } from './SmartAlertMatchUtils';
-import { Types } from 'mongoose';
 import { SMART_ALERT_MATCH_PAGE, NOTIFICATION_TYPE, PLAN_STATUS, PLATFORM_QUOTAS, type SmartAlertMatchesResponseDTO, type SmartAlertQuotaDTO } from '@esparex/contracts';
 import { optionalDocumentField } from '../../../utils/serialize';
 import SmartAlert from '../../../models/SmartAlert';
@@ -47,7 +47,7 @@ export const getSmartAlertMatchesForUser = async (
     const limit = Math.max(1, Math.min(options.limit ?? SMART_ALERT_MATCH_PAGE.limit, SMART_ALERT_MATCH_PAGE.maxLimit));
     const skip = (page - 1) * limit;
 
-    const userObjectId = Types.ObjectId.isValid(userId) ? new Types.ObjectId(userId) : userId;
+    const userObjectId = parseHexObjectId(userId) ?? userId;
     const filter: Record<string, unknown> = {
         userId: userObjectId,
         type: NOTIFICATION_TYPE.SMART_ALERT,
@@ -70,9 +70,7 @@ export const getSmartAlertMatchesForUser = async (
         .map((n) => (n.data?.adId as string) || n.entityRef?.id)
         .filter((id): id is string => typeof id === 'string' && id.length > 0);
 
-    const validObjectIds = Array.from(new Set(adIdStrings.filter((id) => Types.ObjectId.isValid(id)))).map(
-        (id) => new Types.ObjectId(id)
-    );
+    const validObjectIds = parseHexObjectIds([...new Set(adIdStrings)]);
 
     const ads = validObjectIds.length > 0
         ? await Ad.find({ _id: { $in: validObjectIds } })

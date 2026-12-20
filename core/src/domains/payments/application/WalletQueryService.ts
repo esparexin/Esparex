@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import { parseHexObjectId } from '../../../utils/idUtils';
 import type { CreditLedgerDTO } from '@esparex/contracts';
 import { getAdPostingBalance } from '../../boosts/application/services/AdSlotService';
 import { getWallet, TransactionModel } from './WalletService';
@@ -48,7 +48,7 @@ export const getCreditLedgerHistoryByUserId = async (
     pagination: { limit: number; skip: number }
 ): Promise<{ items: CreditLedgerDTO[]; total: number }> => {
     const { limit, skip } = pagination;
-    const userObjId = mongoose.Types.ObjectId.isValid(userId) ? new mongoose.Types.ObjectId(userId) : userId;
+    const userObjId = parseHexObjectId(userId) ?? userId;
     const idFilter = { $in: [userId, userObjId] };
 
     const [items, total] = await Promise.all([

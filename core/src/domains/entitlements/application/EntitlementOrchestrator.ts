@@ -1,3 +1,4 @@
+import { parseHexObjectId } from '../../../utils/idUtils';
 /**
  * ESPAREX — EntitlementOrchestrator.ts
  *
@@ -11,7 +12,6 @@
  * decision logic from AdSlotService or ListingSubmissionPolicy.
  */
 
-import { Types } from 'mongoose';
 import {
   getAdPostingBalance,
 } from '../../boosts/application/services/AdSlotService';
@@ -119,7 +119,7 @@ export class EntitlementOrchestrator {
   }
 
   private static async getSmartAlertsEntitlement(userId: string): Promise<SingleEntitlementState> {
-    const userObjId = Types.ObjectId.isValid(userId) ? new Types.ObjectId(userId) : null;
+    const userObjId = parseHexObjectId(userId);
     if (!userObjId) {
       return EntitlementOrchestrator.createFallbackState('SERVICE_UNAVAILABLE', 'CONTACT_SUPPORT');
     }

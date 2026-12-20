@@ -1,4 +1,5 @@
-import mongoose from 'mongoose';
+import { parseHexObjectId } from '../../../../utils/idUtils';
+import type mongoose from 'mongoose';
 import slugify from 'slugify';
 import { nanoid } from 'nanoid';
 import Category, { ICategory } from '../../../../models/Category';
@@ -12,10 +13,9 @@ const dedupeObjectIds = (ids: Array<string | mongoose.Types.ObjectId | undefined
     const deduped = new Map<string, mongoose.Types.ObjectId>();
     for (const rawId of ids) {
         if (!rawId) continue;
-        const id = rawId instanceof mongoose.Types.ObjectId ? rawId.toString() : String(rawId);
-        if (mongoose.Types.ObjectId.isValid(id) && !deduped.has(id)) {
-            deduped.set(id, new mongoose.Types.ObjectId(id));
-        }
+        const id = String(rawId);
+        const parsed = parseHexObjectId(id);
+        if (parsed) deduped.set(parsed.toHexString(), parsed);
     }
     return Array.from(deduped.values());
 };

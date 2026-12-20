@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import { isValidObjectId } from '../../../../../utils/idUtils';
 import { sanitizePersistedImageUrls } from '../../../../../utils/s3';
 
 export type SortStage = Record<string, 1 | -1 | { $meta: 'textScore' }>;
@@ -21,7 +21,7 @@ export const extractLocationIdFromAd = (ad: Record<string, unknown>): string | n
     if (!locationValue || typeof locationValue !== 'object') return null;
     const location = locationValue as Record<string, unknown>;
     const locationId = location.locationId;
-    if (typeof locationId === 'string' && mongoose.Types.ObjectId.isValid(locationId)) {
+    if (typeof locationId === 'string' && isValidObjectId(locationId)) {
         return locationId;
     }
     if (
@@ -30,7 +30,7 @@ export const extractLocationIdFromAd = (ad: Record<string, unknown>): string | n
         typeof (locationId as { toString?: () => string }).toString === 'function'
     ) {
         const candidate = (locationId as { toString: () => string }).toString();
-        if (mongoose.Types.ObjectId.isValid(candidate)) return candidate;
+        if (isValidObjectId(candidate)) return candidate;
     }
     return null;
 };

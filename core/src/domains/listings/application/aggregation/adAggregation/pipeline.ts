@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import { parseHexObjectId } from '../../../../../utils/idUtils';
 import Ad from '../../../../../models/Ad';
 import { serializeDoc, normalizeLocationResponse, buildGeoNearStage, normalizeGeoInput, buildPublicAdFilter, logger, extractLocationIdFromAd, normalizeAdImagesForResponse, FeatureFlag, isEnabled, getBlockedSellerIds, touchLocationSearchAnalytics } from '../../../../../domains/listings/application/ad/_shared/adServiceBase';
 import type { AdsListResult, AdFilters, UnknownRecord, AggregationStage, PaginationOptions, PublicQueryOptions, SortStage } from '../../../../../domains/listings/application/ad/_shared/adServiceBase';
@@ -22,7 +22,7 @@ export const getAds = async (
     const { page: rawPage, limit: rawLimit, cursor } = pagination;
     const limit = Math.min(Math.max(Number(rawLimit) || 20, 1), MAX_PAGE_SIZE);
     const page = Math.min(Math.max(Number(rawPage) || 1, 1), MAX_PAGE);
-    const cursorId = typeof cursor === 'string' && mongoose.Types.ObjectId.isValid(cursor) ? new mongoose.Types.ObjectId(cursor) : null;
+    const cursorId = parseHexObjectId(cursor);
     const isCursorMode = Boolean(cursorId);
     const isTrendingSort = filters.sortBy === 'trending';
     const skip = (page - 1) * limit;
@@ -121,9 +121,7 @@ export const getAds = async (
     if (!isCursorMode && !shouldSkipExactCount) { countPipeline.push({ $count: 'total' }); pipeline.push({ $skip: skip }); pipeline.push({ $limit: limit }); }
     else { pipeline.push({ $skip: skip }); pipeline.push({ $limit: limit + 1 }); }
     if (shouldUseRankScore) {
-        const selectedLocationObjectId = effectiveFilters.locationId && mongoose.Types.ObjectId.isValid(effectiveFilters.locationId)
-            ? new mongoose.Types.ObjectId(effectiveFilters.locationId)
-            : null;
+        const selectedLocationObjectId = parseHexObjectId(effectiveFilters.locationId);
         const selectedLocationStr = effectiveFilters.locationId ? String(effectiveFilters.locationId).trim() : null;
 
         const exactMatchConditions: Record<string, unknown>[] = [];

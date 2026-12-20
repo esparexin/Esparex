@@ -1,9 +1,9 @@
+import { isValidObjectId, parseHexObjectId } from '../../../../utils/idUtils';
+import type mongoose from 'mongoose';
 /**
  * CatalogCategoryService
  * DB operations for Category management.
  */
-import mongoose from 'mongoose';
-import { parseHexObjectId } from '../../../../utils/idUtils';
 import Category from '../../../../models/Category';
 import { CATALOG_STATUS, type CatalogStatusValue, type CategoryFilter } from '@esparex/contracts';
 import { CatalogFacade } from '@esparex/shared';
@@ -78,7 +78,7 @@ export const clearCategoryCanonicalCache = () => {
  * @returns Array of ObjectId strings for semantically equivalent active categories.
  */
 export const resolveEquivalentActiveCategoryIds = async (categoryId: string): Promise<string[]> => {
-    if (!mongoose.Types.ObjectId.isValid(categoryId)) return [];
+    if (!isValidObjectId(categoryId)) return [];
 
     const sourceCategory = await Category.findById(categoryId).select('_id slug name').lean<{ _id: unknown; slug?: string; name?: string }>();
     if (!sourceCategory) return [];
@@ -124,7 +124,7 @@ export const resolveCategoryWithSubcategoryIds = async (
     let matchedBy: 'id' | 'slug' | 'none' = 'none';
     let targetCategory: { _id: mongoose.Types.ObjectId } | null = null;
 
-    if (mongoose.Types.ObjectId.isValid(normalizedInput)) {
+    if (isValidObjectId(normalizedInput)) {
         targetCategory = await Category.findOne({
             _id: normalizedInput,
             isDeleted: { $ne: true },

@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import { requireObjectId } from '../../../../../utils/idUtils';
 import { LISTING_STATUS, LISTING_TYPE, REPORT_STATUS } from '@esparex/contracts';
 import type { ListingTypeValue } from '@esparex/contracts';
 import { AppError } from '../../../../../shared-kernel/errors/AppError';
@@ -180,7 +180,7 @@ export const adminResolveListingReport = async (params: ResolveListingReportPara
             patch: { rejectionReason: note || 'Taken down from reports queue', moderatorId: actorId },
         });
     }
-    const listingObjectId = new mongoose.Types.ObjectId(id);
+    const listingObjectId = requireObjectId(id);
     const resolvedStatus = resolvedAction === 'dismiss' ? REPORT_STATUS.DISMISSED : REPORT_STATUS.RESOLVED;
     const reportResult = await bulkResolveReports(listingObjectId, resolvedStatus, note, actorId);
     await logFn('LISTING_REPORT_RESOLVE', 'Ad', id, { action: resolvedAction, note, resolvedReports: reportResult.modifiedCount });

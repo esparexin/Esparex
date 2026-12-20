@@ -1,5 +1,5 @@
+import { requireObjectId } from '../../../../utils/idUtils';
 import type { AnyBulkWriteOperation } from 'mongoose';
-import mongoose from 'mongoose';
 import Model from '../../../../models/Model';
 import Brand, { IBrand } from '../../../../models/Brand';
 import SparePart, { ISparePart } from '../../../../models/SparePart';
@@ -131,7 +131,7 @@ export async function repairHierarchy(): Promise<RepairSummary> {
         const validCats = cats.filter((id) => validCatIds.has(id));
         if (validCats.length === cats.length) continue;
         if (validCats.length === 0) { partOrphanOps.push({ updateOne: { filter: { _id: part._id }, update: { $set: { isActive: false, categoryIds: [] } } } }); summary.sparePartsOrphaned++; }
-        else { pruneOps.push({ updateOne: { filter: { _id: part._id }, update: { $set: { categoryIds: validCats.map((id) => new mongoose.Types.ObjectId(id)) } } } }); }
+        else { pruneOps.push({ updateOne: { filter: { _id: part._id }, update: { $set: { categoryIds: validCats.map((id) => requireObjectId(id)) } } } }); }
     }
     if (partRepairOps.length) await SparePart.bulkWrite(partRepairOps, { ordered: false });
     if (partOrphanOps.length) await SparePart.bulkWrite(partOrphanOps, { ordered: false });

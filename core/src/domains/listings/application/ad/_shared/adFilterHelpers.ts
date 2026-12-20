@@ -1,3 +1,6 @@
+import { isValidObjectId, requireObjectId } from '../../../../../utils/idUtils';
+import type mongoose from 'mongoose';
+import type { PipelineStage } from 'mongoose';
 /**
  * Ad Query Service
  * Handles ad searching, filtering, and listing operations
@@ -5,7 +8,6 @@
  * Extracted from adService.ts for better separation of concerns
  */
 
-import mongoose, { PipelineStage } from 'mongoose';
 import BlockedUser from '../../../../../models/BlockedUser';
 import { type ListingTypeValue } from '@esparex/contracts';
 import logger from '../../../../../utils/logger';
@@ -201,10 +203,10 @@ export interface AdsListResult {
 export const AD_DETAIL_CACHE_TTL_SECONDS = 300;
 
 export const getBlockedSellerIds = async (viewerId?: string): Promise<mongoose.Types.ObjectId[]> => {
-    if (!viewerId || !mongoose.Types.ObjectId.isValid(viewerId)) return [];
+    if (!viewerId || !isValidObjectId(viewerId)) return [];
 
     const records = await BlockedUser.find({
-        blockerId: new mongoose.Types.ObjectId(viewerId),
+        blockerId: requireObjectId(viewerId),
     })
         .select('blockedId')
         .lean<Array<{ blockedId: mongoose.Types.ObjectId }>>();

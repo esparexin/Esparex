@@ -1,4 +1,5 @@
-import mongoose from 'mongoose';
+import { isValidObjectId, requireObjectId } from '../../../../utils/idUtils';
+import type mongoose from 'mongoose';
 import SavedAd from '../../../../models/SavedAd';
 import AdMetrics from '../../../../models/AdMetrics';
 import type { ListingUpdate } from '../../ports/ListingRepositoryPort';
@@ -17,7 +18,7 @@ export const getSavedAds = async (userId: string, page: number, limit: number) =
         data: { adId: mongoose.Types.ObjectId; createdAt: Date }[];
         total: { count: number }[];
     }>([
-        { $match: { userId: new mongoose.Types.ObjectId(userId) } },
+        { $match: { userId: requireObjectId(userId) } },
         {
             $facet: {
                 data: [
@@ -42,7 +43,7 @@ export const getSavedAds = async (userId: string, page: number, limit: number) =
     const listings = await getListingRepository().find({ ids: adIds.map((id) => id.toString()) });
     const rawAds: HydratedAd[] = listings.map((l) => ({
         ...l,
-        _id: new mongoose.Types.ObjectId(l.id),
+        _id: requireObjectId(l.id),
     } as HydratedAd));
 
     await hydrateAdMetadata(rawAds);
@@ -96,9 +97,9 @@ export const unsaveAd = async (userId: string, adId: string) => {
             { ids: [adId], favoritesGreaterThan: 0 },
             { $inc: { 'views.favorites': -1 } } as ListingUpdate
         );
-        if (mongoose.Types.ObjectId.isValid(adId)) {
+        if (isValidObjectId(adId)) {
             void AdMetrics.updateOne(
-                { adId: new mongoose.Types.ObjectId(adId), favorites: { $gt: 0 } },
+                { adId: requireObjectId(adId), favorites: { $gt: 0 } },
                 { $inc: { favorites: -1, score: -3 } }
             ).catch(() => {});
         }

@@ -1,3 +1,5 @@
+import { isValidObjectId, toObjectId } from '../../../../utils/idUtils';
+import type mongoose from 'mongoose';
 /**
  * Ad Engagement Service
  * Handles ad views, engagement metrics, and buyer interactions
@@ -5,7 +7,6 @@
  * Extracted from adService.ts for better separation of concerns
  */
 
-import mongoose from 'mongoose';
 import type { ListingFilter, ListingUpdate } from '../../ports/ListingRepositoryPort';
 import { getListingRepository } from '../../../../composition/listings';
 import logger from '../../../../utils/logger';
@@ -24,11 +25,8 @@ export const incrementAdView = async (
     viewerIp?: string
 ): Promise<void> => {
     void viewerIp;
-    if (!mongoose.Types.ObjectId.isValid(String(adId))) {
-        return;
-    }
-
-    const id = new mongoose.Types.ObjectId(String(adId));
+    const id = toObjectId(adId);
+    if (!id) return;
 
     try {
         // 🚀 STAFF+ PRODUCTION HARDENING: Buffered increments
@@ -99,11 +97,8 @@ export const getAdEngagementMetrics = async (
     inquiries?: number;
     shares?: number;
 } | null> => {
-    if (!mongoose.Types.ObjectId.isValid(adId)) {
-        return null;
-    }
-
-    const id = new mongoose.Types.ObjectId(adId);
+    const id = toObjectId(adId);
+    if (!id) return null;
 
     try {
         const ad = await getListingRepository().findById(id.toString());
@@ -137,7 +132,7 @@ export const getSellerAdStats = async (
     activeAds: number;
     avgViewsPerAd: number;
 } | null> => {
-    if (!mongoose.Types.ObjectId.isValid(sellerId)) {
+    if (!isValidObjectId(sellerId)) {
         return null;
     }
 

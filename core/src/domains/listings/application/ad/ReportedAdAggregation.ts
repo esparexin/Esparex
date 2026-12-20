@@ -1,4 +1,5 @@
-import { mongoose, Report, LISTING_STATUS } from './_shared/adServiceBase';
+import type mongoose from 'mongoose';
+import { Report, LISTING_STATUS } from './_shared/adServiceBase';
 import { getStatusMatchCriteria } from '../../../../utils/statusQueryMapper';
 
 export const getReportedAdsAggregation = async (

@@ -1,4 +1,5 @@
-import mongoose from 'mongoose';
+import { isObjectIdInstance, isValidObjectId } from '../../../../../utils/idUtils';
+import type mongoose from 'mongoose';
 import { env } from '../../../../../config/env';
 import Boost from '../../../../../models/Boost';
 import { getCategoryRepository } from '../../../../../composition/catalog';
@@ -38,7 +39,7 @@ export const buildHomeFeed = async (
     let effectiveState: string | undefined = undefined;
     let effectiveLevel = input.level;
 
-    if (typeof input.locationId === 'string' && mongoose.Types.ObjectId.isValid(input.locationId)) {
+    if (typeof input.locationId === 'string' && isValidObjectId(input.locationId)) {
         if (effectiveLat === undefined && effectiveLng === undefined) {
             try {
                 const canonicalLocation = await resolveCanonicalLocationForQuery(input.locationId);
@@ -117,7 +118,7 @@ export const buildHomeFeed = async (
 
     const boostedIds = boostCandidates
         .map((entry: { entityId?: mongoose.Types.ObjectId }) => entry.entityId)
-        .filter((id: mongoose.Types.ObjectId | undefined): id is mongoose.Types.ObjectId => id instanceof mongoose.Types.ObjectId);
+        .filter(isObjectIdInstance);
 
     const { lat, lng, hasGeo } = normalizeGeoInput(effectiveLat, effectiveLng);
     const normalizedLevel = typeof effectiveLevel === 'string' ? effectiveLevel.toLowerCase() : undefined;

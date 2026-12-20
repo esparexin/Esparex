@@ -6,7 +6,6 @@
  * and AdAggregationService.
  */
 
-export { default as mongoose } from 'mongoose';
 
 export { default as Ad } from '../../../../../models/Ad';
 

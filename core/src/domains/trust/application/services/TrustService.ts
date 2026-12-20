@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import type mongoose from 'mongoose';
 import User from '../../../../models/User';
 import Ad from '../../../../models/Ad';
 import Business from '../../../../models/Business';

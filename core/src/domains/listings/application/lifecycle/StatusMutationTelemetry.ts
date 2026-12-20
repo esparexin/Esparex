@@ -1,4 +1,5 @@
-import mongoose from 'mongoose';
+import { parseHexObjectId, requireObjectId } from '../../../../utils/idUtils';
+import type mongoose from 'mongoose';
 import StatusHistory from '../../../../models/StatusHistory';
 import AdminMetrics from '../../../../models/AdminMetrics';
 import logger from '../../../../utils/logger';
@@ -44,11 +45,11 @@ export const createHistoryRecord = async (params: {
     const { domain, entityId, fromStatus, toStatus, actor, reason, metadata, session } = params;
     await StatusHistory.create([{
         domain,
-        entityId: (entityId instanceof mongoose.Types.ObjectId) ? entityId : new mongoose.Types.ObjectId(String(entityId)),
+        entityId: requireObjectId(entityId),
         fromStatus,
         toStatus,
         actorType: actor.type,
-        actorId: (actor.id && mongoose.Types.ObjectId.isValid(actor.id)) ? new mongoose.Types.ObjectId(actor.id) : undefined,
+        actorId: parseHexObjectId(actor.id) ?? undefined,
         reason,
         metadata: {
             ...metadata,

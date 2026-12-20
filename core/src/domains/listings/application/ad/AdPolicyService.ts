@@ -1,4 +1,5 @@
-import mongoose from 'mongoose';
+import { requireObjectId } from '../../../../utils/idUtils';
+import type mongoose from 'mongoose';
 import { AppError } from '../../../../shared-kernel/errors/AppError';
 import { getListingRepository } from '../../../../composition/listings';
 import User from '../../../../models/User';
@@ -17,7 +18,7 @@ export const assertOwnership = async (adId: string, userId: string): Promise<{ s
     if (ad.sellerId !== userId) {
         throw new AppError('Unauthorized', 403, 'UNAUTHORIZED');
     }
-    return { sellerId: new mongoose.Types.ObjectId(ad.sellerId), status: ad.status as string };
+    return { sellerId: requireObjectId(ad.sellerId), status: ad.status as string };
 };
 
 /**

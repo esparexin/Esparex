@@ -1,4 +1,4 @@
-import { Types } from 'mongoose';
+import type { Types } from 'mongoose';
 
 export type MinimalAdRecord = {
     _id: Types.ObjectId;

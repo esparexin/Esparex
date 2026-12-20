@@ -1,4 +1,5 @@
-import { mongoose, Ad, normalizeAdStatus, LISTING_STATUS, FeatureFlag, isEnabled, recordListingTypeCompatMetric, buildListingTypeFilter } from './_shared/adServiceBase';
+import { isValidObjectId, parseHexObjectId, requireObjectId } from '../../../../utils/idUtils';
+import { Ad, normalizeAdStatus, LISTING_STATUS, FeatureFlag, isEnabled, recordListingTypeCompatMetric, buildListingTypeFilter } from './_shared/adServiceBase';
 import type { AdFilters } from './_shared/adServiceBase';
 import { LISTING_TYPE } from '@esparex/contracts';
 import { type ListingStatusGroup } from './ModerationSummary';
@@ -23,9 +24,8 @@ export const getAdCounts = async (
     const allowLegacyListingTypeNullCompat = await isEnabled(FeatureFlag.ENABLE_AD_LISTINGTYPE_NULL_COMPAT);
     const query: Record<string, unknown> = { isDeleted: { $ne: true } };
 
-    if (filters.sellerId && mongoose.Types.ObjectId.isValid(String(filters.sellerId))) {
-        query.sellerId = new mongoose.Types.ObjectId(String(filters.sellerId));
-    }
+    const sellerId = parseHexObjectId(filters.sellerId);
+    if (sellerId) query.sellerId = sellerId;
 
     if (filters.listingType) {
         const listingTypeFilterResult = buildListingTypeFilter(filters.listingType, allowLegacyListingTypeNullCompat);
@@ -65,14 +65,14 @@ export const getAdCounts = async (
  * Used for the 'My Listings' dashboard to show counts on status pills.
  */
 export const getSellerListingStats = async (sellerId: string) => {
-    if (!mongoose.Types.ObjectId.isValid(sellerId)) {
+    if (!isValidObjectId(sellerId)) {
         throw new Error('Invalid Seller ID');
     }
 
     const results = await Ad.aggregate<ListingStatusGroup>([
         {
             $match: {
-                sellerId: new mongoose.Types.ObjectId(sellerId),
+                sellerId: requireObjectId(sellerId),
                 isDeleted: { $ne: true }
             }
         },
@@ -114,7 +114,7 @@ export const getSellerListingStats = async (sellerId: string) => {
  */
 export const getListingStatusCountsForSeller = async (sellerId: string, listingType?: string) => {
     const matchStage: Record<string, unknown> = {
-        sellerId: new mongoose.Types.ObjectId(sellerId),
+        sellerId: requireObjectId(sellerId),
         isDeleted: { $ne: true }
     };
 

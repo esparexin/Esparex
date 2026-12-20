@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import { isValidObjectId, requireObjectId } from '../../../utils/idUtils';
 import Plan, { type IPlan } from '../../../models/Plan';
 
 export const findPlanByIdOrCode = async (value: unknown): Promise<IPlan | null> => {
@@ -12,8 +12,8 @@ export const findPlanByIdOrCode = async (value: unknown): Promise<IPlan | null> 
         return null;
     }
 
-    if (mongoose.Types.ObjectId.isValid(normalized)) {
-        const plan = await Plan.findById(new mongoose.Types.ObjectId(normalized));
+    if (isValidObjectId(normalized)) {
+        const plan = await Plan.findById(requireObjectId(normalized));
         if (plan) {
             return plan;
         }

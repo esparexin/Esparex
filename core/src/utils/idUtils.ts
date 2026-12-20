@@ -51,6 +51,9 @@ export const parseHexObjectId = (value: unknown): mongoose.Types.ObjectId | null
         ? mongoose.Types.ObjectId.createFromHexString(value)
         : null;
 
+export const parseHexObjectIds = (values: readonly unknown[]) =>
+    values.map(parseHexObjectId).filter(isObjectIdInstance);
+
 /**
  * Standard utility to convert a value to a Mongoose ObjectId or null.
  * Strictly checks for 24-character hex string format before constructing ObjectId.

@@ -1,4 +1,5 @@
-import { mongoose, Business } from './_shared/adServiceBase';
+import { isObjectIdInstance, isValidObjectId } from '../../../../utils/idUtils';
+import { Business } from './_shared/adServiceBase';
 import { getListingRepository } from '../../../../composition/listings';
 import { hydrateAdMetadata } from './AdAggregationService';
 import type { IAd } from '../../../../models/Ad';
@@ -17,12 +18,12 @@ const extractRefId = (value: unknown): string | undefined => {
         if (typeof candidate === 'string' && candidate.trim().length > 0) {
             return candidate.trim();
         }
-        if (candidate instanceof mongoose.Types.ObjectId) {
+        if (isObjectIdInstance(candidate)) {
             return candidate.toString();
         }
     }
 
-    if (value instanceof mongoose.Types.ObjectId) {
+    if (isObjectIdInstance(value)) {
         return value.toString();
     }
 
@@ -66,7 +67,7 @@ export const getAnyAdById = async (
     _requesterId?: string
 ): Promise<Record<string, unknown> | null> => {
     void _requesterId;
-    if (!mongoose.Types.ObjectId.isValid(adId)) return null;
+    if (!isValidObjectId(adId)) return null;
 
     try {
         const ad = await getListingRepository().findOne({ ids: [adId], isDeleted: { $in: [true, false] } });
@@ -102,14 +103,14 @@ export const getAnyAdById = async (
  * Lightweight lookup for moderation checks.
  */
 export const getAdForModerationById = async (id: string) => {
-    if (!mongoose.Types.ObjectId.isValid(id)) return null;
+    if (!isValidObjectId(id)) return null;
     const ad = await getListingRepository().findById(id);
     if (!ad) return null;
     return { status: String(ad.status), reviewVersion: ad.reviewVersion as number, listingType: String(ad.listingType), isDeleted: Boolean(ad.isDeleted) };
 };
 
 export const getListingDetailById = async (adId: string) => {
-    if (!mongoose.Types.ObjectId.isValid(adId)) {
+    if (!isValidObjectId(adId)) {
         return null;
     }
 
@@ -135,7 +136,7 @@ export const getListingDetailById = async (adId: string) => {
     canonicalizeListingContract(detail);
     detail.isBusiness = detail.sellerType === 'business' || Boolean(detail.businessId);
 
-    if (detail.businessId && mongoose.Types.ObjectId.isValid(String(detail.businessId))) {
+    if (detail.businessId && isValidObjectId(String(detail.businessId))) {
         const business = await Business.findById(detail.businessId)
             .select('name businessTypes location expiresAt isVerified status slug')
             .lean();
@@ -184,7 +185,7 @@ export const getListingDetailById = async (adId: string) => {
                 ? detail.sellerId
                 : (detail.sellerId as { _id?: unknown; id?: string })?._id?.toString() || (detail.sellerId as { id?: string })?.id || '';
 
-            if (sellerIdStr && mongoose.Types.ObjectId.isValid(sellerIdStr)) {
+            if (sellerIdStr && isValidObjectId(sellerIdStr)) {
                 try {
                     const UserPlan = (await import('../../../../models/UserPlan')).default;
                     const now = new Date();

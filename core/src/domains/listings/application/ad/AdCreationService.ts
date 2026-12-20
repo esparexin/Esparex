@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import { generateId, isObjectIdInstance } from '../../../../utils/idUtils';
 import { AppError } from '../../../../shared-kernel/errors/AppError';
 import { sanitizePlainText } from '../../../../utils/stringUtils';
 import { getListingRepository } from '../../../../composition/listings';
@@ -19,7 +19,7 @@ import { applyListingRequirements } from './ListingRequirements';
 
 export { type PreparedPayload } from './ListingPayload';
 const toObjectIdString = (value: unknown): string | undefined => {
-    if (value instanceof mongoose.Types.ObjectId) return value.toString();
+    if (isObjectIdInstance(value)) return value.toString();
     if (typeof value === 'string') return value.trim() || undefined;
     if (typeof value === 'number') return String(value);
     if (value && typeof value === 'object') {
@@ -131,7 +131,7 @@ export class AdCreationService {
         if (Array.isArray(payload.images) && payload.images.length > 0) {
             const rawImages = payload.images.filter((img): img is string => typeof img === 'string' && img.trim().length > 0);
             const deduplicatedImages = Array.from(new Set(rawImages));
-            const targetAdId = adId || new mongoose.Types.ObjectId().toString();
+            const targetAdId = adId || generateId();
             type ProcessedImage = { url: string; thumbnailUrl?: string; hash?: string };
 
             // folder path based on listingType

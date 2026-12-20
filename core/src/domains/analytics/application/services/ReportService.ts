@@ -1,4 +1,5 @@
-import mongoose from 'mongoose';
+import { requireObjectId } from '../../../../utils/idUtils';
+import type mongoose from 'mongoose';
 import Report, { ReportTargetTypeValue } from '../../../../models/Report';
 import User from '../../../../models/User';
 import Business from '../../../../models/Business';
@@ -12,19 +13,19 @@ const ACTIVE_REPORT_STATUSES = ['open', 'pending', 'reviewed'] as const;
 export const checkAdExists = async (adId: string) => {
     const listing = await getListingRepository().findById(adId);
     if (!listing) return null;
-    return { _id: new mongoose.Types.ObjectId(listing.id), title: listing.title };
+    return { _id: requireObjectId(listing.id), title: listing.title };
 };
 
 export const checkUserExists = async (userId: string) => {
     return User.exists({
-        _id: new mongoose.Types.ObjectId(userId),
+        _id: requireObjectId(userId),
         isDeleted: { $ne: true },
     });
 };
 
 export const checkBusinessExists = async (businessId: string) => {
     return Business.exists({
-        _id: new mongoose.Types.ObjectId(businessId),
+        _id: requireObjectId(businessId),
         isDeleted: { $ne: true },
     });
 };
@@ -87,7 +88,7 @@ export const bulkResolveReports = async (
             $set: {
                 status: resolvedStatus,
                 resolution: note,
-                resolvedBy: new mongoose.Types.ObjectId(actorId),
+                resolvedBy: requireObjectId(actorId),
                 resolvedAt: new Date(),
             },
         }

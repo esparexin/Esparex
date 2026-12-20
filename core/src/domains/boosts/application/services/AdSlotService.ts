@@ -1,9 +1,10 @@
+import { parseHexObjectId, requireObjectId } from '../../../../utils/idUtils';
+import type { ClientSession } from 'mongoose';
 /**
  * ESPAREX — AdSlotService.ts
  * Manage monthly free ad slots, paid ad credits, and posting balances.
  * Read-optimized: getAdPostingBalance executes fast read before triggering wallet sync.
  */
-import { ClientSession, Types } from "mongoose";
 import UserWallet from "../../../../models/UserWallet";
 import Entitlement from "../../../../models/Entitlement";
 import CreditTransaction from "../../../../models/CreditTransaction";
@@ -184,7 +185,7 @@ export const AdSlotService = {
             await adjustWalletCredits({ userId, delta: { adCredits: -1 }, session });
             await Entitlement.findOneAndUpdate(
                 {
-                    userId: new Types.ObjectId(userId),
+                    userId: requireObjectId(userId),
                     type: 'AD_POSTING',
                     status: 'ACTIVE',
                     remaining: { $gt: 0 }
@@ -213,8 +214,8 @@ export const AdSlotService = {
         await CreditTransaction.create(
             [
                 {
-                    userId: new Types.ObjectId(userId),
-                    listingId: adId && Types.ObjectId.isValid(adId) ? new Types.ObjectId(adId) : undefined,
+                    userId: requireObjectId(userId),
+                    listingId: parseHexObjectId(adId) ?? undefined,
                     creditPool: isFreeSlot ? 'MONTHLY_FREE' : 'PURCHASED',
                     amount: 1,
                     type: 'DEBIT',

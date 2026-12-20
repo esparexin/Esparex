@@ -1,4 +1,5 @@
-import mongoose from 'mongoose';
+import { isValidObjectId } from '../../../../utils/idUtils';
+import type mongoose from 'mongoose';
 import Model from '../../../../models/Model';
 import Variant from '../../../../models/Variant';
 import { normalizeCatalogCanonicalName, slugifyCatalogValue } from '../../../../utils/catalogGovernance';
@@ -8,7 +9,7 @@ import { MAX_MODEL_TREE_DEPTH } from './constants';
 const normalizeId = (value: unknown): string | null => {
     if (!value) return null;
     const candidate = String(value);
-    return mongoose.Types.ObjectId.isValid(candidate) ? candidate : null;
+    return isValidObjectId(candidate) ? candidate : null;
 };
 
 const getEffectiveParentId = (model: Pick<ModelHierarchyDoc, 'parentModelId' | 'variantOfModelId'>): string | null =>

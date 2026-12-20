@@ -3,7 +3,7 @@ import { getCatalogRequestStats } from '../../domains/catalog/application/servic
 import CatalogRequest from '../../models/CatalogRequest';
 import { serializeDoc } from '../../utils/serialize';
 import { categorySchemaUpdateBodySchema } from '../../validators/catalog.validator';
-import { parseHexObjectId } from '../../utils/idUtils';
+import { parseHexObjectId, parseHexObjectIds } from '../../utils/idUtils';
 import { validateCategoryParentHierarchy } from '../../domains/catalog/application/services/CategoryParentPolicy';
 import mongoose from 'mongoose';
 import CategoryQueryBuilder from '../../utils/CategoryQueryBuilder';
@@ -65,6 +65,7 @@ describe('CatalogCategoryHierarchy & CategoryQueryBuilder Safety', () => {
     it('accepts only scalar hex IDs at the query boundary', () => {
         const id = new mongoose.Types.ObjectId().toHexString();
         expect(parseHexObjectId(id.toUpperCase())?.toHexString()).toBe(id);
+        expect(parseHexObjectIds([[id], id, null, 'invalid']).map(value => value.toHexString())).toEqual([id]);
         expect(parseHexObjectId([id])).toBeNull();
         expect(parseHexObjectId({ toString: () => id })).toBeNull();
         expect(parseHexObjectId(' ' + id)).toBeNull();

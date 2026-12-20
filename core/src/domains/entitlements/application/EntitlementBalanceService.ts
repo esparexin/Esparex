@@ -1,4 +1,4 @@
-import { Types } from 'mongoose';
+import { requireObjectId } from '../../../utils/idUtils';
 import Entitlement from '../../../models/Entitlement';
 import UserWallet from '../../../models/UserWallet';
 import UserPlan from '../../../models/UserPlan';
@@ -23,7 +23,7 @@ export interface ResolvedBalances {
  * Resolves active UserPlan subscription metadata.
  */
 export async function resolveBalances(userId: string): Promise<ResolvedBalances> {
-    const userObjId = new Types.ObjectId(userId);
+    const userObjId = requireObjectId(userId);
 
     const idFilter = { $in: [userObjId, userId] };
 

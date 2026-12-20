@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import { isValidObjectId } from '../../../utils/idUtils';
 
 import {
     ADMIN_NOTIFICATION_TARGET_TYPE,
@@ -37,7 +37,7 @@ export const isAdminNotificationTopic = (value: unknown): value is AdminNotifica
 export const sanitizeNotificationUserIds = (userIds: unknown): string[] =>
     Array.isArray(userIds)
         ? userIds
-            .filter((id): id is string => typeof id === "string" && mongoose.Types.ObjectId.isValid(id))
+            .filter((id): id is string => typeof id === "string" && isValidObjectId(id))
             .map((id) => id.trim())
         : [];
 

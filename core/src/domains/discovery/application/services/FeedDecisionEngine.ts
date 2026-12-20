@@ -1,5 +1,5 @@
+import { isValidObjectId } from '../../../../utils/idUtils';
 import { isListingPromotionActive } from '@esparex/shared';
-import mongoose from 'mongoose';
 import { env } from '../../../../config/env';
 import { getListingRepository } from '../../../../composition/listings';
 import type { ListingFilter } from '../../../../domains/listings/ports/ListingRepositoryPort';
@@ -143,7 +143,7 @@ export class FeedDecisionEngine {
         }
 
         // Stage 2: Structured location via locationId (preferred over regex — uses index)
-        if (input.locationId && mongoose.Types.ObjectId.isValid(input.locationId) && mergedAds.length < limitNeeded) {
+        if (input.locationId && isValidObjectId(input.locationId) && mergedAds.length < limitNeeded) {
             currentStage = 'CITY';
             await fetchBatch(
                 { ...baseMatch, $or: [{ locationPath: input.locationId }, { locationId: input.locationId }] },

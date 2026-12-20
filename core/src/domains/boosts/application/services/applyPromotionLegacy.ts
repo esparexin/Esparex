@@ -1,9 +1,9 @@
+import { requireObjectId } from '../../../../utils/idUtils';
 /**
  * Rollback-only legacy branch for the unified `applyPromotion` (P0-1).
  * Executes the retired per-caller legacy flow when `ENABLE_UNIFIED_APPLY_PROMOTION`
  * is OFF. Delete with the flag in Phase 4 (DECISION-GATE §4).
  */
-import { Types } from 'mongoose';
 import { AppError } from '../../../../shared-kernel/errors/AppError';
 import type { IBoost } from '../../../../models/Boost';
 import type { PromotionKind, PromotionLegacySource } from './applyPromotionTypes';
@@ -45,7 +45,7 @@ export async function applyPromotionLegacy(params: {
 
     const BoostModel = (await import('../../../../models/Boost')).default;
     const boost = await BoostModel.findOne({
-        entityId: new Types.ObjectId(listingId),
+        entityId: requireObjectId(listingId),
         isActive: true,
     }).sort({ endsAt: -1 });
     if (!boost) {
