@@ -4,10 +4,9 @@ import { nanoid } from 'nanoid';
 import Category, { ICategory } from '../../../../models/Category';
 import Brand from '../../../../models/Brand';
 import Model from '../../../../models/Model';
-import { CatalogOrchestrator } from '../services/CatalogOrchestrator';
-import { CATALOG_APPROVAL_STATUS } from '@esparex/contracts';
-import { seedDevices } from './DeviceSeed';
-import { type ImportResult } from './catalogImportServiceTypes';
+import { CatalogOrchestrator } from './CatalogOrchestrator';
+import { CATALOG_APPROVAL_STATUS, type AdminImportResult } from '@esparex/contracts';
+import { countImportedRecords, createImportResult } from '../../../../db/mutations/bulkWrite';
 
 const dedupeObjectIds = (ids: Array<string | mongoose.Types.ObjectId | undefined | null>): mongoose.Types.ObjectId[] => {
     const deduped = new Map<string, mongoose.Types.ObjectId>();
@@ -49,8 +48,8 @@ const buildImportLookupMaps = async (): Promise<{ categoryMap: CategoryMap; bran
 };
 
 export class CatalogImportService {
-    static async importCategories(data: Partial<ICategory>[]): Promise<ImportResult> {
-        const result: ImportResult = { success: 0, failed: 0, errors: [] };
+    static async importCategories(data: Partial<ICategory>[]): Promise<AdminImportResult> {
+        const result = createImportResult();
         const ops = data.filter(item => item.name && item.slug).map(item => ({
             updateOne: {
                 filter: { slug: item.slug },
@@ -70,7 +69,7 @@ export class CatalogImportService {
         try {
             if (ops.length > 0) {
                 const bulkRes = await Category.bulkWrite(ops);
-                result.success = (bulkRes.upsertedCount || 0) + (bulkRes.modifiedCount || 0) + (bulkRes.matchedCount || 0);
+                result.success = countImportedRecords(bulkRes);
             }
         } catch (error) {
             result.failed = data.length;
@@ -79,8 +78,8 @@ export class CatalogImportService {
         return result;
     }
 
-    static async importBrands(data: { name: string, categories: string[] }[]): Promise<ImportResult> {
-        const result: ImportResult = { success: 0, failed: 0, errors: [] };
+    static async importBrands(data: { name: string, categories: string[] }[]): Promise<AdminImportResult> {
+        const result = createImportResult();
 
         try {
             const { categoryMap, brandMap } = await buildImportLookupMaps();
@@ -135,7 +134,7 @@ export class CatalogImportService {
             if (ops.length > 0) {
 
                 const bulkRes = await Brand.bulkWrite(ops as Parameters<typeof Brand.bulkWrite>[0]);
-                result.success = (bulkRes.insertedCount || 0) + (bulkRes.modifiedCount || 0) + (bulkRes.upsertedCount || 0);
+                result.success = countImportedRecords(bulkRes);
             }
         } catch (error) {
             result.errors.push(`Bulk brand import failed: ${String(error)}`);
@@ -143,8 +142,8 @@ export class CatalogImportService {
         return result;
     }
 
-    static async importModels(data: { name: string, brand: string, category?: string }[]): Promise<ImportResult> {
-        const result: ImportResult = { success: 0, failed: 0, errors: [] };
+    static async importModels(data: { name: string, brand: string, category?: string }[]): Promise<AdminImportResult> {
+        const result = createImportResult();
 
         try {
             const { categoryMap, brandMap } = await buildImportLookupMaps();
@@ -191,16 +190,12 @@ export class CatalogImportService {
             if (ops.length > 0) {
 
                 const bulkRes = await Model.bulkWrite(ops as Parameters<typeof Model.bulkWrite>[0]);
-                result.success = (bulkRes.upsertedCount || 0) + (bulkRes.modifiedCount || 0) + (bulkRes.matchedCount || 0);
+                result.success = countImportedRecords(bulkRes);
             }
             await CatalogOrchestrator.invalidateCatalogCache();
         } catch (error) {
             result.errors.push(`Bulk model import failed: ${String(error)}`);
         }
         return result;
-    }
-
-    static async seedDevices(devices: { type: string, brand: string, name: string, specs?: Record<string, unknown> }[]): Promise<ImportResult> {
-        return seedDevices(devices);
     }
 }

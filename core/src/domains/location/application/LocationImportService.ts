@@ -1,3 +1,5 @@
+import { createImportResult } from '../../../db/mutations/bulkWrite';
+import type { AdminImportResult } from '@esparex/contracts';
 import { generateObjectId } from '../../../utils/idUtils';
 import { normalizeLocationInput, type LocationLevel } from './_shared/locationServiceBase';
 import { locationRepository } from '../../../composition/location';
@@ -13,16 +15,10 @@ export interface LocationImportInput {
     [key: string]: unknown;
 }
 
-export interface ImportResult {
-    success: number;
-    failed: number;
-    errors: string[];
-}
-
 export class LocationImportService {
-    static async importLocations(data: LocationImportInput[]): Promise<ImportResult> {
-        const result: ImportResult = { success: 0, failed: 0, errors: [] };
-         
+    static async importLocations(data: LocationImportInput[]): Promise<AdminImportResult> {
+        const result = createImportResult();
+
         const ops: unknown[] = [];
 
         for (const item of data) {
@@ -84,9 +80,7 @@ export class LocationImportService {
 
         if (ops.length > 0) {
             try {
-                 
-                const bulkRes = await locationRepository.bulkWriteLocations(ops) as { upsertedCount?: number; modifiedCount?: number; matchedCount?: number };
-                result.success = (bulkRes.upsertedCount || 0) + (bulkRes.modifiedCount || 0) + (bulkRes.matchedCount || 0);
+                result.success = await locationRepository.bulkWriteLocations(ops);
             } catch (error) {
                 result.errors.push(`Bulk location write failed: ${String(error)}`);
             }

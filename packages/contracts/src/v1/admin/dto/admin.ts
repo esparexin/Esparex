@@ -1,3 +1,16 @@
+import { z } from 'zod';
+import { successEnvelopeSchema } from '../../common/dto/api';
+
+export const adminImportResponseSchema = successEnvelopeSchema.extend({
+    data: z.object({
+        success: z.number().int().nonnegative(),
+        failed: z.number().int().nonnegative(),
+        errors: z.array(z.string()),
+    }),
+});
+
+export type AdminImportResult = z.infer<typeof adminImportResponseSchema>['data'];
+
 export interface AdminUser {
     id: string;
     _id?: string;

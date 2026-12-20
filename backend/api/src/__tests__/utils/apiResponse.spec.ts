@@ -1,6 +1,6 @@
 import express from 'express';
 import inject from 'light-my-request';
-import { SmartAlertLogsEnvelopeSchema, catalogRequestResponses, errorEnvelopeSchema, paginatedEnvelopeSchema, successEnvelopeSchema } from '@esparex/contracts';
+import { adminImportResponseSchema, SmartAlertLogsEnvelopeSchema, catalogRequestResponses, errorEnvelopeSchema, paginatedEnvelopeSchema, successEnvelopeSchema } from '@esparex/contracts';
 import { sendPaginatedResponse, sendSuccessResponse } from '../../utils/respond';
 import { sendErrorResponse } from '../../utils/errorResponse';
 
@@ -15,6 +15,18 @@ describe('serialized API envelopes', () => {
     });
     app.get('/deleted', (_req, res) => sendSuccessResponse(res, null, 'Deleted'));
     app.get('/replay', (req, res) => sendErrorResponse(req, res, 200, 'Event already processed'));
+
+    it('checks import totals before sending a partial success', async () => {
+        const data = { success: 2, failed: 1, errors: ['Missing category'] };
+        app.get('/imports', (_req, res) => {
+            const options = { schema: adminImportResponseSchema };
+            expect(() => sendSuccessResponse(res, { ...data, failed: -1 }, options)).toThrow('Invalid server response');
+            expect(res.headersSent).toBe(false);
+            sendSuccessResponse(res, data, options);
+        });
+        const response = await inject(app, { method: 'GET', url: '/imports' });
+        expect(adminImportResponseSchema.parse(response.json()).data).toEqual(data);
+    });
 
     it('validates serialized catalog records before sending data', async () => {
         const createdAt = new Date();

@@ -16,7 +16,7 @@ export interface LocationRepositoryPort {
 
     createLocation(data: Partial<ILocation>): Promise<ILocation>;
     createManyLocations(data: Partial<ILocation>[]): Promise<ILocation[]>;
-    bulkWriteLocations(ops: unknown[]): Promise<unknown>;
+    bulkWriteLocations(ops: unknown[]): Promise<number>;
     aggregate(pipeline: unknown[]): Promise<unknown[]>;
     distinctStates(): Promise<string[]>;
     distinct(field: string, query?: Record<string, unknown>): Promise<unknown[]>;
