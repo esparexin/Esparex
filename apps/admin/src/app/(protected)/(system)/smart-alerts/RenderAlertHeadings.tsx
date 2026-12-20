@@ -17,6 +17,7 @@ export function renderAlertHeadings(alertMonitoringState: ReturnType<typeof useA
                     <th className="px-4 py-4 w-10">
                         <input
                             type="checkbox"
+                            aria-label="Select all alerts on this page"
                             checked={alerts.length > 0 && selectedIds.size === alerts.length}
                             onChange={toggleSelectAll}
                             className="rounded border-input text-primary focus-visible:ring-primary/40 h-4 w-4"

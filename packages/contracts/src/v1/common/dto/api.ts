@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import type { Ad } from '../../listings/schema/ad.schema';
 
+export const responseTimestampSchema = z.union([z.iso.datetime({ offset: true }), z.date().transform(date => date.toISOString())]);
+
 const responseMetaSchema = z.object({
     requestId: z.string().optional(),
     timestamp: z.iso.datetime(),

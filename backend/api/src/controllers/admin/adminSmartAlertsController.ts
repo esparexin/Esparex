@@ -1,62 +1,35 @@
+import { AdminSmartAlertsEnvelopeSchema, SmartAlertLogsEnvelopeSchema } from '@esparex/contracts';
 import { Request, Response } from "express";
 import { getPaginationParams, sendAdminError, sendSuccessResponse, getActorId, buildLogFn } from '../../utils/adminBaseController';
 import {
+    type AdminAlertQuery,
     getAlertDeliveryLogs,
     adminBulkResendAlertWarnings as bulkResendAlertWarnings,
     deleteSmartAlertMutation,
     getAllSmartAlerts as getAllSmartAlertsFromQueryService,
 } from "@esparex/core/domains/notifications";
 
-/**
- * GET /api/v1/admin/smart-alerts/logs
- * View smart alert delivery logs (admin visible UI)
- */
-export async function getSmartAlertLogs(req: Request, res: Response) {
-    try {
-        const { page, limit, skip } = getPaginationParams(req);
-        const q = typeof req.query.q === "string" ? req.query.q.trim() : undefined;
-
-        const { logs, total } = await getAlertDeliveryLogs(skip, limit, q);
-
-        return sendSuccessResponse(res, {
-            items: logs,
-            pagination: {
-                page,
-                limit,
-                total,
-                totalPages: Math.ceil(total / limit),
-            },
-        });
-    } catch (error) {
-        return sendAdminError(req, res, error);
-    }
+function adminAlertPage(
+    load: (query: AdminAlertQuery) => Promise<{ items: unknown[]; total: number }>,
+    schema: typeof SmartAlertLogsEnvelopeSchema | typeof AdminSmartAlertsEnvelopeSchema,
+) {
+    return async (req: Request, res: Response) => {
+        try {
+            const { page, limit, skip } = getPaginationParams(req);
+            const q = typeof req.query.q === 'string' ? req.query.q.trim() : undefined;
+            const { items, total } = await load({ skip, limit, q });
+            return sendSuccessResponse(res, {
+                items,
+                pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+            }, { schema });
+        } catch (error) {
+            return sendAdminError(req, res, error);
+        }
+    };
 }
 
-/**
- * GET /api/v1/admin/smart-alerts
- * List ALL smart alerts system-wide (no user-scoping).
- * Admin-only — does NOT filter by req.user._id.
- */
-export async function getAllSmartAlerts(req: Request, res: Response) {
-    try {
-        const { page, limit, skip } = getPaginationParams(req);
-        const q = typeof req.query.q === "string" ? req.query.q.trim() : undefined;
-
-        const { alerts, total } = await getAllSmartAlertsFromQueryService(skip, limit, q);
-
-        return sendSuccessResponse(res, {
-            items: alerts,
-            pagination: {
-                page,
-                limit,
-                total,
-                totalPages: Math.ceil(total / limit),
-            },
-        });
-    } catch (error) {
-        return sendAdminError(req, res, error);
-    }
-}
+export const getSmartAlertLogs = adminAlertPage(getAlertDeliveryLogs, SmartAlertLogsEnvelopeSchema);
+export const getAllSmartAlerts = adminAlertPage(getAllSmartAlertsFromQueryService, AdminSmartAlertsEnvelopeSchema);
 
 /**
  * DELETE /api/v1/admin/smart-alerts/:id

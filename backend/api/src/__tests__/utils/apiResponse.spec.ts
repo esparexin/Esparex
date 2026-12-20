@@ -1,6 +1,6 @@
 import express from 'express';
 import inject from 'light-my-request';
-import { catalogRequestResponses, errorEnvelopeSchema, paginatedEnvelopeSchema, successEnvelopeSchema } from '@esparex/contracts';
+import { SmartAlertLogsEnvelopeSchema, catalogRequestResponses, errorEnvelopeSchema, paginatedEnvelopeSchema, successEnvelopeSchema } from '@esparex/contracts';
 import { sendPaginatedResponse, sendSuccessResponse } from '../../utils/respond';
 import { sendErrorResponse } from '../../utils/errorResponse';
 
@@ -35,6 +35,30 @@ describe('serialized API envelopes', () => {
             res.end();
         });
         expect((await inject(app, { method: 'GET', url: '/bad-request' })).payload).toBe('');
+    });
+
+    it('validates delivery references and nested pagination after serialization', async () => {
+        const schema = SmartAlertLogsEnvelopeSchema;
+        const deliveredAt = new Date();
+        const pagination = { page: 1, limit: 10, total: 2, totalPages: 1 };
+        const item = {
+            _id: 'log', deliveredAt, alertId: { _id: 'alert', name: '', criteria: { minPrice: 0 } },
+            adId: { _id: 'ad', title: 'Phone', price: 0, status: 'active' },
+        };
+        app.get('/logs', (_req, res) => {
+            const invalid = { ...item, adId: { ...item.adId, location: null } };
+            expect(() => sendSuccessResponse(res, { items: [invalid], pagination }, { schema })).toThrow('Invalid server response');
+            expect(res.headersSent).toBe(false);
+            const items = [item, { _id: 'old', alertId: 'removed', adId: 'ad', deliveredAt }];
+            sendSuccessResponse(res, { items, pagination }, { schema });
+        });
+        const response = await inject(app, { method: 'GET', url: '/logs' });
+        const { data } = schema.parse(response.json());
+        expect(data.pagination).toEqual(pagination);
+        expect(data.items).toMatchObject([
+            { id: 'log', alertId: { id: 'alert' }, adId: { id: 'ad', price: 0 }, deliveredAt: deliveredAt.toISOString() },
+            { id: 'old', alertId: 'removed' },
+        ]);
     });
 
     it('serializes IDs before returning verified page metadata', async () => {

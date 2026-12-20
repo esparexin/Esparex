@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { objectIdSchema, paginationQuerySchema } from '../../common/schema/common.schemas';
-import { paginatedEnvelopeSchema, successEnvelopeSchema } from '../../common/dto/api';
+import { paginatedEnvelopeSchema, successEnvelopeSchema, responseTimestampSchema as timestamp } from '../../common/dto/api';
 
 export const catalogRequestTypeSchema = z.enum(['brand', 'model']);
 export const storedCatalogRequestStatusSchema = z.enum(['pending', 'approved', 'rejected', 'merged', 'resolved']);
@@ -30,7 +30,6 @@ export const bulkMarkCatalogRequestDuplicateSchema = bulkCatalogRequestIdsSchema
 export type CatalogRequestListFilters = Partial<Pick<z.output<typeof catalogRequestListQuerySchema>,
     'status' | 'requestType' | 'q' | 'page' | 'limit'>>;
 
-const timestamp = z.union([z.iso.datetime({ offset: true }), z.date().transform(date => date.toISOString())]);
 const reference = z.object({ id: z.string(), _id: z.string().optional() });
 const entity = reference.extend({ name: z.string().optional(), slug: z.string().optional() });
 const requester = reference.extend({
