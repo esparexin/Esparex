@@ -1,15 +1,11 @@
 import { CATALOG_STATUS } from '@esparex/contracts';
-import { assertCleanCatalogText } from '@esparex/shared';
+import { assertCleanCatalogText, CatalogFacade } from '@esparex/shared';
 
 export function normalizeCatalogCanonicalName(value: string): string {
     return (value || '').trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
-export function slugifyCatalogValue(value: string): string {
-    return normalizeCatalogCanonicalName(value)
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-}
+export const slugifyCatalogValue = CatalogFacade.category.normalize.normalizeToken;
 
 export function applyCatalogGovernanceDefaults(doc: {
     name?: string;

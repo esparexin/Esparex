@@ -1,4 +1,6 @@
 import { Schema, type Document, type Model, Types } from 'mongoose';
+import { optionalDocumentField } from '../utils/serialize';
+import { normalizeCatalogCanonicalName } from '../utils/catalogGovernance';
 import slugify from 'slugify';
 import { getUserConnection } from '../config/db';
 import { applyToJSONTransform } from '../utils/schemaOptions';
@@ -16,7 +18,7 @@ export interface ICatalogRequest extends Document {
 
     /**
      * Optional soft reference to the listing that triggered this suggestion.
-     * Populated only from the edit-ad flow. Null for new-ad flow.
+     * Populated only from the edit-ad flow. Omitted for new listings.
      */
     listingId?: Types.ObjectId | null;
 
@@ -65,9 +67,6 @@ export interface ICatalogRequest extends Document {
     updatedAt: Date;
 }
 
-const normalizeCatalogRequestName = (value: string): string =>
-    value.trim().toLowerCase().replace(/\s+/g, ' ');
-
 const CatalogRequestSchema = new Schema<ICatalogRequest>(
     {
         requestType: {
@@ -77,10 +76,10 @@ const CatalogRequestSchema = new Schema<ICatalogRequest>(
         },
 
         categoryId: { type: Schema.Types.ObjectId, ref: 'Category', required: true },
-        parentBrandId: { type: Schema.Types.ObjectId, ref: 'Brand', default: null },
+        parentBrandId: { type: Schema.Types.ObjectId, ref: 'Brand', transform: optionalDocumentField },
 
         /** Optional soft reference to the listing that triggered this suggestion. */
-        listingId: { type: Schema.Types.ObjectId, ref: 'Listing', default: null },
+        listingId: { type: Schema.Types.ObjectId, ref: 'Listing', transform: optionalDocumentField },
 
         requestedName: { type: String, required: true, trim: true, maxlength: 120 },
         canonicalName: { type: String, required: true, trim: true, lowercase: true, maxlength: 160 },
@@ -130,30 +129,30 @@ const CatalogRequestSchema = new Schema<ICatalogRequest>(
 );
 
 CatalogRequestSchema.pre('validate', function () {
-    const mutableDoc = this as ICatalogRequest;
-    const trimmedName = mutableDoc.requestedName?.trim() || '';
-    const normalizedName = normalizeCatalogRequestName(trimmedName);
+    const trimmedName = this.requestedName?.trim() || '';
+    const normalizedName = normalizeCatalogCanonicalName(trimmedName);
 
-    mutableDoc.requestedName = trimmedName;
-    mutableDoc.canonicalName = normalizedName;
-    mutableDoc.normalizedName = normalizedName;
+    this.requestedName = trimmedName;
+    this.canonicalName = normalizedName;
+    this.normalizedName = normalizedName;
 
-    if (!mutableDoc.slug) {
+    if (!this.slug) {
         const computedSlug = slugify(trimmedName, {
             lower: true,
             strict: true,
             trim: true,
         });
-        mutableDoc.slug = computedSlug || `catalog-request-${Date.now()}`;
+        this.slug = computedSlug || `catalog-request-${Date.now()}`;
     }
 
-    if (mutableDoc.requestType === 'brand') {
-        mutableDoc.parentBrandId = null;
+    if (this.requestType === 'brand' || this.parentBrandId === null) {
+        this.parentBrandId = undefined;
     }
+    if (this.listingId === null) this.listingId = undefined;
 
     // Ensure first submitter is always in requestedByUsers
-    if (mutableDoc.requestedBy && mutableDoc.requestedByUsers.length === 0) {
-        mutableDoc.requestedByUsers = [mutableDoc.requestedBy];
+    if (this.requestedBy && this.requestedByUsers.length === 0) {
+        this.requestedByUsers = [this.requestedBy];
     }
 });
 

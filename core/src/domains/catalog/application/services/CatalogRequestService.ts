@@ -2,18 +2,15 @@ import CatalogRequest from '../../../../models/CatalogRequest';
 import Brand from '../../../../models/Brand';
 import Model from '../../../../models/Model';
 import type { CatalogRequestPayload } from '@esparex/contracts';
-
-/**
- * Phase 3a (§5): the local `CatalogRequestPayload` interface is relocated to
- * `@esparex/contracts` (canonical owner per DECISION-GATE §3) and imported
- * here. Deletion of the local name (unused beyond this file) is Phase 4 (§10).
- */
+import { normalizeCatalogCanonicalName } from '../../../../utils/catalogGovernance';
 
 export const findOrCreateCatalogRequest = async (payload: CatalogRequestPayload) => {
+    const parentBrandId = payload.requestType === 'model' ? payload.parentBrandId : undefined;
     const dedupeQuery = {
         requestType: payload.requestType,
         categoryId: payload.categoryId,
-        parentBrandId: payload.requestType === 'model' ? payload.parentBrandId ?? null : null,
+        // MongoDB matches both missing and legacy null references in this lookup.
+        parentBrandId: parentBrandId ?? null,
         $or: [
             { canonicalName: payload.canonicalName },
             { normalizedName: payload.canonicalName },
@@ -48,8 +45,8 @@ export const findOrCreateCatalogRequest = async (payload: CatalogRequestPayload)
     const createdRequest = await CatalogRequest.create({
         requestType: payload.requestType,
         categoryId: payload.categoryId,
-        parentBrandId: payload.requestType === 'model' ? payload.parentBrandId : null,
-        listingId: payload.listingId ?? null,
+        parentBrandId,
+        listingId: payload.listingId,
         requestedName: payload.requestedName,
         canonicalName: payload.canonicalName,
         normalizedName: payload.canonicalName,
@@ -58,7 +55,7 @@ export const findOrCreateCatalogRequest = async (payload: CatalogRequestPayload)
         requestedByUsers: [payload.requestedBy],
         requestCount: 1,
         status: 'pending',
-    } as Record<string, unknown>);
+    });
 
     return { request: createdRequest, isNew: true };
 };
@@ -147,7 +144,7 @@ export const resolveCatalogRequestsForSubmission = async (params: {
     // Handle proposed custom brand
     if (!resolvedBrandId && params.customBrandName && params.customBrandName.trim().length > 0) {
         const trimmedBrand = params.customBrandName.trim();
-        const canonicalBrand = trimmedBrand.toLowerCase().replace(/\s+/g, ' ');
+        const canonicalBrand = normalizeCatalogCanonicalName(trimmedBrand);
 
         // 1. Canonical DB Pre-Check: If brand already exists in category, re-bind and skip request creation
         const existingBrand = await Brand.findOne({
@@ -174,7 +171,7 @@ export const resolveCatalogRequestsForSubmission = async (params: {
     // Handle proposed custom model
     if (!resolvedModelId && params.customModelName && params.customModelName.trim().length > 0) {
         const trimmedModel = params.customModelName.trim();
-        const canonicalModel = trimmedModel.toLowerCase().replace(/\s+/g, ' ');
+        const canonicalModel = normalizeCatalogCanonicalName(trimmedModel);
 
         // 2. Canonical DB Pre-Check: If model already exists under parent brand, re-bind and skip request creation
         let existingModel = null;

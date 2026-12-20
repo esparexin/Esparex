@@ -1,3 +1,5 @@
+import CatalogRequest from '../../models/CatalogRequest';
+import { serializeDoc } from '../../utils/serialize';
 import { categorySchemaUpdateBodySchema } from '../../validators/catalog.validator';
 import { parseHexObjectId } from '../../utils/idUtils';
 import { validateCategoryParentHierarchy } from '../../domains/catalog/application/services/CategoryParentPolicy';
@@ -6,6 +8,28 @@ import CategoryQueryBuilder from '../../utils/CategoryQueryBuilder';
 import { CatalogFacade } from '@esparex/shared';
 
 describe('CatalogCategoryHierarchy & CategoryQueryBuilder Safety', () => {
+    it('omits missing references and unsets legacy nulls without clearing nullable moderation fields', async () => {
+        const id = new mongoose.Types.ObjectId();
+        const fields = { requestType: 'brand', categoryId: id, requestedName: '  Acme   TV ', requestedBy: id };
+        const request = new CatalogRequest({ ...fields, parentBrandId: id });
+        await request.validate();
+        expect(request.canonicalName).toBe('acme tv');
+        expect(request.parentBrandId).toBeUndefined();
+        expect(request.listingId).toBeUndefined();
+
+        const legacy = CatalogRequest.hydrate({ ...fields, parentBrandId: null, listingId: null, adminNotes: null });
+        const serialized = serializeDoc(legacy);
+        expect(serialized.parentBrandId).toBeUndefined();
+        expect(serialized.listingId).toBeUndefined();
+        expect(serialized.adminNotes).toBeNull();
+        await legacy.validate();
+        expect(legacy.$getChanges().$unset).toMatchObject({ parentBrandId: 1, listingId: 1 });
+
+        const model = new CatalogRequest({ ...fields, requestType: 'model', parentBrandId: id, listingId: id });
+        await model.validate();
+        expect(serializeDoc(model)).toMatchObject({ parentBrandId: String(id), listingId: String(id) });
+    });
+
     it('allows clearing filters and persists only contract fields for category options', () => {
         const filter = { id: 'color', name: 'Color', type: 'select', options: [{ value: 'b', label: 'Blue' }] };
         const parse = (filters: unknown[]) => categorySchemaUpdateBodySchema.safeParse({ filters });
