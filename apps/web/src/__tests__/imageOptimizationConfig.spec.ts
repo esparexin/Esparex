@@ -38,3 +38,40 @@ describe('Image Optimization Configuration', () => {
         expect(config.images!.dangerouslyAllowSVG).toBe(true);
     });
 });
+
+describe('Web content security policy', () => {
+    afterEach(() => {
+        vi.unstubAllEnvs();
+        vi.resetModules();
+    });
+
+    async function policy(api: string, appEnv = 'production') {
+        vi.stubEnv('NODE_ENV', 'production');
+        vi.stubEnv('NEXT_PUBLIC_APP_ENV', appEnv);
+        vi.stubEnv('NEXT_PUBLIC_API_URL', api);
+        const { default: config } = await import('../../next.config.mjs');
+        const rules = await config.headers?.() ?? [];
+        const csp = rules.flatMap(rule => rule.headers).find(header => header.key === 'Content-Security-Policy');
+        expect(csp).toBeDefined();
+        return csp!.value;
+    }
+
+    it('limits active content and retains the configured secure API and socket', async () => {
+        const csp = await policy('https://api.example.test/api/v1');
+        expect(csp).toContain('https://api.example.test wss://api.example.test');
+        expect(csp).toContain("object-src 'none'");
+        expect(csp).toContain("script-src-attr 'none'");
+        expect(csp).toContain("frame-ancestors 'self'");
+        expect(csp).not.toMatch(/unsafe-eval|localhost|127\.0\.0\.1|10\.0\.2\.2|esparex:/);
+    });
+
+    it('does not allow an insecure API origin in production', async () => {
+        expect(await policy('http://localhost:5001/api/v1')).not.toContain('localhost');
+    });
+
+    it('limits local production-build testing to the selected API port', async () => {
+        const csp = await policy('http://127.0.0.1:5001/api/v1', 'local');
+        expect(csp).toContain('http://127.0.0.1:5001 ws://127.0.0.1:5001');
+        expect(csp).not.toContain('127.0.0.1:*');
+    });
+});

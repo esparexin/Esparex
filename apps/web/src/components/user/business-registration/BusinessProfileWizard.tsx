@@ -1,41 +1,32 @@
 "use client";
+import { Button, Loader2, FormError } from "@esparex/ui";
 import { useRef, useEffect } from "react";
-import { Loader2 } from "@esparex/ui";
-import { Button } from "@esparex/ui";
-import { FormError } from "@esparex/ui";
 import { scrollToFirstError } from "@/lib/formHelpers";
 import { ListingModalLayout, ListingModalBody, ListingModalFooter } from "@/components/user/shared/ListingModalLayout";
 import { type BusinessProfileWizardProps } from './businessWizardProps';
 import { useBusinessWizardSteps } from './UseBusinessWizardSteps';
-
 export function BusinessProfileWizard(props: BusinessProfileWizardProps) {
     const businessWizardStepsState = useBusinessWizardSteps(props);
     const {
         wizardVariant, title, currentStep, formError, submissionStatus, isSubmitting, submitLabel,
         onNext, onHeaderBack, onStepChange, onSubmit, onCancel, children, router, steps,
     } = businessWizardStepsState;
-
-    const fallbackStep = steps[0] ?? {
-        label: "Details",
-        title,
-        description: "",
-        content: null,
-    };
+    const fallbackStep = steps[0] ?? { label: "Details", title, description: "", content: null };
     const safeCurrentStep = Math.min(currentStep, Math.max(steps.length - 1, 0));
     const activeStep = steps[safeCurrentStep] ?? fallbackStep;
     const isFinalStep = safeCurrentStep === steps.length - 1;
-    const primaryLabel = isFinalStep
-        ? submitLabel
-        : "Next";
-
+    const primaryLabel = isFinalStep ? submitLabel : "Next";
+    const formRef = useRef<HTMLFormElement>(null);
     const headingRef = useRef<HTMLHeadingElement>(null);
-
     useEffect(() => {
         if (typeof window !== "undefined") {
             headingRef.current?.focus();
         }
     }, [safeCurrentStep]);
-
+    const advance = async () => {
+        await onNext();
+        requestAnimationFrame(() => scrollToFirstError(formRef));
+    };
     const handleClose = () => {
         if (onCancel) {
             onCancel();
@@ -52,13 +43,18 @@ export function BusinessProfileWizard(props: BusinessProfileWizardProps) {
             onClose={handleClose}
             className="sm:max-w-2xl md:max-w-3xl"
         >
-            <form
+            <form ref={formRef}
                 id="business-profile-wizard-form"
                 className="flex flex-col flex-1 min-h-0"
                 onSubmit={(e) => {
+                    if (!isFinalStep) {
+                        e.preventDefault();
+                        void advance();
+                        return;
+                    }
                     onSubmit(e);
                     if (formError) {
-                        scrollToFirstError();
+                        scrollToFirstError(formRef);
                     }
                 }}
                 noValidate
@@ -84,7 +80,7 @@ export function BusinessProfileWizard(props: BusinessProfileWizardProps) {
                     </div>
                 </div>
 
-                <ListingModalBody id="business-wizard-body" className="space-y-3.5">
+                <ListingModalBody className="space-y-3.5">
                     {formError && <FormError message={formError} />}
                     {submissionStatus ? (
                         <div className="rounded-xl border border-primary/20 bg-primary/10 px-4 py-2.5 text-caption text-foreground" role="status" aria-live="polite">
@@ -132,7 +128,11 @@ export function BusinessProfileWizard(props: BusinessProfileWizardProps) {
 
                         <Button
                             type={isFinalStep ? "submit" : "button"}
-                            onClick={isFinalStep ? undefined : onNext}
+                            onClick={isFinalStep ? undefined : (event) => {
+                                // WebKit can apply the new submit type during the same activation.
+                                event.preventDefault();
+                                void advance();
+                            }}
                             disabled={isSubmitting}
                             className="h-11 flex-1 sm:flex-initial rounded-xl bg-primary px-5 font-semibold text-primary-foreground hover:bg-primary/90 sm:w-auto cursor-pointer"
                         >

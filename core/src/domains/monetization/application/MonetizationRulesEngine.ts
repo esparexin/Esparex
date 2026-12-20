@@ -107,5 +107,3 @@ export class MonetizationRulesEngine {
         return { allowed: true };
     }
 }
-
-export default MonetizationRulesEngine;

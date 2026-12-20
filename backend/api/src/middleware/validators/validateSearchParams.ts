@@ -1,11 +1,12 @@
-import { Request, Response, NextFunction } from 'express';
-import mongoose from 'mongoose';
+import type { Request, Response, NextFunction } from 'express';
+import { LocationLevelSchema, MAX_RADIUS_KM, objectIdSchema } from '@esparex/contracts';
+import { isValidLatitude, isValidLongitude } from '@esparex/shared';
 import { sendErrorResponse } from "../../utils/errorResponse";
 import { stripMongoOperators } from '@esparex/core';
 
 export const validateSearchParams = (req: Request, res: Response, next: NextFunction) => {
     req.query = stripMongoOperators(req.query) as Record<string, string | string[] | undefined>;
-    const { q, search, category, categoryId, minPrice, maxPrice, sort, location, locationId, level } = req.query;
+    const { q, search, category, minPrice, maxPrice, sort, location, level } = req.query;
     const reject = (message: string) => sendErrorResponse(req, res, 400, message);
 
     if (search !== undefined) {
@@ -34,26 +35,14 @@ export const validateSearchParams = (req: Request, res: Response, next: NextFunc
         req.query.q = q.trim();
     }
 
-    if (categoryId !== undefined) {
-        if (typeof categoryId !== 'string') {
-            return reject('categoryId must be a string');
-        }
-        const normalizedCategoryId = categoryId.trim();
-        if (!mongoose.Types.ObjectId.isValid(normalizedCategoryId)) {
-            return reject('categoryId must be a valid ObjectId');
-        }
-        req.query.categoryId = normalizedCategoryId;
-    }
-
-    if (locationId !== undefined) {
-        if (typeof locationId !== 'string') {
-            return reject('locationId must be a string');
-        }
-        const normalizedLocationId = locationId.trim();
-        if (!mongoose.Types.ObjectId.isValid(normalizedLocationId)) {
-            return reject('locationId must be a valid ObjectId');
-        }
-        req.query.locationId = normalizedLocationId;
+    // This middleware requires ObjectIds for both fields. The listing route also accepts location slugs.
+    for (const key of ['categoryId', 'locationId'] as const) {
+        const value = req.query[key];
+        if (value === undefined) continue;
+        if (typeof value !== 'string') return reject(`${key} must be a string`);
+        const id = objectIdSchema.safeParse(value.trim());
+        if (!id.success) return reject(`${key} must be a valid ObjectId`);
+        req.query[key] = id.data;
     }
 
     // Price range validation
@@ -87,34 +76,33 @@ export const validateSearchParams = (req: Request, res: Response, next: NextFunc
         if (typeof level !== 'string') {
             return reject('Level must be a string');
         }
-        const normalizedLevel = level.trim().toLowerCase();
-        const validLevels = ['country', 'state', 'district', 'city', 'area', 'village'];
-        if (!validLevels.includes(normalizedLevel)) {
-            return reject(`Level must be one of: ${validLevels.join(', ')}`);
+        const parsed = LocationLevelSchema.safeParse(level.trim().toLowerCase());
+        if (!parsed.success) {
+            return reject(`Level must be one of: ${LocationLevelSchema.options.join(', ')}`);
         }
-        req.query.level = normalizedLevel;
+        req.query.level = parsed.data;
     }
 
     // Geo validation
     const { lat, lng, radiusKm } = req.query;
     if (lat) {
         const latitude = Number(lat);
-        if (isNaN(latitude) || latitude < -90 || latitude > 90) {
+        if (!isValidLatitude(latitude)) {
             return reject('Invalid latitude. Must be between -90 and 90.');
         }
     }
 
     if (lng) {
         const longitude = Number(lng);
-        if (isNaN(longitude) || longitude < -180 || longitude > 180) {
+        if (!isValidLongitude(longitude)) {
             return reject('Invalid longitude. Must be between -180 and 180.');
         }
     }
 
     if (radiusKm) {
         const radius = Number(radiusKm);
-        if (isNaN(radius) || radius < 0 || radius > 500) {
-            return reject('Invalid radius. Must be between 0 and 500 kilometers.');
+        if (isNaN(radius) || radius < 0 || radius > MAX_RADIUS_KM) {
+            return reject(`Invalid radius. Must be between 0 and ${MAX_RADIUS_KM} kilometers.`);
         }
     }
 

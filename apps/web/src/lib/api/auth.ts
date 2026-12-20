@@ -3,15 +3,9 @@ import { User, type AuthPayloadFields, type AuthResponse } from "@esparex/contra
 import { API_ROUTES } from "./routes";
 import { getMe } from "./user/users";
 
-/**
- * Phase 3a (§5): the local `AuthPayloadFields` / `AuthResponse` interfaces are
- * relocated to `@esparex/contracts` (canonical owner per DECISION-GATE §3)
- * and re-exported here so existing importers keep working. The tolerant
- * pre-normalization `AuthApiRawResponse` stays local — it is a client-side
- * parse shape, not an API contract. Deletion of these shims is Phase 4 (§10).
- */
-export type { AuthPayloadFields, AuthResponse };
+export type { AuthResponse };
 
+// The client accepts both nested and flat responses before normalization.
 type AuthApiRawResponse = Partial<AuthPayloadFields> & {
     success?: boolean;
     data?: Partial<AuthPayloadFields> & {

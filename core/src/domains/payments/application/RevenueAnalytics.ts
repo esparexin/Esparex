@@ -1,5 +1,5 @@
 // backend/src/services/revenueAnalytics.ts
-import { RevenueAnalytics } from "../../../models/RevenueAnalytics";
+import RevenueAnalytics from "../../../models/RevenueAnalytics";
 import { ITransaction } from "../../../models/Transaction";
 import type { ClientSession } from "mongoose";
 

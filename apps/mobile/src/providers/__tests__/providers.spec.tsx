@@ -5,7 +5,7 @@ import { AppProvider } from '../AppProvider';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../AuthProvider';
 import { useTheme } from '../ThemeProvider';
-import { IServices } from '../../bootstrap/services';
+import type { IServices } from '../../bootstrap/services';
 import { AuthResult, IAuthService, SendOtpResult } from '../../infrastructure/auth/AuthService';
 import { ListingService } from '../../features/listings/application/ListingService';
 import { ApiListingRepository } from '../../features/listings/application/ApiListingRepository';
@@ -92,6 +92,25 @@ const TestChild = () => {
     </View>
   );
 };
+
+it('constructs one push service across imports of the mobile composition root', () => {
+  jest.isolateModules(() => {
+    const push = jest.requireActual<typeof import('../../features/notifications/infrastructure/ExpoPushNotificationService')>(
+      '../../features/notifications/infrastructure/ExpoPushNotificationService',
+    );
+    const Original = push.ExpoPushNotificationService;
+    const constructor = jest.spyOn(push, 'ExpoPushNotificationService').mockImplementation(() => new Original());
+    function root() {
+      return jest.requireActual<typeof import('../../bootstrap')>('../../bootstrap').services;
+    }
+    try {
+      expect(root()).toBe(root());
+      expect(constructor).toHaveBeenCalledTimes(1);
+    } finally {
+      constructor.mockRestore();
+    }
+  });
+});
 
 describe('AppProvider', () => {
   jest.setTimeout(15000);

@@ -77,7 +77,7 @@ export async function assignDefaultPlan(
                     status: 'active',
                 },
             },
-            { upsert: true, new: true, setDefaultsOnInsert: true }
+            { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
         );
 
         logger.debug('BusinessSubscriptionService.assignDefaultPlan: plan assigned', {

@@ -1,7 +1,10 @@
+// @vitest-environment jsdom
+import { act, createElement } from "react";
+import { createRoot } from "react-dom/client";
 import { readComponentSource } from './typographySources';
-import { describe, expect, it } from "vitest";
-import fs from "node:fs";
+import { describe, expect, it, vi } from "vitest";
 import path from "node:path";
+import { OTP_LENGTH, isOtpComplete } from "@/lib/otpHelpers";
 import { OtpInput } from "@esparex/ui";
 
 describe("OtpInput UX & Mobile WebKit Autofill Contract Verification", () => {
@@ -9,49 +12,42 @@ describe("OtpInput UX & Mobile WebKit Autofill Contract Verification", () => {
     expect(typeof OtpInput).toBe("object"); // React.forwardRef returns an object with render fn
   });
 
-  it("handles SMS OTP autofill simulation (multi-digit injection)", () => {
-    const length = 6;
-    const autofillString = "987654";
-    const digits = autofillString.slice(0, length).split("");
-    const otpState = Array(length).fill("");
-
-    // Simulate the new OtpInput multi-digit handling algorithm
-    digits.forEach((digit, i) => {
-      if (i < length) otpState[i] = digit;
-    });
-
-    expect(otpState.join("")).toBe("987654");
-    expect(otpState).toEqual(["9", "8", "7", "6", "5", "4"]);
+  it("matches the contract length and accepts leading zeros", () => {
+    const code = "0".repeat(OTP_LENGTH);
+    expect(isOtpComplete(code)).toBe(true);
+    expect(isOtpComplete(code.slice(1))).toBe(false);
+    expect(isOtpComplete(code + "0")).toBe(false);
+    expect(isOtpComplete("x".repeat(OTP_LENGTH))).toBe(false);
   });
 
-  it("handles full-length paste starting from index 0 regardless of focused slot", () => {
-    const length = 6;
-    const pasted = "543210";
-    const focusedSlot = 2; // User had 3rd box focused
-
-    // Algorithm under test: full OTP pasted into any cell fills from index 0
-    const startIdx = pasted.length >= length ? 0 : focusedSlot;
-    const digits = pasted.slice(0, length - startIdx).split("");
-    const otpState = Array(length).fill("");
-
-    digits.forEach((digit, offset) => {
-      otpState[startIdx + offset] = digit;
-    });
-
-    expect(otpState.join("")).toBe("543210");
-  });
-
-  it("verifies preventScroll option structure for mobile WebKit focus calls", () => {
-    const focusOptions: FocusOptions = { preventScroll: true };
-    expect(focusOptions.preventScroll).toBe(true);
-  });
-
-  it("enforces role='group' and aria-label on OtpInput container for WCAG 2.2 AA", () => {
-    const otpInputPath = path.resolve(__dirname, "../../../../packages/ui/src/forms/OtpInput.tsx");
-    const content = fs.readFileSync(otpInputPath, "utf-8");
-
-    expect(content).toContain('role="group"');
-    expect(content).toContain('aria-label={`${length}-digit verification code`}');
+  it("accepts a complete code in one native input, including paste and leading zeros", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    const root = createRoot(host);
+    const complete = vi.fn();
+    const code = "0".padEnd(OTP_LENGTH, "1");
+    try {
+      act(() => root.render(createElement(OtpInput, { name: "otp", onComplete: complete })));
+      const inputs = host.querySelectorAll("input");
+      expect(inputs).toHaveLength(1);
+      const input = inputs[0]!;
+      expect(input.autocomplete).toBe("one-time-code");
+      expect(input.maxLength).toBe(OTP_LENGTH);
+      expect(input.inputMode).toBe("numeric");
+      expect(input.getAttribute("aria-label")).toContain("verification code");
+      const boxes = host.querySelectorAll('[aria-hidden="true"] > span');
+      expect(boxes).toHaveLength(OTP_LENGTH);
+      const paste = new Event("paste", { bubbles: true, cancelable: true });
+      Object.defineProperty(paste, "clipboardData", { value: { getData: () => code.split("").join(" ") } });
+      act(() => { input.dispatchEvent(paste); });
+      expect(input.value).toBe(code);
+      expect(Array.from(boxes, box => box.textContent)).toEqual(code.split(""));
+      expect(boxes[OTP_LENGTH - 1]?.classList.contains("group-focus-within:border-primary")).toBe(true);
+      expect(complete).toHaveBeenCalledExactlyOnceWith(code);
+    } finally {
+      act(() => root.unmount());
+      vi.unstubAllGlobals();
+    }
   });
 
   it("enforces aria-live='polite' and role='status' on cooldown timer in LoginOtpStep", () => {

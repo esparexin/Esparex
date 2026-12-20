@@ -26,5 +26,5 @@ AdminMetricsSchema.index({ metricModule: 1 }, { name: 'idx_adminmetrics_module_i
 AdminMetricsSchema.index({ aggregationDate: 1 }, { name: 'idx_adminmetrics_date_idx' });
 AdminMetricsSchema.index({ metricModule: 1, aggregationDate: -1 }, { name: 'idx_adminmetrics_module_date_idx' });
 
-export const AdminMetrics = getAdminConnection().model<IAdminMetrics>('AdminMetrics', AdminMetricsSchema);
+const AdminMetrics = getAdminConnection().model<IAdminMetrics>('AdminMetrics', AdminMetricsSchema);
 export default AdminMetrics;

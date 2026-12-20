@@ -1,5 +1,5 @@
 import { getUserConnection } from '../../../../config/db';
-import CatalogOrchestrator from '../services/CatalogOrchestrator';
+import { CatalogOrchestrator } from '../services/CatalogOrchestrator';
 import { scoreModeratorTrust } from '../services/CatalogSearchGovernanceService';
 import { assertValidObjectId, coerceOptionalNotes, assertRequestCategoryIsActive, assertParentBrandIsActiveForModelRequest, loadRequestForReview } from './validation';
 import { resolveOrCreateBrand, resolveOrCreateModel, resolveDuplicateEntity } from './resolvers';

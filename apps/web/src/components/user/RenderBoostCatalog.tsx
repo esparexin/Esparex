@@ -18,11 +18,11 @@ export function renderBoostCatalog(boostDialogViewState: NonNullable<ReturnType<
               isAdExpired ||
               (!isWalletCreditSelected && !selectedPlan)
             }
-            className={`w-full h-10 text-primary-foreground font-semibold text-caption rounded-xl shadow-sm transition-colors flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 ${
+            className={`w-full min-h-11 text-primary-foreground font-semibold text-caption rounded-xl shadow-sm transition-colors flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 ${
               isPromotionBlocked || isAdExpired
                 ? "bg-muted text-foreground-subtle cursor-not-allowed"
                 : activeCategory === "SPOTLIGHT"
-                ? "bg-warning hover:bg-warning/90 focus-visible:ring-warning"
+                ? "bg-warning-dark hover:bg-warning-dark focus-visible:ring-warning"
                 : "bg-link hover:bg-link/90 focus-visible:ring-link"
             }`}
           >

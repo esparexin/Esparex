@@ -19,10 +19,13 @@ export function useListingFormModel({ config, editId }: { config: ListingFormCon
     const [submitted, setSubmitted] = React.useState(false);
 
     const form = useForm<FieldValues>({
-        resolver: zodResolver(config.schema),
+        resolver: zodResolver(config.formSchema ?? config.schema, {
+            error: issue => issue.code === "invalid_type" && issue.path?.[0] === "price"
+                ? "Enter a valid price" : undefined,
+        }),
         mode: "onBlur",
         reValidateMode: "onChange",
-        shouldFocusError: true,
+        shouldFocusError: false,
         defaultValues: config.defaultValues,
     });
 
@@ -30,16 +33,6 @@ export function useListingFormModel({ config, editId }: { config: ListingFormCon
 
     const categoryId = useWatch({ control, name: "categoryId" }) || "";
     const brandId = useWatch({ control, name: "brandId" }) || "";
-    const [selectedBrandIds, setSelectedBrandIds] = React.useState<string[]>(() => (brandId ? [brandId] : []));
-    const [prevBrandId, setPrevBrandId] = React.useState(brandId);
-
-    if (brandId !== prevBrandId) {
-        setPrevBrandId(brandId);
-        if (brandId && !selectedBrandIds.includes(brandId)) {
-            setSelectedBrandIds((prev) => (prev.length === 0 ? [brandId] : prev));
-        }
-    }
-
     const catalogValue = useWatch({ control, name: config.catalogFieldName });
     const selectedCatalogIds = React.useMemo(() => {
         if (Array.isArray(catalogValue)) return catalogValue;
@@ -49,8 +42,8 @@ export function useListingFormModel({ config, editId }: { config: ListingFormCon
     const titleVal = useWatch({ control, name: "title" }) || "";
     const descVal = useWatch({ control, name: "description" }) || "";
 
-    const { dynamicCategories, categoryMap } = useListingCategories({ listingType: config.listingType });
-    const { availableBrands, brandMap, loadBrandsForCategory } = useBrandCatalog({
+    const { dynamicCategories, categoryMap, categoriesLoading, retryCategories } = useListingCategories({ listingType: config.listingType });
+    const { availableBrands, brandMap, isLoadingBrands, loadBrandsForCategory } = useBrandCatalog({
         categoryMap,
         includeScreenSizes: false,
     });
@@ -123,7 +116,6 @@ export function useListingFormModel({ config, editId }: { config: ListingFormCon
     const handleCategorySelect = (selectedCategoryId: string) => {
         setValue("categoryId", selectedCategoryId, { shouldValidate: true, shouldDirty: true });
         setValue("brandId", "", { shouldValidate: true, shouldDirty: true });
-        setSelectedBrandIds([]);
         setValue(config.catalogFieldName, config.catalogMultiSelect ? [] : "", { shouldValidate: true, shouldDirty: true });
         void loadBrandsForCategory(selectedCategoryId);
         void loadCatalogItems(selectedCategoryId);
@@ -141,8 +133,8 @@ export function useListingFormModel({ config, editId }: { config: ListingFormCon
     });
 
     return {
-        config, isEditMode, router, submitted, register, setValue, errors, categoryId, selectedBrandIds,
-        setSelectedBrandIds, catalogValue, titleVal, descVal, dynamicCategories, availableBrands,
+        config, isEditMode, router, submitted, register, setValue, errors, categoryId, brandId,
+        categoriesLoading, retryCategories, isLoadingBrands, isLoadingItems, catalogValue, titleVal, descVal, dynamicCategories, availableBrands,
         brandMap, availableItems, isFetchingData, handleCategorySelect, sharedProps,
     };
 }

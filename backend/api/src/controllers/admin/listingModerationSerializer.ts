@@ -143,20 +143,3 @@ export const serializeListingCountsResponse = (counts: ModerationListingCounts &
     byStatus: counts.byStatus,
     byListingType: counts.byListingType,
 });
-
-export const serializeLegacyCountsAdapter = (counts: ModerationListingCounts & {
-    byListingType: Record<ModerationListingType, ModerationListingCounts>;
-}) => ({
-    total: counts.total,
-    all: counts.total,
-    pending: counts.pending,
-    live: counts.live,
-    approved: counts.live,
-    rejected: counts.rejected,
-    expired: counts.expired,
-    sold: counts.sold,
-    deactivated: counts.deactivated,
-    ad: counts.byListingType.ad,
-    service: counts.byListingType.service,
-    spare_part: counts.byListingType.spare_part,
-});

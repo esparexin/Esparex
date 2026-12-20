@@ -1,5 +1,6 @@
 "use client";
 
+import { LIST_IMAGE_SIZES } from "@/lib/imageSizes";
 import { memo } from "react";
 import { SafeImage } from "@/components/common/SafeImage";
 import { CardContent } from "@esparex/ui";
@@ -64,8 +65,8 @@ export const AdCardList = memo(function AdCardList({
                 alt={ad.title}
                 fill
                 priority={priority}
-                className="object-cover group-hover:scale-105 transition-transform duration-500"
-                sizes="(max-width: 768px) 96px, 128px"
+                className="object-cover"
+                sizes={LIST_IMAGE_SIZES}
               />
             ) : (
               <div
@@ -104,7 +105,7 @@ export const AdCardList = memo(function AdCardList({
             {(showCategoryBadge || conditionBadge) && (
               <div className="mt-1.5 flex min-w-0 items-center gap-2">
                 {showCategoryBadge && (
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-tiny font-normal text-muted-foreground uppercase tracking-wide">
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-tiny font-normal text-foreground-secondary uppercase tracking-wide">
                     {categoryLabel}
                   </span>
                 )}

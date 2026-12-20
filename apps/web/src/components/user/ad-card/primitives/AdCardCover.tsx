@@ -1,14 +1,16 @@
 "use client";
 
+import { GRID_IMAGE_SIZES } from "@/lib/imageSizes";
 import { memo } from "react";
 import { Badge, Image as ImageIcon } from "@esparex/ui";
 import { SafeImage } from "@/components/common/SafeImage";
 import { cn } from "@/lib/utils";
-import { getPlanBadge, ListingTypeBadge, type AdCardData } from "../shared";
+import { getPlanBadge, type AdCardData } from "../shared";
 
 interface AdCardCoverProps {
   ad: AdCardData;
   imageUrl?: string;
+  sizes?: string;
   priority?: boolean;
   className?: string;
   showBusinessBadge?: boolean;
@@ -19,6 +21,7 @@ interface AdCardCoverProps {
 export const AdCardCover = memo(function AdCardCover({
   ad,
   imageUrl,
+  sizes = GRID_IMAGE_SIZES,
   priority = false,
   className,
   showBusinessBadge = true,
@@ -45,9 +48,9 @@ export const AdCardCover = memo(function AdCardCover({
           alt={ad.title}
           fill
           priority={priority}
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          sizes={sizes}
           className={cn(
-            "object-cover transition-transform duration-300 group-hover:scale-105",
+            "object-cover object-top",
             isSold ? "opacity-60" : ""
           )}
         />
@@ -71,16 +74,12 @@ export const AdCardCover = memo(function AdCardCover({
         </div>
       )}
 
-      {/* Bottom-Left Overlay Badge (Listing Type: Ad / Service / Parts) */}
-      <div className="absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 z-10 flex items-center gap-1 pointer-events-none">
-        <ListingTypeBadge ad={ad} />
-        {showBusinessBadge && (adRecord.isBusiness === true || adRecord.verified === true) && (
-          <Badge
-            className="border text-tiny font-bold px-1.5 h-[18px] rounded-md uppercase tracking-wide flex items-center shadow-sm select-none backdrop-blur-xs bg-primary/90 text-primary-foreground border-primary/20"
-            aria-label={adRecord.isBusiness ? "Business Seller" : "Verified Seller"}
-          >{adRecord.isBusiness ? "Business" : "Verified"}</Badge>
-        )}
-      </div>
+      {showBusinessBadge && (adRecord.isBusiness === true || adRecord.verified === true) && (
+        <Badge
+          className="absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 z-10 pointer-events-none border text-tiny font-bold px-1.5 h-[18px] rounded-md uppercase tracking-wide flex items-center shadow-sm select-none backdrop-blur-xs bg-primary/90 text-primary-foreground border-primary/20"
+          aria-label={adRecord.isBusiness ? "Business Seller" : "Verified Seller"}
+        >{adRecord.isBusiness ? "Business" : "Verified"}</Badge>
+      )}
 
       {children}
     </div>

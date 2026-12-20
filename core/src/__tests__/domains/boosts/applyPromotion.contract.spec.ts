@@ -1,3 +1,4 @@
+import { promoteAdSchema } from '@esparex/contracts';
 import  {
     makePort,
     applyPromotion,
@@ -192,4 +193,18 @@ describe('applyPromotion — unified promotion contract (P0-1)', () => {
             expect(mockLegacyApplySpotlight).not.toHaveBeenCalled();
         });
     });
+});
+
+describe('Listing promotion request contract', () => {
+    it('preserves the default, supported request types and optional fields', () => {
+        expect(promoteAdSchema.parse({ days: 1 })).toEqual({ days: 1, type: 'spotlight' });
+        for (const type of ['spotlight', 'top_listing', 'urgent']) {
+            const request = { days: 365, type, planType: 'plan', amount: 0 };
+            expect(promoteAdSchema.parse(request)).toEqual(request);
+        }
+    });
+
+    it.each([{ days: 0 }, { days: 366 }, { days: 1.5 }, { days: 1, extra: true }, { days: 1, type: 'boost' }])(
+        'rejects invalid request %j', request => expect(promoteAdSchema.safeParse(request).success).toBe(false),
+    );
 });

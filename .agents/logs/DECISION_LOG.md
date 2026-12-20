@@ -434,3 +434,25 @@ High-risk touched:
   contract suite failed four tests with a missing `UserWallet.updateOne` mock
   on both the branch and clean `develop`. The pre-push hook kept the draft
   at its bootstrap commit.
+
+## Phase 1 and 2 · Skill resolution and KNIP-001
+
+AGENTS-BOOTSTRAP verified AGENTS.md, docs/governance/REPOSITORY-GOVERNANCE.md, .agents/workflow/AI_WORKFLOW.md and .agents/project/PROJECT_CONTEXT.json. Applied skill-orchestrator for classification, code-quality for validation, esparex_engineering_stack for ownership and esparex-ui-ux for UI guidance. All four local skills apply.
+
+Repository impact. Reuse the existing policy, workflow, skills, Knip validator, auditor and CI. The reporter nests files under issues and the auditor discards a second scan. Add one Node test file because no existing spec exercises the Knip contract. Preserve budgets, including zero unused files. Verify malformed output, file counts, ratchets, links and gate integration. No application or API changes.
+
+Verification. All 10 workspace mappings, 7 profile inheritance paths and 60 local links checked. Node tests passed 12/12. Hygiene and diff checks passed. The local gate passed 21/23 checks. KNIP-001 and AUDIT-001 report the same six core file candidates against a zero limit. The baseline is unchanged. Review consumers before any removal. Hosted CI remains unverified.
+
+## Phase 3 · Documentation routing
+
+Repository impact. Reuse existing entry points, governance manuals, runtime manifests and CI sources. Preserve historical records, approval requirements and coverage targets. Repair portable links in place. No new files, deletions, code or workflow changes. Reused the Phase 1 skill resolution for documentation, with no UI implementation.
+
+## Phase 4B · ADR · Core types, request validation and catalog notifications
+
+2026-12-19 · Proposed for review. Reused skill-orchestrator, code-quality and engineering stack. No UI surface. Phase 4 found no runtime caller of the two request validators or the catalog notification service. Internal types have direct consumers bypassing their barrels. Approval copy duplicates the notifications template.
+
+Repository impact. Use type-only imports and preserve internal type names. Relocate the two existing Zod modules to listing and entitlement schema owners. Expose their existing names through the respective contracts indexes for cross-workspace validation and compatibility tests. This is additive to contracts, with no new core public API, HTTP routes or changes to the active boost and credit write inputs. The shared object ID constraint must match. Keep the operations types internal. Keep the catalog dispatch opt-in, retaining recipient, priority, failure and link behavior. No publication of catalog methods or new events.
+
+Extend existing promotion and wallet suites. One focused catalog service spec is needed because the approval fixture tests a separate flow and template tests cannot verify recipient filtering, deduplication or dispatch failure. Check old and relocated payload results, contract build, core type-check, domain tests and repo gates. Preserve file limits and avoid detection exceptions.
+
+Phase 4B local evidence. Both builds and type checks passed. Compared 68 inputs against the previous validators, including error details. All 627 core tests passed across 99 suites. The repository gate passed 23/23 before the final test adapter cleanup. Knip passed again after cleanup, with 0 files, 115 exports, 50 types and 40 duplicates. No new exceptions. The five previously unreachable ops types now appear as unused types. Catalog dispatch remains test-only under its pre-existing DUP-001 exception. The two request contracts have compatibility tests and no active endpoint binding. No production activation or retirement is implied by a green gate. Hosted CI pending.

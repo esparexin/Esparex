@@ -42,9 +42,8 @@ export function ListingItem(...args: Parameters<typeof prepareListingItemView>) 
             alt={title}
             fill
             priority={priority}
-            unoptimized
             className="object-cover"
-            sizes="(max-width: 768px) 62px, 68px"
+            sizes="(max-width: 767px) 62px, 68px"
           />
         </div>
       </div>

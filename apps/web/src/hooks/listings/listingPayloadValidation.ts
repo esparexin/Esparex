@@ -1,4 +1,5 @@
 "use client";
+import { focusFieldError } from "@/lib/formHelpers";
 import { FieldValues, Path, UseFormReturn } from "react-hook-form";
 import { z } from "zod";
 
@@ -7,7 +8,7 @@ export function validateListingPayload<T extends FieldValues>(form: UseFormRetur
 
     if (!validation.success) {
         const { issues } = validation.error;
-        const [firstIssue] = issues;
+        let firstPath: string | undefined;
 
         issues.forEach((issue: z.ZodIssue) => {
             const fieldPath = issue.path
@@ -15,6 +16,7 @@ export function validateListingPayload<T extends FieldValues>(form: UseFormRetur
                 .join(".");
 
             if (fieldPath) {
+                firstPath ??= fieldPath;
                 form.setError(fieldPath as Path<T>, {
                     type: "manual",
                     message: issue.message,
@@ -22,18 +24,7 @@ export function validateListingPayload<T extends FieldValues>(form: UseFormRetur
             }
         });
 
-        const firstPath = firstIssue?.path
-            .filter((segment): segment is string | number => typeof segment === "string" || typeof segment === "number")
-            .join(".");
-
-        if (typeof document !== "undefined") {
-            if (firstPath === "images") {
-                document.querySelector("input[type='file']")?.scrollIntoView({ behavior: "smooth", block: "center" });
-            } else if (firstPath) {
-                const el = document.querySelector(`[name='${firstPath}']`);
-                if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-            }
-        }
+        if (firstPath) focusFieldError(firstPath);
 
         return false;
     }

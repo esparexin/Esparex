@@ -86,7 +86,7 @@ TransactionSchema.index({ status: 1, createdAt: 1 }, { name: 'idx_transaction_st
 TransactionSchema.index({ createdAt: -1 }, { name: 'idx_transaction_createdAt_idx' });
 
 const connection = getUserConnection();
-export const Transaction: Model<ITransaction> =
+const Transaction: Model<ITransaction> =
     (connection.models.Transaction as Model<ITransaction>) ||
     connection.model<ITransaction>("Transaction", TransactionSchema);
 applyToJSONTransform(TransactionSchema);

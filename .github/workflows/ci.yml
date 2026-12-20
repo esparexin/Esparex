@@ -118,6 +118,9 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Test Knip report handling and baseline enforcement
+        run: node --test scripts/__tests__/knip-validator.test.cjs
+
       - name: Run Repository Gate
         run: npm run repo:gate
 
@@ -335,6 +338,10 @@ jobs:
 
       - name: Run Listing Edit E2E suite
         run: npx playwright test tests/edit-listing.spec.ts --project=chromium --workers=1
+        working-directory: apps/web
+
+      - name: Check user Web navigation, keyboard focus and mobile layout
+        run: npx playwright test tests/ui-governance.spec.ts --project=chromium --workers=1
         working-directory: apps/web
 
       - name: Run wallet checkout E2E suite

@@ -1,4 +1,5 @@
 "use client";
+import { flushSync } from "react-dom";
 import { useCallback } from "react";
 import { MAX_DROPDOWN_RESULTS } from "./locationSelectorCore.helpers";
 import { LocationResultsList } from "./components/LocationResultsList";
@@ -54,12 +55,13 @@ export function useLocationNavigation(locationPickerState: ReturnType<typeof use
     const handleClear = useCallback(() => {
         manuallyClearedRef.current = true;
         setSelectedLabel("");
-        setHasSelection(false);
+        // Make the control editable within the original tap before requesting focus.
+        flushSync(() => setHasSelection(false));
         setQuery("");
         setIsOpen(true);
         searchApi.clearSearchSession();
         onLocationSelect?.(null);
-        setTimeout(() => inputRef.current?.focus(), 50);
+        inputRef.current?.focus({ preventScroll: true });
     }, [inputRef, manuallyClearedRef, setHasSelection, setIsOpen, setQuery, setSelectedLabel, searchApi, onLocationSelect]);
 
     const handleSelectedFieldActivate = useCallback(() => {

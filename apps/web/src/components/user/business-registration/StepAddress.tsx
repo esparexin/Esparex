@@ -1,7 +1,5 @@
-import { Loader2, Target } from "@esparex/ui";
-import { Button } from "@esparex/ui";
-import { Field } from "@esparex/ui";
-import { Textarea } from "@esparex/ui";
+import { TEXT_LIMITS } from "@esparex/contracts";
+import { Button, Field, Loader2, Target, Textarea } from "@esparex/ui";
 import { cn } from "@/lib/utils";
 import { type StepAddressProps, asOptionalString } from './addressDetection';
 import { useAddressFields } from './useAddressFields';
@@ -11,7 +9,7 @@ export { applyDetectedCurrentLocation } from './addressDetection';
 export function StepAddress(props: StepAddressProps) {
     const addressFieldsState = useAddressFields(props);
     const {
-        formData, setFormData, isDetectingLocation, detectFeedback, addressSectionRef,
+        formData, setFormData, isDetectingLocation, detectFeedback, addressRef,
         hasCurrentLocation, currentLocationError, sourceLabel, handleDetectCurrentLocation,
     } = addressFieldsState;
 
@@ -38,7 +36,7 @@ export function StepAddress(props: StepAddressProps) {
                     error={currentLocationError}
                     badge={
                         hasCurrentLocation ? (
-                            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-tiny font-medium text-primary">
+                            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-tiny font-medium text-link-dark">
                                 {sourceLabel || "GPS"} Recorded
                             </span>
                         ) : (
@@ -89,30 +87,30 @@ export function StepAddress(props: StepAddressProps) {
             </div>
 
             {hasCurrentLocation ? (
-                <div ref={addressSectionRef} className="space-y-1.5">
-                    <Field
+                <div className="space-y-1.5">
+                    <Field id="reg-full-address"
                         label="Full address"
                         labelClassName="text-body font-semibold text-foreground-secondary"
                         required
                         error={formData.errors?.address}
                         headerExtra={
-                            <span className={cn("shrink-0 text-tiny font-normal tabular-nums", formData.address.length >= 300 ? "text-destructive" : "text-foreground-subtle")}>
-                                {formData.address.length}/300
+                            <span className={cn("shrink-0 text-tiny font-normal tabular-nums", formData.address.length >= TEXT_LIMITS.ADDRESS.MAX ? "text-destructive" : "text-foreground-subtle")}>
+                                {formData.address.length}/{TEXT_LIMITS.ADDRESS.MAX}
                             </span>
                         }
                         className="space-y-1.5"
                     >
                         <Textarea
-                            id="reg-full-address"
+                            ref={addressRef}
                             value={formData.address}
                             onChange={(event) =>
                                 setFormData({
                                     ...formData,
-                                    address: event.target.value.slice(0, 300),
+                                    address: event.target.value,
                                 })
                             }
                             placeholder="e.g. Shop 4, MG Road, Near Old Bus Stand, Guntur, Andhra Pradesh 522413"
-                            maxLength={300}
+                            maxLength={TEXT_LIMITS.ADDRESS.MAX}
                             className="min-h-[84px] sm:min-h-[92px] rounded-xl text-body-lg md:text-body font-normal leading-relaxed placeholder:text-foreground-subtle border-border bg-card shadow-sm focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary resize-none p-3"
                             aria-invalid={Boolean(formData.errors?.address)}
                         />

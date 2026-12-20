@@ -1,10 +1,6 @@
 import React, { useState } from 'react';
 import { DynamicPlanCard } from '../cards/DynamicPlanCard';
-import type { ProfilePlan } from '../types';
-
-export type PlanCard = Omit<ProfilePlan, 'type'> & { type: string };
-
-const DEFAULT_CATEGORIES: string[] = ['More Ads', 'Spotlight', 'Top Ad', 'Alert Slots'];
+import { PROFILE_PLAN_TYPES, type PlanCard } from '../types';
 
 export interface BuyPlansSectionProps {
   dynamicPlans: PlanCard[];
@@ -17,28 +13,28 @@ export const BuyPlansSection: React.FC<BuyPlansSectionProps> = ({
   currentPlan,
   onSelectPlan,
 }) => {
-  const [selectedCategory, setSelectedCategory] = useState<string>('More Ads');
+  const [selectedCategory, setSelectedCategory] = useState<string>(PROFILE_PLAN_TYPES[0]);
 
   const availableCategories = Array.from(
     new Set([
       ...dynamicPlans.map((p) => p.type).filter(Boolean),
-      ...DEFAULT_CATEGORIES,
+      ...PROFILE_PLAN_TYPES,
     ])
   );
 
   const currentCategory = availableCategories.includes(selectedCategory)
     ? selectedCategory
-    : availableCategories[0] || 'More Ads';
+    : availableCategories[0] || PROFILE_PLAN_TYPES[0];
 
   const filteredPlans = dynamicPlans.filter((plan) => plan.type === currentCategory);
 
   return (
-    <div id="panel-buy-plans" role="tabpanel" aria-labelledby="tab-buy-plans" className="flex flex-col gap-3 sm:gap-4">
+    <div id="panel-buy-plans" role="region" aria-label="Available plans" className="flex flex-col gap-3 sm:gap-4">
       {/* Free-Flowing Category Filter Pills Bar */}
-      <div className="overflow-x-auto scrollbar-hide py-1 -mx-1 px-1">
+      <div className="py-1">
         <div
-          className="flex items-center gap-2 overflow-x-auto scrollbar-hide w-max sm:w-auto"
-          role="tablist"
+          className="flex items-center gap-2 flex-wrap"
+          role="group"
           aria-label="Plan Categories"
         >
           {availableCategories.map((catType) => {
@@ -48,26 +44,16 @@ export const BuyPlansSection: React.FC<BuyPlansSectionProps> = ({
             return (
               <button
                 key={catType}
-                id={`cat-tab-${catType.replace(/\s+/g, '-').toLowerCase()}`}
-                role="tab"
-                aria-selected={isSelected}
+                type="button"
+                aria-pressed={isSelected}
                 onClick={() => setSelectedCategory(catType)}
-                className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-caption font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0 ${
+                className={`min-h-11 px-3.5 py-1.5 rounded-full text-caption font-semibold transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0 ${
                   isSelected
                     ? 'bg-primary text-primary-foreground shadow-sm'
                     : 'bg-card text-foreground-secondary hover:text-foreground hover:bg-muted border border-border shadow-sm'
                 }`}
               >
-                <span>{catType}</span>
-                <span
-                  className={`px-1.5 py-0.5 rounded-full text-tiny font-semibold ${
-                    isSelected
-                      ? 'bg-primary-foreground/20 text-primary-foreground'
-                      : 'bg-muted text-foreground-secondary'
-                  }`}
-                >
-                  {count}
-                </span>
+                {catType} ({count})
               </button>
             );
           })}

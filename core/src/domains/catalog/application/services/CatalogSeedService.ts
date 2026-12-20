@@ -85,7 +85,7 @@ export class CatalogSeedService {
                             createdBy: new mongoose.Types.ObjectId(), // system seed
                         },
                     },
-                    { upsert: true, new: true }
+                    { upsert: true, returnDocument: 'after' }
                 );
                 logger.info(`✅ Synced: ${part.name}`);
             } catch (error: unknown) {

@@ -3,21 +3,22 @@
 import { useFormContext, useWatch } from "react-hook-form";
 import { ListingPriceField } from "@/components/user/shared/ListingPriceField";
 import { AdPayload as PostAdFormData } from "@/schemas/adPayload.schema";
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 
 export function PriceSection() {
-    const { setValue, trigger } = useFormContext<PostAdFormData>();
+    const previousPrice = useRef<PostAdFormData["price"]>(undefined);
+    const { setValue, getValues } = useFormContext<PostAdFormData>();
     const isFree = useWatch({ name: "isFree" });
 
     const toggleFree = useCallback(() => {
         const nextVal = !isFree;
-        setValue("isFree", nextVal);
-        if (nextVal) {
-            setValue("price", 0, { shouldValidate: true });
-        } else {
-            trigger("price");
-        }
-    }, [isFree, setValue, trigger]);
+        if (nextVal) previousPrice.current = getValues("price");
+        setValue("isFree", nextVal, { shouldDirty: true });
+        setValue("price", nextVal ? 0 : previousPrice.current, {
+            shouldDirty: true,
+            shouldValidate: true,
+        });
+    }, [getValues, isFree, setValue]);
 
     return (
         <section className="space-y-4" aria-labelledby="price-heading">

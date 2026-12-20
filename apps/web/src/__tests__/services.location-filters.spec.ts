@@ -18,6 +18,26 @@ describe("Services location filters regression", () => {
         vi.unstubAllGlobals();
     });
 
+    it("distinguishes failed discovery from a successful empty response", async () => {
+        vi.stubGlobal("window", {});
+        vi.mocked(apiClient.get).mockRejectedValueOnce(new Error("Synthetic outage"));
+        expect(await getServicesPage()).toMatchObject({ failed: true, data: [] });
+        vi.mocked(apiClient.get).mockResolvedValueOnce({ success: true, data: [], pagination: { page: 1, limit: 20, total: 0 } });
+        expect((await getServicesPage()).failed).not.toBe(true);
+    });
+
+    it("retains a home failure signal without turning cancellation into failure", async () => {
+        vi.stubGlobal("window", {});
+        vi.mocked(apiClient.get).mockRejectedValueOnce(new Error("Synthetic outage"));
+        expect(await getHomeAds()).toMatchObject({ failed: true, ads: [] });
+        const controller = new AbortController();
+        controller.abort();
+        vi.mocked(apiClient.get).mockRejectedValueOnce({ name: "AbortError" });
+        const cancelled = await getHomeAds({}, { signal: controller.signal });
+        expect(cancelled.aborted).toBe(true);
+        expect(cancelled.failed).not.toBe(true);
+    });
+
     it("serializes locationId + level + radiusKm into the request query", async () => {
         vi.stubGlobal("window", {});
         vi.mocked(apiClient.get).mockResolvedValueOnce({

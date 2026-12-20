@@ -12,7 +12,7 @@ export type Business = SharedBusiness;
 
 export type Service = SharedService;
 
-// ...
+export const UNKNOWN_BUSINESS_LOCATION = "Unknown Location";
 
 // P7: asOptionalString imported from @esparex/shared (single owner).
 const joinLocationParts = (...parts: unknown[]): string | undefined => {
@@ -43,7 +43,7 @@ export function normalizeBusiness(
         || normalizedLoc?.display
         || normalizedLoc?.formattedAddress
         || joinLocationParts(rawLocation.city, rawLocation.state)
-        || "Unknown Location";
+        || UNKNOWN_BUSINESS_LOCATION;
     const resolvedAddress =
         asOptionalString(rawLocation.address)
         || normalizedLoc?.formattedAddress

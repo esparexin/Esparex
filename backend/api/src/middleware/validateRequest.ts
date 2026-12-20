@@ -11,9 +11,6 @@ import { Request, Response, NextFunction } from 'express';
 import { ZodError, ZodSchema } from 'zod';
 import { buildErrorResponse } from "../utils/errorResponse";
 import { logger } from '@esparex/core';
-import { commonSchemas, sanitizeString } from '@esparex/core';
-
-export { commonSchemas, sanitizeString };
 
 /**
  * Validation target (what to validate)
@@ -142,6 +139,3 @@ export function validateRequest(
         }
     };
 }
-
-
-export default validateRequest;

@@ -1,17 +1,19 @@
 "use client";
 import { cn } from "@/lib/utils";
-import { Search, X } from "@esparex/ui";
+import { Button, Input, Search, X } from "@esparex/ui";
 import { useCatalogTabs } from './useCatalogTabs';
 
 export function renderCatalogListings(catalogTabsState: NonNullable<ReturnType<typeof useCatalogTabs>>, activeTabLabel: string) {
-    const { tabs, effectiveActiveTab, onTabChange, activeItems, query, setQuery } = catalogTabsState;
+    const { tabs, effectiveActiveTab, onTabChange, showSearch, query, setQuery, searchRef, clearSearch } = catalogTabsState;
     return (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 w-full min-w-0">
-          <div className="w-full sm:w-auto min-w-0">
+          {tabs.length === 1 ? (
+            <h2 id={`tab-${effectiveActiveTab}`} className="text-body-lg font-semibold">{activeTabLabel}</h2>
+          ) : (
             <div
               role="tablist"
               aria-label="Store catalog categories"
-              className="flex sm:inline-flex items-center gap-1 sm:gap-1.5 p-1 bg-muted/50 rounded-2xl border border-border/70 w-full sm:w-auto"
+              className="flex w-full border-b border-border sm:w-auto"
             >
               {tabs.map((tab, idx) => {
                 const isActive = effectiveActiveTab === tab.key;
@@ -22,27 +24,27 @@ export function renderCatalogListings(catalogTabsState: NonNullable<ReturnType<t
                     role="tab"
                     type="button"
                     aria-selected={isActive}
-                    aria-controls={`tabpanel-${tab.key}`}
+                    aria-controls="store-catalog-panel"
                     tabIndex={isActive ? 0 : -1}
                     onKeyDown={(e) => {
-                      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+                      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
                       e.preventDefault();
-                      const nextTab = tabs[(idx + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
-                      if (nextTab) {
+                      const nextTab = e.key === "Home" ? tabs[0] : e.key === "End" ? tabs[tabs.length - 1]
+                        : tabs[(idx + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+                      if (nextTab && nextTab.key !== effectiveActiveTab) {
                         onTabChange(nextTab.key);
                         setQuery("");
                         document.getElementById(`tab-${nextTab.key}`)?.focus();
                       }
                     }}
                     onClick={() => {
+                      if (isActive) return;
                       onTabChange(tab.key);
                       setQuery("");
                     }}
                     className={cn(
-                      "flex-1 sm:flex-initial text-center px-3 sm:px-4 py-2 rounded-xl text-caption font-semibold transition-all whitespace-nowrap cursor-pointer select-none truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
-                      isActive
-                        ? "bg-card text-foreground shadow-sm border border-border font-bold"
-                        : "text-foreground-secondary hover:text-foreground hover:bg-muted/60"
+                      "min-h-11 flex-1 whitespace-nowrap border-b-2 px-1 text-small font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-4",
+                      isActive ? "border-primary text-primary" : "border-transparent text-foreground-secondary hover:text-foreground"
                     )}
                   >
                     {tab.label}
@@ -50,29 +52,30 @@ export function renderCatalogListings(catalogTabsState: NonNullable<ReturnType<t
                 );
               })}
             </div>
-          </div>
+          )}
 
           {/* Quick In-Store Filter */}
-          {activeItems.length > 3 && (
+          {showSearch && (
             <div className="relative w-full sm:w-56 shrink-0">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-[theme(spacing[3.5])] text-muted-foreground pointer-events-none" />
-              <input
+              <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 size-[theme(spacing[3.5])] text-muted-foreground pointer-events-none" />
+              <Input
+                ref={searchRef}
                 type="text"
-                placeholder={`Search in ${activeTabLabel.toLowerCase()}...`}
+                placeholder={`Search in ${activeTabLabel.toLowerCase()}`}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="w-full pl-8 pr-7 h-9 sm:h-[38px] text-body-lg md:text-body bg-card border border-border rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none placeholder:text-muted-foreground transition-all"
+                className="h-11 w-full rounded-xl pl-9 pr-11"
                 aria-label={`Search in ${activeTabLabel.toLowerCase()}`}
               />
               {query && (
-                <button
+                <Button variant="ghost" size="icon"
                   type="button"
-                  onClick={() => setQuery("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded"
+                  onClick={clearSearch}
+                  className="absolute right-0 top-0 size-11 rounded-xl"
                   aria-label="Clear search"
                 >
                   <X className="size-[theme(spacing[3.5])]" />
-                </button>
+                </Button>
               )}
             </div>
           )}

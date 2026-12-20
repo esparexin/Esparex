@@ -13,6 +13,7 @@ export interface EntitySearchComboboxProps<T> {
     isCustom?: boolean;
     className?: string;
     id?: string;
+    errorId?: string;
     onSelect: (item: T) => void;
     onClear?: () => void;
     onSearchChange?: (search: string) => void;

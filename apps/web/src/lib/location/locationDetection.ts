@@ -10,7 +10,7 @@ import type { AppLocation } from "@/types/location";
 
 // ── types ────────────────────────────────────────────────────────────────────
 
-export type LocationDetectFailureReason =
+type LocationDetectFailureReason =
     | "permission_denied"
     | "position_unavailable"
     | "timeout"
@@ -19,7 +19,7 @@ export type LocationDetectFailureReason =
     | "prompt_skipped"
     | "unknown";
 
-export type LocationDetectFailure = { reason: LocationDetectFailureReason; message: string };
+type LocationDetectFailure = { reason: LocationDetectFailureReason; message: string };
 
 export type LocationDetectResult = {
     location: AppLocation | null;

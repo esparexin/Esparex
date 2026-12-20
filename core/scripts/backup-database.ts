@@ -14,7 +14,7 @@
  */
 
 import logger from '../src/utils/logger';
-import env from '../src/config/env';
+import { env } from '../src/config/env';
 import {
     BACKUP_DIR,
     RETENTION_DAYS,

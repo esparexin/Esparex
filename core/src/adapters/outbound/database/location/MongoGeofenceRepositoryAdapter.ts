@@ -41,7 +41,7 @@ export class MongoGeofenceRepositoryAdapter implements GeofenceRepositoryPort {
 
     public async updateGeofence(id: string, data: UpdateQuery<IGeofence>): Promise<IGeofence | null> {
         const sanitizedData = this.sanitizeForMongo(data);
-        return Geofence.findByIdAndUpdate(id, sanitizedData as UpdateQuery<IGeofence>, { new: true });
+        return Geofence.findByIdAndUpdate(id, sanitizedData as UpdateQuery<IGeofence>, { returnDocument: 'after' });
     }
 
     public async deleteGeofence(id: string): Promise<IGeofence | null> {

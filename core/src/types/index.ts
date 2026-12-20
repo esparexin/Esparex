@@ -1,3 +1,3 @@
-export * from './ad.types';
-export * from './auth';
-export * from './ops';
+export type * from './ad.types';
+export type * from './auth';
+export type * from './ops';

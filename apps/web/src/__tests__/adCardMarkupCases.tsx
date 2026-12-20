@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { BusinessPublicProfile } from "@/components/business/BusinessPublicProfile";
+import { normalizeBusiness } from "@/lib/api/user/businesses";
+import { AdSchema } from "@esparex/contracts";
 import { AdCardGrid } from "@/components/user/ad-card/AdCardGrid";
 import { AdCardList } from "@/components/user/ad-card/AdCardList";
+import { AdTitlePriceCard } from "@/components/user/listing-detail/AdTitlePriceCard";
 import { ListingItem } from "@/components/user/shared/ListingItem";
 
 export function registerMarkupTests() {
@@ -18,12 +22,41 @@ export function registerMarkupTests() {
       location: { display: "Hyderabad, Telangana", city: "Hyderabad", state: "Telangana" },
     };
 
+    it("gives a single populated category a heading without an empty Ads tab", () => {
+      const business = normalizeBusiness({ name: "Repair Hub", status: "live" });
+      if (!business) throw new Error("Expected normalized business");
+      const part = AdSchema.parse({ ...mockAd, listingType: "spare_part", sellerId: mockAd.id,
+        description: mockAd.title, images: [mockAd.image], createdAt: new Date().toISOString() });
+      const html = renderToStaticMarkup(
+        <BusinessPublicProfile business={business} ads={[]} services={[]} spareParts={[part]} />
+      );
+      expect(html).toContain('aria-labelledby="tab-spare-parts"');
+      expect(html).toContain('id="tab-spare-parts"');
+      expect(html).not.toContain('role="tablist"');
+    });
+
     it("shows verified and business seller badges independently of the listing type", () => {
       const verified = { ...mockAd, verified: true };
       const business = { ...mockAd, isBusiness: true };
       expect(renderToStaticMarkup(<AdCardGrid ad={verified} />)).toContain('aria-label="Verified Seller"');
       expect(renderToStaticMarkup(<AdCardGrid ad={business} />)).toContain('aria-label="Business Seller"');
       expect(renderToStaticMarkup(<AdCardGrid ad={verified} showBusinessBadge={false} />)).not.toContain('Verified Seller');
+    });
+
+    it("keeps the listing type beside the price and the power-off warning visible", () => {
+      const html = renderToStaticMarkup(<AdCardGrid ad={mockAd} />);
+      expect(html).toMatch(/Price:[^>]+>[\s\S]*?>Device<\/span>/);
+      expect(html).not.toContain('aria-label="Listing type: Device"');
+      const offline = renderToStaticMarkup(<AdCardGrid ad={{ ...mockAd, title: "iPhone 13 - Power Off" }} />);
+      expect(offline).toContain('aria-label="Condition: Power Off"');
+      expect(offline).toContain(">OFF</span>");
+    });
+
+    it("retains the pending saved item control and accessible name", () => {
+      const html = renderToStaticMarkup(<AdCardGrid ad={mockAd} isSaved savePending />);
+      expect(html).toContain('aria-label="Remove from favorites"');
+      expect(html).toContain('aria-disabled="true"');
+      expect(html).toContain('aria-busy="true"');
     });
 
     const mockService = {
@@ -36,6 +69,33 @@ export function registerMarkupTests() {
       listingType: "service",
       location: { display: "India", city: "Bangalore", state: "Karnataka" },
     };
+
+    it.each([
+      [0, undefined, undefined, "Contact for Quote"],
+      [0, 0, 0, "Contact for Quote"],
+      [1200, 1200, 1200, "₹1,200"],
+      [1200, 1200, undefined, "₹1,200"],
+      [0, 1200, undefined, "From ₹1,200"],
+      [0, undefined, 1800, "Up to ₹1,800"],
+      [0, 1200, 1800, "₹1,200 – ₹1,800"],
+    ] as const)("keeps service price %s with bounds %s and %s consistent", (price, priceMin, priceMax, label) => {
+      const ad = {
+        ...mockService, price, priceMin, priceMax, diagnosticFee: 150,
+        status: "live" as const, listingType: "service" as const,
+        images: [mockService.image], description: mockService.title,
+        sellerId: mockAd.id, createdAt: "2026-12-18T00:00:00Z",
+      };
+      for (const Card of [AdCardGrid, AdCardList]) {
+        expect(renderToStaticMarkup(<Card ad={ad} />)).toContain(`aria-label="Price: ${label}"`);
+      }
+      const detail = renderToStaticMarkup(<AdTitlePriceCard ad={ad} categoryLabel="Service" />);
+      expect(detail).toContain(`>${label}<`);
+      expect(detail.match(/Diagnostic Fee/g)).toHaveLength(1);
+    });
+
+    it("retains free pricing for zero-price devices", () => {
+      expect(renderToStaticMarkup(<AdCardGrid ad={{ ...mockAd, price: 0 }} />)).toContain('aria-label="Price: Free"');
+    });
 
     const mockSparePart = {
       ...mockAd,
@@ -110,6 +170,7 @@ export function registerMarkupTests() {
       const html = renderToStaticMarkup(
         <ListingItem
           title="iPhone 13"
+          thumbnail="/photos/phone.jpg"
           status="active"
           listingType="ad"
           priceLabel="₹35,000"
@@ -118,6 +179,8 @@ export function registerMarkupTests() {
           onDelete={vi.fn()}
         />
       );
+
+      expect(html).toContain("/_next/image?url=%2Fphotos%2Fphone.jpg");
 
       // Entire row has relative group container
       expect(html).toContain("relative group");

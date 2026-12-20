@@ -10,10 +10,10 @@ import { ListingSubmissionPolicy } from '../../application/policies/ListingSubmi
 import { mutateStatus } from '../lifecycle/StatusMutationService';
 import { computeActiveExpiry } from '../lifecycle/AdStatusService';
 import { enqueueImageOptimization } from '../../../../queues/imageQueue';
-import { validateSellerTypeThreshold } from './AdValidationService';
+import { validateSellerTypeThreshold } from './AdPolicyService';
 import { LISTING_TYPE, type ListingTypeValue } from '@esparex/contracts';
 import { LISTING_STATUS } from '@esparex/contracts';
-import type { AdContext } from '../../../../types/ad.types';
+import type { AdContext } from '../../../../types';
 import { isLocalAutoApproveEnabled } from '../../../../config/env';
 import { assertUniqueListing } from './ListingDuplicateGuard';
 import { type AdOrchestrationContext } from './adOrchestratorTypes';

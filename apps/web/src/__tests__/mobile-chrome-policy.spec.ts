@@ -3,6 +3,15 @@ import { describe, expect, it } from "vitest";
 import { getMobileChromePolicy } from "@/lib/mobile/chromePolicy";
 
 describe("mobile chrome policy", () => {
+    it.each(["/account", "/account/profile", "/chat", "/account/messages", "/admin", "/post-ad"])(
+        "keeps public shortcuts and footer out of %s", route => {
+            expect(getMobileChromePolicy(route)).toMatchObject({ showMobileBottomNav: false, showFooter: false });
+        }
+    );
+    it("preserves marketplace shortcuts and public footer links", () => {
+        expect(getMobileChromePolicy("/search")).toMatchObject({ showMobileBottomNav: true, showFooter: true });
+        expect(getMobileChromePolicy("/ads/example").showFooter).toBe(true);
+    });
     it("enables the listing action bar across all listing detail route families", () => {
         expect(getMobileChromePolicy("/ads/iphone-15-123").showContextActionBar).toBe(true);
         expect(getMobileChromePolicy("/services/board-repair-123").showContextActionBar).toBe(true);

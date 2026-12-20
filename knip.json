@@ -1,5 +1,5 @@
 {
-  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "$schema": "https://unpkg.com/knip@6/schema.json",
   "rules": {
     "files": "error",
     "dependencies": "error",
@@ -90,6 +90,14 @@
     "babel-preset-expo"
   ],
   "workspaces": {
+    ".": {
+      "entry": [
+        "eslint.config.mjs",
+        "scripts/enforce-exports-surface-parity.js",
+        "scripts/enforce-guard-wiring.js",
+        "scripts/__tests__/*.{spec.js,test.cjs}"
+      ]
+    },
     "apps/admin": {
       "entry": [
         "src/app/**/page.tsx",
@@ -182,7 +190,6 @@
     "**/.eslintcache",
     "**/storybook-static/**",
     "**/public/build/**",
-    "eslint.config.mjs",
     "tooling/**",
     "backend/api/scripts/**",
     "packages/mobile-ui/src/**/__tests__/**",

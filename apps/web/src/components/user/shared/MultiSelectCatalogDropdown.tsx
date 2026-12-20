@@ -1,25 +1,34 @@
 "use client";
-import { Check, ChevronDown, X, Search, Z_INDEX } from "@esparex/ui";
+import { Input, useFieldContext, Check, ChevronDown, X, Search, Z_INDEX } from "@esparex/ui";
 import { cn } from "@/lib/utils";
 import { useMultiSelectCatalogDropdownModel } from './useMultiSelectCatalogDropdownModel';
-
 export { type CatalogItem, type MultiSelectCatalogDropdownProps } from './useMultiSelectCatalogDropdownModel';
 export function MultiSelectCatalogDropdown(...args: Parameters<typeof useMultiSelectCatalogDropdownModel>) {
-    const multiSelectCatalogDropdownModelState = useMultiSelectCatalogDropdownModel(...args);
+    const field = useFieldContext();
     const {
-        items, value, placeholder, disabled, error, id, open, setOpen, search, setSearch, containerRef,
-        listboxRef, filteredItems, handleToggleItem, handleRemoveChip, selectedItems,
-    } = multiSelectCatalogDropdownModelState;
-
+        value, placeholder, disabled, error, id, open, setOpen, search, setSearch, containerRef,
+        triggerRef, searchRef, listId, activeId, handleKeyDown, setActiveIndex, listboxRef, filteredItems, handleToggleItem, handleRemoveChip, selectedItems,
+    } = useMultiSelectCatalogDropdownModel(...args);
     return (
-        <div ref={containerRef} className="relative w-full space-y-2">
+        <div ref={containerRef} onBlur={event => {
+            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        }} className="relative w-full space-y-2">
             <button
-                type="button"
-                id={id}
+                type="button" id={id}
+                ref={triggerRef}
+                aria-invalid={Boolean(error)}
+                aria-describedby={field?.hasError ? field.errorId : undefined}
+                aria-controls={open ? listId : undefined}
+                onKeyDown={event => {
+                    if (event.key === "ArrowDown") {
+                        event.preventDefault();
+                        setSearch("");
+                        setOpen(true);
+                    }
+                }}
                 disabled={disabled}
-                onClick={() => setOpen((prev) => !prev)}
-                aria-expanded={open}
-                aria-haspopup="listbox"
+                onClick={() => { setSearch(""); setOpen(!open); }}
+                aria-expanded={open} aria-haspopup="listbox"
                 className={cn(
                     "flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 text-left text-body-lg md:text-body font-normal text-foreground shadow-sm transition-all",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary",
@@ -27,7 +36,7 @@ export function MultiSelectCatalogDropdown(...args: Parameters<typeof useMultiSe
                     disabled && "cursor-not-allowed opacity-60"
                 )}
             >
-                <span className={cn("truncate", value.length === 0 && "text-foreground-subtle")}>
+                <span className={cn("truncate", value.length === 0 && "text-foreground-secondary")}>
                     {value.length === 0
                         ? placeholder
                         : `${value.length} selected (${selectedItems.map((i) => i.name).join(", ")})`}
@@ -35,7 +44,6 @@ export function MultiSelectCatalogDropdown(...args: Parameters<typeof useMultiSe
                 <ChevronDown className={cn("h-4 w-4 shrink-0 text-foreground-subtle transition-transform duration-200", open && "rotate-180")} />
             </button>
 
-            {/* Selected chips summary for fast review & removal */}
             {selectedItems.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 pt-0.5">
                     {selectedItems.map((item) => {
@@ -43,13 +51,12 @@ export function MultiSelectCatalogDropdown(...args: Parameters<typeof useMultiSe
                         return (
                             <span
                                 key={itemId}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-primary/20 bg-primary/10 px-2.5 py-1 text-caption font-medium text-primary shadow-sm"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-primary/20 bg-primary/10 px-2.5 py-1 text-caption font-medium text-link-dark shadow-sm"
                             >
                                 <span>{item.name}</span>
                                 {!disabled && (
                                     <button
-                                        type="button"
-                                        onClick={(e) => handleRemoveChip(itemId, e)}
+                                        type="button" onClick={(e) => handleRemoveChip(itemId, e)}
                                         aria-label={`Remove ${item.name}`}
                                         className="rounded-full hover:bg-primary/20 p-1.5 text-primary relative before:absolute before:-inset-2 before:content-[''] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                                     >
@@ -62,49 +69,61 @@ export function MultiSelectCatalogDropdown(...args: Parameters<typeof useMultiSe
                 </div>
             )}
 
-            {/* Dropdown Options List */}
             {open && (
                 <div
                     ref={listboxRef}
-                    role="listbox"
-                    aria-multiselectable="true"
-                    className="absolute top-full left-0 mt-1.5 max-h-60 w-full overflow-y-auto rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg animate-in fade-in-0 zoom-in-95 scroll-mb-6"
+                    className="absolute top-full left-0 mt-1.5 flex max-h-60 w-full flex-col rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg animate-in fade-in-0 zoom-in-95 scroll-mb-6"
                     // design-token-ignore: z-index must use Z_INDEX token via inline style per zIndex.ts governance
                     style={{ zIndex: Z_INDEX.alertDialogOverlay }}
                 >
-                    {items.length > 5 && (
-                        <div className="p-1 mb-1 border-b border-border">
-                            <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-muted/40 border border-border">
-                                <Search className="size-[theme(spacing[3.5])] text-foreground-subtle shrink-0" />
-                                <input
-                                    type="text"
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="Search options..."
-                                    className="w-full bg-transparent text-body-lg md:text-caption font-normal text-foreground placeholder:font-normal placeholder:text-foreground-subtle focus:outline-none"
-                                />
-                            </div>
-                        </div>
-                    )}
+                    <div className="flex shrink-0 items-center gap-2 bg-popover p-1">
+                        <Search aria-hidden className="size-4 shrink-0 text-foreground-subtle" />
+                        <Input
+                            ref={searchRef}
+                            id={id + "-search"}
+                            role="combobox"
+                            aria-label={placeholder}
+                            aria-expanded
+                            aria-controls={listId}
+                            aria-activedescendant={activeId}
+                            value={search}
+                            onChange={event => setSearch(event.target.value)}
+                            placeholder="Search options…"
+                            onKeyDown={event => {
+                                if (event.key === "Enter") event.preventDefault();
+                                if (!search && (event.key === "Home" || event.key === "End")) {
+                                    event.preventDefault();
+                                    setActiveIndex(event.key === "Home" ? 0 : filteredItems.length - 1);
+                                } else handleKeyDown(event);
+                            }}
+                        />
+                    </div>
+                    <div className="min-h-0 overflow-y-auto overscroll-contain" id={listId} role="listbox" aria-label={placeholder} aria-multiselectable="true">
                     {filteredItems.length === 0 ? (
-                        <div className="p-3 text-center text-caption text-foreground-subtle">
+                        <div role="option" aria-disabled="true" aria-selected="false" className="p-3 text-center text-caption text-foreground-subtle">
                             {search ? `No options matching "${search}"` : "No options available"}
                         </div>
                     ) : (
-                        filteredItems.map((item) => {
+                        filteredItems.map((item, index) => {
                             const itemId = item.id || (item._id as string);
                             const isSelected = value.includes(itemId);
                             return (
                                 <button
                                     key={itemId}
-                                    type="button"
+                                    type="button" id={listId + "-" + index}
+                                    tabIndex={-1}
+                                    onMouseDown={event => event.preventDefault()}
                                     role="option"
                                     aria-selected={isSelected}
-                                    onClick={() => handleToggleItem(itemId)}
+                                    onClick={() => {
+                                        handleToggleItem(itemId);
+                                        searchRef.current?.focus({ preventScroll: true });
+                                    }}
                                     className={cn(
-                                        "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-body transition-colors select-none",
+                                        "flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-body transition-colors select-none",
+                                        activeId === listId + "-" + index && "ring-2 ring-inset ring-ring",
                                         isSelected
-                                            ? "bg-primary/10 font-medium text-primary"
+                                            ? "bg-primary/10 font-medium text-link-dark"
                                             : "text-foreground hover:bg-muted hover:text-primary cursor-pointer"
                                     )}
                                 >
@@ -123,6 +142,7 @@ export function MultiSelectCatalogDropdown(...args: Parameters<typeof useMultiSe
                             );
                         })
                     )}
+                    </div>
                 </div>
             )}
         </div>

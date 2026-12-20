@@ -1,6 +1,19 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { HomeFeedClient } from "@/components/home/HomeFeedClient";
 import { replaceFeedPage, appendUniqueFeedPage } from "../components/home/homeFeed.helpers";
 import type { UserListing as Ad } from "@/lib/api/user/listings";
+
+vi.mock("@/context/LocationContext", () => ({
+    useLocationData: () => ({ location: {}, isLoaded: false }),
+}));
+vi.mock("@/hooks/queries/useListingsQuery", () => ({
+    useHomeAdsQuery: () => ({ isLoading: false, isFetching: false }),
+}));
+vi.mock("@/hooks/listings/useFavoriteAd", () => ({
+    useFavoriteAd: () => ({ isSaved: false, isLoading: false, toggle: vi.fn() }),
+}));
 
 const makeAd = (id: string, title = `Ad ${id}`, locationCity = "National Default"): Ad => ({
     id,
@@ -32,6 +45,20 @@ const makeAd = (id: string, title = `Ad ${id}`, locationCity = "National Default
 } as Ad);
 
 describe("Home Marketplace Location Hydration & Cache Lifecycle Suite", () => {
+    it("keeps the leading Home photos eager with responsive candidates and defers lower rows", () => {
+        const ads = ["first", "second", "third", "fourth", "fifth"].map(id => ({ ...makeAd(id), images: [`/photos/${id}.jpg`] }));
+        const html = renderToStaticMarkup(createElement(HomeFeedClient, {
+            initialData: { ads, nextCursor: null, hasMore: false },
+        }));
+        const photos = html.match(/<img [^>]*%2Fphotos%2F[^>]*>/g) ?? [];
+        expect(photos).toHaveLength(ads.length);
+        for (const photo of photos.slice(0, 4)) {
+            expect(photo).toContain('loading="eager"');
+            expect(photo).toContain('384w');
+        }
+        expect(photos[photos.length - 1]).toContain('loading="lazy"');
+    });
+
     describe("Initial SSR Rendering & Location Hydration Transition", () => {
         it("renders initial SSR default national feed before client location is resolved", () => {
             const ssrAds: Ad[] = [

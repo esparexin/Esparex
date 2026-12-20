@@ -3,14 +3,6 @@ import { MobileVisibilityValue } from "@esparex/contracts";
 type MobileVisibility = MobileVisibilityValue;
 
 
-export type ProfileFieldErrors = {
-  name?: string;
-  email?: string;
-  businessName?: string;
-  gstNumber?: string;
-  photo?: string;
-};
-
 export type DeleteAccountFieldErrors = {
   reason?: string;
   feedback?: string;
@@ -82,7 +74,8 @@ export { DELETE_ACCOUNT_REASONS } from "@esparex/contracts";
 export type { DeleteAccountReason } from "@esparex/contracts";
 export type { DeleteAccountPayload } from "@esparex/contracts";
 
-export type ProfilePlanType = "Spotlight" | "More Ads" | "Top Ad" | "Alert Slots";
+export const PROFILE_PLAN_TYPES = ["More Ads", "Spotlight", "Top Ad", "Alert Slots"] as const;
+export type ProfilePlanType = typeof PROFILE_PLAN_TYPES[number];
 
 export type ProfilePlan = {
   id: string;
@@ -93,3 +86,5 @@ export type ProfilePlan = {
   features: string[];
   popular?: boolean;
 };
+
+export type PlanCard = Omit<ProfilePlan, "type"> & { type: string };

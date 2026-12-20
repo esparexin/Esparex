@@ -87,22 +87,7 @@ Phase 13   — Code Quality & Lint/Import Hygiene Gate   [Execution Gate]
 Phase 14   — UI/UX Quality Validation (skills, mobile-first,
              responsive, performance)     [Execution Gate — Conditional]
 Phase 15   — Repository Hygiene Validation             [Execution Gate]
-Phase 16 — Change-Aware Verification
-
-Documentation only:
-- markdown lint
-- link validation
-
-Governance only:
-- markdown lint
-- governance validation
-
-Code changes:
-- verify affected workspace only
-
-Release:
-- full repository verification
-
+Phase 16   — Change-Aware Verification Pipeline       [Execution Gate]
 Phase 17   — PR Finalization                          [Execution Phase]
 Phase 18   — Completion Report                        [Execution Phase]
 Phase 19   — Post-Merge Monitoring                    [Execution Phase]
@@ -213,29 +198,18 @@ Naming a solution before the problem is understood and approved is a governance 
 Exit Criteria
 | PASS | Classification complete; if Audit, 2a–2d complete and (if applicable) 2e approved |
 
-Phase 2.5 — Skill Resolution
+## Phase 2.5 — Skill Resolution
+
 Classification: Execution Gate
-Process
 
-Before any code changes are written or implementation plans are finalized, the AI must dynamically evaluate and resolve the active skill set required for the task.
+Before planning or changing code on every task:
 
-### Mandatory Process
-1. **Repository Discovery & Classification**: Leverage the results of live repository discovery and task classification (Phase 2) to determine the exact requirements of the task.
-2. **Discover Available Skills**: Scan the standard customization roots (`.agents/skills/*`) and any custom mapped locations (`skills.json`) to find all available skills.
-3. **Resolve Applicable Skills**: Map the requirements of the classified task against the frontmatter definitions (`name`, `description`) of the discovered skills. Select only the skills that directly govern the current task.
-4. **Enforce Isolation & Ownership Boundaries**: Check all selected skills to ensure no duplicate responsibilities or conflicting directives exist. If any duplication or conflict is found, resolve it by prioritizing the most specific skill or consulting documented ownership boundaries.
-5. **Log Resolution & Load**: Load only the finalized, non-overlapping subset of resolved skills. Record the resolution data.
+1. Use Gate 0 discovery, Phase 2 classification and the [classifier](../skills/skill-orchestrator/SKILL.md). Check live skill roots and configured mappings including skills.json when present. Evaluate names, scope and descriptions.
+2. Load applicable skills once. Resolve overlaps by AGENTS.md precedence and the most specific owner. Read supporting references only for the affected surface. Links to an already resolved owner do not restart a phase.
+3. Record evaluated, loaded, applied and skipped skills with reasons once per task. Reference this record in the plan and completion report. Reuse unchanged content in the session. Revalidate when scope, instructions, skills or mappings change or prior context is unavailable.
+4. Keep the Phase 0 session check, approval gates, verification and retry limit. Never reuse test results for a different revision.
 
-### Required Output
-For every task execution, the AI must record and include in the implementation plan / reports:
-- **Skills Evaluated**: List of all skills discovered in the customization roots.
-- **Skills Loaded**: List of skills selected and active for this task.
-- **Skills Applied**: How each loaded skill directly guides or constraints the current task.
-- **Skills Intentionally Skipped**: List of available but unselected skills, along with a clear reason why they were rejected.
-
-Exit Criteria
-| PASS | Skills resolved, loaded without conflicts, and resolution metadata recorded |
-| FAIL | Overlapping skills loaded, or a required skill omitted, or conflicts unresolved |
+Pass requires recorded resolution without omissions or ownership conflicts. Stop before implementation if a required skill is missing or conflicts remain unresolved.
 
 Phase 3 — Issue Validation
 Classification: Execution Gate
@@ -373,7 +347,7 @@ Process
 
 Load .agents/policy_engine/POLICY_ENGINE.json.
 Map Change Type × Repository Discovery × Project Context.
-Load only the Required Skills, Required Rules, Required Verification, and Priority the engine dictates. Load nothing else.
+Reuse Phase 2.5. Apply the union of matching rules and inherited verification profiles at the highest applicable risk. Governance paths outrank generic documentation matches. Verify the map against workspace manifests. Missing mappings never exempt changed surfaces from checks.
 
 Exit Criteria
 | PASS | Policy Engine executed, task-specific context loaded |
@@ -434,15 +408,7 @@ Flag removal (cleanup of dead flag branches) is tracked as a follow-up Issue, no
 
 This is a recommendation the AI should surface for Medium/High risk tasks, not a hard gate — the user makes the final call on whether a flag is warranted.
 
-Skill Loading Policy
-Applies to every task and prompt execution in this workspace.
-
-* **Live Discovery First**: Perform repository discovery and scan active customization folders (`.agents/skills/*` or `skills.json`) before loading any AI skills.
-* **Relevance & Minimalism**: Load only the relevant skills required for the task. Never load unnecessary skills.
-* **Single Source of Truth**: Use each loaded skill as its single source of truth for its domain.
-* **Zero Duplication**: Never duplicate rules or guidance already owned by another skill inside `AGENTS.md`, `AI_WORKFLOW.md`, or other skills.
-* **Ownership Invariants**: Ensure loaded skills have clear, non-overlapping responsibilities. Resolve conflicts using documented ownership boundaries.
-* **Traceable Reporting**: The active skill configuration (skills evaluated, loaded, applied, and skipped with justification) must be documented in the implementation plan and completion reports.
+Apply [Phase 2.5](#phase-25--skill-resolution) throughout. Link to each canonical owner instead of repeating its requirements.
 
 ## Phase 11 — Pre-Implementation Quality Validation
 
@@ -520,7 +486,7 @@ Exit Criteria
 Phase 14 — UI/UX Quality Validation
 Classification: Execution Gate — Conditional (only if UI-modified = Yes)
 Process
-Skills: before writing or reviewing any UI code, load the relevant design/frontend skill(s) (e.g. frontend-design) — this is not optional for UI-modified tasks. Visual and interaction decisions must follow the skill's design tokens and constraints, not ad hoc defaults.
+Before UI implementation or review, verify Phase 2.5 includes the [UI skill](../skills/esparex-ui-ux/SKILL.md) and [engineering stack](../skills/esparex_engineering_stack/SKILL.md). Apply their design, interaction and framework constraints.
 Mobile-first & fully responsive:
 CheckStandardBaselineSmallest breakpoint (mobile) is designed first, not adapted from desktop after the factBreakpointsVerified at mobile, tablet, and desktop — layout must not break at any of themNo horizontal scrollAt any breakpointTouch targetsMinimum 44×44px on mobile, adequate spacing between tappable elementsFluid layoutNo fixed pixel widths that overflow smaller viewports; use relative units
 Performance / page speed:
@@ -557,7 +523,7 @@ Exit Criteria
 Phase 16 — Change-Aware Verification Pipeline
 Classification: Execution Gate
 Process
-Inspect the modified files and execute the matching workspace-aware and change-aware verification steps mapped in `.agents/policy_engine/POLICY_ENGINE.json` under `verification_matrix` (subject to the global Iteration Limit and the Flaky Test Policy below). Affected `verification_matrix` rows must resolve to PASS or SKIP(reason); a correct-looking screenshot alone is never sufficient.
+For documentation verify Markdown and links. Include governance validation for governance changes. Verify affected workspaces and dependents for code changes and the full repository for releases. Keep all mandatory pre-push and CI gates. Inspect the modified files and execute the matching workspace-aware and change-aware verification steps mapped in `.agents/policy_engine/POLICY_ENGINE.json` under `verification_matrix` (subject to the global Iteration Limit and the Flaky Test Policy below). Affected `verification_matrix` rows must resolve to PASS or SKIP(reason); a correct-looking screenshot alone is never sufficient.
 
 Coverage threshold: new or changed code introduced by this task must meet the repository's configured minimum coverage threshold (branch + line). A passing test:unit run with coverage below threshold is a FAIL, not a PASS.
 Secret & Dependency Scan (step 9): no leaked credentials, API keys, or tokens in the diff; no newly introduced dependency with a known critical/high vulnerability. Any hit is a FAIL — remove the secret/rotate it, or address the vulnerable dependency per the Dependency Policy.

@@ -4,7 +4,7 @@ import { Button, Card, CardContent } from "@esparex/ui";
 import { FormError } from "@esparex/ui";
 import { Label } from "@esparex/ui";
 import { Input } from "@esparex/ui";
-import { User, Camera, Trash2, Lock } from "@esparex/ui";
+import { User, Lock } from "@esparex/ui";
 import { notify } from "@/lib/feedback";
 import { PROFILE_PHOTO_ACCEPT } from "@/lib/uploads/profilePhotoUpload";
 import { PersonalProfileEmailSection } from "./PersonalProfileEmailSection";
@@ -47,10 +47,10 @@ export function PersonalTab(props: PersonalTabProps) {
     return (
         <Card className="rounded-2xl border border-border bg-card shadow-sm w-full overflow-hidden">
             <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="w-full">
-                <CardContent className="p-4 sm:p-5 pb-24 md:pb-5 space-y-4">
-                    {/* Profile Photo Header with Hover Action Overlay */}
+                <CardContent className="p-4 sm:p-5 space-y-4">
+                    {/* Profile photo */}
                     <div className="flex items-center gap-4 pb-3 border-b border-border">
-                        <div className="relative group shrink-0">
+                        <div className="relative shrink-0">
                             <div className="h-16 w-16 rounded-full border border-border overflow-hidden bg-card flex items-center justify-center relative shadow-sm">
                                 {previewPhoto ? (
                                     <SafeImage src={previewPhoto} alt="Profile" fill priority unoptimized className="object-cover" sizes="64px" />
@@ -58,27 +58,14 @@ export function PersonalTab(props: PersonalTabProps) {
                                     <User className="h-8 w-8 text-foreground-subtle" />
                                 )}
                             </div>
-                            <div className="absolute inset-0 rounded-full bg-black/60 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                                <button type="button" onClick={handleTriggerUpload} className="h-7 w-7 rounded-full bg-white/90 hover:bg-white text-foreground flex items-center justify-center transition-transform hover:scale-105 shadow-sm" title="Upload photo" aria-label="Upload photo">
-                                    <Camera className="size-[theme(spacing[3.5])]" />
-                                </button>
-                                {previewPhoto && (
-                                    <Button type="button" variant="destructive" size="icon" onClick={handlePhotoDelete} className="h-7 w-7 rounded-full shadow-sm" title="Remove photo" aria-label="Remove photo">
-                                        <Trash2 className="size-[theme(spacing[3.5])]" />
-                                    </Button>
-                                )}
-                            </div>
                         </div>
 
                         <div className="flex-1 min-w-0">
-                            <h4 className="text-body font-semibold text-foreground tracking-tight">Profile photo</h4>
-                            <div className="flex items-center gap-2 mt-1">
-                                <button type="button" onClick={handleTriggerUpload} className="text-caption font-semibold text-primary hover:underline cursor-pointer">Upload new photo</button>
+                            <h2 className="text-body font-semibold text-foreground">Profile photo</h2>
+                            <div className="flex flex-wrap items-center gap-x-3">
+                                <Button type="button" variant="link" onClick={handleTriggerUpload} className="min-h-11 px-0 text-small">Upload new photo</Button>
                                 {previewPhoto && (
-                                    <>
-                                        <span className="text-caption text-muted-foreground">•</span>
-                                        <button type="button" onClick={handlePhotoDelete} className="text-caption font-semibold text-destructive hover:underline cursor-pointer">Remove</button>
-                                    </>
+                                    <Button type="button" variant="link" onClick={handlePhotoDelete} className="min-h-11 px-0 text-small text-destructive">Remove photo</Button>
                                 )}
                             </div>
                             <FormError message={photoError} />
@@ -91,8 +78,8 @@ export function PersonalTab(props: PersonalTabProps) {
                             <Label htmlFor="profile-name" className="text-body font-semibold text-foreground-secondary">
                                 Full name <span className="text-destructive ml-0.5">*</span>
                             </Label>
-                            <Input id="profile-name" type="text" placeholder="Enter your full name" className="h-11 text-body-lg md:text-body rounded-xl border-border bg-card px-3.5 font-normal text-foreground placeholder:text-body-lg md:placeholder:text-body placeholder:text-foreground-subtle focus-visible:ring-2 focus-visible:ring-primary scroll-mt-[calc(7.5rem+env(safe-area-inset-top,0px))]" {...form.register("name")} />
-                            <FormError message={nameError} />
+                            <Input id="profile-name" aria-invalid={!!nameError} aria-describedby={nameError ? "profile-name-error" : undefined} type="text" placeholder="Enter your full name" className="h-11 text-body-lg md:text-body rounded-xl border-border bg-card px-3.5 font-normal text-foreground placeholder:text-body-lg md:placeholder:text-body placeholder:text-foreground-subtle focus-visible:ring-2 focus-visible:ring-primary scroll-mt-[calc(7.5rem+env(safe-area-inset-top,0px))]" {...form.register("name")} />
+                            <FormError id="profile-name-error" message={nameError} />
                         </div>
 
                         <div className="flex flex-col gap-1.5 scroll-mt-[calc(6rem+env(safe-area-inset-top,0px))]">
@@ -112,8 +99,7 @@ export function PersonalTab(props: PersonalTabProps) {
 
                     <FormError message={globalError} />
 
-                    {/* Responsive Save CTA: Sticky bottom above mobile nav on mobile, in-flow at card bottom on desktop */}
-                    <div className="fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] left-0 right-0 z-30 p-3 bg-background/95 backdrop-blur-md border-t border-border shadow-md md:static md:bottom-auto md:z-auto md:p-0 md:bg-transparent md:border-t md:border-border md:shadow-none md:pt-4 flex items-center justify-end">
+                    <div className="flex justify-end border-t border-border pt-4">
                         <Button type="submit" size="sm" disabled={isSaving || !isFormDirty} className="w-full md:w-auto h-11 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-body px-6 rounded-xl transition-all shadow-sm active:scale-[0.98] flex items-center justify-center shrink-0">
                             {isSaving ? "Saving..." : "Save changes"}
                         </Button>

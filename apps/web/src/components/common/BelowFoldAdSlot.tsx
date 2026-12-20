@@ -10,7 +10,8 @@ const DynamicAdSlot = dynamic(
     () => import("@/components/common/AdPlacementSlot").then((mod) => mod.AdPlacementSlot),
     {
         ssr: false,
-        loading: () => <div className="min-h-[250px]" aria-hidden="true" />,
+        // Match AdPlacementSlot’s empty pending state to keep the footer in place.
+        loading: () => null,
     }
 );
 

@@ -49,7 +49,7 @@ export default function PrivacyPage() {
                         Welcome to {LEGAL_COMPANY_NAME} (&quot;Esparex&quot;, &quot;we&quot;, &quot;our&quot;, or &quot;us&quot;). Esparex is India&apos;s dedicated online marketplace connecting buyers, individual sellers, technicians, and verified wholesale suppliers of electronics, smartphone spare parts, and professional repair services.
                     </p>
                     <p className="mt-3">
-                        This Privacy Policy describes in clear, transparent terms what personal information and data we collect, why we collect it, how it is processed and safeguarded, when it may be shared, how long it is retained, and how you can exercise your privacy and data protection rights under Indian law. By accessing or using our website (<Link href="/" className="text-primary hover:underline">esparex.in</Link>), mobile applications, or associated services (collectively, the &quot;Platform&quot;), you acknowledge that you have read and understood this Privacy Policy.
+                        This Privacy Policy describes in clear, transparent terms what personal information and data we collect, why we collect it, how it is processed and safeguarded, when it may be shared, how long it is retained, and how you can exercise your privacy and data protection rights under Indian law. By accessing or using our website (<Link href="/" className="text-link-dark underline underline-offset-2">esparex.in</Link>), mobile applications, or associated services (collectively, the &quot;Platform&quot;), you acknowledge that you have read and understood this Privacy Policy.
                     </p>
                 </section>
 

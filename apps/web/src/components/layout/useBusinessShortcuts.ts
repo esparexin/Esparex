@@ -33,52 +33,25 @@ export function useBusinessShortcuts() {
                 label: "Post Spare Part",
                 href: "/post-spare-part-listing",
                 icon: CircuitBoard,
-                bg: "bg-primary text-primary-foreground hover:bg-primary/90",
             },
             {
                 id: "service",
                 label: "Post Service",
                 href: "/post-service",
                 icon: Wrench,
-                bg: "bg-primary text-primary-foreground hover:bg-primary/90",
             },
         ] : []),
         {
             id: "smart-alert",
             label: "Create Smart Alert",
             icon: Bell,
-            bg: "bg-primary text-primary-foreground hover:bg-primary/90",
             onClick: () => {
                 openSmartAlertModal({ autoFocusCategory: true });
             },
         },
     ];
 
-    // Hide while the user is actively on creation / editing pages or account / chat / admin dashboards
-    if (
-        pathname?.startsWith("/post-service") ||
-        pathname?.startsWith("/post-spare-part-listing") ||
-        pathname?.startsWith("/post-ad") ||
-        pathname?.startsWith("/edit-service") ||
-        pathname?.startsWith("/edit-spare-part") ||
-        pathname?.startsWith("/edit-ad") ||
-        pathname?.startsWith("/account") ||
-        pathname?.startsWith("/chat") ||
-        pathname?.startsWith("/admin")
-    ) {
-        return null;
-    }
+    if (!policy.showMobileBottomNav) return null;
 
-    // When a tall context action bar is present (e.g., listing-detail owner
-    // actions ~6-7rem tall), hide the FAB entirely. Offsetting is fragile;
-    // the bar occupies the bottom chrome and the FAB would overlap it.
-    if (policy.showContextActionBar) {
-        return null;
-    }
-
-    const mobileBottomOffset = policy.hasAnyBottomNav
-        ? "bottom-[calc(4.75rem+env(safe-area-inset-bottom))]"
-        : "bottom-[calc(1.5rem+env(safe-area-inset-bottom))]";
-
-    return { isOpen, setIsOpen, actions, mobileBottomOffset };
+    return { isOpen, setIsOpen, actions };
 }

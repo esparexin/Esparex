@@ -1,18 +1,12 @@
 @import "@esparex/design-tokens/dist/css-variables.css";
 @import "./typography.css";
-
-/* =========================================
-   DESIGN TOKENS (LIGHT & DARK MODE)
-   ========================================= */
 :root {
   /* Root rem reference (16px) */
   --font-size: 1rem;
-
   /* Extended foreground text tokens — cool slate scale */
   --foreground-secondary: 215.3 25% 26.7%;    /* ≈ #334155 (slate-700) — crisp charcoal secondary body text, form labels */
   --foreground-tertiary: 215.4 16.3% 38%;     /* ≈ #475569 (slate-600) — captions, auxiliary labels */
   --foreground-subtle: 215.4 16.3% 38%;       /* ≈ #525f73 (slate-600) — WCAG 4.5:1 ratio against #F1F5F9 */
-
   /* Sidebar Tokens */
   --sidebar: 210 40% 98%;
   --sidebar-foreground: 222.2 47.4% 11.2%;
@@ -22,7 +16,6 @@
   --sidebar-accent-foreground: 222.2 47.4% 11.2%;
   --sidebar-border: 214.3 31.8% 91.4%;
   --sidebar-ring: 221.2 83.2% 53.3%;
-
   /* Chart Colors */
   --chart-1: 221.2 83.2% 53.3%;
   /* Royal Blue */
@@ -65,15 +58,15 @@
   --sidebar-border: 217.2 32.6% 17.5%;
   --sidebar-ring: 217.2 91.2% 59.8%;
 
-  /* Extended foreground text tokens (enforced light-mode SSOT to prevent low-contrast text on white surfaces) */
-  --foreground-secondary: 215.3 25% 26.7%;
-  --foreground-tertiary: 215.4 16.3% 38%;
-  --foreground-subtle: 215.4 16.3% 38%;
-
-  /* Link / interactive blue (slightly lighter in dark mode) */
-  --link: 213.1 93.9% 67.8%;        /* blue-400 for better contrast on dark bg */
-  --link-dark: 217.2 91.2% 59.8%;   /* blue-500 — hover/active on dark bg */
-  --link-foreground: 0 0% 100%;
+  /* Keep form labels and actions legible on card, popover and muted surfaces. */
+  --foreground-secondary: var(--inverse-subtle);
+  --foreground-tertiary: var(--muted-foreground);
+  --foreground-subtle: var(--muted-foreground);
+  --link: var(--primary-hover);
+  --link-dark: var(--link);
+  --link-foreground: var(--background);
+  --primary-foreground: var(--background);
+  --primary: var(--primary-hover);
 
   /* Charts Dark Mode (Adjusted for visibility if needed, or keep same) */
   --chart-1: 142.1 70% 50%;
@@ -83,14 +76,15 @@
   --chart-5: 37.7 92.1% 50%;
 }
 
-/* =========================================
-   HTML / BODY SAFETY + OPTIONAL IMPROVEMENTS
-   ========================================= */
+/* Keep input fills independent of the higher-contrast field boundary. */
+.dark .border-input:where(:not([aria-invalid="true"], :focus-visible)) {
+  border-color: hsl(var(--ring));
+}
+
 :root,
 html {
   font-size: var(--font-size); /* 16px — preserves rem scale for spacing/layout */
-  color-scheme: only light;
-  supported-color-schemes: light;
+  color-scheme: light dark;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -101,7 +95,7 @@ body {
   position: relative;
 }
 
-/* Ensure form controls inherit typography and maintain high-contrast light theme text on iOS WebKit/Safari in Dark Mode */
+/* Ensure form controls inherit typography and theme text on iOS WebKit/Safari in Dark Mode */
 button,
 input,
 textarea,
@@ -110,6 +104,11 @@ select {
   font-size: inherit;
   color: inherit;
   -webkit-text-fill-color: currentColor;
+}
+
+/* Brighten error text separately from the fill of destructive buttons. */
+.dark :is(.text-destructive, .text-destructive\/90) {
+  color: color-mix(in srgb, hsl(var(--destructive)), hsl(var(--foreground)));
 }
 
 /* Enforce crisp placeholder contrast on iOS Safari (which defaults to 0.54 opacity) */
@@ -136,14 +135,11 @@ select:-webkit-autofill:focus {
 }
 
 /* Prevent iOS Safari from auto-recoloring telephone / date numbers to dark-mode system link colors */
-a[href^="tel"] {
+:where(a[href^="tel"]) {
   color: inherit;
   text-decoration: inherit;
 }
 
-/* =========================================
-   UTILITIES
-   ========================================= */
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -152,20 +148,11 @@ a[href^="tel"] {
   display: none;
 }
 
-/* =========================================
-   MOBILE KEYBOARD & OVERLAY SAFETY
-   ========================================= */
-   /* Instantly suppress mobile bottom navigation bars while on-screen software keyboard is active */
 html[data-keyboard-open="true"] nav[aria-label="Mobile footer navigation"],
 html[data-keyboard-open="true"] nav[aria-label="Mobile account navigation"] {
   display: none !important;
 }
 
-
-
-/* =========================================
-   ENTRANCE ANIMATIONS (replaces framer-motion for simple cases)
-   ========================================= */
 @keyframes fade-in-up {
   from {
     opacity: 0;
@@ -182,7 +169,82 @@ html[data-keyboard-open="true"] nav[aria-label="Mobile account navigation"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-in-up {
-    animation: none;
+  *, *::before, *::after {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
   }
+}
+
+html[data-keyboard-open="true"] {
+  --visible-top: var(--visual-viewport-offset-top, 0px);
+  --visible-height: var(--visual-viewport-height, 100dvh);
+}
+
+/* Sheets and fixed searches already own their scrolling. */
+html:has([data-keyboard-anchor], [role="dialog"], #header-mobile-search:focus) .keyboard-document-inset {
+  display: none;
+}
+
+html[data-keyboard-open="true"] [data-keyboard-anchor="bottom"],
+html[data-keyboard-open="true"] [data-keyboard-anchor="responsive"] {
+  bottom: calc(100% - var(--visible-height) - var(--visible-top));
+  transition-property: none;
+}
+
+html[data-keyboard-open="true"]:has([data-keyboard-anchor]),
+html[data-keyboard-open="true"] [data-keyboard-anchor] .overscroll-contain { overscroll-behavior-y: none; }
+html[data-keyboard-open="true"]:has(#header-mobile-search:focus) {
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: pinch-zoom;
+}
+
+/* Safari exposes the document behind its translucent keyboard controls.
+   Fill the fixed viewport, but keep interactive results in the visual viewport. */
+html[data-keyboard-open="true"] .location-sheet[data-keyboard-anchor="bottom"] {
+  top: var(--visible-top);
+  bottom: 0;
+  height: auto;
+  max-height: none;
+  max-width: none;
+  border-radius: 0;
+}
+html[data-keyboard-open="true"] .location-panel { height: var(--visible-height); }
+
+html[data-keyboard-open="true"] header:has(#header-mobile-search:focus),
+html[data-keyboard-open="true"] [data-keyboard-anchor="top"] {
+  top: var(--visible-top);
+  bottom: auto;
+}
+
+html[data-keyboard-open="true"] [data-keyboard-anchor="inset"] {
+  top: calc(var(--visible-top) + 1rem);
+  overflow-y: auto;
+}
+
+@screen sm {
+  html[data-keyboard-open="true"] [data-keyboard-anchor="auth"] {
+    top: var(--visible-top);
+    bottom: auto;
+    margin-block: 0;
+    height: var(--visible-height);
+    max-height: var(--visible-height);
+    padding-block: 0;
+  }
+
+  html[data-keyboard-open="true"] :is([data-keyboard-anchor="responsive"], [data-keyboard-anchor="inset"]) {
+    top: calc(var(--visible-top) + var(--visible-height) / 2);
+    bottom: auto;
+    min-height: 0;
+    max-height: var(--visible-height);
+  }
+}
+
+/* A keyboard sheet can survive rotation past md or a pointer change. */
+[data-keyboard-anchor] :is(input, textarea, select) {
+  font-size: var(--text-body-lg);
 }

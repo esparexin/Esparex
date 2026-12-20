@@ -135,5 +135,5 @@ BrandSchema.pre('deleteOne',
   }
 )
 
-export const Brand: Model<IBrand> = (getUserConnection().models.Brand as Model<IBrand>) || getUserConnection().model<IBrand>('Brand', BrandSchema)
+const Brand: Model<IBrand> = (getUserConnection().models.Brand as Model<IBrand>) || getUserConnection().model<IBrand>('Brand', BrandSchema)
 export default Brand

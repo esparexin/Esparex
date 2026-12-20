@@ -943,9 +943,9 @@ Is this business logic, domain calculation, or validation?
 
 For full platform governance specifications, decision records (PADR), capability/integration catalogs, and debt definitions, refer to the authoritative architecture documentation:
 
-- 📘 **Operating Model Specification:** [PLATFORM_ARCHITECTURE.md](file:///Users/admin/Desktop/Esparex/docs/architecture/PLATFORM_ARCHITECTURE.md)
-- 📙 **Capability & Integration Catalog:** [PLATFORM_CAPABILITY_CATALOG.md](file:///Users/admin/Desktop/Esparex/docs/architecture/PLATFORM_CAPABILITY_CATALOG.md)
-- 📋 **Architectural Review Checklist:** [ARCHITECTURE_CHECKLIST.md](file:///Users/admin/Desktop/Esparex/docs/architecture/ARCHITECTURE_CHECKLIST.md)
+- 📘 **Operating Model Specification:** [PLATFORM_ARCHITECTURE.md](docs/architecture/PLATFORM_ARCHITECTURE.md)
+- 📙 **Capability & Integration Catalog:** [PLATFORM_CAPABILITY_CATALOG.md](docs/architecture/PLATFORM_CAPABILITY_CATALOG.md)
+- 📋 **Architectural Review Checklist:** [ARCHITECTURE_CHECKLIST.md](docs/architecture/ARCHITECTURE_CHECKLIST.md)
 
 
 ---
@@ -1035,7 +1035,7 @@ Every developer and AI agent MUST execute these 8 steps sequentially before stag
    - Run test suites (`npm test`) for affected packages (100% green status required).
 
 8. **Repository Integrity Gate**:
-   - Run `npm run repo:gate` to verify all 18 repository quality gates (100% Health Score).
+   - Run `npm run repo:gate` to verify every check registered in [repo:gate](scripts/git/repo-gate.js) (100% Health Score).
 
 ---
 
@@ -1060,7 +1060,7 @@ Before any commit command is executed, run and confirm:
 - [ ] `npm run guard:design-token-adoption` → **PASS** (0 raw palette/inline style violations)
 - [ ] `npm run type-check` → **PASS** (Zero TypeScript errors)
 - [ ] `npm test -w <target-package>` → **PASS** (100% green tests)
-- [ ] `npm run repo:gate` → **PASS** (18/18 quality gates passed, 100% Health Score)
+- [ ] `npm run repo:gate` → **PASS** (all registered quality gates passed, 100% Health Score)
 
 ---
 
@@ -1260,5 +1260,3 @@ The canonical reverse geocode pipeline uses **OpenStreetMap Nominatim** (`Nomina
 ## 25. NARROW-SCOPE OWNERSHIP & BLAST-RADIUS CONTROL (MANDATORY POINTER)
 
 Narrow requests MUST NOT expand into shared-owner changes without evidence. Execution lifecycle: `.agents/workflow/AI_WORKFLOW.md` (Scope Ceiling, Iteration Limit, Phases 1/7/8.5/9/10/14/16). Behavior owners + high-risk paths: `.agents/governance/CANONICAL_OWNERSHIP_REGISTRY.json` (`behaviorOwnership`, `highRiskPaths`). Compact contract + regression rows: `.agents/policy_engine/POLICY_ENGINE.json` (`scope_contract`, `verification_matrix`). Mechanical enforcement: `SCOPE-001` via `repo:gate`. No parallel governance, skill, workflow, or reporting framework is authorized for this control.
-
-

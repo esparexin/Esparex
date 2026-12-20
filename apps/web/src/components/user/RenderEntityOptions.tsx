@@ -1,4 +1,5 @@
 "use client";
+import { focusSheetInput } from "@/hooks/useVisualViewport";
 import { Search, Plus } from "@esparex/ui";
 import { Input } from "@esparex/ui";
 import { Sheet, SheetContent, SheetTitle } from "@esparex/ui";
@@ -8,7 +9,7 @@ import { useEntitySelection } from './useEntitySelection';
 export function renderEntityOptions<T>(entitySelectionState: NonNullable<ReturnType<typeof useEntitySelection<T>>>) {
     const {
         loading, placeholder, title, emptyMessage, onSearchChange, onProposeCustom, proposeType,
-        getLabel, getId, renderItem, search, setSearch, mobileInputRef, sanitizedTitle, listboxId,
+        getLabel, getId, renderItem, search, setSearch, sanitizedTitle, listboxId,
         filteredItems, handleItemSelect, handleProposeCustom, handleClose, activeIndex, activeOptionId, handleKeyDown,
     } = entitySelectionState;
     return (
@@ -16,15 +17,16 @@ export function renderEntityOptions<T>(entitySelectionState: NonNullable<ReturnT
             <SheetContent
                 side="bottom"
                 layer="selection"
-                className="max-h-[min(65vh,calc(var(--visual-viewport-height,100dvh)-6rem))] px-2 pb-2"
+                onOpenAutoFocus={focusSheetInput}
+                data-keyboard-anchor="bottom"
+                className="transition-none !animate-none max-h-[min(65vh,calc(var(--visual-viewport-height,100dvh)-1rem))] px-2 pb-2"
             >
                 <SheetTitle className="sr-only">{title}</SheetTitle>
-                <div className="flex flex-col">
-                    <div className="sticky top-0 bg-surface pt-1 pb-3 px-1 z-10 border-b border-border mb-2">
+                <div className="flex min-h-0 flex-col">
+                    <div className="sticky top-0 shrink-0 bg-surface pt-1 pb-3 pl-1 pr-12 z-10 border-b border-border mb-2">
                     <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground-subtle" />
                         <Input
-                            ref={mobileInputRef}
                             role="combobox"
                             aria-label={placeholder}
                             aria-expanded={true}
@@ -39,7 +41,7 @@ export function renderEntityOptions<T>(entitySelectionState: NonNullable<ReturnT
                                  onSearchChange?.(val);
                             }}
                             placeholder={placeholder}
-                            className="pl-9 pr-10 h-10 text-body-lg md:text-body font-normal text-foreground border-border rounded-xl shadow-sm placeholder:font-normal placeholder:text-foreground-subtle"
+                            className="pl-9 pr-10 h-11 text-body-lg font-normal text-foreground border-border rounded-xl shadow-sm placeholder:font-normal placeholder:text-foreground-subtle"
                         />
                         {search.trim() && onProposeCustom && (
                             <button

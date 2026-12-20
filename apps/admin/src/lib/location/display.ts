@@ -1,9 +1,6 @@
 import {
-    toCanonicalGeoPoint,
     formatCoordinateLabel,
 } from "@esparex/shared";
-
-export { toCanonicalGeoPoint as normalizeGeoPoint };
 
 const asString = (value: unknown): string | undefined => {
     if (typeof value !== "string") return undefined;

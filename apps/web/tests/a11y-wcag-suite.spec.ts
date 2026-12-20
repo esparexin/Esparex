@@ -11,10 +11,19 @@ test.describe('WCAG 2.2 AA Runtime Accessibility Suite', () => {
     await seedAuthenticatedUserSession(context);
   });
 
-  // ===========================================================================
-  // JOURNEY 1: Landing Page & Primary Navigation Header
-  // ===========================================================================
   test.describe('Journey 1: Landing Page & Navigation', () => {
+    test('Category links follow the native reverse Tab mode', async ({ page }) => {
+      await page.setContent('<button>Before</button><a href="#probe">Link</a><button>After</button>');
+      await page.getByText('After').press('Shift+Tab');
+      const linksIncluded = await page.getByRole('link').evaluate(el => el === document.activeElement);
+      await page.goto('/');
+      const link = page.getByRole('region', { name: 'Categories' }).getByRole('link').last();
+      await expect(link).toHaveAccessibleName(/^Browse .+/);
+      await page.getByRole('tab', { name: 'Filter by all listings' }).press(linksIncluded ? 'Shift+Tab' : 'Shift+Alt+Tab');
+      await expect(link).toBeFocused();
+      expect(await link.evaluate(el => el.matches(':focus-visible'))).toBe(true);
+    });
+
     test('1.1 Automated Axe WCAG 2.2 AA Scan on Home Page', async ({ page }) => {
       await page.goto('/');
       await page.waitForLoadState('networkidle');
@@ -47,24 +56,23 @@ test.describe('WCAG 2.2 AA Runtime Accessibility Suite', () => {
         const el = document.activeElement;
         if (!el) return false;
         const style = window.getComputedStyle(el);
-        return style.outlineStyle !== 'none' || style.boxShadow !== 'none' || el.classList.contains('focus:ring') || el.classList.contains('focus:outline-none');
+        return (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0) || style.boxShadow !== 'none';
       });
       expect(hasFocusIndicator).toBe(true);
     });
   });
 
-  // ===========================================================================
-  // JOURNEY 2: Browse & Filter Discovery
-  // ===========================================================================
   test.describe('Journey 2: Browse & Filters Discovery', () => {
     test('2.1 Filter Accordions have aria-expanded, aria-controls and keyboard toggles', async ({ page }) => {
-      await page.goto('/browse');
+      test.skip(test.info().project.name === 'mobile-chrome', 'Desktop facet accordions; mobile drawer is covered by ui-governance.');
+      await page.goto('/search');
       await page.waitForLoadState('networkidle');
 
       const accordions = page.locator('button[aria-controls][aria-expanded]').filter({ visible: true });
       const count = await accordions.count();
 
-      if (count > 0) {
+      expect(count).toBeGreaterThan(0);
+      {
         const firstToggle = accordions.first();
         const initialExpanded = await firstToggle.getAttribute('aria-expanded');
         const controlsId = await firstToggle.getAttribute('aria-controls');
@@ -80,7 +88,7 @@ test.describe('WCAG 2.2 AA Runtime Accessibility Suite', () => {
     });
 
     test('2.2 Automated Axe Scan on Browse Results Container', async ({ page }) => {
-      await page.goto('/browse');
+      await page.goto('/search');
       await page.waitForLoadState('networkidle');
 
       await expectNoAxeViolations(page, {
@@ -89,9 +97,6 @@ test.describe('WCAG 2.2 AA Runtime Accessibility Suite', () => {
     });
   });
 
-  // ===========================================================================
-  // JOURNEY 3: Post-Ad Wizard & Modal Dialog
-  // ===========================================================================
   test.describe('Journey 3: Post-Ad Wizard & Form Controls', () => {
     test('3.1 Dialog focus trapping, aria-modal, and Escape key dismissal', async ({ page }) => {
       await page.goto('/');
@@ -117,10 +122,9 @@ test.describe('WCAG 2.2 AA Runtime Accessibility Suite', () => {
       // Press Escape key
       await page.keyboard.press('Escape');
 
-      // Verify dismissal or discard confirmation modal
-      const confirmationOrClosed = page.locator('[role="dialog"]');
-      const isVisible = await confirmationOrClosed.count();
-      expect(isVisible).toBeGreaterThanOrEqual(0);
+      // An untouched wizard closes and restores its trigger.
+      await expect(dialog).toBeHidden();
+      await expect(postAdBtn).toBeFocused();
     });
 
     test('3.2 Automated Axe Scan on Post-Ad Modal & Inputs', async ({ page }) => {
@@ -163,9 +167,6 @@ test.describe('WCAG 2.2 AA Runtime Accessibility Suite', () => {
     });
   });
 
-  // ===========================================================================
-  // JOURNEY 4: Notification Region & Live Announcements
-  // ===========================================================================
   test.describe('Journey 4: Status Announcements & Live Regions', () => {
     test('4.1 Verify presence of aria-live region for dynamic feedback', async ({ page }) => {
       await page.goto('/');
@@ -173,10 +174,15 @@ test.describe('WCAG 2.2 AA Runtime Accessibility Suite', () => {
 
       const liveRegions = page.locator('[aria-live], [role="status"], [role="alert"]');
       const count = await liveRegions.count();
-      expect(count).toBeGreaterThanOrEqual(0);
+      expect(count).toBeGreaterThan(0);
     });
   });
 });
+
+test.describe('Guest authentication accessibility', () => {
+  test.beforeEach(async ({ page }) => {
+    await installAuthenticatedUserApiMocks(page);
+  });
 
 test('Login restores header focus when pointer activation does not focus the trigger', async ({ page }) => {
   await page.addInitScript(() => {
@@ -220,10 +226,21 @@ for (const isNewUser of [false, true]) {
     if (isNewUser) {
       const name = dialog.getByRole('textbox', { name: 'Your Full Name' });
       await expect(name).toHaveAccessibleDescription(/before entering the verification code/);
+      await expect(name).toBeFocused();
       await name.fill('Test User');
+      await name.press('Enter');
     }
+    const otp = dialog.getByRole('textbox', { name: /digit verification code/ });
+    await expect(otp).toBeFocused();
+    await expect(otp).toHaveAttribute('autocomplete', 'one-time-code');
+    const code = '0'.padEnd(await otp.evaluate(el => (el as HTMLInputElement).maxLength), '1');
+    await page.keyboard.insertText(code);
+    await expect(otp).toHaveValue(code);
+    await expect(otp).toBeFocused();
     await expectNoAxeViolations(page, { include: ['[role="dialog"]'] });
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
   });
 }
+
+});

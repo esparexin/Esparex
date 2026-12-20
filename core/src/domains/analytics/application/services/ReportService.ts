@@ -63,7 +63,7 @@ export const updateReportById = async (
     id: string,
     fields: Record<string, unknown>
 ) => {
-    return Report.findByIdAndUpdate(id, fields, { new: true });
+    return Report.findByIdAndUpdate(id, fields, { returnDocument: 'after' });
 };
 
 export const bulkResolveReports = async (

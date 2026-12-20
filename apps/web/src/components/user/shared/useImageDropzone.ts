@@ -1,6 +1,28 @@
 "use client";
 
-import { useState, useCallback, type DragEvent } from "react";
+import { useState, useRef, useCallback, type DragEvent } from "react";
+
+function openFileInput(input: HTMLInputElement | null) {
+    if (!input) return;
+    // Re-selecting the same file must still emit change.
+    input.value = "";
+    input.click();
+}
+
+export function useAttachmentPicker({ disabled = false, directGallery = false } = {}) {
+    const [pickerOpen, setPickerOpen] = useState(false);
+    const cameraInputRef = useRef<HTMLInputElement>(null);
+    const galleryInputRef = useRef<HTMLInputElement>(null);
+    const handleGallery = () => openFileInput(galleryInputRef.current);
+    const handleCamera = () => openFileInput(cameraInputRef.current);
+    const handleOpenPicker = () => {
+        if (disabled || pickerOpen) return;
+        if (directGallery) handleGallery();
+        else setPickerOpen(true);
+    };
+
+    return { pickerOpen, setPickerOpen, cameraInputRef, galleryInputRef, handleOpenPicker, handleGallery, handleCamera };
+}
 
 interface UseImageDropzoneOptions {
     onUpload: (files: File[]) => void;

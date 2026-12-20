@@ -1,4 +1,5 @@
 "use client";
+import { focusSheetTrigger } from "@/hooks/useVisualViewport";
 
 import { memo } from "react";
 import { Button, Heart } from "@esparex/ui";
@@ -9,6 +10,7 @@ import { useFavoriteAd } from "@/hooks/listings/useFavoriteAd";
 interface AdCardActionsProps {
   adId: string | number;
   isSaved?: boolean;
+  pending?: boolean;
   onToggleSave?: (adId: string | number, e: React.MouseEvent) => void;
   className?: string;
 }
@@ -16,17 +18,17 @@ interface AdCardActionsProps {
 export const AdCardActions = memo(function AdCardActions({
   adId,
   isSaved: propIsSaved,
+  pending,
   onToggleSave: propOnToggleSave,
   className,
 }: AdCardActionsProps) {
-  const internalFavorite = useFavoriteAd(adId, propIsSaved);
-
-  const isSaved = propIsSaved !== undefined ? propIsSaved : internalFavorite.isSaved;
-  const handleToggle = propOnToggleSave || internalFavorite.toggleSave;
+  const { isSaved, toggleSave } = useFavoriteAd(adId, propIsSaved);
 
   return (
     <Button
       type="button"
+      aria-disabled={pending || undefined}
+      aria-busy={pending || undefined}
       size="icon"
       variant="secondary"
       className={cn(
@@ -34,10 +36,16 @@ export const AdCardActions = memo(function AdCardActions({
         className
       )}
       onClick={(e) => {
+        if (pending) return;
+        focusSheetTrigger(e);
+        if (!propOnToggleSave) {
+          void toggleSave(adId, e);
+          return;
+        }
         e.stopPropagation();
         e.preventDefault();
         haptics.toggle();
-        void handleToggle(adId, e);
+        propOnToggleSave(adId, e);
       }}
       aria-label={isSaved ? "Remove from favorites" : "Add to favorites"}
     >

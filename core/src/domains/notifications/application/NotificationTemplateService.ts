@@ -78,6 +78,10 @@ const TEMPLATES: Record<string, (params: TemplateParams) => NotificationTemplate
         title: String(p.title || 'System Alert'),
         body: String(p.message || p.body || '')
     }),
+    CATALOG_REQUEST_SUBMITTED: ({ type, name }) => ({
+        title: `New ${type === 'brand' ? 'Brand' : 'Model'} Suggestion`,
+        body: `A new ${type} "${name}" has been suggested and is awaiting approval.`
+    }),
     CATALOG_ITEM_APPROVED: (_p) => ({
         title: 'Catalog Request Approved',
         body: 'Your requested catalog item has been approved. Your listing is now back in moderation review.'

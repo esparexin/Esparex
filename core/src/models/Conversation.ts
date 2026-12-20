@@ -109,5 +109,3 @@ const conn = getUserConnection();
 export const Conversation: Model<IConversation> =
   (conn.models.Conversation as Model<IConversation>) ||
   conn.model<IConversation>('Conversation', ConversationSchema);
-
-export default Conversation;

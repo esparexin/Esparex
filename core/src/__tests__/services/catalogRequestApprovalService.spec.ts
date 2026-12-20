@@ -1,6 +1,5 @@
 import  {
     mockInvalidateCatalogCache,
-    mockNotifySellersOfApproval,
     buildSession,
     mockGetUserConnection,
     buildRequestDoc,
@@ -20,7 +19,6 @@ describe('catalogRequestApprovalService', () => {
     beforeEach(() => {
         jest.clearAllMocks();
         mockInvalidateCatalogCache.mockResolvedValue(undefined);
-        mockNotifySellersOfApproval.mockResolvedValue(undefined);
     });
 
     it('approves brand requests without mutating ads', async () => {

@@ -26,7 +26,8 @@ jest.mock('@esparex/core/models/Ad', () => ({
 }));
 
 jest.mock('@esparex/core/models/User', () => ({
-  User: {
+  __esModule: true,
+  default: {
     find: jest.fn(),
   },
 }));
@@ -35,7 +36,7 @@ import { Conversation } from '../../models/Conversation';
 import { ChatMessage } from '../../models/ChatMessage';
 import { ChatReport } from '../../models/ChatReport';
 import Ad from '../../models/Ad';
-import { User } from '../../models/User';
+import User from '../../models/User';
 import { adminListConversations } from '../../domains/communications/application/services/chat/ChatAdminService';
 
 const mockedConversation = Conversation as any;

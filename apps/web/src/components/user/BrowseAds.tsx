@@ -1,4 +1,5 @@
 "use client";
+import { BROWSE_IMAGE_SIZES } from "@/lib/imageSizes";
 import { useCallback } from "react";
 import { BrowseListingsView } from "@/components/user/BrowseListingsView";
 import { AdCardGrid, AdCardList } from "@/components/user/ad-card";
@@ -55,7 +56,7 @@ export function BrowseAds({
       return view === "list" ? (
         <AdCardList key={listing.id} ad={listing} href={href} priority={index < 4} />
       ) : (
-        <AdCardGrid key={listing.id} ad={listing} href={href} priority={index < 4} responsiveCompactList />
+        <AdCardGrid key={listing.id} ad={listing} href={href} priority={index < 4} sizes={BROWSE_IMAGE_SIZES} showBusinessBadge={false} />
       );
     },
     []

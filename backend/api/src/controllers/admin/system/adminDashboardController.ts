@@ -3,8 +3,6 @@ import { sendSuccessResponse, getPaginationParams, sendPaginatedResponse, sendAd
 import { getSingleParam } from '../../../utils/requestParams';
 import { escapeRegExp } from '@esparex/core';
 
-import { redis } from '@esparex/core';
-import { scanKeysByPattern } from '@esparex/core';
 import { buildPublicAdFilter } from '@esparex/core';
 import {
     getDashboardOverviewStats,
@@ -118,16 +116,6 @@ export const updateContactSubmissionStatus = async (req: Request, res: Response)
         sendSuccessResponse(res, submission, 'Status updated successfully');
     } catch (error: unknown) {
         sendDashboardError(req, res, error);
-    }
-};
-
-export const getRateLimitMetrics = async (req: Request, res: Response) => {
-    try {
-        const keys = await scanKeysByPattern("rl:*", { maxKeys: 5000 });
-        const data = await Promise.all(keys.map(async (k: string) => ({ key: k, count: await redis.get(k) })));
-        sendSuccessResponse(res, data);
-    } catch {
-        sendSuccessResponse(res, []);
     }
 };
 

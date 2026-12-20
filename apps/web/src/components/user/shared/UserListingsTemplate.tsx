@@ -58,7 +58,7 @@ export function UserListingsTemplate<TStatus extends string, TItem>({
                         >
                             {status.charAt(0).toUpperCase() + status.slice(1)}
                             {getStatusCount ? (
-                                <span className="ml-0.5 opacity-60">
+                                <span className="ml-0.5">
                                     ({getStatusCount(status)})
                                 </span>
                             ) : null}

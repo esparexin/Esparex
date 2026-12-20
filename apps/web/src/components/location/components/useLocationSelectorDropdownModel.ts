@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 
 export interface LocationSelectorDropdownProps {
-    inputRef: React.RefObject<HTMLInputElement>;
+    inputRef: React.RefObject<HTMLInputElement | null>;
     hasSelection: boolean;
     selectedLabel: string;
     query: string;

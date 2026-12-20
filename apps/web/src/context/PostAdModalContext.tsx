@@ -2,9 +2,14 @@
 
 import React, { createContext, useContext, useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { PostAdWizard } from "@/components/user/post-ad/PostAdWizard";
+import { ListingModalLoading } from "@/components/user/shared/ListingModalLayout";
 import { getPageRoute, type UserPage } from "@/lib/routeUtils";
 import { buildAccountListingRoute } from "@/lib/accountListingRoutes";
+
+const PostAdWizard = React.lazy(async () => {
+    const { PostAdWizard } = await import("@/components/user/post-ad/PostAdWizard");
+    return { default: PostAdWizard };
+});
 
 interface PostAdModalContextType {
     isPostAdOpen: boolean;
@@ -45,7 +50,9 @@ export function PostAdModalProvider({ children }: { children: React.ReactNode })
         <PostAdModalContext.Provider value={value}>
             {children}
             {isOpen && (
-                <PostAdWizard navigateTo={navigateTo} />
+                <React.Suspense fallback={<ListingModalLoading onClose={closePostAd} />}>
+                    <PostAdWizard navigateTo={navigateTo} />
+                </React.Suspense>
             )}
         </PostAdModalContext.Provider>
     );

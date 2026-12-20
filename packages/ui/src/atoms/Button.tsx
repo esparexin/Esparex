@@ -10,6 +10,7 @@ const base =
 const variants = {
   default: "bg-primary text-primary-foreground font-semibold hover:bg-primary/90",
   primary: "bg-primary text-primary-foreground font-semibold hover:bg-primary/90",
+  contrast: "bg-link-dark text-background font-semibold hover:bg-link-dark hover:brightness-95",
   secondary: "bg-muted text-foreground font-medium hover:bg-muted/80",
   outline: "border border-border bg-background text-foreground font-medium hover:bg-muted hover:text-foreground",
   ghost: "text-foreground hover:bg-muted hover:text-foreground font-medium",
@@ -58,7 +59,7 @@ export function Button({
 
   return (
     <Comp
-      className={cn(base, variants[variant] || variants.default, sizes[size] || sizes.default, className)}
+      className={buttonVariants({ variant, size, className })}
       {...props}
     />
   );

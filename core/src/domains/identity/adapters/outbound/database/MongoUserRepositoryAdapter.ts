@@ -30,7 +30,7 @@ export class MongoUserRepositoryAdapter implements UserRepositoryPort {
         return await User.findByIdAndUpdate(
             safeId,
             { $set: sanitizedUpdates },
-            { new: true, runValidators: true }
+            { returnDocument: 'after', runValidators: true }
         ).select('-password').lean<Record<string, unknown> | null>();
     }
 

@@ -49,6 +49,7 @@ const resultsProps = {
   query: "Central", showSkeleton: false, searchError: null, retryCount: 0,
   locations: [selected], selectedIndex: -1, onRetry: vi.fn(), onSelect: vi.fn(),
 };
+import { focusSheetInput } from "@/hooks/useVisualViewport";
 import fs from "fs";
 import path from "path";
 
@@ -67,18 +68,19 @@ describe("Location Popup Mobile Viewport & Focus Governance", () => {
     expect(content).not.toContain("env(safe-area-inset-top)");
   });
 
-  it("enforces onOpenAutoFocus with preventScroll in LocationOverlayHost", () => {
-    const hostPath = path.resolve(__dirname, "../components/location/LocationOverlayHost.tsx");
-    const content = fs.readFileSync(hostPath, "utf-8");
-
-    // 1. Must pass onOpenAutoFocus handler
-    expect(content).toContain("onOpenAutoFocus");
-
-    // 2. Must prevent default instant focus during slide animation
-    expect(content).toContain("e.preventDefault()");
-
-    // 3. Must focus with preventScroll: true
-    expect(content).toContain("preventScroll: true");
+  it("focuses only the opening sheet input without scrolling or stealing fallback focus", () => {
+    mount(<div><input role="combobox" /><section><input role="combobox" /></section></div>);
+    const scope = container.querySelector("section")!;
+    const input = scope.querySelector("input")!;
+    const focus = vi.spyOn(input, "focus");
+    scope.addEventListener("opening", focusSheetInput);
+    const open = () => scope.dispatchEvent(new Event("opening", { cancelable: true }));
+    expect(open()).toBe(false);
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(document.activeElement).toBe(input);
+    input.disabled = true;
+    expect(open()).toBe(true);
+    expect(focus).toHaveBeenCalledTimes(1);
   });
 });
 

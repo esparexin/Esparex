@@ -1,11 +1,12 @@
 "use client";
+import { getPreferredScrollBehavior } from "@/lib/utils";
 import { useEffect } from "react";
 import { DesktopDropdownPortal } from "./DesktopDropdownPortal";
 import { useEntitySelection } from './useEntitySelection';
 
 export function useEntityKeyboard<T>(entitySelectionState: ReturnType<typeof useEntitySelection<T>>) {
     const {
-        loading, value, emptyMessage, getLabel, getId, renderItem, containerRef, mobileInputRef,
+        loading, title, value, emptyMessage, getLabel, getId, renderItem, containerRef,
         isMobile, sanitizedTitle, listboxId, filteredItems, isListOpen, dropdownRect, handleItemSelect,
         handleClose, activeIndex, setActiveIndex,
     } = entitySelectionState;
@@ -20,17 +21,8 @@ export function useEntityKeyboard<T>(entitySelectionState: ReturnType<typeof use
     // Synchronize keyboard focus / activeIndex with auto-scrolling
     useEffect(() => {
         if (activeIndex < 0 || !isListOpen) return;
-        document.getElementById(`select-option-${sanitizedTitle}-${activeIndex}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        document.getElementById(`select-option-${sanitizedTitle}-${activeIndex}`)?.scrollIntoView({ block: "nearest", behavior: getPreferredScrollBehavior() });
     }, [activeIndex, isListOpen, sanitizedTitle]);
-
-    // Safely focus mobile drawer search input after slide animation with preventScroll
-    useEffect(() => {
-        if (!isListOpen || !isMobile) return;
-        const timer = setTimeout(() => {
-            mobileInputRef.current?.focus({ preventScroll: true });
-        }, 150);
-        return () => clearTimeout(timer);
-    }, [mobileInputRef, isListOpen, isMobile]);
 
     // Close dropdown on click outside for desktop listbox
     useEffect(() => {
@@ -48,6 +40,7 @@ export function useEntityKeyboard<T>(entitySelectionState: ReturnType<typeof use
 
     const desktopDropdownContent = dropdownRect ? (
         <DesktopDropdownPortal
+            title={title}
             listboxId={listboxId}
             dropdownRect={dropdownRect}
             items={filteredItems}

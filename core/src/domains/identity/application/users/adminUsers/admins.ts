@@ -61,7 +61,7 @@ export const updateAdminUser = async (userId: string, data: Record<string, unkno
         }
     }
     if (mobile !== undefined && safeMobile) updateData.mobile = safeMobile;
-    const user = await User.findByIdAndUpdate(userId, updateQuery, { new: true }).select('-password');
+    const user = await User.findByIdAndUpdate(userId, updateQuery, { returnDocument: 'after' }).select('-password');
     if (!user) throw new AppError('User not found', 404, 'USER_NOT_FOUND');
     await logFn('UPDATE_USER', 'User', userId, { changes: Object.keys(data) });
     return normalizeAdminManagedUser(user);
@@ -69,7 +69,7 @@ export const updateAdminUser = async (userId: string, data: Record<string, unkno
 
 export const verifyUserById = async (id: string, isVerified: boolean, actorId: string, logFn: AdminLogFn) => {
     if (!Types.ObjectId.isValid(id)) throw new AppError('Invalid User ID format', 400);
-    const user = await User.findByIdAndUpdate(id, { $set: { isVerified: !!isVerified } }, { new: true }).select('-password');
+    const user = await User.findByIdAndUpdate(id, { $set: { isVerified: !!isVerified } }, { returnDocument: 'after' }).select('-password');
     if (!user) throw new AppError('User not found', 404);
     await logFn('VERIFY_USER', 'User', String(user._id), { isVerified });
     setImmediate(() => void recalculateTrustScore(user._id).catch(() => {}));
@@ -111,7 +111,7 @@ export const updateAdminById = async (id: string, updateDataRaw: Record<string, 
     if (d.role) { if (!ALLOWED_ADMIN_ROLES.has(d.role as Role)) throw new AppError('Invalid admin role', 400); if (!ensureRoleAssignmentAllowed(actorRole, d.role)) throw new AppError('Cannot assign a role higher than your own', 403); updateData.role = d.role; }
     if (d.password?.trim()) updateData.password = await hashPassword(d.password);
     if (await isLastActiveSuperAdmin(id) && d.role && d.role !== Role.SUPER_ADMIN) throw new AppError('Cannot downgrade the last active Super Admin', 400);
-    const updatedAdmin = await Admin.findByIdAndUpdate(id, { $set: updateData }, { new: true }).select('-password');
+    const updatedAdmin = await Admin.findByIdAndUpdate(id, { $set: updateData }, { returnDocument: 'after' }).select('-password');
     if (!updatedAdmin) throw new AppError('Admin not found', 404);
     if (d.status && restrictedStatuses.includes(d.status)) await revokeAdminSessionsForAdmin(id);
     await logFn('UPDATE_ADMIN', 'Admin', String(id), { changes: Object.keys(updateData) });
@@ -132,7 +132,7 @@ export const softDeleteAdminById = async (id: string, currentId: string, logFn: 
 export const deactivateAdminById = async (id: string, currentId: string, logFn: AdminLogFn) => {
     if (id === currentId) throw new AppError('You cannot deactivate yourself', 400);
     if (await isLastActiveSuperAdmin(id)) throw new AppError('Cannot deactivate the last active Super Admin', 400);
-    const admin = await Admin.findByIdAndUpdate(id, { status: USER_STATUS.INACTIVE }, { new: true }).select('-password');
+    const admin = await Admin.findByIdAndUpdate(id, { status: USER_STATUS.INACTIVE }, { returnDocument: 'after' }).select('-password');
     if (!admin) throw new AppError('Admin not found', 404);
     await revokeAdminSessionsForAdmin(id);
     await logFn('DEACTIVATE_ADMIN', 'Admin', id, { status: 'inactive' });

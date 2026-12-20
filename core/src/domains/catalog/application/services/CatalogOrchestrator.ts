@@ -161,5 +161,3 @@ export class CatalogOrchestrator {
         return this.instance.deleteBrandOrchestrated(brandId);
     }
 }
-
-export default CatalogOrchestrator;

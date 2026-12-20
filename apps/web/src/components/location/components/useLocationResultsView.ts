@@ -1,4 +1,5 @@
 "use client";
+import { getPreferredScrollBehavior } from "@/lib/utils";
 import { useEffect } from "react";
 import type { Location } from "@/lib/api/user/locations";
 
@@ -31,7 +32,7 @@ export function useLocationResultsView({
         const optionId = `location-option-${selectedIndex}`;
         const el = document.getElementById(optionId) || document.getElementById(`location-fallback-option-${selectedIndex}`);
         if (el) {
-            el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+            el.scrollIntoView({ block: "nearest", behavior: getPreferredScrollBehavior() });
         }
     }, [selectedIndex, query]);
 

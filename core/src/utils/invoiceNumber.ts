@@ -11,7 +11,7 @@ export async function generateInvoiceNumber(session?: ClientSession): Promise<st
     const counter = await Counter.findOneAndUpdate(
         { key: "invoice" },
         { $inc: { value: 1 } },
-        { upsert: true, new: true, session }
+        { upsert: true, returnDocument: "after", session }
     );
 
     if (!counter) {

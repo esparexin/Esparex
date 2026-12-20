@@ -73,7 +73,7 @@ export class MongoModelRepositoryAdapter implements ModelRepositoryPort {
     }
 
     async update(id: string, data: Partial<Model>, tx?: unknown): Promise<Model | null> {
-        const query = ModelMongoose.findByIdAndUpdate(id, data, { new: true }).lean<DbModel | null>();
+        const query = ModelMongoose.findByIdAndUpdate(id, data, { returnDocument: 'after' }).lean<DbModel | null>();
         if (tx) query.session(tx as ClientSession);
         const doc = await query.exec();
         return doc ? this.toDomain(doc) : null;
@@ -81,7 +81,7 @@ export class MongoModelRepositoryAdapter implements ModelRepositoryPort {
 
     async softDelete(id: string, tx?: unknown): Promise<boolean> {
         const update = { isDeleted: true, isActive: false, deletedAt: new Date() };
-        const query = ModelMongoose.findByIdAndUpdate(id, update, { new: true });
+        const query = ModelMongoose.findByIdAndUpdate(id, update, { returnDocument: 'after' });
         if (tx) query.session(tx as ClientSession);
         const res = await query.exec();
         return !!res;

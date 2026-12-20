@@ -36,16 +36,16 @@ export function EntitySearchOptionsList<T>({
 }: EntitySearchOptionsListProps<T>) {
     if (loading) {
         return (
-            <div className="p-4 text-center text-body text-foreground-subtle flex items-center justify-center gap-2">
+            <div role="option" aria-disabled="true" aria-selected="false" className="p-4 text-center text-body text-foreground-subtle flex items-center justify-center gap-2">
                 <Loader2 className="w-4 h-4 animate-spin text-primary" />
-                <span>Loading...</span>
+                <span role="status">Loading...</span>
             </div>
         );
     }
     if (items.length === 0) {
         return (
-            <div className="p-4 text-center text-body font-medium text-foreground-secondary">
-                {emptyMessage}
+            <div role="option" aria-disabled="true" aria-selected="false" className="p-4 text-center text-body font-medium text-foreground-secondary">
+                <span role="status">{emptyMessage}</span>
             </div>
         );
     }

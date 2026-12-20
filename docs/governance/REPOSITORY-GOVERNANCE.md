@@ -25,30 +25,31 @@ Rules: no app-local `types/` or `schemas/` (goes to contracts); no per-app UI pr
 | Branch | Purpose | Protection |
 | --- | --- | --- |
 | `main` | production (tagged) | protected — merging via PR + CI+gate |
-| `develop` (optional) | integration | CI gate |
-| `feat/<issue>-<slug>` / `fix/<slug>` / `chore/<slug>` | work | — reverted at will |
+| `develop` | integration | protected · CI gate |
+| `live` | protected release branch | protected by BRANCH-001 |
+| `feat/issue-{N}-{description}` / `fix/issue-{N}-{description}` / `chore/issue-{N}-{description}` | issue work | open a PR |
 | `archive/*` | dead experiment barn | read-only |
 | release tags | `vMAJOR.MINOR.PATCH` (+`-rc.N`) | — |
 
-Gate: `repo:branch-protection` (BRANCH-001 must pass; `repo:gate` currently PASS 100%).
+Run `npm run repo:branch-protection` ([BRANCH-001](../../scripts/git/esparex/branch-protection.js)). Require a passing `npm run repo:gate` on the revision under review.
 
 ## 3a. Enforcement tiers (canonical — supersedes `ENFORCEMENT_HIERARCHY.md`)
 
-Single quality contract: one repo → `npm run repo:gate` → one result. Tiers: local execution → pre-commit (lint-staged) → pre-push (`repo:gate` + type-check + tests) → GitHub Actions `ci.yml` (independent `npm ci` + `repo:gate`) → branch protection (required check). Local `--no-verify` never bypasses CI; CI is final authority.
+Run the [required checks](../../AGENTS.md) locally. The [pre-commit hook](../../.husky/pre-commit) checks staged changes. The [pre-push hook](../../.husky/pre-push) runs `repo:gate` and adds type checks and tests for code changes. Its documentation and evidence path still requires `repo:gate`. [CI](../../.github/workflows/ci.yml) independently installs dependencies and runs the required checks. Local hook bypass cannot satisfy branch protection. CI is final authority.
 
 ## 3. Git practices
 
 - **Commits:** Conventional Commits `type(scope): subject` (`feat`, `fix`, `chore`, `refactor`, `security`, `docs`, `test`); one logical change per commit; issue ref if tracked.
 - **Merges:** squash merge per PR; no direct pushes to main.
-- **Pr:** description must include Change Impact Analysis block (Manual §12) for core/contracts/platform PRs.
+- **Pr:** description must include [Change Impact Analysis](../../.github/PULL_REQUEST_TEMPLATE.md) for all PRs, including core, contracts and platform changes.
 - **Labels:** `feature|fix|refactor|chore|security|dependency|wave-N` mandatory ≥ 1.
 - **Milestones:** wave milestones (Wave 0–5 from Remediation Program) + sprint-rolling.
 - **Review:** CODEOWNERS required (response ≤48h); no silent merges without approved review.
-- **Hooks:** husky + pre-commit lint (`lint:changed`) — guard quality at source.
+- **Hooks:** follow §3a and run `npm run lint:changed` before submitting.
 
 ## 3. CODEOWNERS responsibilities
 
-- Every top-level dir has exactly one owner group (7 groups today).
+- Every top-level directory must have one owner group in [CODEOWNERS](../../.github/CODEOWNERS).
 - Adding files outside your group’s path = review required from that group.
 - Doctrine: owner keeps their surface free of `knip`/`jscpd`/suppression drift.
 
@@ -62,7 +63,7 @@ Single quality contract: one repo → `npm run repo:gate` → one result. Tiers:
 ## 5. Lifecycle of branches & tags
 
 - Feature branch → PR → squash → delete source branch.
-- Tag creation at `release.md` sign-off only; chronicler updates.
+- Create tags only after [release sign-off](RELEASE-GOVERNANCE.md#6-sign-off-matrix) and update the release record.
 
 ---
 

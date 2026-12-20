@@ -1,3 +1,4 @@
+import { focusFormControl } from "@/lib/formHelpers";
 import { useEffect, useMemo, useRef, useState } from "react";
 import logger from "@/lib/logger";
 import { getCurrentLocationResult } from "@/lib/location/locationService";
@@ -11,47 +12,22 @@ export function useAddressFields({
 
     const [isDetectingLocation, setIsDetectingLocation] = useState(false);
     const [detectFeedback, setDetectFeedback] = useState<string | null>(null);
-    const addressSectionRef = useRef<HTMLDivElement>(null);
+    const addressRef = useRef<HTMLTextAreaElement>(null);
 
     const hasCurrentLocation = useMemo(
         () => Boolean(asOptionalString(formData.currentLocationDisplay) && formData.coordinates),
         [formData.coordinates, formData.currentLocationDisplay],
     );
-    const scrollToAddress = () => {
-        setTimeout(() => {
-            const container = document.getElementById("business-wizard-body");
-            const target = addressSectionRef.current || document.getElementById("reg-full-address");
-            if (container && target) {
-                const containerRect = container.getBoundingClientRect();
-                const targetRect = target.getBoundingClientRect();
-                const targetScroll = container.scrollTop + (targetRect.top - containerRect.top) - 16;
-                container.scrollTo({ top: Math.max(0, targetScroll), behavior: "smooth" });
-            } else if (target) {
-                target.scrollIntoView({ behavior: "smooth", block: "start" });
-            }
-            const textarea = document.getElementById("reg-full-address");
-            textarea?.focus({ preventScroll: true });
-        }, 150);
-    };
-
     const previousHasLocationRef = useRef(hasCurrentLocation);
 
     useEffect(() => {
         if (!previousHasLocationRef.current && hasCurrentLocation) {
-            scrollToAddress();
+            focusFormControl(addressRef.current);
         }
         previousHasLocationRef.current = hasCurrentLocation;
-        return undefined;
     }, [hasCurrentLocation]);
     const currentLocationError = formData.errors?.currentLocationDisplay || formData.errors?.coordinates;
     const sourceLabel = getCurrentLocationSourceLabel(formData.currentLocationSource);
-
-    // B4: Clear GPS feedback on unmount to prevent stale error on re-mount
-    useEffect(() => {
-        return () => {
-            setDetectFeedback(null);
-        };
-    }, []);
 
     const handleDetectCurrentLocation = async () => {
         setIsDetectingLocation(true);
@@ -79,8 +55,6 @@ export function useAddressFields({
                 detectedLocation: detectionResult.location,
                 setFormData,
             });
-
-            scrollToAddress();
         } catch (error) {
             logger.error("Current location detection failed", error);
             setDetectFeedback("We couldn't detect your current location right now. Please try again.");
@@ -90,7 +64,7 @@ export function useAddressFields({
     };
 
     return {
-        formData, setFormData, isDetectingLocation, detectFeedback, addressSectionRef,
+        formData, setFormData, isDetectingLocation, detectFeedback, addressRef,
         hasCurrentLocation, currentLocationError, sourceLabel, handleDetectCurrentLocation,
     };
 }

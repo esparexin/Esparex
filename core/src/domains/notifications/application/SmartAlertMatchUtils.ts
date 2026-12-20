@@ -17,7 +17,7 @@ export type AdMatchCriteria = {
     maxPrice?: unknown;
 };
 
-export const toFiniteNumber = (value: unknown): number | undefined => {
+const toFiniteNumber = (value: unknown): number | undefined => {
     if (typeof value === 'number' && Number.isFinite(value)) return value;
     if (typeof value === 'string' && value.trim().length > 0) {
         const parsed = Number(value);

@@ -8,7 +8,7 @@ This document governs the approved styling systems, state management libraries, 
 - **Primary Library**: **React Hook Form (RHF)** (`react-hook-form`).
 - **Resolver**: `@hookform/resolvers/zod` to bind forms with Zod schemas.
 - **Constraints**:
-  - All form schema definitions must derive from shared schemas in `@esparex/shared`.
+  - All form schema definitions must derive from canonical schemas in `@esparex/contracts`.
   - Local validation duplication is prohibited. Unpack or pick Zod shapes instead of re-typing boundaries.
   - UI inputs should bind using React Hook Form controller registration hooks.
 

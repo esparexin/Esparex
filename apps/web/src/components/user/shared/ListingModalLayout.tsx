@@ -25,6 +25,7 @@ export function ListingModalLayout({ title, subtitle, onClose, fullScreen, class
             <Dialog open={true} onOpenChange={(open) => { if (!open) onClose(); }}>
                 <DialogContent
                     hideClose
+                    data-keyboard-anchor="top"
                     className="fixed inset-0 top-0 left-0 translate-x-0 translate-y-0 w-full max-w-none h-[var(--visual-viewport-height,100dvh)] max-h-none rounded-none border-none p-0 bg-background text-foreground flex flex-col overflow-hidden"
                     style={zIndexStyle("listingModal")}
                 >
@@ -64,7 +65,7 @@ export function ListingModalLayout({ title, subtitle, onClose, fullScreen, class
         <Dialog open={true} onOpenChange={(open) => { if (!open) onClose(); }}>
             <DialogContent
                 hideClose
-                variant="bottomSheet"
+                variant="bottomSheet" data-keyboard-anchor="responsive"
                 // F-V3: height uses the visual-viewport var (keyboard-aware).
                 // Was fixed h-[88dvh]: on iOS keyboard-open the dialog kept
                 // layout-viewport height and pushed its header off-screen.
@@ -124,11 +125,11 @@ export function ListingModalFooter({ children, className }: { children: React.Re
     );
 }
 
-export function ListingModalLoading() {
+export function ListingModalLoading({ onClose }: { onClose?: () => void }) {
     return (
-        <Dialog open={true}>
+        <Dialog open onOpenChange={open => { if (!open) onClose?.(); }}>
             <DialogContent
-                hideClose
+                hideClose={!onClose}
                 className="fixed inset-0 top-0 left-0 translate-x-0 translate-y-0 w-full max-w-none h-full max-h-none border-none p-0 bg-card flex flex-col overflow-hidden sm:fixed sm:left-[50%] sm:top-[50%] sm:translate-x-[-50%] sm:translate-y-[-50%] sm:w-full sm:max-w-md md:max-w-[540px] sm:h-auto sm:max-h-[min(85dvh,calc(var(--visual-viewport-height,100dvh)-3rem))] sm:rounded-2xl sm:shadow-2xl sm:border sm:border-border"
                 style={zIndexStyle("listingModal")}
             >

@@ -22,23 +22,6 @@ export const searchLocations = async (
     return Array.isArray(result) ? result : [];
 };
 
-export const lookupPincode = async (
-    pincode: string
-): Promise<Location | null> => {
-    const normalizedPincode = String(pincode || "").trim();
-    if (!/^\d{6}$/.test(normalizedPincode)) {
-        return null;
-    }
-
-    const { data: result } = await toApiResult<Location>(
-        apiClient.get(API_ROUTES.USER.LOCATIONS_PINCODE(normalizedPincode), {
-            skipHealthCheck: true,
-        })
-    );
-
-    return result || null;
-};
-
 /* -------------------------------------------------------------------------- */
 /* GPS → REVERSE GEOCODE (PRIMARY, HIGH ACCURACY) [GET]                       */
 /* -------------------------------------------------------------------------- */
@@ -64,19 +47,3 @@ export const reverseGeocode = async (
 
     return result;
 };
-
-/* -------------------------------------------------------------------------- */
-/* HIERARCHY LOOKUPS (STATE -> CITY -> AREA)                                  */
-/* -------------------------------------------------------------------------- */
-
-export const getStates = async (): Promise<Location[]> => {
-    const { data: result } = await toApiResult<Location[]>(
-        apiClient.get(API_ROUTES.USER.LOCATIONS_STATES, {
-            skipHealthCheck: true,
-        })
-    );
-
-    return Array.isArray(result) ? result : [];
-};
-
-

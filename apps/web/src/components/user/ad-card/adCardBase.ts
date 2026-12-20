@@ -22,7 +22,7 @@ function resolveAdImageUrl(adRecord: Record<string, unknown>): string {
       ? adRecord.images[0]
       : undefined);
 
-  return toSafeImageSrc(candidateImage, "");
+  return toSafeImageSrc(candidateImage ?? adRecord.primaryImage, "");
 }
 
 export function resolveAdId(adRecord: Record<string, unknown>): string {

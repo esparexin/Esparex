@@ -90,7 +90,7 @@ export const updateUserStatus = async (
         const user = await User.findByIdAndUpdate(
             normalizedUserId,
             { ...updateData, $inc: { tokenVersion: 1 } },
-            { new: true }
+            { returnDocument: 'after' }
         );
         if (!user) throw new AppError('User not found', 404, BusinessErrorCode.USER_NOT_FOUND);
 
@@ -169,7 +169,7 @@ export const updateUserStatus = async (
     }
 
     // Non-restrictive transitions (e.g. ACTIVE) — no tokenVersion bump needed
-    const user = await User.findByIdAndUpdate(normalizedUserId, updateData, { new: true });
+    const user = await User.findByIdAndUpdate(normalizedUserId, updateData, { returnDocument: 'after' });
     if (!user) throw new AppError('User not found', 404, BusinessErrorCode.USER_NOT_FOUND);
 
     // --- Admin Logging ---

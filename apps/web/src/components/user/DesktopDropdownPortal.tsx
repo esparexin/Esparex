@@ -18,6 +18,7 @@ import type { DropdownRect } from "@/hooks/useDropdownPosition";
  */
 export interface DesktopDropdownPortalProps<T> {
   listboxId: string;
+  title: string;
   dropdownRect: DropdownRect;
   items: T[];
   loading: boolean;
@@ -32,6 +33,7 @@ export interface DesktopDropdownPortalProps<T> {
 
 export function DesktopDropdownPortal<T>({
   listboxId,
+  title,
   dropdownRect,
   items,
   loading,
@@ -48,6 +50,7 @@ export function DesktopDropdownPortal<T>({
     <div
       id={listboxId}
       role="listbox"
+      aria-label={title}
       style={position}
       className="fixed pointer-events-auto max-h-60 bg-popover border border-border rounded-xl shadow-xl overflow-y-auto p-1.5 overscroll-contain touch-pan-y"
     >

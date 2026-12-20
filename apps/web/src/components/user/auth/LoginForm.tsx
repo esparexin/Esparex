@@ -1,12 +1,11 @@
 "use client";
-
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useCallback } from "react";
-import { useLoginStepFocus } from "@/hooks/useLoginStepFocus";
+import { focusLoginField, useLoginStepFocus } from "@/hooks/useLoginStepFocus";
 
 import { useOtpFlow } from "@/hooks/useOtpFlow";
-import { formatSeconds } from "@/lib/otpHelpers";
+import { formatSeconds, isOtpComplete, OTP_ENTRY_ERROR } from "@/lib/otpHelpers";
 import { validateIndianMobile } from "@/lib/mobileUtils";
 
 import { Form } from "@esparex/ui";
@@ -55,7 +54,7 @@ export function LoginForm({
   const otpValue = useWatch({ control: form.control, name: "otp" }) ?? "";
 
   // Auto-focus management for step transitions (initial mobile focus handled by Sheet onOpenAutoFocus)
-  useLoginStepFocus(step, form);
+  const formRef = useLoginStepFocus(step);
 
   const onMobileSubmit = async (values: LoginFormValues) => {
     if (authError?.type === "generic") clearAuthErrorOfTypes(["generic"]);
@@ -66,7 +65,7 @@ export function LoginForm({
       form.setError("mobile", {
         message: `Account temporarily locked. Try again in ${formatSeconds(lockInfo.remainingSeconds)}.`,
       });
-      document.querySelector<HTMLInputElement>('input[name="mobile"]')?.focus({ preventScroll: true });
+      focusLoginField(formRef.current, "mobile");
       return;
     }
 
@@ -76,12 +75,12 @@ export function LoginForm({
   const onOtpSubmit = async () => {
     if (requiresName && !nameValue.trim()) {
       form.setError("name", { message: "Please enter your name to continue" });
-      document.querySelector<HTMLInputElement>('input[name="name"]')?.focus({ preventScroll: true });
+      focusLoginField(formRef.current, "name");
       return;
     }
-    if (otpValue.length !== 6) {
-      form.setError("otp", { message: "Please enter the 6-digit OTP code." });
-      document.getElementById("otp-digit-1")?.focus({ preventScroll: true });
+    if (!isOtpComplete(otpValue)) {
+      form.setError("otp", { message: OTP_ENTRY_ERROR });
+      focusLoginField(formRef.current, "otp");
       return;
     }
 
@@ -123,7 +122,8 @@ export function LoginForm({
   return (
     <Form {...form}>
       <form
-        onSubmit={form.handleSubmit(onSubmit)}
+        ref={formRef}
+        onSubmit={(event) => form.handleSubmit(onSubmit)(event)}
         className="flex flex-col gap-5 flex-1 min-h-0"
       >
         {step === "enterMobile" ? (

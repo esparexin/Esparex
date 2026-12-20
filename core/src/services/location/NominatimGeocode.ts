@@ -116,7 +116,7 @@ export const fetchNominatimJson = <T>(url: string, label: string): Promise<T | n
  * Calls Nominatim reverse geocode API at zoom=10 (city/county level).
  * Returns the resolved city/county name or null on failure/timeout.
  */
-export const reverseGeocodeViaNominatim = (
+const reverseGeocodeViaNominatim = (
     lat: number,
     lng: number,
 ): Promise<NominatimResult | null> => {

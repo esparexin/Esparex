@@ -5,7 +5,7 @@ import { QueryProvider } from './QueryProvider';
 import { ThemeProvider } from './ThemeProvider';
 import { PushNotificationListener } from './PushNotificationListener';
 
-import { IServices } from '../bootstrap/services';
+import type { IServices } from '../bootstrap/services';
 
 interface AppProviderProps {
   children: React.ReactNode;

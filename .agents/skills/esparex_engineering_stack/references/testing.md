@@ -11,13 +11,13 @@ We use specific testing tools per package:
 - **Core Layer (`core`)**: Jest + `ts-jest`.
 - **Backend API (`backend/api`)**: Jest + `ts-jest` + `light-my-request`.
 - **Web App (`apps/web`)**: Vitest (unit tests) + Playwright (E2E tests).
-- **Admin App (`apps/admin`)**: Playwright (regression and E2E tests).
+- **Admin App (`apps/admin`)**: Vitest for unit tests and Playwright for browser regression tests.
 
 ---
 
 ## 2. Test Execution Commands
 
-- **Run all unit/integration tests**:
+- **Run the root test suite**:
   ```bash
   npm run test
   ```
@@ -25,9 +25,9 @@ We use specific testing tools per package:
   ```bash
   npm run e2e
   ```
-- **Run code coverage checks**:
+- **Run API coverage and verify each affected workspace against the [coverage thresholds](../../../../docs/governance/TESTING-GOVERNANCE.md#2-coverage-thresholds)**:
   ```bash
-  npm run test:coverage
+  npm run test:coverage -w @esparex/backend-api
   ```
 
 ---

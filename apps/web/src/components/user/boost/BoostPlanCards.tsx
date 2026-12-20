@@ -85,14 +85,14 @@ export function PromotionValidityPreview({
         </div>
         <div className="flex items-center justify-between border-t border-border/40 pt-1.5">
           <span className="text-foreground-secondary">{promoName} expires:</span>
-          <span className={`font-bold ${isSpotlight ? "text-warning" : "text-link"}`}>
+          <span className={`font-bold ${isSpotlight ? "text-warning-dark" : "text-link-dark"}`}>
             {formatStableDate(effectiveExpiresAt)}
           </span>
         </div>
       </div>
 
       {adRemainingDays <= 1 && (
-        <div className="p-2.5 bg-warning/10 border border-warning/20 rounded-xl text-tiny text-warning flex items-start gap-2">
+        <div className="p-2.5 bg-warning/10 border border-warning/20 rounded-xl text-tiny text-warning-dark flex items-start gap-2">
           <span className="shrink-0">⚠️</span>
           <span>
             This listing has only 1 day of validity remaining. {promoName} visibility will expire with the ad.

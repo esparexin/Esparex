@@ -117,7 +117,7 @@ export const registerBusiness = async (data: BusinessPayload, userId: string) =>
     }
 
     if (business) {
-        business = await Business.findByIdAndUpdate(business._id, { $set: safePayload }, { new: true });
+        business = await Business.findByIdAndUpdate(business._id, { $set: safePayload }, { returnDocument: 'after' });
     } else {
         business = await Business.create(safePayload);
     }

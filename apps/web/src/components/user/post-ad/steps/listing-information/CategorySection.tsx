@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { usePostAdCatalog, usePostAdFlow, usePostAdAction } from "../../context";
-import { FieldRoot, FieldLabel, FieldControl, FieldMessage } from "@esparex/ui";
+import { FormItem, FieldRoot, FieldLabel, FieldControl, FieldMessage } from "@esparex/ui";
 import type { FieldValues } from "react-hook-form";
 import { CategorySelectorGrid } from "@/components/user/shared/ListingFormFields";
 import { Tag } from "@esparex/ui";
@@ -27,7 +27,7 @@ export function CategorySection() {
             <FieldRoot<FieldValues>
                 name="categoryId"
                 render={() => (
-                    <div className="flex flex-col gap-1.5">
+                    <FormItem className="flex flex-col gap-1.5">
                         <FieldLabel required className="text-caption sm:text-small font-medium text-foreground-secondary">Category</FieldLabel>
                         <FieldControl animateOnError>
                             <CategorySelectorGrid
@@ -39,7 +39,7 @@ export function CategorySection() {
                             />
                         </FieldControl>
                         <FieldMessage />
-                    </div>
+                    </FormItem>
                 )}
             />
         </section>

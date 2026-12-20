@@ -1,20 +1,17 @@
 import { test, expect, Page } from "@playwright/test";
+import { seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
+import { installUserExperienceFixtures, reviewListings } from "./fixtures/userExperience";
+import { expectNoAxeViolations } from "./helpers/axeHelper";
 import { interceptEditListing } from "./helpers/listingInterceptors";
 import { installEditRoutes } from './editListingRoutes';
 import { mockListingId, mockListing } from './editListingFixtures';
-
-// =============================================================================
-// LISTING EDIT E2E REGRESSION SUITE
-// =============================================================================
 
 // Wraps a data payload in the standard API envelope used by unwrapApiPayload / toApiResult.
 test.describe("📝 EDIT AD - End-to-End Regression Suite", () => {
 
     test.beforeEach(installEditRoutes);
 
-    // -------------------------------------------------------------------------
     // Helper: navigate to the edit page and wait for full hydration
-    // -------------------------------------------------------------------------
     async function gotoEditPage(page: Page) {
         await page.goto(`/edit-ad/${mockListingId}`);
         await page.waitForLoadState("load", { timeout: 10_000 });
@@ -33,9 +30,7 @@ test.describe("📝 EDIT AD - End-to-End Regression Suite", () => {
         }
     }
 
-    // =========================================================================
     // TEST 1 & 2: Load Existing Listing + Locked Identity Fields
-    // =========================================================================
     test("1. Load Existing Listing & 2. Locked Identity Fields", async ({ page }) => {
         await gotoEditPage(page);
 
@@ -65,9 +60,7 @@ test.describe("📝 EDIT AD - End-to-End Regression Suite", () => {
         }
     });
 
-    // =========================================================================
     // TEST 3: Non-Sensitive Edit
-    // =========================================================================
     test("3. Non-Sensitive Edit", async ({ page }) => {
         let capturedPayload: Record<string, unknown> | null = null;
 
@@ -86,9 +79,7 @@ test.describe("📝 EDIT AD - End-to-End Regression Suite", () => {
         expect(capturedPayload).not.toBeNull();
     });
 
-    // =========================================================================
     // TEST 4: Sensitive Edit — triggers re-review
-    // =========================================================================
     test("4. Sensitive Edit (Triggers Re-review)", async ({ page }) => {
         let capturedPayload: Record<string, unknown> | null = null;
 
@@ -113,9 +104,7 @@ test.describe("📝 EDIT AD - End-to-End Regression Suite", () => {
         expect(capturedPayload.title).toBe("Modified iPhone 14");
     });
 
-    // =========================================================================
     // TEST 5 & 6: Remove Existing Image + Add New Image
-    // =========================================================================
     test("5. Remove Existing Image & 6. Add New Image", async ({ page }) => {
         let capturedPayload: Record<string, unknown> | null = null;
 
@@ -160,9 +149,7 @@ test.describe("📝 EDIT AD - End-to-End Regression Suite", () => {
         expect(capturedPayload.images).toBeDefined();
     });
 
-    // =========================================================================
     // TEST 9: Validation Errors
-    // =========================================================================
     test("9. Validation Errors", async ({ page }) => {
         await gotoEditPage(page);
 
@@ -178,9 +165,7 @@ test.describe("📝 EDIT AD - End-to-End Regression Suite", () => {
         ).toBeVisible({ timeout: 5_000 });
     });
 
-    // =========================================================================
     // TEST 10: Network Failure Recovery
-    // =========================================================================
     test("10. Network Failure Recovery", async ({ page }) => {
         await interceptEditListing(page, mockListingId, {
             listing: mockListing,
@@ -200,9 +185,7 @@ test.describe("📝 EDIT AD - End-to-End Regression Suite", () => {
         ).toBeVisible({ timeout: 10_000 });
     });
 
-    // =========================================================================
     // TEST 11: Navigation Guard Regression Test
-    // =========================================================================
     test("11. Navigation Guard Regression Test", async ({ page }) => {
         await gotoEditPage(page);
 
@@ -220,4 +203,40 @@ test.describe("📝 EDIT AD - End-to-End Regression Suite", () => {
 
         await expect(page.locator("text=Unsaved Changes")).not.toBeVisible();
     });
+});
+
+test("owner promotion choices support keyboard selection without purchasing", async ({ page, context }) => {
+    test.skip(!process.env.UI_UX_EVIDENCE_DIR, "Requires the local SSR listing fixtures");
+    await seedAuthenticatedUserSession(context);
+    await installUserExperienceFixtures(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const ad = reviewListings[0]!;
+    await page.goto(`/ads/${ad.seoSlug}-${ad.id}`);
+    const trigger = page.getByRole("button", { name: "Boost", exact: true });
+    await trigger.click();
+    const panel = page.getByRole("dialog", { name: "Promote Listing" });
+    const wallet = panel.getByRole("radio", { name: /Use Spotlight Credit/ });
+    await expect(wallet).toBeChecked();
+    const pack = panel.getByRole("radio", { name: /Spotlight Boost/ });
+    await wallet.focus();
+    await page.keyboard.down("ArrowDown");
+    await expect(pack).toBeFocused();
+    await page.keyboard.up("ArrowDown");
+    await expect(pack).toBeChecked();
+    await expect(panel.getByRole("button", { name: /Buy & Apply/ })).toBeEnabled();
+    await panel.getByRole("radio", { name: /Spotlight Ad/ }).focus();
+    await page.keyboard.down("ArrowRight");
+    await expect(panel.getByRole("radio", { name: /Top Ad.*credit/i }).first()).toBeChecked();
+    await page.keyboard.up("ArrowRight");
+    const spotlight = panel.locator("label").filter({ hasText: "Spotlight Ad" });
+    if (test.info().project.use.hasTouch) await spotlight.tap();
+    else await spotlight.click();
+    await expect(wallet).toBeChecked();
+    await panel.evaluate(async el => {
+        const animations = el.getAnimations({ subtree: true }).filter(a => a.effect?.getComputedTiming().endTime !== Infinity);
+        await Promise.allSettled(animations.map(a => a.finished));
+    });
+    await expectNoAxeViolations(page, { include: ['[role="dialog"]'] });
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
 });

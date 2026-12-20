@@ -9,7 +9,7 @@ import { LIFECYCLE_STATUS } from '@esparex/contracts';
 import { resolveLocationPathIds } from '../../../../utils/locationHierarchy';
 import { processImages } from '../../../../utils/imageProcessor';
 import { sanitizeStoredImageUrls } from '../../../../utils/s3';
-import { AdContext } from '../../../../types/ad.types';
+import type { AdContext } from '../../../../types';
 import { computeActiveExpiry } from '../lifecycle/AdStatusService';
 import { LISTING_TYPE, type ListingTypeValue } from '@esparex/contracts';
 import { computeListingQualityScore } from '../../../../utils/adQualityScorer';

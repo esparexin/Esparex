@@ -61,7 +61,7 @@ describe('Admin advertising query boundaries', () => {
         mockConfig.mockResolvedValue({ featureEnabled: false });
         await MonetizationService.updateCampaign(id, { name: 'Test' });
         await MonetizationService.updateMonetizationConfig({ featureEnabled: false });
-        expect(mockCampaign).toHaveBeenCalledWith(expect.anything(), { $set: { name: 'Test' } }, { new: true });
-        expect(mockConfig).toHaveBeenCalledWith({}, { $set: { featureEnabled: false } }, { upsert: true, new: true });
+        expect(mockCampaign).toHaveBeenCalledWith(expect.anything(), { $set: { name: 'Test' } }, { returnDocument: 'after' });
+        expect(mockConfig).toHaveBeenCalledWith({}, { $set: { featureEnabled: false } }, { upsert: true, returnDocument: 'after' });
     });
 });

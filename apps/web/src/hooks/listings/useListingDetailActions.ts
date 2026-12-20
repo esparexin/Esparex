@@ -6,7 +6,7 @@ import { notify } from "@/lib/feedback";
 import { queryKeys } from "@/hooks/queries/queryKeys";
 import { isListingUnavailableError } from "@/lib/listings/listingUnavailable";
 import { buildPublicListingDetailRoute } from "@/lib/publicListingRoutes";
-import { formatPrice } from "@/lib/formatters";
+import { getListingPricePresentation } from "@/lib/formatters";
 import { useListingManagementActions } from './useListingManagementActions';
 import { useListingChat } from './useListingChat';
 
@@ -65,7 +65,7 @@ export function useListingDetailActions(...args: Parameters<typeof useListingMan
                 seoSlug: ad.seoSlug,
                 title: ad.title,
             })}`;
-            const shareText = `Check out this ${categoryLabel}: ${ad.title} - ${formatPrice(ad.price)}`;
+            const shareText = `Check out this ${categoryLabel}: ${ad.title} - ${getListingPricePresentation(ad).label}`;
 
             if (navigator.share) {
                 try {

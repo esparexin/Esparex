@@ -41,7 +41,7 @@ export function BoostPlanDialog(props: BoostPlanDialogProps) {
                   <p className="text-caption font-bold text-link-dark">⚡ Top Ad Currently Active</p>
                   <p className="text-tiny text-link mt-0.5">
                     This listing has an active Top Ad promotion. Switch to the
-                    Spotlight Ad tab above to upgrade this listing to Spotlight!
+                    Spotlight Ad option to upgrade this listing to Spotlight!
                   </p>
                 </div>
               </div>
