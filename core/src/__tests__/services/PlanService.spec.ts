@@ -149,15 +149,19 @@ describe('PlanService.renewBusinessPlan', () => {
         expect(UserPlan.findOneAndUpdate).not.toHaveBeenCalled();
     });
 
-    it('uses the same typed IDs for lookup and renewal and extends an active plan', async () => {
+    it('matches the same exact IDs for lookup and renewal and extends an active plan', async () => {
         const userId = new Types.ObjectId();
         const planId = new Types.ObjectId();
         const endDate = new Date(Date.now() + 86400000);
         mockFindUserPlan.mockResolvedValueOnce({ endDate });
         await renewBusinessPlan(userId, planId.toHexString(), 2);
-        expect(UserPlan.findOne).toHaveBeenCalledWith({ userId, planId, status: 'active' });
+        const expected = {
+            userId: { $eq: userId.toHexString() },
+            planId: { $eq: planId.toHexString() },
+        };
+        expect(UserPlan.findOne).toHaveBeenCalledWith({ ...expected, status: 'active' });
         expect(UserPlan.findOneAndUpdate).toHaveBeenCalledWith(
-            { userId, planId },
+            expected,
             { $set: { startDate: expect.any(Date), endDate: new Date(endDate.getTime() + 2 * 86400000), status: 'active' } },
             { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
         );

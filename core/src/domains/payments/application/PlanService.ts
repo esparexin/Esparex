@@ -86,7 +86,10 @@ export const renewBusinessPlan = async (
     const plan = isObjectIdInstance(planId) ? planId : parseHexObjectId(planId);
     if (!user || !plan) throw new AppError('Invalid renewal identifiers', 400);
 
-    const filter = { userId: user, planId: plan };
+    const filter = {
+        userId: { $eq: user.toHexString() },
+        planId: { $eq: plan.toHexString() },
+    };
     const existing = await UserPlan.findOne({ ...filter, status: 'active' });
     const baseDate = (existing?.endDate && new Date(existing.endDate) > new Date())
         ? new Date(existing.endDate)
