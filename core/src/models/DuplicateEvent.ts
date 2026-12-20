@@ -1,9 +1,9 @@
 import { Schema, Document, Types, Model } from 'mongoose';
 import { getAdminConnection } from '../config/db';
 
-export type DuplicateEventAction = 'blocked' | 'flagged' | 'bypass_allowed';
+type DuplicateEventAction = 'blocked' | 'flagged' | 'bypass_allowed';
 
-export interface IDuplicateEvent extends Document {
+interface IDuplicateEvent extends Document {
     sellerId: Types.ObjectId;
     adId?: Types.ObjectId;
     matchedAdId?: Types.ObjectId;

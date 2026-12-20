@@ -1,7 +1,7 @@
 import { Schema, Document } from 'mongoose';
 import { getAdminConnection } from '../config/db';
 
-export interface IAdminMetrics extends Document {
+interface IAdminMetrics extends Document {
     metricModule: string;
     aggregationDate: Date;
     payload: Record<string, unknown>;

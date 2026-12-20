@@ -2,7 +2,7 @@ import mongoose, { Schema, Document, Model } from 'mongoose';
 import { getUserConnection } from '../config/db';
 import { applyToJSONTransform } from '../utils/schemaOptions';
 
-export interface IBlockedUser extends Document {
+interface IBlockedUser extends Document {
     blockerId: mongoose.Types.ObjectId;
     blockedId: mongoose.Types.ObjectId;
     createdAt: Date;

@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document, Model } from 'mongoose';
 import { getUserConnection } from '../config/db';
 
-export interface IAdImage extends Document {
+interface IAdImage extends Document {
     adId: mongoose.Types.ObjectId;
     imageUrl: string;
     thumbnailUrl?: string;

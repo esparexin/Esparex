@@ -5,7 +5,7 @@ import type { CatalogAdminEntity } from './catalogPortRepositories';
 import { CATALOG_APPROVAL_STATUS } from '@esparex/contracts';
 import { isAdminRole } from '@esparex/core';
 
-export type CatalogRequest = Request & {
+type CatalogRequest = Request & {
     user?: { role?: string; id?: string; _id?: string | { toString: () => string } };
     admin?: { id?: string; _id?: string | { toString: () => string } };
 };

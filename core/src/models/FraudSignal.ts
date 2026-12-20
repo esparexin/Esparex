@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document, Model } from 'mongoose';
 import { getUserConnection } from '../config/db';
 
-export interface IFraudSignal extends Document {
+interface IFraudSignal extends Document {
     userId?: mongoose.Types.ObjectId;
     ip: string;
     deviceFingerprint?: string;

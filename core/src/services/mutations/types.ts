@@ -1,6 +1,6 @@
 import type mongoose from 'mongoose';
 
-export interface MutationContext {
+interface MutationContext {
     actor: 'USER' | 'ADMIN' | 'SYSTEM';
     userId?: string;
     adminId?: string;
