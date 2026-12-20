@@ -1,17 +1,17 @@
-import mongoose from 'mongoose';
-import Business from '../../models/Business';
-import User from '../../models/User';
-import Ad from '../../models/Ad';
-import { mutateStatus, mutateStatuses } from '../../domains/listings/application/lifecycle/StatusMutationService';
-import { BUSINESS_STATUS, LIFECYCLE_STATUS } from '@esparex/contracts';
-import { ACTOR_TYPE } from '@esparex/contracts';
+import { GOVERNANCE, MS_IN_DAY } from '../../../../config/constants';
+import { isValidObjectId, requireObjectId } from '../../../../utils/idUtils';
+import Business from '../../../../models/Business';
+import User from '../../../../models/User';
+import Ad from '../../../../models/Ad';
+import { mutateStatus, mutateStatuses } from '../../../listings/application/lifecycle/StatusMutationService';
+import { ACTOR_TYPE, BUSINESS_STATUS, LIFECYCLE_STATUS, Role } from '@esparex/contracts';
 
-export { renewBusiness, expireBusinesses } from '../../domains/identity/application/business/BusinessExpiry';
+export { renewBusiness, expireBusinesses } from './BusinessExpiry';
 export const tryLocalAutoApproveBusiness = async <T extends { _id?: unknown }>(business: T | null, userId: string): Promise<T | null> => {
-    const { isLocalAutoApproveEnabled } = await import('../../config/env');
+    const { isLocalAutoApproveEnabled } = await import('../../../../config/env');
     if (!business?._id || !isLocalAutoApproveEnabled()) return business;
     try {
-        const approved = await approveBusiness(String(business._id), 'SYSTEM');
+        const approved = await approveBusiness(String(business._id));
         if (approved) {
             const { assignDefaultPlan } = await import('./BusinessSubscriptionService');
             await assignDefaultPlan(userId);
@@ -23,25 +23,25 @@ export const tryLocalAutoApproveBusiness = async <T extends { _id?: unknown }>(b
     return business;
 };
 
-export const approveBusiness = async (id: string, moderatorId: string = 'SYSTEM') => {
+const moderationActor = (moderatorId?: string) => isValidObjectId(moderatorId)
+    ? { type: ACTOR_TYPE.ADMIN, id: moderatorId }
+    : { type: ACTOR_TYPE.SYSTEM, id: undefined };
+
+export const approveBusiness = async (id: string, moderatorId?: string) => {
     const existing = await Business.findById(id).lean();
     if (!existing) return null;
     if (existing.status === BUSINESS_STATUS.LIVE) {
-        await User.findByIdAndUpdate(existing.userId, { role: 'business' });
+        await User.findByIdAndUpdate(existing.userId, { role: Role.BUSINESS });
         return existing;
     }
 
-    const expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
-    const isSystem = moderatorId === 'SYSTEM' || !mongoose.Types.ObjectId.isValid(moderatorId);
+    const expiresAt = new Date(Date.now() + GOVERNANCE.BUSINESS.EXPIRY_DAYS * MS_IN_DAY);
 
     const business = await mutateStatus({
         domain: 'business',
         entityId: id,
         toStatus: BUSINESS_STATUS.LIVE,
-        actor: {
-            type: isSystem ? ACTOR_TYPE.SYSTEM : ACTOR_TYPE.ADMIN,
-            id: isSystem ? undefined : moderatorId
-        },
+        actor: moderationActor(moderatorId),
         reason: 'Business profile approval',
         patch: {
             approvedAt: new Date(),
@@ -52,22 +52,18 @@ export const approveBusiness = async (id: string, moderatorId: string = 'SYSTEM'
 
     if (!business) return null;
 
-    await User.findByIdAndUpdate(business.userId, { role: 'business' });
+    await User.findByIdAndUpdate(business.userId, { role: Role.BUSINESS });
     return business;
 };
 
-export const rejectBusiness = async (id: string, reason: string, moderatorId: string = 'SYSTEM') => {
+export const rejectBusiness = async (id: string, reason: string, moderatorId?: string) => {
     const existing = await Business.findById(id).select('userId').lean();
-    const isSystem = moderatorId === 'SYSTEM' || !mongoose.Types.ObjectId.isValid(moderatorId);
 
     const business = await mutateStatus({
         domain: 'business',
         entityId: id,
         toStatus: BUSINESS_STATUS.REJECTED,
-        actor: {
-            type: isSystem ? ACTOR_TYPE.SYSTEM : ACTOR_TYPE.ADMIN,
-            id: isSystem ? undefined : moderatorId
-        },
+        actor: moderationActor(moderatorId),
         reason,
         patch: {
             rejectionReason: reason,
@@ -76,7 +72,7 @@ export const rejectBusiness = async (id: string, reason: string, moderatorId: st
     });
 
     if (existing?.userId) {
-        await User.findByIdAndUpdate(existing.userId, { role: 'user' });
+        await User.findByIdAndUpdate(existing.userId, { role: Role.USER });
     }
 
     return business;
@@ -105,7 +101,7 @@ export const softDeleteBusiness = async (id: string) => {
 
     await User.findByIdAndUpdate(business.userId, {
         $unset: { businessId: 1 },
-        role: 'user'
+        role: Role.USER
     });
 
     return business;
@@ -125,7 +121,7 @@ export const deactivateBusiness = async (userId: string) => {
 
     // Cascade status deactivation to listings owned by this business (SSOT: F09)
     const userAds = await Ad.find({
-        sellerId: new mongoose.Types.ObjectId(userId),
+        sellerId: requireObjectId(userId),
         status: { $ne: LIFECYCLE_STATUS.DEACTIVATED }
     }).select('_id');
     if (userAds.length > 0) {
@@ -168,7 +164,7 @@ export const closeBusiness = async (userId: string) => {
     });
 
     if (result) {
-        await User.findByIdAndUpdate(userId, { role: 'user' });
+        await User.findByIdAndUpdate(userId, { role: Role.USER });
     }
 
     return result;

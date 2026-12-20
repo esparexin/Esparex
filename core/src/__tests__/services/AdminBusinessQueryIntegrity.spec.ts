@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { getBusinessAccountsQuery, getAdminBusinessAccountsData } from '../../services/adminBusiness/helpers';
+import { getBusinessAccountsQuery, getAdminBusinessAccountsData } from '../../domains/admin/application/business/helpers';
 import { BUSINESS_STATUS } from '@esparex/contracts';
 import { MS_IN_DAY } from '../../config/constants';
 

@@ -1,15 +1,16 @@
-import type { AdminLogFn } from '../../utils/adminLogger';
-import Business from '../../models/Business';
-import Ad from '../../models/Ad';
+import { escapeRegExp } from '../../../../utils/stringUtils';
+import type { AdminLogFn } from '../../../../utils/adminLogger';
+import Business from '../../../../models/Business';
+import Ad from '../../../../models/Ad';
 import { BUSINESS_STATUS, LISTING_STATUS, LISTING_TYPE, ACTOR_TYPE } from '@esparex/contracts';
 import type { ActorMetadata } from '@esparex/contracts';
-import { mutateStatuses, mutateStatus } from '../../domains/listings/application/lifecycle/StatusMutationService';
-import { AppError } from '../../shared-kernel/errors/AppError';
-import * as businessLifecycleService from '../business/BusinessLifecycleService';
-import logger from '../../utils/logger';
+import { mutateStatuses, mutateStatus } from '../../../listings/application/lifecycle/StatusMutationService';
+import { AppError } from '../../../../shared-kernel/errors/AppError';
+import * as businessLifecycleService from '../../../identity/application/business/BusinessLifecycleService';
+import logger from '../../../../utils/logger';
 import { getAdminBusinessAccountsData, transformBusinessDocs } from './helpers';
 
-export { getBusinessOverview } from '../../domains/admin/application/AdminBusinessOverview';
+export { getBusinessOverview } from '../AdminBusinessOverview';
 export const getAdminBusinessAccounts = async (params: {
     status?: string;
     locationId?: string;
@@ -24,7 +25,6 @@ export const getAdminBusinessAccounts = async (params: {
     const { adminQuery } = await getAdminBusinessAccountsData(params);
 
     if (params.search) {
-        const { escapeRegExp } = require('../../utils/stringUtils');
         const safeSearch = escapeRegExp(params.search);
         adminQuery.$or = [
             { name: { $regex: safeSearch, $options: 'i' } },
@@ -68,11 +68,11 @@ export const approveAdminBusiness = async (id: string, actorId: string, logFn: A
     const business = await businessLifecycleService.approveBusiness(id, actorId);
     if (!business) throw new AppError('Business not found', 404);
     await logFn('APPROVE_BUSINESS', 'Business', id, { expiresAt: business.expiresAt });
-    const { dispatchTemplatedNotification } = await import('../../domains/notifications/application/NotificationService');
-    const { renderBusinessApprovedEmail } = await import('../../domains/notifications/templates/EmailLayout');
-    const { getFrontendAppUrl } = await import('../../utils/appUrl');
-    const { recalculateTrustScore } = await import('../../domains/trust');
-    const { assignDefaultPlan } = await import('../business/BusinessSubscriptionService');
+    const { dispatchTemplatedNotification } = await import('../../../notifications/application/NotificationService');
+    const { renderBusinessApprovedEmail } = await import('../../../notifications/templates/EmailLayout');
+    const { getFrontendAppUrl } = await import('../../../../utils/appUrl');
+    const { recalculateTrustScore } = await import('../../../trust');
+    const { assignDefaultPlan } = await import('../../../identity/application/business/BusinessSubscriptionService');
 
     const userIdStr = String(business.userId ?? '');
     const businessIdStr = String(business._id ?? '');
@@ -119,9 +119,9 @@ export const rejectAdminBusiness = async (id: string, reason: string, actorId: s
     const business = await businessLifecycleService.rejectBusiness(id, reason, actorId);
     if (!business) throw new AppError('Business not found', 404);
     await logFn('REJECT_BUSINESS', 'Business', id, { reason });
-    const { dispatchTemplatedNotification } = await import('../../domains/notifications/application/NotificationService');
-    const { renderBusinessRejectedEmail } = await import('../../domains/notifications/templates/EmailLayout');
-    const { getFrontendAppUrl } = await import('../../utils/appUrl');
+    const { dispatchTemplatedNotification } = await import('../../../notifications/application/NotificationService');
+    const { renderBusinessRejectedEmail } = await import('../../../notifications/templates/EmailLayout');
+    const { getFrontendAppUrl } = await import('../../../../utils/appUrl');
 
     const userIdStr = String(business.userId ?? '');
     const businessIdStr = String(business._id ?? '');
@@ -159,9 +159,9 @@ export const expireAdminBusiness = async (id: string, actorId: string, logFn: Ad
     await mutateStatus({ domain: 'business', entityId: id, toStatus: BUSINESS_STATUS.EXPIRED, actor, reason: 'Manual expiry by admin' });
     const count = await cascadeExpireBusinessListings(business._id, actor, 'Cascaded from admin manual expiry');
     await logFn('EXPIRE_BUSINESS', 'Business', id, { cascadedListings: count });
-    const { dispatchTemplatedNotification } = await import('../../domains/notifications/application/NotificationService');
-    const { renderBusinessExpiredEmail } = await import('../../domains/notifications/templates/EmailLayout');
-    const { getFrontendAppUrl } = await import('../../utils/appUrl');
+    const { dispatchTemplatedNotification } = await import('../../../notifications/application/NotificationService');
+    const { renderBusinessExpiredEmail } = await import('../../../notifications/templates/EmailLayout');
+    const { getFrontendAppUrl } = await import('../../../../utils/appUrl');
     const businessName = String(business.name ?? '');
     const businessEmail = typeof business.email === 'string' && business.email.includes('@') ? business.email : undefined;
     const emailHtml = renderBusinessExpiredEmail({

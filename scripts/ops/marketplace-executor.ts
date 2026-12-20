@@ -34,9 +34,9 @@ export async function executeValidatedManifest(
     ctx: ExecutionContext
 ): Promise<ExecutionResults> {
     const { AuthService } = await import('../../core/src/domains/identity/application/auth/AuthService');
-    const { registerBusiness } = await import('../../core/src/services/business/BusinessCoreService');
-    const { approveBusiness } = await import('../../core/src/services/business/BusinessLifecycleService');
-    const { assignDefaultPlan } = await import('../../core/src/services/business/BusinessSubscriptionService');
+    const { registerBusiness } = await import('../../core/src/domains/identity/application/business/BusinessCoreService');
+    const { approveBusiness } = await import('../../core/src/domains/identity/application/business/BusinessLifecycleService');
+    const { assignDefaultPlan } = await import('../../core/src/domains/identity/application/business/BusinessSubscriptionService');
     const { createAd } = await import('../../core/src/domains/listings/application/ad/AdOrchestrator');
     const { createSmartAlertMutation } = await import('../../core/src/domains/notifications/application/SmartAlertMutationService');
     const { LISTING_TYPE } = await import('@esparex/contracts');

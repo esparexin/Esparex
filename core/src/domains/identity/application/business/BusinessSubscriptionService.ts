@@ -1,10 +1,12 @@
-import mongoose from 'mongoose';
-import UserPlan from '../../models/UserPlan';
+import { GOVERNANCE } from '../../../../config/constants';
+import type mongoose from 'mongoose';
+import { parseHexObjectId, requireObjectId } from '../../../../utils/idUtils';
+import UserPlan from '../../../../models/UserPlan';
 import { syncPriorityScore } from './BusinessPlanSyncService';
-import logger from '../../utils/logger';
-import { daysFromNow } from '../../domains/identity/application/business/DefaultBusinessPlan';
+import logger from '../../../../utils/logger';
+import { daysFromNow } from './DefaultBusinessPlan';
 
-export { assignDefaultPlan } from '../../domains/identity/application/business/DefaultBusinessPlan';
+export { assignDefaultPlan } from './DefaultBusinessPlan';
 /**
  * Activates a purchased business plan after payment confirmation.
  *
@@ -19,20 +21,19 @@ export { assignDefaultPlan } from '../../domains/identity/application/business/D
 export async function upgradePlan(
     userId: string | mongoose.Types.ObjectId,
     planId: string | mongoose.Types.ObjectId,
-    durationDays = 365
+    durationDays = GOVERNANCE.BUSINESS.EXPIRY_DAYS
 ): Promise<void> {
     const userIdStr = userId.toString();
     const planIdStr = planId.toString();
 
-    if (!mongoose.Types.ObjectId.isValid(planIdStr)) {
+    const planObjId = parseHexObjectId(planIdStr);
+    if (!planObjId) {
         logger.error('BusinessSubscriptionService.upgradePlan: invalid planId format', {
             userId: userIdStr,
             planId: planIdStr,
         });
         return;
     }
-
-    const planObjId = new mongoose.Types.ObjectId(planIdStr);
 
     try {
         const now = new Date();
@@ -94,10 +95,10 @@ export async function upgradePlan(
 export async function renewPlan(
     userId: string | mongoose.Types.ObjectId,
     planId: string | mongoose.Types.ObjectId,
-    durationDays = 365
+    durationDays = GOVERNANCE.BUSINESS.EXPIRY_DAYS
 ): Promise<void> {
     const userIdStr = userId.toString();
-    const planObjId = new mongoose.Types.ObjectId(planId.toString());
+    const planObjId = requireObjectId(planId.toString());
 
     try {
         const existing = await UserPlan.findOne({

@@ -1,6 +1,7 @@
-import mongoose from 'mongoose';
-import { MS_IN_DAY } from '../../config/constants';
-import { publishedBusinessStatusQuery } from '../../utils/businessStatus';
+import { serializeBusinessForAdmin } from '../../../../utils/businessSerializer';
+import { parseHexObjectId } from '../../../../utils/idUtils';
+import { MS_IN_DAY } from '../../../../config/constants';
+import { publishedBusinessStatusQuery } from '../../../../utils/businessStatus';
 import { BUSINESS_STATUS, BUSINESS_STATUS_VALUES } from '@esparex/contracts';
 
 export interface AdminBusinessPaginationParams {
@@ -38,8 +39,9 @@ export const getAdminBusinessAccountsData = (params: AdminBusinessPaginationPara
     if (params.locationId) {
         const trimmedLocationId = String(params.locationId).trim();
         if (trimmedLocationId) {
-            if (mongoose.Types.ObjectId.isValid(trimmedLocationId)) {
-                adminQuery.locationId = new mongoose.Types.ObjectId(trimmedLocationId);
+            const locationId = parseHexObjectId(trimmedLocationId);
+            if (locationId) {
+                adminQuery.locationId = locationId;
             } else {
                 adminQuery._id = { $in: [] };
             }
@@ -61,4 +63,7 @@ export const getAdminBusinessAccountsData = (params: AdminBusinessPaginationPara
 };
 
 export const transformBusinessDocs = (items: unknown[]): unknown[] =>
-    items.map((doc) => { const s = require('../../utils/businessSerializer').serializeBusinessForAdmin(doc); return { ...s, businessPhone: s.mobile, businessEmail: s.email }; });
+    items.map(doc => {
+        const record = serializeBusinessForAdmin(doc);
+        return { ...record, businessPhone: record.mobile, businessEmail: record.email };
+    });

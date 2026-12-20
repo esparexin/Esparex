@@ -6,6 +6,8 @@ import { ID_PROOF_TYPE_VALUES } from '../../identity/enums/idProofType';
 
 const FULL_ADDRESS_PINCODE_PATTERN = /\b[1-9]\d{5}\b/;
 
+export const DEFAULT_BUSINESS_TYPES = ['Repair services', 'Spare parts'] as const;
+
 export const businessPhoneSchema = z.string()
     .transform((val) => val.replace(/\D/g, '').slice(-10))
     .refine(

@@ -1,11 +1,11 @@
-import mongoose from 'mongoose';
-import Plan from '../../models/Plan';
-import UserPlan from '../../models/UserPlan';
-import { calculateUserPlan } from '../../domains/payments/application/PlanService';
-import { getListingRepository } from '../../composition/listings';
+import type mongoose from 'mongoose';
+import Plan from '../../../../models/Plan';
+import UserPlan from '../../../../models/UserPlan';
+import { calculateUserPlan } from '../../../payments/application/PlanService';
+import { getListingRepository } from '../../../../composition/listings';
 
 
-import logger from '../../utils/logger';
+import logger from '../../../../utils/logger';
 
 type UserPlanWithPlanId = {
     planId: unknown;

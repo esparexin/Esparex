@@ -1,19 +1,19 @@
-import mongoose from 'mongoose';
-import Business from '../../models/Business';
+import { isValidObjectId } from '../../../../utils/idUtils';
+import Business from '../../../../models/Business';
 import { ListingTypeValue } from '@esparex/contracts';
-import Ad from '../../models/Ad';
-import { normalizeAdImagesForResponse } from "../../domains/listings/application/queries/adQuery/AdQueryHelpers";
+import Ad from '../../../../models/Ad';
+import { normalizeAdImagesForResponse } from "../../../listings/application/queries/adQuery/AdQueryHelpers";
 import { LISTING_STATUS } from '@esparex/contracts';
-import { AppError } from '../../shared-kernel/errors/AppError';
-import { getUserConnection } from '../../config/db';
-import logger from '../../utils/logger';
-import { normalizeLocation } from "../location/LocationNormalizer";
+import { AppError } from '../../../../shared-kernel/errors/AppError';
+import { getUserConnection } from '../../../../config/db';
+import logger from '../../../../utils/logger';
+import { normalizeLocation } from "../../../../services/location/LocationNormalizer";
 import { BUSINESS_STATUS } from '@esparex/contracts';
-import { processImages } from '../../utils/imageProcessor';
+import { processImages } from '../../../../utils/imageProcessor';
 import { asBusinessDocView, getUniquenessConditions, toStringArray, toImageUrls, normalizeDocuments, buildBusinessLocationPayload, BusinessPayload, cleanupRemovedS3Objects } from './BusinessUtils';
-import { getConflictFieldName } from '../../domains/identity/application/business/BusinessRegistration';
+import { getConflictFieldName } from './BusinessRegistration';
 
-export { registerBusiness } from '../../domains/identity/application/business/BusinessRegistration';
+export { registerBusiness } from './BusinessRegistration';
 export const getBusinessByUserId = async (userId: string) => {
     return await Business.findOne({ userId: { $eq: userId }, isDeleted: false });
 };
@@ -166,7 +166,7 @@ export const getBusinessStats = async (userId: string) => {
 const NOT_DELETED = { isDeleted: { $ne: true } } as const;
 
 export const findBusinessByIdentifier = async (identifier: string) => {
-    if (mongoose.Types.ObjectId.isValid(identifier)) {
+    if (isValidObjectId(identifier)) {
         return Business.findOne({ _id: identifier, ...NOT_DELETED });
     }
 
@@ -175,7 +175,7 @@ export const findBusinessByIdentifier = async (identifier: string) => {
 
     const suffixMatch = identifier.match(/-([0-9a-fA-F]{24})$/);
     const extractedId = suffixMatch?.[1];
-    if (extractedId && mongoose.Types.ObjectId.isValid(extractedId)) {
+    if (extractedId && isValidObjectId(extractedId)) {
         return Business.findOne({ _id: extractedId, ...NOT_DELETED });
     }
 

@@ -1,8 +1,8 @@
 import { jobRunner } from '../utils/jobRunner';
 import logger from '../utils/logger';
 import { runWithDistributedJobLock } from '../utils/distributedJobLock';
-import { expireBusinesses } from '../services/business/BusinessLifecycleService';
-import { cascadeExpireBusinessListings } from '../services/adminBusiness/business';
+import { expireBusinesses } from '../domains/identity/application/business/BusinessLifecycleService';
+import { cascadeExpireBusinessListings } from '../domains/admin/application/business/business';
 import { dispatchTemplatedNotification } from '../domains/notifications/application/NotificationService';
 import { renderBusinessExpiredEmail } from '../domains/notifications/templates/EmailLayout';
 import { getFrontendAppUrl } from '../utils/appUrl';

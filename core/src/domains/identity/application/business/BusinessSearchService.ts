@@ -1,9 +1,10 @@
-import mongoose from 'mongoose';
-import Business from '../../models/Business';
-import Ad from '../../models/Ad';
-import { normalizeLocationResponse } from "../location/LocationNormalizer";
-import { serializeDoc } from '../../utils/serialize';
-import { publishedBusinessStatusQuery } from '../../utils/businessStatus';
+import type mongoose from 'mongoose';
+import { parseHexObjectId, toObjectId } from '../../../../utils/idUtils';
+import Business from '../../../../models/Business';
+import Ad from '../../../../models/Ad';
+import { normalizeLocationResponse } from "../../../../services/location/LocationNormalizer";
+import { serializeDoc } from '../../../../utils/serialize';
+import { publishedBusinessStatusQuery } from '../../../../utils/businessStatus';
 import { LISTING_STATUS } from '@esparex/contracts';
 import { LISTING_TYPE } from '@esparex/contracts';
 
@@ -31,14 +32,6 @@ type EnrichedBusiness = {
 };
 
 
-const toObjectId = (value: unknown): mongoose.Types.ObjectId | null => {
-    if (value instanceof mongoose.Types.ObjectId) return value;
-    if (typeof value === 'string' && mongoose.Types.ObjectId.isValid(value)) {
-        return new mongoose.Types.ObjectId(value);
-    }
-    return null;
-};
-
 const toSortableNumber = (value: unknown): number => {
     if (typeof value === 'number' && Number.isFinite(value)) return value;
     if (typeof value === 'string') {
@@ -49,22 +42,10 @@ const toSortableNumber = (value: unknown): number => {
 };
 
 export const getBusinesses = async (filters: Record<string, unknown>) => {
-    const normalizedLocationId =
-        typeof filters.locationId === 'string' && mongoose.Types.ObjectId.isValid(filters.locationId)
-            ? new mongoose.Types.ObjectId(filters.locationId)
-            : null;
-    const normalizedListingCategoryId =
-        typeof filters.listingCategoryId === 'string' && mongoose.Types.ObjectId.isValid(filters.listingCategoryId)
-            ? new mongoose.Types.ObjectId(filters.listingCategoryId)
-            : null;
-    const normalizedBrandId =
-        typeof filters.brandId === 'string' && mongoose.Types.ObjectId.isValid(filters.brandId)
-            ? new mongoose.Types.ObjectId(filters.brandId)
-            : null;
-    const excludedBusinessId =
-        typeof filters.excludeBusinessId === 'string' && mongoose.Types.ObjectId.isValid(filters.excludeBusinessId)
-            ? new mongoose.Types.ObjectId(filters.excludeBusinessId)
-            : null;
+    const normalizedLocationId = parseHexObjectId(filters.locationId);
+    const normalizedListingCategoryId = parseHexObjectId(filters.listingCategoryId);
+    const normalizedBrandId = parseHexObjectId(filters.brandId);
+    const excludedBusinessId = parseHexObjectId(filters.excludeBusinessId);
 
     const latitude = typeof filters.latitude === 'number' ? filters.latitude : Number(filters.latitude);
     const longitude = typeof filters.longitude === 'number' ? filters.longitude : Number(filters.longitude);

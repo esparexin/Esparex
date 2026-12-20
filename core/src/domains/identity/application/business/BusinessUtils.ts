@@ -1,10 +1,9 @@
-import { normalizeLocation } from "../location/LocationNormalizer";
+import { normalizeLocation } from "../../../../services/location/LocationNormalizer";
 import { normalizeGeoPoint } from '@esparex/shared';
-import { IBusinessDocument } from '../../models/Business';
-import { type BusinessDocuments } from '../../domains/identity/application/business/BusinessDocuments';
+import { IBusinessDocument } from '../../../../models/Business';
+import { type BusinessDocuments } from './BusinessDocuments';
 
-export { toStringArray, toImageUrls, cleanupRemovedS3Objects, normalizeDocuments } from '../../domains/identity/application/business/BusinessDocuments';
-export const DEFAULT_BUSINESS_TYPES = ['Repair services', 'Spare parts'] as const;
+export { toStringArray, toImageUrls, cleanupRemovedS3Objects, normalizeDocuments } from './BusinessDocuments';
 
 const ADDRESS_PINCODE_PATTERN = /\b\d{6}\b/;
 

@@ -17,7 +17,7 @@ jest.mock('../../models/UserPlan', () => ({
     },
 }));
 
-jest.mock('../../services/business/BusinessPlanSyncService', () => ({
+jest.mock('../../domains/identity/application/business/BusinessPlanSyncService', () => ({
     syncPriorityScore: jest.fn().mockResolvedValue(undefined),
 }));
 
@@ -38,8 +38,8 @@ import {
     upgradePlan,
     renewPlan,
     expirePlan,
-} from '../../services/business/BusinessSubscriptionService';
-import { syncPriorityScore } from '../../services/business/BusinessPlanSyncService';
+} from '../../domains/identity/application/business/BusinessSubscriptionService';
+import { syncPriorityScore } from '../../domains/identity/application/business/BusinessPlanSyncService';
 
 const mockPlan = Plan as any;
 const mockUserPlan = UserPlan as any;

@@ -13,7 +13,7 @@ jest.mock('../../models/UserPlan', () => ({
     },
 }));
 
-jest.mock('../../services/business/BusinessPlanSyncService', () => ({
+jest.mock('../../domains/identity/application/business/BusinessPlanSyncService', () => ({
     __esModule: true,
     syncPriorityScore: jest.fn().mockResolvedValue(undefined),
 }));
@@ -51,7 +51,7 @@ jest.mock('../../utils/logger', () => ({
 
 import { lifecycleEvents } from '../../events/LifecycleEventDispatcher';
 import { registerPaymentEventListener } from '../../events/listeners/PaymentEventListener';
-import { upgradePlan } from '../../services/business/BusinessSubscriptionService';
+import { upgradePlan } from '../../domains/identity/application/business/BusinessSubscriptionService';
 
 describe('PaymentEventListener Idempotency & Lifecycle Suite', () => {
     jest.setTimeout(30000);

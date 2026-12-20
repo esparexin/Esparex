@@ -1,21 +1,21 @@
-import { pLimit, ADMIN_BULK_CONCURRENCY } from '../../utils/pLimit';
-import Business from '../../models/Business';
+import { pLimit, ADMIN_BULK_CONCURRENCY } from '../../../../utils/pLimit';
+import Business from '../../../../models/Business';
 import { ACTOR_TYPE } from '@esparex/contracts';
 import { formatAppDate } from '@esparex/shared';
-import { AppError } from '../../shared-kernel/errors/AppError';
-import type { AdminLogFn } from '../../utils/adminLogger';
-import * as businessLifecycleService from '../business/BusinessLifecycleService';
-import * as businessUtils from '../business/BusinessUtils';
+import { AppError } from '../../../../shared-kernel/errors/AppError';
+import type { AdminLogFn } from '../../../../utils/adminLogger';
+import * as businessLifecycleService from '../../../identity/application/business/BusinessLifecycleService';
+import * as businessUtils from '../../../identity/application/business/BusinessUtils';
 import { findBusinessForAdmin, cascadeExpireBusinessListings, approveAdminBusiness, rejectAdminBusiness, expireAdminBusiness } from './business';
-import { normalizeLocation } from '../location/LocationNormalizer';
-import logger from '../../utils/logger';
-import { dispatchTemplatedNotification } from '../../domains/notifications/application/NotificationService';
+import { normalizeLocation } from '../../../../services/location/LocationNormalizer';
+import logger from '../../../../utils/logger';
+import { dispatchTemplatedNotification } from '../../../notifications/application/NotificationService';
 
 export { approveAdminBusiness, rejectAdminBusiness, expireAdminBusiness };
 
 export const suspendAdminBusiness = async (id: string, reason: string, actorId: string, logFn: AdminLogFn) => {
     const finalReason = reason || 'Suspended by admin';
-    const { mutateStatus } = await import('../../domains/listings/application/lifecycle/StatusMutationService');
+    const { mutateStatus } = await import('../../../listings/application/lifecycle/StatusMutationService');
     const { BUSINESS_STATUS } = await import('@esparex/contracts');
     const business = await mutateStatus({ domain: 'business', entityId: id, toStatus: BUSINESS_STATUS.SUSPENDED, actor: { type: ACTOR_TYPE.ADMIN, id: actorId }, reason: finalReason, patch: { rejectionReason: finalReason } });
     if (!business) throw new AppError('Business not found', 404);
@@ -51,8 +51,8 @@ export const renewAdminBusiness = async (id: string, actorId: string, logFn: Adm
     const userIdStr = String(business.userId ?? '');
     const expiresAtStr = business.expiresAt ? formatAppDate(new Date(business.expiresAt as string | number | Date)) : 'N/A';
     await logFn('RENEW_BUSINESS', 'Business', id, { actorId });
-    const { renderBusinessRenewedEmail } = await import('../../domains/notifications/templates/EmailLayout');
-    const { getFrontendAppUrl } = await import('../../utils/appUrl');
+    const { renderBusinessRenewedEmail } = await import('../../../notifications/templates/EmailLayout');
+    const { getFrontendAppUrl } = await import('../../../../utils/appUrl');
     const businessName = String(business.name ?? '');
     const businessEmail = typeof business.email === 'string' && business.email.includes('@') ? business.email : undefined;
     const emailHtml = renderBusinessRenewedEmail({
