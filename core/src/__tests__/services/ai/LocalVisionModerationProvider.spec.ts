@@ -4,7 +4,7 @@ import {
     type ImageModerationRequest,
     type ModelAdapter,
     type ModelType,
-} from '../../../services/ai/moderation';
+} from '../../../domains/moderation/vision';
 
 class MockSafetyAdapter implements ModelAdapter<ImageModerationRequest, { adultScore: number; violenceScore: number; racyScore: number; goreScore: number }> {
     readonly modelId = 'mock-safety-adapter';

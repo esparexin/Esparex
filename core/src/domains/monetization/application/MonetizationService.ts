@@ -1,9 +1,9 @@
-import { Types } from "mongoose";
+import type { Types } from "mongoose";
 import {
     getAdvertisementCampaignModel,
     getMonetizationConfigModel,
     IAdvertisementCampaign,
-} from "../models/AdvertisementCampaign";
+} from "../../../models/AdvertisementCampaign";
 import {
     getPlacementEquivalents,
     updateAdCampaignSchema,

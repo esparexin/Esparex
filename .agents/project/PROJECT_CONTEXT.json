@@ -29,7 +29,7 @@
     "route": "backend/api/src/routes/aiRoutes.ts",
     "controller": "backend/api/src/controllers/ai/aiController.ts",
     "validator": "core/src/validators/ai.validator.ts",
-    "service": "core/src/services/AiService.ts"
+    "service": "core/src/lib/ai/AiService.ts"
   },
   "conditional": []
 }

@@ -93,7 +93,6 @@
   "core/src/models/User.ts": 2,
   "core/src/models/registry.ts": 1,
   "core/src/services/AdminService.ts": 1,
-  "core/src/services/GatewayService.ts": 2,
   "core/src/services/location/_shared/hierarchyLoader.ts": 2,
   "core/src/utils/businessStatus.ts": 2,
   "core/src/utils/phoneUtils.ts": 1,

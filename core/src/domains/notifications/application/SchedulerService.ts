@@ -1,15 +1,13 @@
 import type { Types } from "mongoose";
 
-import ScheduledNotification from "../models/ScheduledNotification";
-import NotificationLog from "../models/NotificationLog";
+import ScheduledNotification from "../../../models/ScheduledNotification";
+import NotificationLog from "../../../models/NotificationLog";
 import { NOTIFICATION_TYPE } from '@esparex/contracts';
-import {
-    NotificationIntent,
-    NotificationDispatcher,
-    createAdminNotificationTargetCursor,
-} from "../domains/notifications";
-import logger from "../utils/logger";
-import { runWithDistributedJobLock } from "../utils/distributedJobLock";
+import { NotificationIntent } from "../domain/NotificationIntent";
+import { NotificationDispatcher } from "./NotificationDispatcher";
+import { createAdminNotificationTargetCursor } from "./AdminNotificationTargetingService";
+import logger from "../../../utils/logger";
+import { runWithDistributedJobLock } from "../../../utils/distributedJobLock";
 
 interface ScheduledJobLike {
     _id: unknown;

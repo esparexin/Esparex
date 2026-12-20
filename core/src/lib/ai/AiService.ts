@@ -1,17 +1,17 @@
 import { z } from 'zod';
-import logger from '../utils/logger';
-import { env } from '../config/env';
-import { AIProviderFactory } from './ai/AIProviderFactory';
-import { getAiConfig } from '../config/ai';
-import { generateListingPromptV1, identifyDevicePromptV1 } from '../prompts/listings/v1';
-import { moderateAdPromptV1 } from '../prompts/moderation/v1';
+import logger from '../../utils/logger';
+import { env } from '../../config/env';
+import { AIProviderFactory } from './AIProviderFactory';
+import { getAiConfig } from '../../config/ai';
+import { generateListingPromptV1, identifyDevicePromptV1 } from '../../prompts/listings/v1';
+import { moderateAdPromptV1 } from '../../prompts/moderation/v1';
 import { MAX_AD_TITLE_CHARS, MAX_AD_DESCRIPTION_CHARS } from '@esparex/contracts';
 import { AiErrorCode } from '@esparex/contracts/v1/common/enums';
-import { getCache, setCache } from '../utils/redisCache';
-import { AIServiceFailure, buildFallbackListingContent, mapProviderError } from './ai/aiFallback';
-import { type ExecuteAiRequestInput, type AIServiceResult, toServiceFailure, getStatus, type AIRequestType, hasKeyForProvider, AI_QUOTA_CACHE_KEY, AI_QUOTA_COOLDOWN_SECONDS } from '../lib/ai/AiAvailability';
+import { getCache, setCache } from '../../utils/redisCache';
+import { AIServiceFailure, buildFallbackListingContent, mapProviderError } from './aiFallback';
+import { type ExecuteAiRequestInput, type AIServiceResult, toServiceFailure, getStatus, type AIRequestType, hasKeyForProvider, AI_QUOTA_CACHE_KEY, AI_QUOTA_COOLDOWN_SECONDS } from './AiAvailability';
 
-export { type AIRequestType, type AIRequestBody, type AIServiceSuccess, type AIServiceResult, isAIRequestType, getAiContext, getStatus } from '../lib/ai/AiAvailability';
+export { type AIRequestType, type AIRequestBody, type AIServiceSuccess, type AIServiceResult, isAIRequestType, getAiContext, getStatus } from './AiAvailability';
 export type { AIServiceFailure };
 
 export { buildFallbackListingContent };

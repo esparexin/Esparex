@@ -1,5 +1,5 @@
-import GoogleAdPlacement, { type IGoogleAdPlacement } from "../models/GoogleAdPlacement";
-import { getAdvertisementCampaignModel } from "../models/AdvertisementCampaign";
+import GoogleAdPlacement, { type IGoogleAdPlacement } from "../../../models/GoogleAdPlacement";
+import { getAdvertisementCampaignModel } from "../../../models/AdvertisementCampaign";
 import {
     GOOGLE_AD_STATUS,
     createGoogleAdPlacementSchema,
@@ -7,9 +7,9 @@ import {
     type InContentPlacementId,
     type GoogleAdStatusValue,
 } from "@esparex/contracts";
-import { AppError } from "../shared-kernel/errors/AppError";
-import logger from "../utils/logger";
-import { getCache, setCache, delCache } from "../utils/redisCache";
+import { AppError } from "../../../shared-kernel/errors/AppError";
+import logger from "../../../utils/logger";
+import { getCache, setCache, delCache } from "../../../utils/redisCache";
 
 const PUBLIC_ADS_CACHE_KEY = "sys:google_ads:active_placements";
 const PUBLIC_ADS_CACHE_TTL = 300; // 5 minutes

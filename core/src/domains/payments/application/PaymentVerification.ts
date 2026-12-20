@@ -1,7 +1,7 @@
 import type { ClientSession } from 'mongoose';
 import type { ProcessPaymentResponse } from '@esparex/contracts';
 import Transaction, { type ITransaction } from '../../../models/Transaction';
-import { matchesGatewayAmount, normalizeGatewayCurrency } from '../../../services/GatewayService';
+import { matchesGatewayAmount, normalizeGatewayCurrency } from './GatewayService';
 import logger, { logBusiness, logSecurity } from '../../../utils/logger';
 import AdminLog from '../../../models/AdminLog';
 

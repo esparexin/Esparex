@@ -1,6 +1,6 @@
-import { getRazorpayClient } from '../config/razorpay';
-import { type ITransaction } from '../models/Transaction';
-import logger from '../utils/logger';
+import { getRazorpayClient } from '../../../config/razorpay';
+import { type ITransaction } from '../../../models/Transaction';
+import logger from '../../../utils/logger';
 
 type RazorpayOrderLike = {
     amount?: number;
@@ -107,6 +107,3 @@ export const matchesGatewayAmount = (tx: ITransaction, gatewayAmountPaise?: numb
     if (!Number.isFinite(gatewayAmountPaise)) return true;
     return Math.round(tx.amount * 100) === gatewayAmountPaise;
 };
-
-// Legacy exports for backward compatibility if needed, though they should be migrated to static class methods.
-

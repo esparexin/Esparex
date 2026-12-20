@@ -9,7 +9,7 @@ import { ProviderFailoverManager } from './ProviderFailoverManager';
 import { Stage3Processor, Stage3Result } from './Stage3Processor';
 import { ModerationDecisionPolicy, ModerationAction } from '../policy/ModerationDecisionPolicy';
 import { ImageFingerprint } from '../classifiers/DuplicateImageService';
-import type { ImageModerationRequest, ImageModerationResponse } from '../../../services/ai/moderation';
+import type { ImageModerationRequest, ImageModerationResponse } from '../vision';
 
 export interface OrchestratedModerationResult {
     action: ModerationAction;
