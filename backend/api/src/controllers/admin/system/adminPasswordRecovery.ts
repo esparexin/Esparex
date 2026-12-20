@@ -1,3 +1,4 @@
+import { adminRecoveryResponseSchema, adminResetPasswordSchema } from '@esparex/contracts';
 import { Request, Response } from 'express';
 import { findAdminByEmailForAuth, findAdminByResetToken, saveAdmin } from '@esparex/core';
 import { logger } from '@esparex/core';
@@ -9,6 +10,9 @@ import { logAdminAction } from '../../../utils/adminLogger';
 import { getSingleParam } from '../../../utils/requestParams';
 import { revokeAdminSessionsForAdmin } from '@esparex/core/domains/identity';
 
+const acknowledgeRecovery = (res: Response) => sendSuccessResponse(res,
+    { message: 'If that email exists, a reset link has been sent.' }, { schema: adminRecoveryResponseSchema });
+
 /**
  * Initiate password reset via email
  */
@@ -18,14 +22,14 @@ export const forgotPassword = async (req: Request, res: Response) => {
         const rawEmail = forgotBody.email;
         const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
         if (!email) {
-            return sendSuccessResponse(res, { message: 'If that email exists, a reset link has been sent.' });
+            return acknowledgeRecovery(res);
         }
 
         const admin = await findAdminByEmailForAuth(email);
 
         if (!admin) {
             // 🛡️ SECURITY: Don't reveal if user exists
-            return sendSuccessResponse(res, { message: 'If that email exists, a reset link has been sent.' });
+            return acknowledgeRecovery(res);
         }
 
         // Generate token
@@ -57,10 +61,10 @@ export const forgotPassword = async (req: Request, res: Response) => {
             admin.resetPasswordExpire = undefined;
             await saveAdmin(admin);
             logger.warn('[AdminAuth] Password reset email failed to send', { email: admin.email });
-            return sendSuccessResponse(res, { message: 'If that email exists, a reset link has been sent.' });
+            return acknowledgeRecovery(res);
         }
 
-        sendSuccessResponse(res, { message: 'If that email exists, a reset link has been sent.' });
+        acknowledgeRecovery(res);
 
     } catch (error: unknown) {
         sendAdminError(req, res, error);
@@ -74,17 +78,13 @@ export const resetPassword = async (req: Request, res: Response) => {
     try {
         const token = getSingleParam(req, res, 'token', { error: 'Invalid reset token' });
         if (!token) return;
-        const { password } = req.body as { password?: unknown };
-
-        if (!password || typeof password !== 'string') return sendAdminError(req, res, 'Password is required', 400);
-
-        // 🛡️ SECURITY: Password strength check
-        if (password.length < 8) {
-            return sendAdminError(req, res, 'Password must be at least 8 characters long', 400);
+        const parsed = adminResetPasswordSchema.safeParse(req.body);
+        if (!parsed.success) {
+            const issue = parsed.error.issues[0];
+            return sendAdminError(req, res, issue.code === 'invalid_type' || !req.body?.password
+                ? 'Password is required' : issue.message, 400);
         }
-        if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(password)) {
-            return sendAdminError(req, res, 'Password must contain at least one uppercase letter, one lowercase letter, and one number', 400);
-        }
+        const { password } = parsed.data;
 
         // Hash token to compare
         const resetPasswordToken = crypto
@@ -109,7 +109,7 @@ export const resetPassword = async (req: Request, res: Response) => {
 
         await logAdminAction({ req, action: 'RESET_PASSWORD', targetType: 'Admin', targetId: admin._id.toString(), metadata: { email: admin.email }});
 
-        sendSuccessResponse(res, { message: 'Password updated successfully' });
+        sendSuccessResponse(res, { message: 'Password updated successfully' }, { schema: adminRecoveryResponseSchema });
 
     } catch (error: unknown) {
         sendAdminError(req, res, error);

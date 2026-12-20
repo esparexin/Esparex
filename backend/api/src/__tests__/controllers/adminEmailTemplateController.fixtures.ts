@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { EMAIL_TEMPLATE_KEY } from '@esparex/contracts';
 
-jest.mock('@esparex/core/services/SystemConfigService', () => ({
+jest.mock('@esparex/core/domains/admin/application/SystemConfigService', () => ({
     __esModule: true,
     getSystemConfigForRead: jest.fn(),
     updateSystemConfigSections: jest.fn(),

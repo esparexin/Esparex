@@ -1,3 +1,4 @@
+import { successEnvelopeSchema } from '../../common/dto/api';
 import { z } from 'zod';
 import { CONTACT_LIMITS, TEXT_LIMITS } from '../../common/constants/fieldLimits';
 
@@ -64,3 +65,12 @@ export const loginFormSchema = z.object({
 export type LoginPayload = z.infer<typeof LoginPayloadSchema>;
 export type VerifyOtpPayload = z.infer<typeof VerifyOtpPayloadSchema>;
 export type LoginFormValues = z.infer<typeof loginFormSchema>;
+
+export const adminPasswordSchema = z.string()
+    .min(8, 'Password must be at least 8 characters long')
+    .regex(/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, 'Password must contain at least one uppercase letter, one lowercase letter, and one number');
+
+export const adminResetPasswordSchema = z.object({ password: adminPasswordSchema });
+export const adminRecoveryResponseSchema = successEnvelopeSchema.extend({
+    data: z.object({ message: z.string() }),
+});

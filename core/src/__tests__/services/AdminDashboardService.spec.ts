@@ -69,7 +69,7 @@ import Business from "../../models/Business";
 import RevenueAnalytics from "../../models/RevenueAnalytics";
 import CatalogModel from "../../models/Model";
 import CatalogRequest from "../../models/CatalogRequest";
-import { getDashboardOverviewStats } from "../../services/AdminDashboardService";
+import { getDashboardOverviewStats } from "../../domains/admin/application/AdminDashboardService";
 
 const mockAd = jest.mocked(Ad);
 const mockUser = jest.mocked(User);

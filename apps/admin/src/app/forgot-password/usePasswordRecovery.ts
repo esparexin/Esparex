@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { emailSchema } from "@esparex/contracts";
+import { adminRecoveryResponseSchema, emailSchema } from "@esparex/contracts";
 import { adminFetch } from "@/lib/api/adminClient";
 import { ADMIN_ROUTES } from "@/lib/api/routes";
 
@@ -31,11 +31,12 @@ export function usePasswordRecovery() {
       setSubmitting(true);
       setErrorMessage(null);
 
-      await adminFetch(ADMIN_ROUTES.FORGOT_PASSWORD, {
+      const response = await adminFetch(ADMIN_ROUTES.FORGOT_PASSWORD, {
         method: "POST",
         body: { email: values.email },
       });
 
+      adminRecoveryResponseSchema.parse(response);
       setIsSuccess(true);
     } catch (err: unknown) {
       const message =

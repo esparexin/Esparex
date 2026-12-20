@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+import { randomUUID } from 'node:crypto';
 import { expect, test } from "@playwright/test";
 
 import { buildAdminPayload, CLEAR_AUTH_COOKIE } from './catalogRequestFixtures';
@@ -115,4 +117,43 @@ test("supports login, safe redirect handling, and logout", async ({ page }) => {
 
   await page.getByRole("button", { name: "Logout" }).click();
   await expect(page).toHaveURL(/\/login\?next=%2Fdashboard/);
+});
+
+test("password recovery validates both steps and submits only the password", async ({ page }) => {
+  const { adminRecoveryResponseSchema }: typeof import('@esparex/contracts') = createRequire(import.meta.url)('@esparex/contracts');
+  const { ADMIN_ROUTES }: typeof import('@esparex/shared') = createRequire(import.meta.url)('@esparex/shared');
+  const token = randomUUID();
+  const password = `Aa1${randomUUID()}`;
+  const requests: unknown[] = [];
+  await page.route("**/api/v1/admin/**", async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith(ADMIN_ROUTES.CSRF_TOKEN)) return route.fulfill({ json: { csrfToken: token } });
+    if (!path.endsWith(ADMIN_ROUTES.FORGOT_PASSWORD) && !path.endsWith(ADMIN_ROUTES.RESET_PASSWORD(token))) {
+      return route.fulfill({ status: 401, json: { success: false } });
+    }
+    requests.push(route.request().postDataJSON());
+    return route.fulfill({ json: adminRecoveryResponseSchema.parse({
+      success: true, data: { message: 'Request accepted' }, error: null, meta: { path, timestamp: new Date().toISOString() },
+    }) });
+  });
+  await page.goto('/forgot-password');
+  await page.getByLabel('Email Address', { exact: true }).fill('admin@example.com');
+  await page.getByRole('button', { name: 'Send Reset Link' }).press('Enter');
+  await expect(page.getByText('Check Your Email', { exact: true })).toBeVisible();
+  await page.goto(`/admin/reset-password/${token}`);
+  const field = page.getByLabel('New Password', { exact: true });
+  const confirm = page.getByLabel('Confirm New Password', { exact: true });
+  const submit = page.getByRole('button', { name: 'Update Password' });
+  await submit.press('Enter');
+  await expect(field).toBeFocused();
+  await expect(field).toHaveAccessibleDescription(/at least 8 characters long/);
+  await field.fill(password);
+  await confirm.fill('different');
+  await submit.press('Enter');
+  await expect(confirm).toBeFocused();
+  await expect(confirm).toHaveAccessibleDescription(/Passwords do not match/);
+  await confirm.fill(password);
+  await submit.press('Enter');
+  await expect(page.getByText('Password Reset Complete', { exact: true })).toBeVisible();
+  expect(requests).toEqual([{ email: 'admin@example.com' }, { password }]);
 });

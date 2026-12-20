@@ -16,7 +16,7 @@ export { calculateUserPlan };
 import { isObjectIdInstance, parseHexObjectId } from '../../../utils/idUtils';
 import logger from '../../../utils/logger';
 import { withUserPostingLock } from '../../boosts/application/services/AdSlotService';
-import { getSystemConfigForRead } from '../../../services/SystemConfigService';
+import { getSystemConfigForRead } from '../../admin/application/SystemConfigService';
 import { findPlanByIdOrCode } from './planQueryHelpers';
 export { findPlanByIdOrCode };
 

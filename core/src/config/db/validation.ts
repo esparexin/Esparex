@@ -1,6 +1,7 @@
 import logger from '../../utils/logger';
 import { env } from '../env';
 
+export const LOCAL_ADMIN_DATABASE = 'esparex_admin';
 const isProd = env.NODE_ENV === 'production';
 
 export function validateDatabaseUris(): { userDbUri: string; adminDbUri: string } {
@@ -37,7 +38,7 @@ export function validateDatabaseUris(): { userDbUri: string; adminDbUri: string 
     }
 
     const userDbUri = env.MONGODB_URI || 'mongodb://localhost:27017/esparex_user';
-    const adminDbUri = env.ADMIN_MONGODB_URI || 'mongodb://localhost:27017/esparex_admin';
+    const adminDbUri = env.ADMIN_MONGODB_URI || `mongodb://localhost:27017/${LOCAL_ADMIN_DATABASE}`;
 
     if (!env.MONGODB_URI) {
         logger.warn('Using local User MongoDB (development mode)');

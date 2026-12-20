@@ -60,8 +60,10 @@ const parseUrlHost = (rawValue: string | undefined): string | undefined => {
     }
 };
 
+export const isLoopbackHost = (hostname: string): boolean => LOCAL_HOSTS.has(hostname);
+
 const isLocalHost = (hostname: string): boolean =>
-    LOCAL_HOSTS.has(hostname) || LOCAL_IPV4_PATTERN.test(hostname);
+    isLoopbackHost(hostname) || LOCAL_IPV4_PATTERN.test(hostname);
 
 const getRootDomain = (hostname: string): string | undefined => {
     if (isLocalHost(hostname)) {

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+    isPublicAdminPage,
     mergeAdminSearchParams,
     buildAdminRouteWithMergedQuery,
     readStringParam,
@@ -141,4 +142,13 @@ describe("Admin UI Routes — ADMIN_UI_ROUTES registry", () => {
         expect(() => ADMIN_UI_ROUTES.chat()).not.toThrow();
         expect(() => ADMIN_UI_ROUTES.catalogRequests()).not.toThrow();
     });
+});
+
+it("only admits the login and exact recovery pages without a session", () => {
+    for (const path of [ADMIN_UI_ROUTES.login(), ADMIN_UI_ROUTES.forgotPassword(), ADMIN_UI_ROUTES.resetPassword('token')]) {
+        expect(isPublicAdminPage(path)).toBe(true);
+    }
+    for (const path of ['/reset-password/', '/reset-password/token/users', '/forgot-password/settings', '/dashboard', '/api-keys']) {
+        expect(isPublicAdminPage(path)).toBe(false);
+    }
 });

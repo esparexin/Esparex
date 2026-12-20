@@ -1,79 +1,37 @@
-import Admin, { IAdmin } from '../models/Admin';
-import { Types } from 'mongoose';
-import AdminLog from '../models/AdminLog';
-import { USER_STATUS } from '@esparex/contracts';
-import logger from '../utils/logger';
-import { env } from '../config/env';
-import { escapeRegExp } from '../utils/stringUtils';
-import { Role } from '@esparex/contracts';
-import { normalizeRole } from '../utils/roleNormalization';
+import { isLoopbackHost } from '../../../utils/cookieDomain';
+import Admin, { IAdmin } from '../../../models/Admin';
+import type { Types } from 'mongoose';
+import AdminLog from '../../../models/AdminLog';
+import { Role, USER_STATUS } from '@esparex/contracts';
+import logger from '../../../utils/logger';
+import { env } from '../../../config/env';
+import { escapeRegExp } from '../../../utils/stringUtils';
+import { requireObjectId } from '../../../utils/idUtils';
+import { LOCAL_ADMIN_DATABASE } from '../../../config/db/validation';
+import { normalizeRole } from '../../../utils/roleNormalization';
 
 export const seedAdmin = async (email: string) => {
-    // Explicit local bootstrap only. Never seed defaults in production/CI.
-    const canSeedDefaultAdmin =
-        env.NODE_ENV === 'development' &&
-        !env.CI &&
-        env.ALLOW_DEFAULT_ADMIN_SEED;
-
-    logger.info(`seedAdmin checking: email=${email}, env=${env.NODE_ENV}, CI=${env.CI}, ALLOW_SEED=${env.ALLOW_DEFAULT_ADMIN_SEED}, canSeed=${canSeedDefaultAdmin}`);
-
-    if (!canSeedDefaultAdmin) return;
-    if (email !== 'admin@esparex.com') return;
-
-    // 🛡️ GOVERNANCE: Ensure we are using the Admin DB connection
-    const adminConn = Admin.db;
-    const isCorrectDb = adminConn.name === 'esparex_admin' || !env.ADMIN_MONGODB_URI;
-
-    if (!isCorrectDb) {
-        logger.error('❌ SEED FAILURE: Admin model is bound to incorrect database', {
-            expected: 'esparex_admin',
-            actual: adminConn.name
-        });
+    if (env.NODE_ENV !== 'development' || env.CI || !env.ALLOW_DEFAULT_ADMIN_SEED) return;
+    if (!env.ADMIN_SEED_EMAIL || email !== env.ADMIN_SEED_EMAIL || !env.ADMIN_SEED_PASSWORD) return;
+    if (Admin.db.name !== LOCAL_ADMIN_DATABASE || !isLoopbackHost(Admin.db.host)) {
+        logger.warn('Skipping development seed outside the local admin database');
         return;
     }
 
-    const adminExists = await Admin.findOne({ email });
-
-    if (adminExists) {
-        logger.info(`Admin ${email} already exists in DB. Status: ${adminExists.status}`);
-        
-        // 🔄 AUTO-CORRECTION: If admin exists but is not LIVE (e.g. legacy "active" status), fix it.
-        if (adminExists.status !== USER_STATUS.LIVE) {
-            logger.warn(`Admin ${email} found with status ${adminExists.status}. Auto-correcting to LIVE.`);
-            adminExists.status = USER_STATUS.LIVE;
-            await adminExists.save();
-            logger.info(`✅ Admin ${email} lifecycle stabilized (status: LIVE).`);
-        }
-
-        // 🛡️ RECOVERY: Ensure default admin password is 'Admin@123' in local development
-        // This forces synchronization if the admin exists but credentials are out of sync.
-        if (env.NODE_ENV === 'development' && email === 'admin@esparex.com') {
-            adminExists.password = 'Admin@123';
-            // Also ensure status is LIVE
-            adminExists.status = USER_STATUS.LIVE;
-            await adminExists.save();
-            logger.info(`✅ Default admin credentials synchronized to 'admin@esparex.com' / 'Admin@123'`);
-        }
-        return;
-    }
-
-    logger.warn('Seeding default admin account because ALLOW_DEFAULT_ADMIN_SEED=true');
+    // Login must never reactivate an account or overwrite its credentials.
+    if (await Admin.exists({ email })) return;
     try {
         await Admin.create({
             firstName: 'Super',
             lastName: 'Admin',
-            email: 'admin@esparex.com',
-            password: 'Admin@123',
-            role: Role.SUPER_ADMIN,
-            status: USER_STATUS.LIVE
-        });
-        logger.info(`✅ Seeded new Super Admin: ${email}`);
-    } catch (createError: unknown) {
-        logger.error('❌ SEED ERROR: Failed to create default admin', {
             email,
-            error: createError instanceof Error ? createError.message : String(createError)
+            password: env.ADMIN_SEED_PASSWORD,
+            role: Role.SUPER_ADMIN,
+            status: USER_STATUS.LIVE,
         });
-        // We don't re-throw here to allow the login attempt to proceed (it will just fail with 401 later)
+    } catch {
+        // Another request can win the unique email race. Continue normal authentication.
+        logger.warn('Development administrator was not created');
     }
 };
 
@@ -163,7 +121,7 @@ export const ADMIN_MAX_LOGIN_ATTEMPTS = 5;
 export const ADMIN_LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
 
 export const recordFailedAdminLogin = async (adminId: string | Types.ObjectId) => {
-    const id = typeof adminId === 'string' ? new Types.ObjectId(adminId) : adminId;
+    const id = requireObjectId(adminId, 'adminId');
     const admin = await Admin.findById(id).select('failedLoginAttempts lockUntil');
     if (!admin) return;
 
@@ -185,7 +143,7 @@ export const recordFailedAdminLogin = async (adminId: string | Types.ObjectId) =
 };
 
 export const resetAdminFailedLoginAttempts = async (adminId: string | Types.ObjectId) => {
-    const id = typeof adminId === 'string' ? new Types.ObjectId(adminId) : adminId;
+    const id = requireObjectId(adminId, 'adminId');
     await Admin.updateOne(
         { _id: id },
         {
@@ -203,7 +161,7 @@ export const findAdminForLogin = async (email: string) => {
 
 export const updateAdminLastLogin = async (id: string | { toString(): string }) => {
     return Admin.updateOne(
-        { _id: new Types.ObjectId(id.toString()) },
+        { _id: requireObjectId(id, 'adminId') },
         {
             $set: {
                 lastLogin: new Date(),

@@ -5,7 +5,7 @@ import User from '../../../../models/User';
 import { LISTING_STATUS } from '@esparex/contracts';
 import { LISTING_TYPE, type ListingTypeValue } from '@esparex/contracts';
 import { Role } from '@esparex/contracts';
-import { getSystemConfigForRead } from '../../../../services/SystemConfigService';
+import { getSystemConfigForRead } from '../../../admin/application/SystemConfigService';
 import logger from '../../../../utils/logger';
 
 

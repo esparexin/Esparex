@@ -11,7 +11,7 @@ import {
     findContentBySlug,
     upsertContentBySlug,
     getAllContent,
-} from "../../services/PageContentService";
+} from "../../domains/admin/application/PageContentService";
 
 import mockPageContentRaw from "../../models/PageContent";
 

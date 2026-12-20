@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-// Paths that don't require authentication
-const PUBLIC_PATHS = new Set(["/login"]);
+import { ADMIN_UI_ROUTES, isPublicAdminPage } from "./lib/adminUiRoutes";
 
 const getApiHostname = (): string | null => {
     const raw = process.env.NEXT_PUBLIC_ADMIN_API_URL;
@@ -17,7 +16,7 @@ export function proxy(req: NextRequest) {
     const { pathname } = req.nextUrl;
 
     // Always allow public paths and API requests
-    if (PUBLIC_PATHS.has(pathname) || pathname.startsWith("/api")) {
+    if (isPublicAdminPage(pathname) || pathname === "/api" || pathname.startsWith("/api/")) {
         return NextResponse.next();
     }
 
@@ -30,7 +29,7 @@ export function proxy(req: NextRequest) {
 
     if (canReliablyReadAdminCookie && !hasAdminToken) {
         const loginUrl = req.nextUrl.clone();
-        loginUrl.pathname = "/login";
+        loginUrl.pathname = ADMIN_UI_ROUTES.login();
         loginUrl.searchParams.set("next", pathname);
         return NextResponse.redirect(loginUrl);
     }

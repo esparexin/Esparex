@@ -1,4 +1,4 @@
-jest.mock('@esparex/core/services/PageContentService', () => ({
+jest.mock('@esparex/core/domains/admin/application/PageContentService', () => ({
   __esModule: true,
   findContentBySlug: jest.fn(),
   upsertContentBySlug: jest.fn(),

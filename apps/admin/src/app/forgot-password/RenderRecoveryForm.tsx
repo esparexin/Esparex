@@ -1,6 +1,7 @@
 "use client";
+import { ADMIN_UI_ROUTES } from "@/lib/adminUiRoutes";
 import Link from "next/link";
-import { Mail, ArrowLeft, AlertCircle, Loader2, Form, FieldRoot, FieldControl, FieldLabel, FieldMessage, InputGroup, InputPrefix, Input } from "@esparex/ui";
+import { Mail, ArrowLeft, AlertCircle, Loader2, Form, FormItem, FieldRoot, FieldControl, FieldLabel, FieldMessage, InputGroup, InputPrefix, Input } from "@esparex/ui";
 import { usePasswordRecovery, type ForgotPasswordValues } from './usePasswordRecovery';
 
 export function renderRecoveryForm(passwordRecoveryState: ReturnType<typeof usePasswordRecovery>) {
@@ -11,15 +12,15 @@ export function renderRecoveryForm(passwordRecoveryState: ReturnType<typeof useP
             <FieldRoot<ForgotPasswordValues, "email">
               name="email"
               render={({ field }) => (
-                <div className="space-y-1.5">
+                <FormItem className="gap-0 space-y-1.5">
                   <FieldLabel className="text-caption font-semibold text-foreground-secondary ml-0.5">
                     Email Address
                   </FieldLabel>
-                  <FieldControl animateOnError>
-                    <InputGroup>
-                      <InputPrefix>
-                        <Mail size={18} className="text-foreground-subtle" />
-                      </InputPrefix>
+                  <InputGroup>
+                    <InputPrefix>
+                      <Mail size={18} className="text-foreground-subtle" />
+                    </InputPrefix>
+                    <FieldControl animateOnError>
                       <Input
                         placeholder="Your admin email address"
                         type="email"
@@ -28,15 +29,15 @@ export function renderRecoveryForm(passwordRecoveryState: ReturnType<typeof useP
                         disabled={submitting}
                         {...field}
                       />
-                    </InputGroup>
-                  </FieldControl>
+                    </FieldControl>
+                  </InputGroup>
                   <FieldMessage className="ml-0.5 text-caption" />
-                </div>
+                </FormItem>
               )}
             />
 
             {errorMessage && (
-              <div className="flex items-center gap-2 p-3 bg-destructive/10 border border-destructive/20 text-destructive rounded-xl text-caption font-semibold animate-in fade-in duration-200">
+              <div role="alert" className="flex items-center gap-2 p-3 bg-destructive/10 border border-destructive/20 text-destructive rounded-xl text-caption font-semibold animate-in fade-in duration-200">
                 <AlertCircle size={15} className="shrink-0 text-destructive" />
                 <span>{errorMessage}</span>
               </div>
@@ -56,7 +57,7 @@ export function renderRecoveryForm(passwordRecoveryState: ReturnType<typeof useP
 
             <div className="pt-2 text-center">
               <Link
-                href="/login"
+                href={ADMIN_UI_ROUTES.login()}
                 className="inline-flex items-center gap-1.5 text-caption font-medium text-foreground-secondary hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
               >
                 <ArrowLeft size={14} />
