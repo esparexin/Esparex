@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { TEXT_LIMITS } from "@esparex/contracts";
+import { buildBusinessPayloadBase } from "@/components/user/business-registration/profile-flow/helpers";
+import { CreateBusinessPayloadSchema, UpdateBusinessPayloadSchema, ID_PROOF_TYPE, TEXT_LIMITS } from "@esparex/contracts";
 import { businessEditSchema } from "@/schemas/businessEditPayload.schema";
 import { businessRegistrationSchema } from "@/schemas/businessRegistration.schema";
 
@@ -26,6 +27,20 @@ const validRegistrationPayload = {
 };
 
 describe("businessRegistrationSchema", () => {
+    it("builds valid wire payloads and distinguishes absent proof types on create and edit", () => {
+        const input = { ...validRegistrationPayload, idProofType: "" };
+        const create = businessRegistrationSchema.parse(input);
+        const edit = businessEditSchema.parse(input);
+        const base = buildBusinessPayloadBase(create);
+        const documents = { idProof: [input.idProof], businessProof: [input.businessProof] };
+        const payload = CreateBusinessPayloadSchema.parse({ ...base, documents: { ...documents, idProofType: create.idProofType } });
+        expect(payload.documents.idProofType).toBe(ID_PROOF_TYPE.AADHAAR);
+        expect(payload.location.coordinates).toEqual(input.coordinates);
+        expect(edit.idProofType).toBeUndefined();
+        expect(UpdateBusinessPayloadSchema.safeParse(buildBusinessPayloadBase(edit)).success).toBe(true);
+        expect(businessEditSchema.safeParse({ ...input, idProofType: "invalid" }).success).toBe(false);
+    });
+
     it("honors the contract name bounds in registration and editing", () => {
         const { MIN, MAX } = TEXT_LIMITS.BUSINESS_NAME;
         for (const { shape } of [businessRegistrationSchema, businessEditSchema]) {

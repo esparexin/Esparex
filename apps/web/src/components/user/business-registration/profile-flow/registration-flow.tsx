@@ -9,12 +9,13 @@ import {
   AlertDialogTitle,
 } from "@esparex/ui";
 import { useState } from "react";
+import type { CreateBusinessInput } from "@esparex/contracts";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2 } from "@esparex/ui";
 import { mapErrorToMessage } from "@/lib/errorMapper";
-import { registerBusiness, type CreateBusinessDTO } from "@/lib/api/user/businesses";
+import { registerBusiness } from "@/lib/api/user/businesses";
 
 import { BusinessProfileWizard } from "../BusinessProfileWizard";
 import { businessRegistrationSchema, type BusinessRegistrationFormData, type BusinessRegistrationFormInput } from "@/schemas/businessRegistration.schema";
@@ -59,7 +60,7 @@ export function BusinessRegistrationFlow({ user, onRefreshUser, onComplete, onCl
             const idProof = data.idProof ? await processStagedFiles([data.idProof], { label: "Uploading owner ID proof", onProgress: setSubmissionStatus }) : [];
             const businessProof = data.businessProof ? await processStagedFiles([data.businessProof], { label: "Uploading business proof", onProgress: setSubmissionStatus }) : [];
             const certificates = await processStagedFiles(data.certificates ?? [], { label: "Uploading supporting certificates", onProgress: setSubmissionStatus });
-            const payload: CreateBusinessDTO = { ...buildBusinessPayloadBase(data), images, documents: { idProof, idProofType: data.idProofType, businessProof, certificates } };
+            const payload: CreateBusinessInput = { ...buildBusinessPayloadBase(data), images, documents: { idProof, idProofType: data.idProofType, businessProof, certificates } };
             setSubmissionStatus({ title: "Submitting application", detail: "Sending your business details and verification documents to the review team." });
             const created = await registerBusiness(payload, { idempotencyKey });
             if (!created) throw new Error("Business registration failed.");

@@ -107,3 +107,5 @@ export const UpdateBusinessPayloadSchema = BaseBusinessPayloadSchema.partial().e
 export type BaseBusinessPayload = z.infer<typeof BaseBusinessPayloadSchema>;
 export type CreateBusinessPayload = z.infer<typeof CreateBusinessPayloadSchema>;
 export type UpdateBusinessPayload = z.infer<typeof UpdateBusinessPayloadSchema>;
+export type CreateBusinessInput = z.input<typeof CreateBusinessPayloadSchema>;
+export type UpdateBusinessInput = z.input<typeof UpdateBusinessPayloadSchema>;
