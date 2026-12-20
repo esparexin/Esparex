@@ -28,5 +28,3 @@ export * from './ports/BusinessReadRepositoryPort';
 
 // ─── P1-10: consolidated re-exports (2026-10-07) ───
 export * from './application/DashboardFacade';
-export * from './application/PlanService';
-export { calculateUserPlan } from './application/PlanService';

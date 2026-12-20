@@ -67,8 +67,6 @@ export const catalogRequestListQuerySchema = z
     })
     .passthrough();
 
-export const adminCatalogRequestListQuerySchema = catalogRequestListQuerySchema;
-
 export const adminCatalogRequestStatsQuerySchema = z
     .object({
         requestType: catalogRequestTypeSchema.optional(),
@@ -95,16 +93,14 @@ export const markCatalogRequestDuplicateSchema = z
     })
     .strict();
 
-export const bulkApproveCatalogRequestSchema = z.object({
+export const bulkCatalogRequestIdsSchema = z.object({
     requestIds: z.array(objectIdSchema).min(1, 'At least one request ID is required'),
 });
 
-export const bulkRejectCatalogRequestSchema = bulkApproveCatalogRequestSchema.extend({
+export const bulkRejectCatalogRequestSchema = bulkCatalogRequestIdsSchema.extend({
     reason: z.string().trim().min(1).max(500),
 });
 
-export const bulkMarkCatalogRequestDuplicateSchema = bulkApproveCatalogRequestSchema.extend({
+export const bulkMarkCatalogRequestDuplicateSchema = bulkCatalogRequestIdsSchema.extend({
     duplicateOfId: objectIdSchema,
 });
-
-export const bulkDeleteCatalogRequestSchema = bulkApproveCatalogRequestSchema;

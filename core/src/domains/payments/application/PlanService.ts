@@ -58,8 +58,6 @@ export const getPlanById = (planId: string): Promise<IPlan | null> => {
     return findPlanByIdOrCode(planId);
 };
 
-export const adminGetPlanById = getPlanById;
-
 export const getActivePlans = async (query: Record<string, unknown>) => {
     return Plan.find(query).sort({ price: 1 });
 };
