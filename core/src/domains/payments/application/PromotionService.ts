@@ -1,10 +1,13 @@
-import mongoose, { type ClientSession } from 'mongoose';
+import type { ClientSession } from 'mongoose';
+import { UnifiedMutationEngine } from '../../../db/mutations/UnifiedMutationEngine';
+import { parseHexObjectId } from '../../../utils/idUtils';
+import { DEFAULT_PROMOTION_DAYS, promotionIdentity } from '../../boosts/application/services/PromotionKinds';
 import Boost, { type IBoost } from '../../../models/Boost';
 import UserWallet from '../../../models/UserWallet';
 import CreditTransaction from '../../../models/CreditTransaction';
 import { AppError } from '../../../shared-kernel/errors/AppError';
 import logger from '../../../utils/logger';
-import { computeBoostWindow } from '../utils/promotionDateUtils';
+import { computeBoostWindow } from '../../boosts/shared/computeBoostWindow';
 
 export interface ApplyBoostParams {
     userId: string;
@@ -18,14 +21,6 @@ export interface ApplySpotlightParams extends ApplyBoostParams {
     spotlightType?: 'spotlight_hp' | 'spotlight_cat';
 }
 
-function promotionIdentity({ userId, listingId }: ApplyBoostParams) {
-    if (!mongoose.Types.ObjectId.isValid(userId) || !mongoose.Types.ObjectId.isValid(listingId)) {
-        throw new AppError('Invalid user or listing ID', 400, 'INVALID_ID');
-    }
-    const userObjId = new mongoose.Types.ObjectId(userId);
-    return { userObjId, idFilter: { $in: [userObjId, userId] } };
-}
-
 export class PromotionService {
     /**
      * @deprecated P0-1 (DECISION-GATE §1/§3): superseded by boosts-domain `applyPromotion`.
@@ -34,14 +29,11 @@ export class PromotionService {
      * Applies a Boost promotion to a listing using 1 credit from Entitlement ledger or UserWallet.
      */
     static async applyBoost(params: ApplyBoostParams): Promise<IBoost> {
-        const { userId, listingId, entityType = 'ad', durationDays = 30 } = params;
+        const { userId, listingId, entityType = 'ad', durationDays = DEFAULT_PROMOTION_DAYS } = params;
 
-        const { userObjId, idFilter } = promotionIdentity(params);
+        const { userObjId, listingObjId, idFilter } = promotionIdentity(params);
 
-        const session = await mongoose.startSession();
-        session.startTransaction();
-
-        try {
+        const { boost, effectiveDays } = await UnifiedMutationEngine.executeTransaction(Boost.db, async session => {
             const entitlement = await (await import('../../../models/Entitlement')).default.findOne({
                 userId: idFilter,
                 type: 'PUSH_TO_TOP',
@@ -82,7 +74,7 @@ export class PromotionService {
             const { startsAt, endsAt, effectiveDays } = computeBoostWindow(adDoc, durationDays);
 
             const [boost] = await Boost.create([{
-                entityId: new mongoose.Types.ObjectId(listingId),
+                entityId: listingObjId,
                 entityType,
                 boostType: 'push_to_top',
                 startsAt,
@@ -92,7 +84,7 @@ export class PromotionService {
 
             // Synchronize Ad document fields & bump recency timestamp
             await AdModel.updateOne(
-                { _id: new mongoose.Types.ObjectId(listingId) },
+                { _id: listingObjId },
                 { 
                     $set: { 
                         isBoosted: true, 
@@ -107,7 +99,7 @@ export class PromotionService {
             // Immutable Audit Log
             await CreditTransaction.create([{
                 userId: userObjId,
-                listingId: new mongoose.Types.ObjectId(listingId),
+                listingId: listingObjId,
                 creditPool: 'PURCHASED',
                 amount: 1,
                 type: 'DEBIT',
@@ -115,37 +107,32 @@ export class PromotionService {
                 metadata: { boostId: boost._id, boostType: 'push_to_top', effectiveDurationDays: effectiveDays, adExpiresAt: adDoc.expiresAt },
             }], { session });
 
-            await session.commitTransaction();
-            session.endSession();
+            return { boost, effectiveDays };
+        });
 
-            try {
-                const { invalidateAdFeedCaches, invalidatePublicAdCache } = await import('../../../utils/redisCache');
-                const { DashboardFacade } = await import('./DashboardFacade');
-                await Promise.all([
-                    invalidateAdFeedCaches().catch(() => {}),
-                    invalidatePublicAdCache(listingId).catch(() => {}),
-                    DashboardFacade.invalidateCache(userId).catch(() => {}),
-                ]);
-            } catch {
-                // Non-blocking cache fallback
-            }
-
-            logger.info('[PROMOTION_SERVICE] Boost applied successfully', { userId, listingId, durationDays: effectiveDays });
-            return boost;
-        } catch (error) {
-            await session.abortTransaction();
-            session.endSession();
-            throw error;
+        try {
+            const { invalidateAdFeedCaches, invalidatePublicAdCache } = await import('../../../utils/redisCache');
+            const { DashboardFacade } = await import('./DashboardFacade');
+            await Promise.all([
+                invalidateAdFeedCaches().catch(() => {}),
+                invalidatePublicAdCache(listingId).catch(() => {}),
+                DashboardFacade.invalidateCache(userId).catch(() => {}),
+            ]);
+        } catch {
+            // Non-blocking cache fallback
         }
+
+        logger.info('[PROMOTION_SERVICE] Boost applied successfully', { userId, listingId, durationDays: effectiveDays });
+        return boost;
     }
 
     /**
      * Applies a Spotlight promotion to a listing using 1 spotlightCredit from Entitlement ledger or UserWallet.
      */
     static async applySpotlight(params: ApplySpotlightParams): Promise<IBoost> {
-        const { userId, listingId, entityType = 'ad', spotlightType = 'spotlight_hp', durationDays = 30 } = params;
+        const { userId, listingId, entityType = 'ad', spotlightType = 'spotlight_hp', durationDays = DEFAULT_PROMOTION_DAYS } = params;
 
-        const { userObjId, idFilter } = promotionIdentity(params);
+        const { userObjId, listingObjId, idFilter } = promotionIdentity(params);
 
         const AdModel = (await import('../../../models/Ad')).default;
         const adDoc = await AdModel.findById(listingId).lean();
@@ -187,7 +174,7 @@ export class PromotionService {
         const { startsAt, endsAt, effectiveDays } = computeBoostWindow(adDoc, durationDays);
 
         const boost = await Boost.create({
-            entityId: new mongoose.Types.ObjectId(listingId),
+            entityId: listingObjId,
             entityType,
             boostType: spotlightType,
             startsAt,
@@ -197,7 +184,7 @@ export class PromotionService {
 
         // Synchronize Ad document fields for search ranking aggregation & frontend badges
         await AdModel.updateOne(
-            { _id: new mongoose.Types.ObjectId(listingId) },
+            { _id: listingObjId },
             { $set: { isSpotlight: true, spotlightExpiresAt: endsAt } }
         );
 
@@ -217,7 +204,7 @@ export class PromotionService {
         // Immutable Audit Log
         await CreditTransaction.create({
             userId: userObjId,
-            listingId: new mongoose.Types.ObjectId(listingId),
+            listingId: listingObjId,
             creditPool: 'PURCHASED',
             amount: 1,
             type: 'DEBIT',
@@ -233,12 +220,13 @@ export class PromotionService {
      * Gets all active, non-expired promotions for a given listing.
      */
     static async getActivePromotions(entityId: string): Promise<IBoost[]> {
-        if (!mongoose.Types.ObjectId.isValid(entityId)) {
+        const id = parseHexObjectId(entityId);
+        if (!id) {
             return [];
         }
         const now = new Date();
         return Boost.find({
-            entityId: new mongoose.Types.ObjectId(entityId),
+            entityId: id,
             isActive: true,
             startsAt: { $lte: now },
             endsAt: { $gte: now },

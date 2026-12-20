@@ -1,9 +1,29 @@
-import mongoose from 'mongoose';
+import { parseHexObjectId } from '../../utils/idUtils';
+import type mongoose from 'mongoose';
 import { AppError } from '../../shared-kernel/errors/AppError';
 import { getUserConnection } from '../../config/db';
 import type { MutationOptions } from './types';
 
 export class UnifiedMutationEngine {
+    /** Financial mutations must never replay without a transaction. */
+    static async executeTransaction<T>(
+        connection: mongoose.Connection,
+        work: (session: mongoose.ClientSession) => Promise<T>,
+    ): Promise<T> {
+        const session = await connection.startSession();
+        try {
+            session.startTransaction();
+            const result = await work(session);
+            await session.commitTransaction();
+            return result;
+        } catch (error) {
+            if (session.inTransaction()) await session.abortTransaction();
+            throw error;
+        } finally {
+            await session.endSession();
+        }
+    }
+
     /**
      * Executes a standardized entity mutation pipeline.
      */
@@ -18,11 +38,11 @@ export class UnifiedMutationEngine {
             session: externalSession,
         } = options;
 
-        if (!mongoose.Types.ObjectId.isValid(entityId)) {
+        const id = parseHexObjectId(entityId);
+        if (!id) {
             throw new AppError('Invalid entity ID format', 400, 'INVALID_ID');
         }
 
-        const id = new mongoose.Types.ObjectId(entityId);
         const connection = getUserConnection();
         const session = externalSession || await connection.startSession();
         const isInternalSession = !externalSession;

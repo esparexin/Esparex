@@ -1,5 +1,7 @@
+import { AppError } from '../../../../shared-kernel/errors/AppError';
+import { parseHexObjectId } from '../../../../utils/idUtils';
 import type { PromotionCreditType } from '../ports/PromotionCreditPort';
-import type { PromotionKind } from './applyPromotionTypes';
+import type { ApplyPromotionParams, PromotionKind } from './applyPromotionTypes';
 
 type CanonicalBoostType = 'push_to_top' | 'spotlight_hp' | 'spotlight_cat';
 
@@ -30,3 +32,14 @@ export const BLOCKED_MODERATION_STATES = new Set(['auto_hidden', 'rejected', 'he
 
 export const isSpotlightKind = (kind: PromotionKind): boolean =>
     kind === 'spotlight_hp' || kind === 'spotlight_cat';
+
+export const DEFAULT_PROMOTION_DAYS = 30;
+
+export function promotionIdentity({ userId, listingId }: Pick<ApplyPromotionParams, 'userId' | 'listingId'>) {
+    const userObjId = parseHexObjectId(userId);
+    const listingObjId = parseHexObjectId(listingId);
+    if (!userObjId || !listingObjId) {
+        throw new AppError('Invalid user or listing ID', 400, 'INVALID_ID');
+    }
+    return { userObjId, listingObjId, idFilter: { $in: [userObjId, userId] } };
+}

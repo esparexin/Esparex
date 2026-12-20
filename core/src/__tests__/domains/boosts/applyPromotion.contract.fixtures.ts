@@ -17,13 +17,9 @@ const LISTING_ID = new Types.ObjectId().toHexString();
 
 // ── Mocks ────────────────────────────────────────────────────────────────────
 
-jest.mock('mongoose', () => {
-    const actual = jest.requireActual('mongoose');
-    return { ...actual, startSession: jest.fn() };
-});
-
 const mockSession = {
     startTransaction: jest.fn(),
+    inTransaction: jest.fn(() => true),
     commitTransaction: jest.fn().mockResolvedValue(undefined),
     abortTransaction: jest.fn().mockResolvedValue(undefined),
     endSession: jest.fn(),
@@ -47,6 +43,7 @@ const mockBoostUpdateOne = jest.fn();
 jest.mock('@esparex/core/models/Boost', () => ({
     __esModule: true,
     default: {
+        db: { startSession: async () => mockSession },
         findOne: (...args: unknown[]) => mockBoostFindOne(...args),
         create: (...args: unknown[]) => mockBoostCreate(...args),
         updateOne: (...args: unknown[]) => mockBoostUpdateOne(...args),
@@ -92,7 +89,6 @@ jest.mock('../../../domains/listings/application/ad/AdPromotionService', () => (
 
 // ── Imports (after mocks) ────────────────────────────────────────────────────
 
-import mongoose from 'mongoose';
 import { applyPromotion } from '../../../domains/boosts/application/services/ApplyPromotionService';
 import type { PromotionCreditPort } from '../../../domains/boosts/application/ports/PromotionCreditPort';
 
@@ -128,8 +124,6 @@ const mockQuery = <T>(value: T) => ({ session: jest.fn().mockResolvedValue(value
 beforeEach(() => {
     jest.clearAllMocks();
     process.env.ENABLE_UNIFIED_APPLY_PROMOTION = 'true';
-
-    (mongoose.startSession as jest.Mock).mockResolvedValue(mockSession);
 
     mockAdFindById.mockImplementation(() => ({ lean: jest.fn().mockResolvedValue(makeAd()) }));
     mockAdCountDocuments.mockResolvedValue(0);

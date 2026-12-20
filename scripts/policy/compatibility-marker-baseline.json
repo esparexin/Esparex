@@ -82,7 +82,6 @@
   "core/src/domains/moderation/pipeline/TextModerationService.ts": 4,
   "core/src/domains/payments/application/PlanService.ts": 1,
   "core/src/domains/payments/application/PromotionService.ts": 2,
-  "core/src/domains/payments/utils/promotionDateUtils.ts": 1,
   "core/src/jobs/s3GarbageCollector.job.ts": 1,
   "core/src/lib/location/formatLocation.ts": 2,
   "core/src/models/Ad.ts": 1,

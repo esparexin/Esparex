@@ -27,7 +27,7 @@
  * Rollout: `FeatureFlag.ENABLE_UNIFIED_APPLY_PROMOTION` (default ON). When OFF,
  * each caller falls back to its own retired legacy flow (rollback only).
  */
-import mongoose, { Types } from 'mongoose';
+import { UnifiedMutationEngine } from '../../../../db/mutations/UnifiedMutationEngine';
 import { LISTING_STATUS } from '@esparex/contracts';
 import { AppError } from '../../../../shared-kernel/errors/AppError';
 import logger from '../../../../utils/logger';
@@ -40,9 +40,7 @@ import { applyPromotionLegacy } from './applyPromotionLegacy';
 import { getListingsCache } from '../../../../composition/listings';
 import type { ApplyPromotionParams, ApplyPromotionResult } from './applyPromotionTypes';
 import type { IBoost } from '../../../../models/Boost';
-import { type PromotionAdDoc, toRequestedType, BLOCKED_MODERATION_STATES, isSpotlightKind, toBoostType, toCreditType } from './PromotionKinds';
-
-const DEFAULT_DURATION_DAYS = 30;
+import { DEFAULT_PROMOTION_DAYS, promotionIdentity, type PromotionAdDoc, toRequestedType, BLOCKED_MODERATION_STATES, isSpotlightKind, toBoostType, toCreditType } from './PromotionKinds';
 
 /**
  * Applies a boost/spotlight promotion to a listing through the single canonical flow.
@@ -53,15 +51,13 @@ export async function applyPromotion(params: ApplyPromotionParams): Promise<Appl
         listingId,
         entityType = 'ad',
         promotionType,
-        durationDays = DEFAULT_DURATION_DAYS,
+        durationDays = DEFAULT_PROMOTION_DAYS,
         isAdmin = false,
         legacySource = 'listing-controller',
         creditPort = paymentsPromotionCreditPort,
     } = params;
 
-    if (!Types.ObjectId.isValid(userId) || !Types.ObjectId.isValid(listingId)) {
-        throw new AppError('Invalid user or listing ID', 400, 'INVALID_ID');
-    }
+    const { userObjId, listingObjId } = promotionIdentity(params);
 
     // Rollback hatch: retired legacy flows, per-caller. Remove with the flag (Phase 4).
     if (!(await isEnabled(FeatureFlag.ENABLE_UNIFIED_APPLY_PROMOTION))) {
@@ -111,7 +107,7 @@ export async function applyPromotion(params: ApplyPromotionParams): Promise<Appl
         }
         if (isSpotlightKind(promotionType) && !adDoc.isSpotlight) {
             const activePromotions = await AdModel.countDocuments({
-                sellerId: new Types.ObjectId(userId),
+                sellerId: userObjId,
                 isSpotlight: true,
                 status: LISTING_STATUS.LIVE,
             });
@@ -122,14 +118,11 @@ export async function applyPromotion(params: ApplyPromotionParams): Promise<Appl
     }
 
     const boostType = toBoostType(promotionType);
-    const session = await mongoose.startSession();
-    session.startTransaction();
-
-    try {
+    const result = await UnifiedMutationEngine.executeTransaction(BoostModel.db, async session => {
         // Idempotency gate inside the transaction: an identical active boost must
         // never produce a second debit, even on a sequential re-apply.
         const existingActive = await BoostModel.findOne({
-            entityId: new Types.ObjectId(listingId),
+            entityId: listingObjId,
             boostType,
             isActive: true,
             endsAt: { $gt: now },
@@ -178,7 +171,7 @@ export async function applyPromotion(params: ApplyPromotionParams): Promise<Appl
             effectiveDays = window.effectiveDays;
 
             [boost] = await BoostModel.create([{
-                entityId: new Types.ObjectId(listingId),
+                entityId: listingObjId,
                 entityType,
                 boostType,
                 startsAt,
@@ -190,13 +183,13 @@ export async function applyPromotion(params: ApplyPromotionParams): Promise<Appl
         // Synchronize the Ad document for search ranking aggregation & badges.
         if (boostType === 'push_to_top') {
             await AdModel.updateOne(
-                { _id: new Types.ObjectId(listingId) },
+                { _id: listingObjId },
                 { $set: { isBoosted: true, boostExpiresAt: endsAt } },
                 { session }
             );
         } else {
             await AdModel.updateOne(
-                { _id: new Types.ObjectId(listingId) },
+                { _id: listingObjId },
                 {
                     $set: { isSpotlight: true, spotlightExpiresAt: endsAt, spotlightWarningCount: 0 },
                     $unset: { spotlightWarningSentAt: 1 },
@@ -205,33 +198,28 @@ export async function applyPromotion(params: ApplyPromotionParams): Promise<Appl
             );
         }
 
-        // Immutable audit log (retired payments flow).
-        const CreditTransactionModel = (await import('../../../../models/CreditTransaction')).default;
-        await CreditTransactionModel.create([{
-            userId: new Types.ObjectId(userId),
-            listingId: new Types.ObjectId(listingId),
-            creditPool: 'PURCHASED',
-            amount: 1,
-            type: 'DEBIT',
-            reason: `Applied ${effectiveDays}-day ${boostType} promotion to ${entityType} ${listingId}`,
-            metadata: { boostId: boost._id, boostType, effectiveDurationDays: effectiveDays, adExpiresAt: adDoc.expiresAt },
-        }], { session });
-
-        await session.commitTransaction();
-        session.endSession();
-
-        setImmediate(() => {
-            getListingsCache().invalidateAdFeedCaches().catch(() => {});
-            getListingsCache().invalidatePublicAdCache(listingId).catch(() => {});
-        });
-
-        logger.info('[APPLY_PROMOTION] Promotion applied via unified boosts flow', {
-            userId, listingId, promotionType, durationDays: effectiveDays,
-        });
+        if (!isAdmin) {
+            const CreditTransactionModel = (await import('../../../../models/CreditTransaction')).default;
+            await CreditTransactionModel.create([{
+                userId: userObjId,
+                listingId: listingObjId,
+                creditPool: 'PURCHASED',
+                amount: 1,
+                type: 'DEBIT',
+                reason: `Applied ${effectiveDays}-day ${boostType} promotion to ${entityType} ${listingId}`,
+                metadata: { boostId: boost._id, boostType, effectiveDurationDays: effectiveDays, adExpiresAt: adDoc.expiresAt },
+            }], { session });
+        }
         return { boost, effectiveDays };
-    } catch (error) {
-        await session.abortTransaction();
-        session.endSession();
-        throw error;
-    }
+    });
+
+    setImmediate(() => {
+        getListingsCache().invalidateAdFeedCaches().catch(() => {});
+        getListingsCache().invalidatePublicAdCache(listingId).catch(() => {});
+    });
+
+    logger.info('[APPLY_PROMOTION] Promotion applied via unified boosts flow', {
+        userId, listingId, promotionType, durationDays: result.effectiveDays,
+    });
+    return result;
 }
