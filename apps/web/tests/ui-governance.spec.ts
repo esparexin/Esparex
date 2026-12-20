@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { devices, test, expect } from "@playwright/test";
 import { expectNoAxeViolations } from "./helpers/axeHelper";
 import { checkListingNavigation, checkPendingSwipe, holdResource, installPublicPageMocks, rowTransitionResponse } from "./fixtures/userExperience";
 import { rotateWithKeyboard, envelope, fulfillJson, installAuthenticatedUserApiMocks, seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
@@ -35,10 +35,11 @@ test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
             if (await page.locator('[data-testid="empty-state"]').isVisible()) {
                 await expect(page.locator('[data-testid="data-grid"]')).not.toBeVisible();
             }
-            for (const viewport of [null, { width: 375, height: 812 }]) {
-                if (viewport) await page.setViewportSize(viewport);
+            for (const width of [320, 360, 375, 390, 430, 768, 1024, 1280, 1366, 1440, 1920]) {
+                await page.setViewportSize({ width, height: width === 375 ? 812 : 844 });
                 await expect(primarySections).toHaveCount(1);
                 await expect(headers).toHaveCount(1);
+                await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: `${name} at ${width}px` }).toBeLessThanOrEqual(width);
             }
         });
     }
@@ -101,7 +102,7 @@ test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
     });
 
     test("mobile navigation drawer and consent dismiss expose full touch targets", async ({ page }) => {
-        await page.setViewportSize({ width: 375, height: 812 });
+        await page.setViewportSize(devices["iPhone 13 Mini"].viewport);
         await page.goto("/");
 
         const menu = page.getByRole("button", { name: "Open navigation drawer" });
