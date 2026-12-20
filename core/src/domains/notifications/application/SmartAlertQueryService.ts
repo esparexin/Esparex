@@ -1,5 +1,6 @@
 import { Types } from 'mongoose';
-import { NOTIFICATION_TYPE, PLAN_STATUS, PLATFORM_QUOTAS, type SmartAlertMatchesResponseDTO, type SmartAlertQuotaDTO } from '@esparex/contracts';
+import { SMART_ALERT_MATCH_PAGE, NOTIFICATION_TYPE, PLAN_STATUS, PLATFORM_QUOTAS, type SmartAlertMatchesResponseDTO, type SmartAlertQuotaDTO } from '@esparex/contracts';
+import { optionalDocumentField } from '../../../utils/serialize';
 import SmartAlert from '../../../models/SmartAlert';
 import Notification from '../../../models/Notification';
 import Ad from '../../../models/Ad';
@@ -49,8 +50,8 @@ export const getSmartAlertMatchesForUser = async (
     userId: string,
     options: GetSmartAlertMatchesOptions = {}
 ): Promise<SmartAlertMatchesResponseDTO> => {
-    const page = Math.max(1, options.page ?? 1);
-    const limit = Math.max(1, Math.min(options.limit ?? 10, 50));
+    const page = Math.max(1, options.page ?? SMART_ALERT_MATCH_PAGE.page);
+    const limit = Math.max(1, Math.min(options.limit ?? SMART_ALERT_MATCH_PAGE.limit, SMART_ALERT_MATCH_PAGE.maxLimit));
     const skip = (page - 1) * limit;
 
     const userObjectId = Types.ObjectId.isValid(userId) ? new Types.ObjectId(userId) : userId;
@@ -117,13 +118,13 @@ export const getSmartAlertMatchesForUser = async (
                 status: adDoc.isSold ? 'sold' : adDoc.status,
                 location: adDoc.location
                     ? {
-                        city: adDoc.location.city,
-                        state: adDoc.location.state,
-                        display: adDoc.location.display,
+                        city: optionalDocumentField(adDoc.location.city),
+                        state: optionalDocumentField(adDoc.location.state),
+                        display: optionalDocumentField(adDoc.location.display),
                     }
                     : undefined,
-                seoSlug: adDoc.seoSlug,
-                listingType: adDoc.listingType,
+                seoSlug: optionalDocumentField(adDoc.seoSlug),
+                listingType: optionalDocumentField(adDoc.listingType),
             }
             : null;
 
