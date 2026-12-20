@@ -3,15 +3,13 @@ import { env } from '@esparex/core';
 import { Request, Response } from 'express';
 import crypto from 'crypto';
 import {
-    checkTransactionVelocity,
-    findPendingTransaction,
-    createPaymentTransaction,
-    getUserForPayment,
+    findPurchase, reservePurchase, resolvePurchase,
+    checkTransactionVelocity, findPendingTransaction, createPaymentTransaction, getUserForPayment,
 } from '@esparex/core/domains/payments';
 import { getPlanById } from '@esparex/core/domains/payments';
 import { processSuccessfulPayment } from '@esparex/core/domains/payments';
 import { respond } from "../../utils/respond";
-import { ApiResponse } from "@esparex/contracts";
+import { ApiResponse, type CreatePaymentOrderPayload, reservedOrderSchema, PAYMENT_STATUS } from "@esparex/contracts";
 import { getPrimaryPlanCreditCount } from "@esparex/shared";
 import { sendErrorResponse } from "../../utils/errorResponse";
 import { buildMockOrder, getRazorpayClient, getRazorpayRuntimeConfig } from '@esparex/core';
@@ -38,35 +36,50 @@ const formatErrorDetails = (err: unknown): string => {
     return String(err);
 };
 
-/**
- * 1. CREATE ORDER
- * Initiates valid transaction sequence using Razorpay SDK.
- */
 export const createPaymentOrder = async (req: Request, res: Response) => {
     try {
         if (!req.user) return sendErrorResponse(req, res, 401, 'Unauthorized');
 
-        // Receive as unknown — never trust client shape
-        const { planId } = req.body as { planId?: unknown };
-
-        if (typeof planId !== 'string') {
-            return sendErrorResponse(req, res, 400, 'Plan ID required');
-        }
-
-        const normalizedPlanId = planId.trim();
-
-        if (!normalizedPlanId) {
-            return sendErrorResponse(req, res, 400, 'Plan ID required');
-        }
+        const { planId, purchase } = req.body as CreatePaymentOrderPayload;
+        const normalizedPlanId = typeof planId === 'string' ? planId.trim() : '';
+        if (!normalizedPlanId) return sendErrorResponse(req, res, 400, 'Plan ID required');
 
         const user = await getUserForPayment((req.user)._id);
         if (!user) return sendErrorResponse(req, res, 404, 'User not found');
 
+        if (purchase && purchase.userId !== user._id.toString()) {
+            return sendErrorResponse(req, res, 409, 'Purchase identity mismatch');
+        }
+        const razorpayConfig = await getRazorpayRuntimeConfig();
+        const prefill = {
+            keyId: razorpayConfig.keyId, userName: user.name || 'User',
+            userEmail: user.email || '', userPhone: user.mobile || ''
+        };
+        const reply = async (tx: Parameters<typeof resolvePurchase>[0], created: boolean) => {
+            const resolved = await resolvePurchase(tx, created);
+            if (!resolved?.gatewayOrderId) return sendErrorResponse(req, res, 409, 'Awaiting order confirmation');
+            logBusiness('order_created', {
+                phase: created ? 'created' : 'reuse_existing', userId: user._id.toString(),
+                transactionId: String(resolved._id), gatewayOrderId: resolved.gatewayOrderId
+            });
+            const data = reservedOrderSchema.parse({
+                reference: purchase?.reference, transactionId: String(resolved._id), orderId: resolved.gatewayOrderId,
+                status: resolved.status, amount: resolved.amount, currency: resolved.currency,
+                ...prefill
+            });
+            return res.json(respond({ success: true, data }));
+        };
+        if (purchase) {
+            const existing = await findPurchase(purchase, normalizedPlanId);
+            if (existing === 'conflict') return sendErrorResponse(req, res, 409, 'Purchase identity mismatch');
+            if (existing) return await reply(existing, false);
+        }
         const plan = await getPlanById(normalizedPlanId);
         if (!plan || !plan.active) return sendErrorResponse(req, res, 404, 'Invalid or inactive plan');
+        if (purchase && (purchase.amount !== plan.price || purchase.currency !== (plan.currency || 'INR'))) {
+            return sendErrorResponse(req, res, 409, 'Purchase terms changed');
+        }
         const isZeroCost = plan.price === 0;
-        const razorpayConfig = await getRazorpayRuntimeConfig();
-        // P1-F22: mock from plan cost + server flag only (header bypass removed).
         const isMock = isZeroCost || env.MOCK_PAYMENTS;
 
         if (!isMock && !razorpayConfig.enabled) {
@@ -77,14 +90,36 @@ export const createPaymentOrder = async (req: Request, res: Response) => {
 
         if (velocityCount >= 5) {
             logSecurity('payment_purchase_velocity_limit_exceeded', 'high', {
-                userId: user._id.toString(),
-                velocityCount
+                userId: user._id.toString(), velocityCount
             });
             return sendErrorResponse(req, res, 429, 'Purchase rate limit exceeded. Please try again later.');
         }
 
         const existingPendingTransaction = await findPendingTransaction(user._id, plan._id, 10 * 60 * 1000);
 
+        const payload = {
+            userId: user._id,
+            planId: plan._id,
+            planSnapshot: {
+                code: plan.code, name: plan.name, type: plan.type,
+                credits: getPrimaryPlanCreditCount(plan),
+                durationDays: plan.durationDays,
+                limits: plan.limits,
+                price: plan.price, currency: plan.currency || 'INR'
+            },
+            paymentGateway: isMock ? 'mock' : 'razorpay',
+            amount: plan.price,
+            currency: plan.currency || 'INR',
+            status: PAYMENT_STATUS.INITIATED,
+            applied: false
+        };
+        if (purchase) {
+            // A pending order under another reference cannot prove this intent.
+            if (existingPendingTransaction) return sendErrorResponse(req, res, 409, 'Another order is pending');
+            const reserved = await reservePurchase(purchase, payload);
+            if (!reserved) return sendErrorResponse(req, res, 409, 'Awaiting order confirmation');
+            return await reply(reserved, true);
+        }
         if (existingPendingTransaction?.gatewayOrderId) {
             logBusiness('order_created', {
                 phase: 'reuse_existing',
@@ -92,19 +127,11 @@ export const createPaymentOrder = async (req: Request, res: Response) => {
                 transactionId: existingPendingTransaction._id.toString(),
                 gatewayOrderId: existingPendingTransaction.gatewayOrderId
             });
-            return res.json(respond<ApiResponse<unknown>>({
-                success: true,
-                data: {
-                    orderId: existingPendingTransaction.gatewayOrderId,
-                    transactionId: existingPendingTransaction._id,
-                    amount: existingPendingTransaction.amount,
-                    currency: existingPendingTransaction.currency || plan.currency || 'INR',
-                    keyId: razorpayConfig.keyId,
-                    userName: user.name || 'User',
-                    userEmail: user.email || '',
-                    userPhone: user.mobile || ''
-                }
-            }));
+            return res.json(respond<ApiResponse<unknown>>({ success: true, data: {
+                ...prefill, orderId: existingPendingTransaction.gatewayOrderId,
+                transactionId: existingPendingTransaction._id, amount: existingPendingTransaction.amount,
+                currency: existingPendingTransaction.currency || plan.currency || 'INR'
+            } }));
         }
 
         let rzpOrder;
@@ -129,26 +156,7 @@ export const createPaymentOrder = async (req: Request, res: Response) => {
             }
         }
 
-        const transaction = await createPaymentTransaction({
-            userId: user._id,
-            planId: plan._id,
-            planSnapshot: {
-                code: plan.code,
-                name: plan.name,
-                type: plan.type,
-                credits: getPrimaryPlanCreditCount(plan),
-                durationDays: plan.durationDays,
-                limits: plan.limits,
-                price: plan.price,
-                currency: plan.currency || 'INR'
-            },
-            paymentGateway: isMock ? 'mock' : 'razorpay',
-            gatewayOrderId: rzpOrder.id,
-            amount: plan.price,
-            currency: plan.currency || 'INR',
-            status: 'INITIATED',
-            applied: false
-        });
+        const transaction = await createPaymentTransaction({ ...payload, gatewayOrderId: rzpOrder.id });
 
         logBusiness('order_created', {
             phase: isZeroCost ? 'zero_cost_auto_fulfilled' : 'created',
@@ -169,21 +177,10 @@ export const createPaymentOrder = async (req: Request, res: Response) => {
             });
         }
 
-        res.json(respond<ApiResponse<unknown>>({
-            success: true,
-            data: {
-                orderId: rzpOrder.id,
-                transactionId: transaction._id,
-                amount: plan.price,
-                status: isZeroCost ? 'SUCCESS' : 'INITIATED',
-                currency: plan.currency || 'INR',
-                keyId: razorpayConfig.keyId,
-                userName: user.name || 'User',
-                userEmail: user.email || '',
-                userPhone: user.mobile || ''
-            }
-        }));
-
+        res.json(respond<ApiResponse<unknown>>({ success: true, data: {
+            ...prefill, orderId: rzpOrder.id, transactionId: transaction._id, amount: plan.price,
+            status: isZeroCost ? PAYMENT_STATUS.SUCCESS : PAYMENT_STATUS.INITIATED, currency: plan.currency || 'INR'
+        } }));
     } catch (error: unknown) {
         const errDetail = formatErrorDetails(error);
         logger.error('[Payment Order Error]', {

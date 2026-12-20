@@ -1,52 +1,26 @@
 import { View, ScrollView, Alert, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { Screen, Container, Card, AppButton, AppText, AppIcon } from '@esparex/mobile-ui';
 import { base } from '@esparex/design-tokens';
-import { Plan } from '@esparex/contracts';
+import { useEffect } from 'react';
+import { PAYMENT_STATUS } from '@esparex/contracts';
 import { type PlanSelectionScreenProps, usePlanSelection } from '../hooks/usePlanSelection';
 import { renderPlanSignIn } from '../components/RenderPlanSignIn';
 import { renderPlanSummary } from '../components/RenderPlanSummary';
 
 export function PlanSelectionScreen(props: PlanSelectionScreenProps) {
-    const planSelectionState = usePlanSelection(props);
-    const {
-        onSuccess, onBack, authStatus, plans, loadingPlans, checkoutMutation, selectedPlanId,
-        setSelectedPlanId,
-    } = planSelectionState;
+  const planSelectionState = usePlanSelection(props);
+  const { onSuccess, onBack, authStatus, plans, loadingPlans, checkoutMutation, profile } = planSelectionState;
+  const { data, isPending, pending, check, disabled, variables } = checkoutMutation;
 
-  if (authStatus === 'anonymous') {
-    return (
-      renderPlanSignIn(planSelectionState)
-    );
-  }
+  useEffect(() => {
+    if (data === PAYMENT_STATUS.SUCCESS) {
+      Alert.alert('Purchase confirmed', 'Your plan has been applied.', [{ text: 'OK', onPress: onSuccess }]);
+    } else if (data === PAYMENT_STATUS.FAILED || data === PAYMENT_STATUS.CANCELLED || data === PAYMENT_STATUS.REFUNDED) {
+      Alert.alert('Purchase status', data);
+    }
+  }, [data, onSuccess]);
 
-  const handlePurchase = (plan: Plan) => {
-    setSelectedPlanId(plan.id);
-
-    checkoutMutation.mutate(
-      { plan },
-      {
-        onSuccess: (result) => {
-          Alert.alert(
-            'Payment Successful',
-            `Payment ID: ${result.razorpay_payment_id}\nYour ad credits have been added to your wallet!`,
-            [
-              {
-                text: 'OK',
-                onPress: () => onSuccess && onSuccess(),
-              },
-            ]
-          );
-        },
-        onError: (err: unknown) => {
-          const message = err instanceof Error ? err.message : String(err || '');
-          if (message.toLowerCase().includes('cancelled')) {
-            return; // User cancelled — silent exit
-          }
-          Alert.alert('Checkout Failed', message || 'Unable to complete payment order. Please try again.');
-        },
-      }
-    );
-  };
+  if (authStatus === 'anonymous') return renderPlanSignIn(planSelectionState);
 
   return (
     <Screen className="flex-1 bg-background">
@@ -76,6 +50,16 @@ export function PlanSelectionScreen(props: PlanSelectionScreenProps) {
             Available Credit Packages
           </AppText>
 
+          {profile.isError && <AppButton label="Retry account check" onPress={() => profile.refetch()} />}
+          {(pending || isPending) && (
+            <View className="mb-3">
+              <AppText accessibilityLiveRegion="polite" variant="body">
+                {isPending ? 'Checking purchase…' : 'Awaiting confirmation. Check the existing purchase before buying again.'}
+              </AppText>
+              {pending && <AppButton label="Check purchase" onPress={() => check()} disabled={isPending} />}
+            </View>
+          )}
+
           {loadingPlans && (
             <View className="p-8 items-center">
               <ActivityIndicator size="large" color={base.brand[500]} />
@@ -91,7 +75,7 @@ export function PlanSelectionScreen(props: PlanSelectionScreenProps) {
           )}
 
           {plans?.map((plan) => {
-            const isProcessing = checkoutMutation.isPending && selectedPlanId === plan.id;
+            const isProcessing = isPending && variables?.plan?.id === plan.id;
             return (
               <Card key={plan.id} className="p-4 rounded-2xl bg-card border-border mb-3">
                 <View className="flex-row justify-between items-center mb-1.5">
@@ -123,8 +107,8 @@ export function PlanSelectionScreen(props: PlanSelectionScreenProps) {
 
                 <AppButton
                   label={isProcessing ? 'Processing...' : 'Buy Package'}
-                  onPress={() => handlePurchase(plan)}
-                  disabled={isProcessing}
+                  onPress={() => check(plan)}
+                  disabled={disabled}
                   variant="primary"
                 />
               </Card>

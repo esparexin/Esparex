@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import mongoose from 'mongoose';
-import { PAYMENT_STATUS } from '@esparex/contracts';
+import { PAYMENT_STATUS, paymentOrderRequestSchema } from '@esparex/contracts';
 import { commonSchemas } from './common';
 
 const objectIdSchema = z.string().refine(v => mongoose.isValidObjectId(v), 'Invalid ObjectId format');
@@ -56,9 +56,7 @@ export const createInvoiceSchema = z.object({
     currency: z.string().trim().length(3).optional()
 }).strict();
 
-export const createPaymentOrderSchema = z.object({
-    planId: objectIdSchema
-}).strict();
+export const createPaymentOrderSchema = paymentOrderRequestSchema;
 
 export const verifyPaymentSchema = z.object({
     razorpay_payment_id: z.string().trim().min(1),
