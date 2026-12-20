@@ -1203,7 +1203,7 @@ Developer workstations and CI environments have finite CPU core and memory resou
 ## 23. CI/CD WORKFLOW CONSOLIDATION & BRANCH PROTECTION SYNCHRONIZATION GOVERNANCE STANDARD (MANDATORY)
 
 ### 23.1 Core Architectural Principle
-Branch protection rulesets enforce required status checks that gate merging into integration branches (`develop`, `main`). When workflow jobs are consolidated, renamed, moved, or deleted, branch protection rulesets that reference obsolete job contexts will wait indefinitely for status reports that can never be delivered, causing silent, permanent PR blocks ("Waiting for status to be reported").
+Branch protection rulesets enforce required status checks that gate merging into the protected `main` branch. When workflow jobs are consolidated, renamed, moved, or deleted, branch protection rulesets that reference obsolete job contexts will wait indefinitely for status reports that can never be delivered, causing silent, permanent PR blocks ("Waiting for status to be reported").
 
 ### 23.2 Mandatory Rules:
 1. **Atomic Ruleset & Workflow Audit Invariant**:

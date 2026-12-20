@@ -76,10 +76,7 @@ function git(...args) {
   return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
 }
 
-function getBaseRef() {
-  if (process.env.GITHUB_BASE_REF) return 'origin/' + process.env.GITHUB_BASE_REF;
-  return git('branch', '-r', '--list', 'origin/develop').trim() ? 'origin/develop' : 'origin/main';
-}
+const { resolveMergeBase } = require('./git/esparex/diff-scope');
 
 function changes(base, staged) {
   const args = staged ? ['--cached', base] : [base];
@@ -151,8 +148,7 @@ function verifyCaps(baseline, previous, counts) {
   }
 }
 
-// A diverged branch may inherit a stricter census already present on both integration
-// branches. Keep the merge base for source comparisons and reject local policy edits.
+// A diverged branch may inherit a stricter census already present on main. Keep the merge base for source comparisons and reject local policy edits.
 function verifyStagedPolicy(text, baseText, headText, upstream) {
   const current = readBaseline(text);
   const prior = readBaseline(baseText);
@@ -160,7 +156,7 @@ function verifyStagedPolicy(text, baseText, headText, upstream) {
   if (text === baseText && text === headText) return;
 
   const error = 'Census changes require a separate policy review';
-  if (text !== upstream('refs/remotes/origin/main') || text !== upstream('refs/remotes/origin/develop')) throw new Error(error);
+  if (text !== upstream('refs/remotes/origin/main')) throw new Error(error);
   for (const previous of [prior, head]) {
     const expected = structuredClone(previous);
     expected.updatedAt = current.updatedAt;
@@ -180,7 +176,7 @@ function verifyStagedPolicy(text, baseText, headText, upstream) {
 function run() {
   const staged = process.argv.includes('--staged');
   const absolute = process.argv.includes('--absolute');
-  const base = absolute ? '' : git('merge-base', 'HEAD', getBaseRef()).trim();
+  const base = absolute ? '' : resolveMergeBase(ROOT);
   if (!absolute && !base) throw new Error('No integration merge base');
   const files = git('ls-files', '-co', '--exclude-standard', '-z').split('\0').filter(file => file && (staged || fs.existsSync(path.join(ROOT, file))));
   const read = staged ? file => git('show', ':' + file) : file => fs.readFileSync(path.join(ROOT, file), 'utf8');

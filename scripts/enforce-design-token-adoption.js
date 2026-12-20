@@ -7,7 +7,7 @@
  * semantic design token contract.
  *
  * MODE: Ratchet — does NOT fail on legacy files. Only fails when NEW violations
- * are introduced in the current diff vs origin/develop.
+ * are introduced in the current diff vs origin/main.
  *
  * CATCHES (in new/modified lines only):
  *   - text-slate-*, bg-slate-*, border-slate-*  (raw palette → use foreground tokens)
@@ -21,60 +21,31 @@
 
 'use strict';
 
-const { execSync } = require('child_process');
+const { execFileSync } = require('node:child_process');
 const fs = require('fs');
 const path = require('path');
 
 const repoRoot = path.resolve(__dirname, '..');
-const isCI = process.env.CI === 'true';
 const isStagedMode = process.argv.includes('--staged');
 // GOV-GUARDS-001 also checks the entire UI tree against the locked zero baseline.
 const isTreeMode = process.argv.includes('--tree');
 const { BANNED_PATTERNS, isTargetFile, checkLine } = require('./design-token-rules');
 const { runTreeMode } = require('./design-token-tree');
-function getChangedFiles() {
-    try {
-        let cmd;
-        if (isStagedMode) {
-            cmd = 'git diff --cached --name-only --diff-filter=ACM';
-        } else if (isCI) {
-            cmd = 'git diff --name-only --diff-filter=ACM origin/develop...HEAD';
-        } else {
-            cmd = 'git diff --name-only --diff-filter=ACM origin/develop...HEAD';
-        }
-        const output = execSync(cmd, { cwd: repoRoot, encoding: 'utf-8' });
-        return output.trim().split('\n').filter(Boolean).filter(isTargetFile);
-    } catch {
-        // Fallback: scan all tracked files (safety net)
-        return [];
-    }
+if (isTreeMode) runTreeMode();
+
+const { resolveMergeBase } = require('./git/esparex/diff-scope');
+const range = isStagedMode ? '--cached' : resolveMergeBase(repoRoot) + '...HEAD';
+function diff(...args) {
+    return execFileSync('git', ['diff', range, ...args], { cwd: repoRoot, encoding: 'utf8' });
 }
 
 function getNewLines(filePath) {
-    try {
-        let cmd;
-        if (isStagedMode) {
-            cmd = `git diff --cached -U0 -- "${filePath}"`;
-        } else {
-            cmd = `git diff -U0 origin/develop...HEAD -- "${filePath}"`;
-        }
-        const diff = execSync(cmd, { cwd: repoRoot, encoding: 'utf-8' });
-        // Extract only added lines (+ prefix), not context or removed lines
-        return diff
-            .split('\n')
-            .filter(line => line.startsWith('+') && !line.startsWith('+++'))
-            .map(line => line.slice(1)); // strip leading +
-    } catch {
-        return [];
-    }
+    return diff('-U0', '--', filePath).split('\n')
+        .filter(line => line.startsWith('+') && !line.startsWith('+++'))
+        .map(line => line.slice(1));
 }
 
-// ─── Violation detection ─────────────────────────────────────────────────────
-if (isTreeMode) {
-    runTreeMode();
-}
-
-const changedFiles = getChangedFiles();
+const changedFiles = diff('--name-only', '--diff-filter=ACMR').split('\n').filter(Boolean).filter(isTargetFile);
 
 if (changedFiles.length === 0) {
     console.log('ℹ️  Design Token Adoption Guard: No matching TypeScript/TSX files in diff. (Pass)');

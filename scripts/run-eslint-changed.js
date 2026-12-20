@@ -10,26 +10,9 @@ function run(cmd) {
   return execSync(cmd, { stdio: ["ignore", "pipe", "pipe"], encoding: "utf8" }).trim();
 }
 
-function resolveBaseRef() {
-  const ghBase = process.env.GITHUB_BASE_REF;
-  if (ghBase) return `origin/${ghBase}`;
-  return "origin/main";
-}
-
-function resolveMergeBase(baseRef) {
-  try {
-    return run(`git merge-base HEAD ${baseRef}`);
-  } catch {
-    try {
-      return run("git rev-parse HEAD~1");
-    } catch {
-      return "";
-    }
-  }
-}
+const { resolveMergeBase } = require('./git/esparex/diff-scope');
 
 function getChangedLintFiles(baseSha) {
-  if (!baseSha) return [];
   const raw = run(`git diff --name-only --diff-filter=ACMR ${baseSha}...HEAD`);
   return raw
     .split("\n")
@@ -70,20 +53,13 @@ function main() {
     changedFiles = args.filter((file) => /\.(js|jsx|ts|tsx)$/.test(file));
     console.log(`Checking ${changedFiles.length} files passed from arguments...`);
   } else {
-    const baseRef = resolveBaseRef();
-    const baseSha = resolveMergeBase(baseRef);
-
-    if (!baseSha) {
-      console.log("✅ Skipping lint guard (git base could not be resolved).");
-      return;
-    }
-
+    const baseSha = resolveMergeBase();
     changedFiles = getChangedLintFiles(baseSha);
     if (changedFiles.length === 0) {
       console.log("✅ No JS/TS changes detected for lint guard.");
       return;
     }
-    console.log(`Checking ${changedFiles.length} files changed relative to ${baseRef}...`);
+    console.log(`Checking ${changedFiles.length} files changed relative to ${baseSha}...`);
   }
 
   const grouped = groupFiles(changedFiles);

@@ -104,7 +104,7 @@ async function main() {
 
         if (isDryRun) {
             console.log('\n[Runner] DRY-RUN COMPLETE: Zero database mutations were performed.');
-            console.log('[Runner] Review the manifest above. Execution on develop/staging requires explicit approval.');
+            console.log('[Runner] Review the manifest above. Applying this manifest requires explicit owner approval.');
         } else {
             console.log('\n[Runner] APPLY MODE: Proceeding with canonical domain transactions...');
             const { AuthService } = await import('../../core/src/domains/identity/application/auth/AuthService');

@@ -7,36 +7,26 @@
  *  - CI (CI=true): diff the merge-base (`git merge-base HEAD <base>`)..HEAD,
  *    because CI checkouts have no staged index.
  *
- * Base resolution mirrors scripts/enforce-no-new-unused-imports.js:
- * GITHUB_BASE_REF -> origin/develop -> origin/main.
+ * A main push checks the full pushed range even when origin/main equals HEAD.
  */
 'use strict';
 
-const { execSync } = require('child_process');
+const { execFileSync } = require('node:child_process');
+const { readFileSync } = require('node:fs');
 
-function run(cmd, cwd) {
-  try {
-    return execSync(cmd, { cwd, encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
-  } catch {
-    return '';
-  }
+function git(cwd, ...args) {
+  return execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
 }
 
-function resolveBaseRef(cwd) {
-  const ghBase = process.env.GITHUB_BASE_REF;
-  if (ghBase) return `origin/${ghBase}`;
-  if (run('git rev-parse --verify origin/develop', cwd)) return 'origin/develop';
-  if (run('git rev-parse --verify origin/main', cwd)) return 'origin/main';
-  return '';
-}
-
-function resolveMergeBase(cwd) {
-  const baseRef = resolveBaseRef(cwd);
-  if (baseRef) {
-    const sha = run(`git merge-base HEAD ${baseRef}`, cwd);
-    if (sha) return sha;
+function resolveMergeBase(cwd = process.cwd(), ref) {
+  if (!ref && process.env.GITHUB_BASE_REF) ref = `origin/${process.env.GITHUB_BASE_REF}`;
+  if (!ref && process.env.GITHUB_EVENT_NAME === 'push' && process.env.GITHUB_REF === 'refs/heads/main') {
+    const { before } = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
+    if (!before || /^0+$/.test(before)) throw new Error('Missing previous main commit');
+    ref = before;
   }
-  return run('git rev-parse HEAD~1', cwd);
+  // Never silently reduce a multi-commit review to HEAD~1 or an empty diff.
+  return git(cwd, 'merge-base', 'HEAD', '--', ref || 'origin/main');
 }
 
 /**
@@ -44,18 +34,13 @@ function resolveMergeBase(cwd) {
  * In CI: merge-base diff. Otherwise: staged index (pre-commit).
  */
 function getChangedFiles(cwd, diffFilter = 'ACMR') {
-  const isCI = process.env.CI === 'true';
-  let cmd;
-  if (isCI) {
-    const baseSha = resolveMergeBase(cwd);
-    if (!baseSha) return { files: [], scope: 'ci:merge-base (unresolved)' };
-    cmd = `git diff --name-only --diff-filter=${diffFilter} ${baseSha}...HEAD`;
-    const out = run(cmd, cwd);
-    return { files: out ? out.split('\n').filter(Boolean) : [], scope: `ci:merge-base (${baseSha.slice(0, 8)})...HEAD` };
-  }
-  cmd = `git diff --cached --name-only --diff-filter=${diffFilter}`;
-  const out = run(cmd, cwd);
-  return { files: out ? out.split('\n').filter(Boolean) : [], scope: 'staged' };
+  const base = process.env.CI === 'true' ? resolveMergeBase(cwd) : null;
+  const range = base ? base + '...HEAD' : '--cached';
+  const out = git(cwd, 'diff', '--name-only', '--diff-filter=' + diffFilter, range);
+  return {
+    files: out.split('\n').filter(Boolean),
+    scope: base ? 'ci:merge-base (' + base.slice(0, 8) + ')...HEAD' : 'staged',
+  };
 }
 
-module.exports = { getChangedFiles };
+module.exports = { getChangedFiles, resolveMergeBase };
