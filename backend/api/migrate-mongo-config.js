@@ -1,6 +1,7 @@
 // Accepted lint exception: migrate-mongo loads this file as CommonJS sync config.
 // `dotenv` must be required at module evaluation time to resolve env-backed config values.
  
+const mongoOptions = require('../../core/src/config/db/driver-options.json');
 const dotenv = require('dotenv');
 dotenv.config();
 
@@ -12,12 +13,7 @@ const config = {
     // Keep override support for CI/local, defaulting to user DB.
     databaseName: process.env.MONGO_DB_NAME || "esparex_user",
 
-    options: {
-      // useNewUrlParser: true, // (not needed anymore in mongodb driver 4.x+)
-      // useUnifiedTopology: true, // (not needed anymore in mongodb driver 4.x+)
-      //   connectTimeoutMS: 3600000, // increase connection timeout to 1 hour
-      //   socketTimeoutMS: 3600000, // increase socket timeout to 1 hour
-    }
+    options: { ...mongoOptions }
   },
 
   // The migrations dir, can be an relative or absolute path. Only edit this when really necessary.

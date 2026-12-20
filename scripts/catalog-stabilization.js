@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
+const mongoOptions = require('../core/src/config/db/driver-options.json');
 const path = require('path');
 const mongoose = require('mongoose');
 
@@ -142,7 +143,7 @@ async function rollback(db) {
 }
 
 async function main() {
-  await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 20000, maxPoolSize: 10 });
+  await mongoose.connect(mongoUri, { ...mongoOptions, serverSelectionTimeoutMS: 20000, maxPoolSize: 10 });
   const db = mongoose.connection.db;
   await ensureMetaIndexes(db);
 

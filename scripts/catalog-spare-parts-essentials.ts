@@ -18,6 +18,7 @@
 
 import path from 'path';
 import dotenv from 'dotenv';
+import mongoOptions from '../core/src/config/db/driver-options.json';
 import mongoose from 'mongoose';
 
 dotenv.config({ path: path.resolve(__dirname, '../core/.env') });
@@ -72,7 +73,7 @@ async function run(): Promise<void> {
         process.exit(1);
     }
 
-    await mongoose.connect(mongoUri);
+    await mongoose.connect(mongoUri, { ...mongoOptions });
     const db = mongoose.connection.db;
     if (!db) {
         throw new Error('Database connection failed.');

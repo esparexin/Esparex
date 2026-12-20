@@ -2,6 +2,7 @@
  * Disposable local staging. Build core and backend API first. Needs mongod and redis-server on PATH.
  * Never loads the application's environment or submits jobs. No external service arguments.
  */
+const mongoOptions = require('../../core/src/config/db/driver-options.json');
 const assert = require('node:assert/strict');
 const { spawn, fork } = require('node:child_process');
 const { randomBytes } = require('node:crypto');
@@ -64,7 +65,7 @@ async function probe() {
     for (const key of ['MONGODB_URI', 'ADMIN_MONGODB_URI', 'REDIS_URL']) {
         assert.equal(new URL(process.env[key]).hostname, host);
     }
-    const mongo = new MongoClient(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
+    const mongo = new MongoClient(process.env.MONGODB_URI, { ...mongoOptions, serverSelectionTimeoutMS: 10000 });
     const redis = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 2 });
     await mongo.connect();
     const admin = mongo.db('admin');
@@ -91,7 +92,7 @@ async function probe() {
 async function prepareDatabases(dir, port, pid) {
     const { MongoClient } = require('mongodb');
     const uri = 'mongodb://' + host + ':' + port;
-    const options = { directConnection: true, serverSelectionTimeoutMS: 10000 };
+    const options = { ...mongoOptions, directConnection: true, serverSelectionTimeoutMS: 10000 };
     const setup = new MongoClient(uri, options);
     const pwd = randomBytes(32).toString('hex');
     const names = ['stage_user', 'stage_admin'];

@@ -9,6 +9,7 @@
  * - Graceful shutdown support
  */
 
+import mongoOptions from './db/driver-options.json';
 import mongoose, { Connection } from 'mongoose';
 import logger from '../utils/logger';
 import { mongooseSerializationPlugin } from './mongooseSerializationPlugin';
@@ -49,7 +50,7 @@ const DB_CONNECT_MAX_ATTEMPTS = env.NODE_ENV === 'production' ? 5 : 3;
 const DB_CONNECT_BASE_BACKOFF_MS = 1_000;
 const DB_CONNECT_TIMEOUT_MS = 15_000;
 const DB_CONNECTION_OPTIONS = {
-    ignoreUndefined: true,
+    ...mongoOptions,
     bufferCommands: false,
     serverSelectionTimeoutMS: 10_000,
     connectTimeoutMS: 10_000,

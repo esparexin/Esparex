@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const mongoOptions = require('../core/src/config/db/driver-options.json');
 const path = require('path');
 const { MongoClient } = require('mongodb');
 
@@ -134,8 +135,8 @@ const rollbackByRun = async (db, dbLabel) => {
 };
 
 async function main() {
-    const userClient = new MongoClient(userUri);
-    const adminClient = new MongoClient(adminUri);
+    const userClient = new MongoClient(userUri, { ...mongoOptions });
+    const adminClient = new MongoClient(adminUri, { ...mongoOptions });
     await userClient.connect();
     await adminClient.connect();
     const userDb = userClient.db();

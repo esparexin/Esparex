@@ -2,13 +2,14 @@
  
 
 require('dotenv').config({ path: require('path').resolve(__dirname, '..', '.env') });
+const mongoOptions = require('../../../core/src/config/db/driver-options.json');
 const mongoose = require('mongoose');
 
 const adminUri = process.env.ADMIN_MONGODB_URI || process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/esparex_admin';
 
 const { normalizeId, isActiveCategory, isActiveBrand, isActiveModel } = require('../script-support/master-data-predicates');
 async function run() {
-    await mongoose.connect(adminUri, { serverSelectionTimeoutMS: 20000 });
+    await mongoose.connect(adminUri, { ...mongoOptions, serverSelectionTimeoutMS: 20000 });
     const db = mongoose.connection.db;
 
     const [categories, brands, models, spareParts, screenSizes] = await Promise.all([
