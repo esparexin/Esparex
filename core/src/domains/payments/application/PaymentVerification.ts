@@ -18,16 +18,14 @@ export type ProcessPaymentParams = {
 
 type Verification = { tx: ITransaction } | { response: ProcessPaymentResponse };
 
-export async function verifyPayment(params: ProcessPaymentParams, session: ClientSession | null): Promise<Verification> {
+export async function verifyPayment(params: ProcessPaymentParams, session: ClientSession): Promise<Verification> {
     const { gatewayPaymentId, gatewayOrderId, gatewayAmountPaise, gatewayCurrency, source, event } = params;
+    const identifiers = [
+        ...(gatewayPaymentId ? [{ gatewayPaymentId }] : []),
+        ...(gatewayOrderId ? [{ gatewayOrderId }] : []),
+    ];
     const tx = (await Transaction.findOneAndUpdate(
-        {
-            $or: [
-                ...(gatewayPaymentId ? [{ gatewayPaymentId }] : []),
-                ...(gatewayOrderId ? [{ gatewayOrderId }] : [])
-            ],
-            applied: false
-        },
+        { $or: identifiers, applied: false },
         {
             $set: {
                 status: 'SUCCESS',
@@ -36,22 +34,12 @@ export async function verifyPayment(params: ProcessPaymentParams, session: Clien
                 updatedAt: new Date()
             }
         },
-        { returnDocument: 'after', ...(session ? { session } : {}) }
+        { returnDocument: 'after', session }
     )) as ITransaction | null;
 
     if (!tx) {
-        let query = Transaction.findOne({
-            $or: [
-                ...(gatewayPaymentId ? [{ gatewayPaymentId }] : []),
-                ...(gatewayOrderId ? [{ gatewayOrderId }] : [])
-            ]
-        });
-        if (session) query = query.session(session);
-        const existing = await query;
-
-        if (session) {
-            try { await session.abortTransaction(); } catch { /* ignore */ }
-        }
+        const existing = await Transaction.findOne({ $or: identifiers }).session(session);
+        await session.abortTransaction();
 
         if (existing?.applied || (existing?.status === 'SUCCESS' && existing?.applied !== false)) {
             logBusiness('payment_verified', {
@@ -85,8 +73,8 @@ export async function verifyPayment(params: ProcessPaymentParams, session: Clien
         : { gatewayAmountPaise, expectedAmountPaise: Math.round(tx.amount * 100) };
     tx.status = 'FAILED';
     tx.metadata = { ...tx.metadata, paymentFailure: { reason, source, ...details } };
-    await tx.save(session ? { session } : {});
-    if (session) await session.commitTransaction();
+    await tx.save({ session });
+    await session.commitTransaction();
 
     const transactionId = tx._id.toString();
     const metadata = { gatewayPaymentId, gatewayOrderId, ...details };

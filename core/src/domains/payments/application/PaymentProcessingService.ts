@@ -32,18 +32,6 @@ export async function processSuccessfulPayment(
         return { result: 'missing', reason: 'missing_gateway_identifiers' };
     }
 
-    let session: ClientSession | null = null;
-    try {
-        const s = await getUserConnection().startSession();
-        s.startTransaction();
-        session = s;
-    } catch {
-        session = null;
-    }
-
-    let committedInvoiceId: string | undefined;
-    let committedTransactionId: string | undefined;
-
     logBusiness('payment_verified', {
         phase: 'start',
         source,
@@ -52,14 +40,18 @@ export async function processSuccessfulPayment(
         gatewayOrderId
     });
 
+    let session: ClientSession | undefined;
     try {
+        session = await getUserConnection().startSession();
+        session.startTransaction();
         const verified = await verifyPayment(params, session);
         if ('response' in verified) return verified.response;
         const { tx } = verified;
-        committedTransactionId = tx._id.toString();
+        const committedTransactionId = tx._id.toString();
 
         const walletIncrement = buildWalletIncrement(tx);
-        if (hasWalletIncrement(walletIncrement)) {
+        const creditsWallet = hasWalletIncrement(walletIncrement);
+        if (creditsWallet) {
             await credit({
                 userId: tx.userId.toString(),
                 amount: walletIncrement,
@@ -69,13 +61,7 @@ export async function processSuccessfulPayment(
                     gatewayOrderId,
                     source
                 },
-                session: session || undefined
-            });
-
-            logBusiness('wallet_updated', {
-                transactionId: tx._id.toString(),
-                userId: tx.userId.toString(),
-                walletIncrement
+                session
             });
         }
 
@@ -83,7 +69,7 @@ export async function processSuccessfulPayment(
             await UserPlan.updateMany(
                 { userId: tx.userId, status: 'active' },
                 { $set: { status: 'expired', endDate: new Date() } },
-                ...(session ? [{ session }] : [])
+                { session }
             );
             await UserPlan.create([{
                 userId: tx.userId,
@@ -91,23 +77,28 @@ export async function processSuccessfulPayment(
                 startDate: new Date(),
                 endDate: tx.planSnapshot?.durationDays ? new Date(Date.now() + (Number(tx.planSnapshot.durationDays) * 86400000)) : null,
                 status: 'active'
-            }], ...(session ? [{ session }] : []));
+            }], { session });
         }
 
         let invoice = await invoiceRepository.forPayment(tx._id, session);
         if (!invoice) {
-            const { invoiceData } = await buildInvoicePayload(tx, session || undefined);
+            const { invoiceData } = await buildInvoicePayload(tx, session);
             invoice = await invoiceRepository.issue(invoiceData, session);
         }
 
         tx.applied = true;
         tx.status = 'SUCCESS';
-        await tx.save(...(session ? [{ session }] : []));
+        await tx.save({ session });
 
-        committedInvoiceId = invoice?._id?.toString();
+        await session.commitTransaction();
 
-        if (session) {
-            try { await session.commitTransaction(); } catch { /* ignore */ }
+        const committedInvoiceId = invoice?._id?.toString();
+        if (creditsWallet) {
+            logBusiness('wallet_updated', {
+                transactionId: tx._id.toString(),
+                userId: tx.userId.toString(),
+                walletIncrement
+            });
         }
 
         void DashboardFacade.invalidateCache(tx.userId.toString()).catch(() => {});
@@ -168,8 +159,12 @@ export async function processSuccessfulPayment(
         };
 
     } catch (error) {
-        if (session) {
-            try { await session.abortTransaction(); } catch { /* ignore */ }
+        if (session?.inTransaction()) {
+            try {
+                await session.abortTransaction();
+            } catch (abortError) {
+                logger.error('Payment rollback failed', abortError);
+            }
         }
         logger.error('Payment processing failed', {
             source,
@@ -181,7 +176,11 @@ export async function processSuccessfulPayment(
         throw error;
     } finally {
         if (session) {
-            try { void session.endSession(); } catch { /* ignore */ }
+            try {
+                await session.endSession();
+            } catch (closeError) {
+                logger.error('Payment session cleanup failed', closeError);
+            }
         }
     }
 }
