@@ -154,7 +154,7 @@ export class MonetizationService {
     static async updateCampaign(id: string, data: Partial<AdCampaignItem>): Promise<AdCampaignItem | null> {
         const campaignModel = getAdvertisementCampaignModel();
         const patch = validatedPatch(campaignPatch, data);
-        const updated = await campaignModel.findByIdAndUpdate(id, { $set: patch }, { new: true });
+        const updated = await campaignModel.findByIdAndUpdate(id, { $set: patch }, { returnDocument: "after" });
         return updated ? mapDocToCampaignItem(updated.toObject() as RawCampaignDoc) : null;
     }
 
@@ -184,7 +184,7 @@ export class MonetizationService {
     static async updateMonetizationConfig(data: Partial<MonetizationSystemState>): Promise<MonetizationSystemState> {
         const configModel = getMonetizationConfigModel();
         const patch = validatedPatch(configPatch, data);
-        const updated = await configModel.findOneAndUpdate({}, { $set: patch }, { upsert: true, new: true });
+        const updated = await configModel.findOneAndUpdate({}, { $set: patch }, { upsert: true, returnDocument: "after" });
         return {
             featureEnabled: updated.featureEnabled,
             publishingEnabled: updated.publishingEnabled,

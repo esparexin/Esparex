@@ -92,7 +92,7 @@ function SheetContent({
           "data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b",
           side === "bottom" && sheetKeyboardOffset,
           side === "bottom" &&
-          "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 transition-[bottom,transform] duration-[var(--duration-keyboard)] ease-out h-auto max-h-[var(--visual-viewport-height,100dvh)] border-t",
+          "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 transition-[bottom,transform] [transition-duration:var(--duration-keyboard)] ease-out h-auto max-h-[var(--visual-viewport-height,100dvh)] border-t",
           side === "none" &&
           "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 duration-200",
           className,

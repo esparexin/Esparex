@@ -54,7 +54,7 @@ describe("PageContentService", () => {
             expect(mockPageContent.findOneAndUpdate).toHaveBeenCalledWith(
                 { slug: "about" },
                 { title: "About Us", content: "We are..." },
-                { new: true, upsert: true, runValidators: true }
+                { returnDocument: "after", upsert: true, runValidators: true }
             );
         });
     });

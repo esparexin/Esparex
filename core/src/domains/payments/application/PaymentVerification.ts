@@ -36,7 +36,7 @@ export async function verifyPayment(params: ProcessPaymentParams, session: Clien
                 updatedAt: new Date()
             }
         },
-        { new: true, ...(session ? { session } : {}) }
+        { returnDocument: 'after', ...(session ? { session } : {}) }
     )) as ITransaction | null;
 
     if (!tx) {

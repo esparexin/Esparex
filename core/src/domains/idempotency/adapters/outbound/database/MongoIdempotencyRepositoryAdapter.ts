@@ -36,7 +36,7 @@ export class MongoIdempotencyRepositoryAdapter implements IdempotencyRepositoryP
                     key
                 }
             },
-            { upsert: true, new: true }
+            { upsert: true, returnDocument: 'after' }
         ).lean<IdempotencyRecordData | null>();
     }
 

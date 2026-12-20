@@ -34,7 +34,7 @@ describe("Mobile Keyboard Audit & Viewport Governance Regression Suite", () => {
 
         expect(fileContent).toContain("bottom-[var(--keyboard-height,0px)]");
         expect(fileContent).toContain("transition-[bottom,transform]");
-        expect(fileContent).toContain("var(--duration-keyboard)");
+        expect(fileContent).toContain("[transition-duration:var(--duration-keyboard)]");
     });
 
     it("ensures Dialog no longer has bottomSheet variant in app code", () => {

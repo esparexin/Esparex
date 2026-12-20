@@ -8,6 +8,8 @@
 
 ## Key Highlights
 
+- The Post Ad form loads when opened. You can close it while it loads and return to the listing page.
+
 - Listing details use a single responsive heading and clearer dark mode owner notice. Post Ad focuses the first invalid field in the current step. Business profile Next advances to review without saving, and cancelling photo selection no longer reports an upload limit.
 
 - Service cards and detail pages use consistent prices and quote requests. Business registration and editing now accept names up to the 120-character contract limit. Sign-in uses the shared OTP validation rule.

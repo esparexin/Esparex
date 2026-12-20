@@ -38,7 +38,7 @@ export async function seedDevices(devices: { type: string, brand: string, name: 
             const cat = await Category.findOneAndUpdate(
                 { slug },
                 { name, slug, isActive: true, hasScreenSizes },
-                { upsert: true, new: true }
+                { upsert: true, returnDocument: 'after' }
             );
             categoryMap[type.toLowerCase()] = cat._id;
         }
@@ -75,7 +75,7 @@ export async function seedDevices(devices: { type: string, brand: string, name: 
                     },
                     $addToSet: { categoryIds: catId }
                 },
-                { upsert: true, new: true }
+                { upsert: true, returnDocument: 'after' }
             );
 
             if (!brand || !brand._id) continue;
@@ -103,7 +103,7 @@ export async function seedDevices(devices: { type: string, brand: string, name: 
                     approvalStatus: CATALOG_APPROVAL_STATUS.APPROVED,
                     specifications: safeSpecs
                 },
-                { upsert: true, new: true }
+                { upsert: true, returnDocument: 'after' }
             );
 
             result.success++;

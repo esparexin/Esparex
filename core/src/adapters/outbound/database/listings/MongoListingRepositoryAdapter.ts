@@ -143,7 +143,7 @@ export class MongoListingRepositoryAdapter implements ListingRepositoryPort {
     async updateOne(id: string, update: ListingUpdate, session?: unknown): Promise<Listing | null> {
         const safeId = typeof id === 'string' && mongoose.Types.ObjectId.isValid(id) ? new mongoose.Types.ObjectId(id) : String(id);
         const updateDoc = Object.keys(update).some(k => k.startsWith('$')) ? update : { $set: update };
-        const query = AdModel.findByIdAndUpdate(safeId, updateDoc, { new: true, runValidators: true, session: session as ClientSession });
+        const query = AdModel.findByIdAndUpdate(safeId, updateDoc, { returnDocument: 'after', runValidators: true, session: session as ClientSession });
         const doc = await resolveMongoQuery<DbListing | null>(query);
         return doc ? toDomain(doc) : null;
     }
@@ -155,7 +155,7 @@ export class MongoListingRepositoryAdapter implements ListingRepositoryPort {
         const query = AdModel.findOneAndUpdate(
             filterDoc._id ? { ...filterDoc, _id: targetId } : filterDoc,
             updateDoc,
-            { new: true, runValidators: true, session: session as ClientSession }
+            { returnDocument: 'after', runValidators: true, session: session as ClientSession }
         );
         const doc = await resolveMongoQuery<DbListing | null>(query);
         return doc ? toDomain(doc) : null;

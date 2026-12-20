@@ -132,7 +132,7 @@ export const markNotificationReadById = async (id: string, userId: string) => {
     return Notification.findOneAndUpdate(
         { _id: id, userId },
         { isRead: true, readAt: new Date() },
-        { new: true }
+        { returnDocument: 'after' }
     );
 };
 

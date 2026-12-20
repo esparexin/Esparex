@@ -16,6 +16,6 @@ export class MongoAdminBoundaryRepositoryAdapter implements AdminBoundaryReposit
         update: UpdateQuery<IAdminBoundary>, 
         options?: Record<string, unknown>
     ): Promise<IAdminBoundary | null> {
-        return AdminBoundary.findOneAndUpdate(query, update, options ?? { new: true, upsert: true }) as Promise<IAdminBoundary | null>;
+        return AdminBoundary.findOneAndUpdate(query, update, options ?? { returnDocument: 'after', upsert: true }) as Promise<IAdminBoundary | null>;
     }
 }

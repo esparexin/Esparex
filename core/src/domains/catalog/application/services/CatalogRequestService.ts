@@ -39,7 +39,7 @@ export const findOrCreateCatalogRequest = async (payload: CatalogRequestPayload)
         const updated = await CatalogRequest.findByIdAndUpdate(
             existingPending._id,
             updateOp,
-            { new: true }
+            { returnDocument: 'after' }
         );
 
         return { request: updated ?? existingPending, isNew: false };

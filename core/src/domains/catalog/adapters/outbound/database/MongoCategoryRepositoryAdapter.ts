@@ -109,7 +109,7 @@ export class MongoCategoryRepositoryAdapter implements CategoryRepositoryPort {
     }
 
     async update(id: string, data: Partial<Category> | Record<string, unknown>, tx?: unknown): Promise<Category | null> {
-        const query = CategoryModel.findByIdAndUpdate(id, data, { new: true }).lean<DbCategory | null>();
+        const query = CategoryModel.findByIdAndUpdate(id, data, { returnDocument: 'after' }).lean<DbCategory | null>();
         if (tx) query.session(tx as ClientSession);
         const doc = await query.exec();
         return doc ? this.toDomain(doc) : null;

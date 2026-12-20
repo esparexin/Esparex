@@ -48,6 +48,6 @@ export const revokeApiKey = async (id: string) => {
     return ApiKey.findByIdAndUpdate(
         id,
         { status: API_KEY_STATUS.REVOKED, revokedAt: new Date() },
-        { new: true }
+        { returnDocument: 'after' }
     );
 };

@@ -172,7 +172,7 @@ describe('EntitlementWalletWriter contract (P0-6)', () => {
             expect(mockFindOneAndUpdate).toHaveBeenCalledWith(
                 { userId: USER_ID },
                 { $inc: { adCredits: 3 } },
-                expect.objectContaining({ new: true, upsert: false, session: mockSession })
+                expect.objectContaining({ returnDocument: 'after', upsert: false, session: mockSession })
             );
         });
 
@@ -190,7 +190,7 @@ describe('EntitlementWalletWriter contract (P0-6)', () => {
                         smartAlertSlots: 2,
                     }),
                 },
-                expect.objectContaining({ upsert: true, new: true, setDefaultsOnInsert: true })
+                expect.objectContaining({ upsert: true, returnDocument: 'after', setDefaultsOnInsert: true })
             );
         });
     });

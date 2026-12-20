@@ -77,7 +77,7 @@ const runFraudEscalation = async (): Promise<void> => {
                             },
                             $inc: { tokenVersion: 1 }
                         },
-                        { new: true }
+                        { returnDocument: 'after' }
                     ).select('_id');
 
                     const markActioned = await FraudScore.updateOne(
