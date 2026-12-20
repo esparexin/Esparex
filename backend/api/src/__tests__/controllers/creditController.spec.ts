@@ -1,11 +1,14 @@
 import { Request, Response } from 'express';
-import { getCreditWalletSummary } from '../../controllers/payment/creditController';
+import { getCreditWalletSummary, renewBusinessPlanController } from '../../controllers/payment/creditController';
 import { getAdPostingBalance } from '@esparex/core/domains/boosts';
-import { DashboardFacade } from '@esparex/core/domains/payments';
+import { DashboardFacade, renewBusinessPlan } from '@esparex/core/domains/payments';
 
 jest.mock('@esparex/core/domains/credits/application/CreditRulesEngine');
 jest.mock('@esparex/core/domains/boosts/application/services/AdSlotService');
 jest.mock('@esparex/core/domains/payments/application/DashboardFacade');
+jest.mock('@esparex/core/domains/payments/application/PlanService', () => ({
+    renewBusinessPlan: jest.fn(),
+}));
 jest.mock('../../utils/errorResponse', () => ({
     sendErrorResponse: jest.fn((req, res, code, msg) => res.status(code).json({ success: false, error: msg })),
 }));
@@ -13,7 +16,7 @@ jest.mock('../../utils/errorResponse', () => ({
 const mockGetAdPostingBalance = getAdPostingBalance as jest.Mock;
 const mockGetDashboardSnapshot = DashboardFacade.getDashboardSnapshot as jest.Mock;
 
-describe('creditController - getCreditWalletSummary', () => {
+describe('creditController', () => {
     let req: Partial<Request>;
     let res: Partial<Response>;
 
@@ -26,6 +29,22 @@ describe('creditController - getCreditWalletSummary', () => {
             status: jest.fn().mockReturnThis(),
             json: jest.fn().mockReturnThis(),
         };
+    });
+
+    it.each([{}, ['507f1f77bcf86cd799439011'], 'invalid', 123, null].map(planId => ({ planId })))(
+        'rejects invalid renewal IDs before calling the service ($#)', async body => {
+            req.body = body;
+            await renewBusinessPlanController(req as Request, res as Response);
+            expect(res.status).toHaveBeenCalledWith(400);
+            expect(renewBusinessPlan).not.toHaveBeenCalled();
+        }
+    );
+
+    it('retains the default duration for a valid renewal', async () => {
+        const planId = '507f1f77bcf86cd799439011';
+        req.body = { planId };
+        await renewBusinessPlanController(req as Request, res as Response);
+        expect(renewBusinessPlan).toHaveBeenCalledWith('user_456', planId, 365);
     });
 
     it('returns 401 when user is missing or unauthorized', async () => {

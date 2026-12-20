@@ -13,6 +13,7 @@ import { resetMonthlyCycleBulk } from '../../entitlements/application/Entitlemen
 import { AppError } from '../../../shared-kernel/errors/AppError';
 import { calculateUserPlan } from '../domain/policies/PlanEngine';
 export { calculateUserPlan };
+import { isObjectIdInstance, parseHexObjectId } from '../../../utils/idUtils';
 import logger from '../../../utils/logger';
 import { withUserPostingLock } from '../../boosts/application/services/AdSlotService';
 import { getSystemConfigForRead } from '../../../services/SystemConfigService';
@@ -81,7 +82,12 @@ export const renewBusinessPlan = async (
     planId: string | mongoose.Types.ObjectId,
     durationDays: number = 365
 ) => {
-    const existing = await UserPlan.findOne({ userId, planId, status: 'active' });
+    const user = isObjectIdInstance(userId) ? userId : parseHexObjectId(userId);
+    const plan = isObjectIdInstance(planId) ? planId : parseHexObjectId(planId);
+    if (!user || !plan) throw new AppError('Invalid renewal identifiers', 400);
+
+    const filter = { userId: user, planId: plan };
+    const existing = await UserPlan.findOne({ ...filter, status: 'active' });
     const baseDate = (existing?.endDate && new Date(existing.endDate) > new Date())
         ? new Date(existing.endDate)
         : new Date();
@@ -89,7 +95,7 @@ export const renewBusinessPlan = async (
     const newEndDate = new Date(baseDate.getTime() + durationDays * 24 * 60 * 60 * 1000);
 
     return UserPlan.findOneAndUpdate(
-        { userId, planId },
+        filter,
         { $set: { startDate: new Date(), endDate: newEndDate, status: 'active' } },
         { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
     );

@@ -3,7 +3,7 @@
  * Single Source of Truth for user-facing credit evaluation and wallet breakdown endpoints.
  */
 import { Request, Response } from 'express';
-import type { CreditWalletSummaryPayload } from '@esparex/contracts';
+import { objectIdSchema, type CreditWalletSummaryPayload } from '@esparex/contracts';
 import { respond } from '../../utils/respond';
 import { sendErrorResponse } from '../../utils/errorResponse';
 import { CreditRulesEngine } from '@esparex/core/domains/credits';
@@ -89,9 +89,10 @@ export const renewBusinessPlanController = async (req: Request, res: Response) =
 
     const { planId, durationDays = 365 } = req.body || {};
     if (!planId) return sendErrorResponse(req, res, 400, 'planId is required');
+    const parsed = objectIdSchema.safeParse(planId);
+    if (!parsed.success) return sendErrorResponse(req, res, 400, 'Invalid planId');
 
-    
-    const updatedPlan = await renewBusinessPlan(userId, planId, Number(durationDays));
+    const updatedPlan = await renewBusinessPlan(userId, parsed.data, Number(durationDays));
 
     res.json(respond({ success: true, data: updatedPlan }));
   } catch (error: unknown) {
