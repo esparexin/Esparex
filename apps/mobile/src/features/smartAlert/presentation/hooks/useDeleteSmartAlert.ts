@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { services } from '../../../../bootstrap';
-import { SmartAlert } from '../../domain/SmartAlert';
+import type { SmartAlertRecord as SmartAlert } from '@esparex/contracts';
 
 export function useDeleteSmartAlert() {
   const queryClient = useQueryClient();

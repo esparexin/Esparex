@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { objectIdSchema, optionalTrimmedStringSchema as optionalTrimmedString } from '../../common/schema/common.schemas';
 import { coordinatesSchema } from '../../common/schema/coordinates.schema';
 
-const frequencySchema = z.enum(['daily', 'instant']);
+export const smartAlertFrequencySchema = z.enum(['daily', 'instant']);
 const notificationChannelSchema = z.enum(['email', 'sms', 'push', 'whatsapp', 'in-app']);
 
 export const smartAlertCriteriaBaseSchema = z.object({
@@ -43,7 +43,7 @@ export const smartAlertBodyBaseSchema = z
         alertName: optionalTrimmedString,
         name: optionalTrimmedString,
         criteria: smartAlertCriteriaSchema.optional(),
-        frequency: frequencySchema.optional(),
+        frequency: smartAlertFrequencySchema.optional(),
         coordinates: coordinatesSchema.optional(),
         radiusKm: z.coerce.number().min(1).max(500).optional(),
         notificationChannels: z.array(notificationChannelSchema).min(1).max(3).optional(),

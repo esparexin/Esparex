@@ -1,8 +1,7 @@
 import { API_ROUTES } from "@esparex/shared";
 import { apiClient } from "@/lib/api/client";
-import type { SmartAlert } from "@/hooks/useSmartAlerts";
 import {
-  SMART_ALERT_MATCH_PAGE, SmartAlertMatchesEnvelopeSchema, SmartAlertMatchesResponseSchema,
+  SmartAlertRecordSchema, type SmartAlertRecord as SmartAlert, SMART_ALERT_MATCH_PAGE, SmartAlertMatchesEnvelopeSchema, SmartAlertMatchesResponseSchema,
   SmartAlertQuotaEnvelopeSchema, SmartAlertQuotaSchema,
   type FetchSmartAlertMatchesParams, type FetchSmartAlertMatchesResponse,
   type SmartAlertCreatePayload, type SmartAlertQuotaDTO,
@@ -10,19 +9,14 @@ import {
 
 const normalizeSmartAlert = (raw: unknown): SmartAlert | null => {
   if (!raw || typeof raw !== "object") return null;
-  const r = raw as Record<string, unknown>;
-  const id = String(r.id ?? r._id ?? "");
-  if (!id) return null;
-  return { id, ...r } as SmartAlert;
+  const id = 'id' in raw ? raw.id : undefined;
+  const result = SmartAlertRecordSchema.safeParse({ ...raw, id: id ?? ('_id' in raw ? raw._id : undefined) });
+  return result.success ? result.data : null;
 };
 
 const normalizeSmartAlertList = (raw: unknown): SmartAlert[] => {
-  if (Array.isArray(raw)) return raw.map(normalizeSmartAlert).filter(Boolean) as SmartAlert[];
-  if (raw && typeof raw === "object") {
-    const r = raw as Record<string, unknown>;
-    if (Array.isArray(r.data)) return r.data.map(normalizeSmartAlert).filter(Boolean) as SmartAlert[];
-  }
-  return [];
+  const rows = raw && typeof raw === 'object' && 'data' in raw ? raw.data : raw;
+  return Array.isArray(rows) ? rows.map(normalizeSmartAlert).filter(alert => alert !== null) : [];
 };
 
 export interface SmartAlertsResponse {

@@ -2,7 +2,7 @@ import { View, FlatList, TouchableOpacity, Alert, ActivityIndicator } from 'reac
 import { Screen, Container, Card, AppButton, AppText, AppIcon } from '@esparex/mobile-ui';
 import { base } from '@esparex/design-tokens';
 import { CreateSmartAlertModal } from '../components/CreateSmartAlertModal';
-import { SmartAlert } from '../../domain/SmartAlert';
+import type { SmartAlertRecord as SmartAlert } from '@esparex/contracts';
 import { type SmartAlertsScreenProps, useAlertList } from '../hooks/useAlertList';
 import { renderAlertSignIn } from '../components/RenderAlertSignIn';
 

@@ -1,4 +1,4 @@
-import { SmartAlert } from '../domain/SmartAlert';
+import type { SmartAlertRecord as SmartAlert } from '@esparex/contracts';
 import { SmartAlertFormState } from '../domain/SmartAlertFormState';
 import { ISmartAlertRepository } from './ISmartAlertRepository';
 

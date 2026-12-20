@@ -7,7 +7,7 @@ import {
     getErrorMessage,
     getRequiredAlertId,
     toAlertContract
-} from './shared';
+} from '../../utils/smartAlertHelpers';
 import {
     createSmartAlertMutation,
     deleteSmartAlertMutation,

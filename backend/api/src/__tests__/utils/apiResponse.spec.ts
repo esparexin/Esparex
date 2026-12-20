@@ -1,3 +1,4 @@
+import { toAlertContract } from '../../utils/smartAlertHelpers';
 import express from 'express';
 import inject from 'light-my-request';
 import { adminImportResponseSchema, SmartAlertLogsEnvelopeSchema, catalogRequestResponses, errorEnvelopeSchema, paginatedEnvelopeSchema, successEnvelopeSchema } from '@esparex/contracts';
@@ -15,6 +16,21 @@ describe('serialized API envelopes', () => {
     });
     app.get('/deleted', (_req, res) => sendSuccessResponse(res, null, 'Deleted'));
     app.get('/replay', (req, res) => sendErrorResponse(req, res, 200, 'Event already processed'));
+
+    it('serializes user alert records without erasing falsy values or nullable location IDs', () => {
+        const createdAt = new Date();
+        const alert = toAlertContract({
+            _id: 'alert', name: '', isActive: false, totalMatches: 0, radiusKm: null, createdAt,
+            criteria: { minPrice: 0, maxPrice: null, keywords: '', locationId: null, condition: 'used' },
+        });
+        expect(JSON.parse(JSON.stringify(alert))).toMatchObject({
+            id: 'alert', name: '', isActive: false, totalMatches: 0, createdAt: createdAt.toISOString(),
+            criteria: { minPrice: 0, keywords: '', locationId: null, condition: 'used' },
+        });
+        expect(alert.radiusKm).toBeUndefined();
+        expect(alert.criteria?.maxPrice).toBeUndefined();
+        expect(() => toAlertContract({ name: 'missing ID' })).toThrow();
+    });
 
     it('checks import totals before sending a partial success', async () => {
         const data = { success: 2, failed: 1, errors: ['Missing category'] };

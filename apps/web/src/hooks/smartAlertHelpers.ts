@@ -1,64 +1,23 @@
+import type { SmartAlertRecord } from "@esparex/contracts";
 import { sanitizeMongoObjectId } from "@esparex/shared";
 import type { SmartAlertListItem, SmartAlertFieldErrors, SmartAlertFormData } from "@/components/user/profile/types";
 
-export interface SmartAlert {
-    id: string;
-    isActive?: boolean;
-    active?: boolean;
-    radiusKm?: number;
-    notificationChannels?: string[];
-    name?: string;
-    criteria?: {
-        keywords?: string;
-        category?: string;
-        location?: string;
-        locationId?: string;
-        radiusKm?: number;
-    };
-    lastMatch?: string;
-    totalMatches?: number;
-    [key: string]: unknown;
-}
+export type { SmartAlertRecord as SmartAlert } from "@esparex/contracts";
 
-export const mapAlertToListItem = (alert: SmartAlert): SmartAlertListItem => {
-    const record = alert as Record<string, unknown>;
-    const name = typeof record.name === "string" ? record.name : "Smart Alert";
-    const criteriaRaw = record.criteria;
-    const criteria = typeof criteriaRaw === "object" && criteriaRaw !== undefined ? (criteriaRaw as Record<string, unknown>) : null;
-    const keywords = typeof criteria?.keywords === "string" ? criteria.keywords : "";
-    const category = typeof criteria?.category === "string" ? criteria.category : "";
-    const locationId = typeof criteria?.locationId === "string" ? criteria.locationId : undefined;
-    const location = typeof criteria?.location === "string" ? criteria.location : "";
-    const radius =
-        typeof record.radiusKm === "number"
-            ? record.radiusKm
-            : typeof criteria?.radiusKm === "number"
-              ? criteria.radiusKm
-              : undefined;
-    const notificationChannels = Array.isArray(record.notificationChannels)
-        ? record.notificationChannels.filter((value): value is string => typeof value === "string")
-        : undefined;
-
-    return {
-        id: alert.id,
-        name,
-        keywords,
-        category,
-        location,
-        locationId: sanitizeMongoObjectId(locationId),
-        radiusKm: radius,
-        lastMatch: typeof record.lastMatch === "string" ? record.lastMatch : undefined,
-        totalMatches: typeof record.totalMatches === "number" ? record.totalMatches : undefined,
-        active: typeof alert.isActive === "boolean" ? alert.isActive : (typeof alert.active === "boolean" ? alert.active : true),
-        notificationChannels,
-        createdAt:
-            typeof record.createdAt === "string"
-                ? record.createdAt
-                : record.createdAt instanceof Date
-                  ? record.createdAt.toISOString()
-                  : undefined,
-    };
-};
+export const mapAlertToListItem = (alert: SmartAlertRecord): SmartAlertListItem => ({
+    id: alert.id,
+    name: alert.name ?? "Smart Alert",
+    keywords: alert.criteria?.keywords ?? "",
+    category: alert.criteria?.category ?? "",
+    location: alert.criteria?.location ?? "",
+    locationId: sanitizeMongoObjectId(alert.criteria?.locationId),
+    radiusKm: alert.radiusKm ?? alert.criteria?.radiusKm,
+    lastMatch: alert.lastMatch,
+    totalMatches: alert.totalMatches,
+    active: alert.isActive ?? alert.active ?? true,
+    notificationChannels: alert.notificationChannels,
+    createdAt: alert.createdAt,
+});
 
 export const deriveSmartAlertName = (data: {
     category?: string;

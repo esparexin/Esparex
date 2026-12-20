@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createSmartAlert, deleteSmartAlert, fetchSmartAlerts, fetchSmartAlertMatches, fetchSmartAlertQuota, fetchSmartAlertsWithQuota } from "@/lib/api/user/smartAlerts";
+import { mapAlertToListItem } from '@/hooks/smartAlertHelpers';
 import { removeSavedSearch } from "@/lib/api/user/savedSearches";
 import { apiClient } from '@/lib/api/client';
 
@@ -124,6 +125,14 @@ describe('SmartAlerts API Tests', () => {
             expect(alerts).toHaveLength(2);
             expect(alerts[0]?.id).toBe('a1');
             expect(alerts[1]?.id).toBe('a2');
+        });
+
+        it('keeps legacy IDs, false, zero and empty text when mapping stored alerts', async () => {
+            vi.mocked(apiClient.get).mockResolvedValueOnce([
+                { _id: 'old', active: true, isActive: false, totalMatches: 0, name: '', criteria: { locationId: null } },
+            ]);
+            const [alert] = await fetchSmartAlerts();
+            expect(mapAlertToListItem(alert)).toMatchObject({ id: 'old', active: false, name: '', totalMatches: 0 });
         });
 
         it('returns empty array when response is empty', async () => {
