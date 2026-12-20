@@ -27,6 +27,7 @@
  * Rollout: `FeatureFlag.ENABLE_UNIFIED_APPLY_PROMOTION` (default ON). When OFF,
  * each caller falls back to its own retired legacy flow (rollback only).
  */
+import { generateObjectId } from '../../../../utils/idUtils';
 import { UnifiedMutationEngine } from '../../../../db/mutations/UnifiedMutationEngine';
 import { LISTING_STATUS } from '@esparex/contracts';
 import { AppError } from '../../../../shared-kernel/errors/AppError';
@@ -154,23 +155,28 @@ export async function applyPromotion(params: ApplyPromotionParams): Promise<Appl
                 );
             }
 
-            if (!isAdmin) {
-                await creditPort.debitPromotionCredit({
-                    userId,
-                    creditType: toCreditType(promotionType),
-                    amount: 1,
-                    reason: `Applied ${durationDays}-day ${boostType} promotion to ${entityType} ${listingId}`,
-                    metadata: { listingId, promotionType, durationDays, entityType },
-                    session,
-                });
-            }
-
             const window = computeBoostWindow(adDoc, durationDays);
             startsAt = window.startsAt;
             endsAt = window.endsAt;
             effectiveDays = window.effectiveDays;
 
+            const boostId = generateObjectId();
+            if (!isAdmin) {
+                await creditPort.debitPromotionCredit({
+                    userId,
+                    creditType: toCreditType(promotionType),
+                    amount: 1,
+                    reason: `Applied ${effectiveDays}-day ${boostType} promotion to ${entityType} ${listingId}`,
+                    metadata: {
+                        listingId, promotionType, durationDays, entityType, boostId, boostType,
+                        effectiveDurationDays: effectiveDays, adExpiresAt: adDoc.expiresAt,
+                    },
+                    session,
+                });
+            }
+
             [boost] = await BoostModel.create([{
+                _id: boostId,
                 entityId: listingObjId,
                 entityType,
                 boostType,
@@ -198,18 +204,6 @@ export async function applyPromotion(params: ApplyPromotionParams): Promise<Appl
             );
         }
 
-        if (!isAdmin) {
-            const CreditTransactionModel = (await import('../../../../models/CreditTransaction')).default;
-            await CreditTransactionModel.create([{
-                userId: userObjId,
-                listingId: listingObjId,
-                creditPool: 'PURCHASED',
-                amount: 1,
-                type: 'DEBIT',
-                reason: `Applied ${effectiveDays}-day ${boostType} promotion to ${entityType} ${listingId}`,
-                metadata: { boostId: boost._id, boostType, effectiveDurationDays: effectiveDays, adExpiresAt: adDoc.expiresAt },
-            }], { session });
-        }
         return { boost, effectiveDays };
     });
 

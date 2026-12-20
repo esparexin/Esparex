@@ -58,6 +58,24 @@ jest.mock('@esparex/core/models/User', () => ({
     },
 }));
 
+const mockPackFind = jest.fn();
+const mockPackUpdate = jest.fn();
+const mockWalletDebit = jest.fn();
+jest.mock('@esparex/core/models/Entitlement', () => ({
+    __esModule: true,
+    default: {
+        find: () => ({ session: () => ({ lean: mockPackFind }) }),
+        updateOne: (...args: unknown[]) => mockPackUpdate(...args),
+    },
+}));
+jest.mock('@esparex/core/models/UserWallet', () => ({
+    __esModule: true,
+    default: { findOne: () => ({ session: () => ({ lean: async () => null }) }) },
+}));
+jest.mock('../../../domains/payments/application/WalletService', () => ({
+    debit: (...args: unknown[]) => mockWalletDebit(...args),
+}));
+
 const mockCreditTxCreate = jest.fn();
 jest.mock('@esparex/core/models/CreditTransaction', () => ({
     __esModule: true,
@@ -119,8 +137,6 @@ const makePort = (): PromotionCreditPort & { debitPromotionCredit: jest.Mock } =
     debitPromotionCredit: jest.fn().mockResolvedValue(undefined),
 });
 
-const mockQuery = <T>(value: T) => ({ session: jest.fn().mockResolvedValue(value) });
-
 beforeEach(() => {
     jest.clearAllMocks();
     process.env.ENABLE_UNIFIED_APPLY_PROMOTION = 'true';
@@ -168,6 +184,9 @@ export {
     mockSession,
     mockAdUpdateOne,
     mockCreditTxCreate,
+    mockPackFind,
+    mockPackUpdate,
+    mockWalletDebit,
     mockBoostFindOne,
     mockBoostUpdateOne,
     mockLegacyApplyBoost,

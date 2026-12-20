@@ -8,6 +8,9 @@ import  {
     mockBoostCreate,
     mockAdUpdateOne,
     mockCreditTxCreate,
+    mockPackFind,
+    mockPackUpdate,
+    mockWalletDebit,
     Types,
     futureDate,
     mockBoostFindOne,
@@ -65,10 +68,12 @@ describe('applyPromotion — unified promotion contract (P0-1)', () => {
             );
         });
 
-        it('writes the promotion audit record and syncs the ad document', async () => {
-            const port = makePort();
-
-            const { boost, effectiveDays } = await applyPromotion(baseParams({ creditPort: port }));
+        it.each([true, false])('records one debit and syncs the listing with entitlement funding %s', async funded => {
+            const packId = new Types.ObjectId();
+            mockPackFind.mockResolvedValue(funded ? [{ _id: packId, remaining: 1, consumed: 0 }] : []);
+            const { boost, effectiveDays } = await applyPromotion(baseParams({ creditPort: undefined }));
+            expect(mockPackUpdate).toHaveBeenCalledTimes(funded ? 1 : 0);
+            expect(mockWalletDebit).toHaveBeenCalledTimes(funded ? 0 : 1);
 
             expect(mockBoostCreate).toHaveBeenCalledTimes(1);
             const [docs, opts] = mockBoostCreate.mock.calls[0];
@@ -80,6 +85,11 @@ describe('applyPromotion — unified promotion contract (P0-1)', () => {
                 { session: mockSession }
             );
             expect(mockCreditTxCreate).toHaveBeenCalledTimes(1);
+            const [[entry], options] = mockCreditTxCreate.mock.calls[0];
+            expect(options.session).toBe(mockSession);
+            expect(entry.listingId.toString()).toBe(LISTING_ID);
+            expect(entry).toMatchObject({ type: 'DEBIT', amount: 1, metadata: { boostId: boost._id } });
+            if (funded) expect(entry.metadata.packsAffected).toEqual([packId.toString()]);
             expect(mockSession.commitTransaction).toHaveBeenCalledTimes(1);
             expect(mockSession.endSession).toHaveBeenCalledTimes(1);
             expect(effectiveDays).toBeGreaterThanOrEqual(1);

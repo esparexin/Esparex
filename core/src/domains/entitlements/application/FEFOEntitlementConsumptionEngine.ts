@@ -10,6 +10,7 @@ export interface ConsumeEntitlementParams {
   amount?: number;
   reason?: string;
   listingId?: string;
+  metadata?: Record<string, unknown>;
   session?: ClientSession;
 }
 
@@ -20,6 +21,22 @@ export interface ConsumptionResult {
 }
 
 export class FEFOEntitlementConsumptionEngine {
+  static async recordDebit(entry: Pick<ConsumeEntitlementParams, 'userId' | 'listingId' | 'session' | 'metadata'> & {
+    amount: number;
+    reason: string;
+  }): Promise<void> {
+    const { userId, listingId, amount, reason, metadata, session } = entry;
+    await CreditTransaction.create([{
+      userId: parseHexObjectId(userId) ?? userId,
+      listingId: parseHexObjectId(listingId) ?? undefined,
+      type: 'DEBIT',
+      creditPool: 'PURCHASED',
+      amount,
+      reason,
+      metadata,
+    }], { session });
+  }
+
   /**
    * Consumes entitlements according to strict FEFO (First Expiring, First Out) policy.
    * Priority: Packs with earliest expiresAt ASC. Null expiresAt (never expiring) placed LAST.
@@ -93,21 +110,11 @@ export class FEFOEntitlementConsumptionEngine {
     }
 
     if (consumedTotal > 0) {
-      // Record audit ledger debit transaction
-      await CreditTransaction.create(
-        [
-          {
-            userId: userObjId,
-            listingId: parseHexObjectId(listingId) ?? undefined,
-            type: 'DEBIT',
-            creditPool: 'PURCHASED',
-            amount: consumedTotal,
-            reason: `${reason} (FEFO consumed ${packsAffected.length} packs)`,
-            metadata: { packsAffected },
-          },
-        ],
-        { session: session || undefined }
-      );
+      await this.recordDebit({
+        userId, listingId, session, amount: consumedTotal,
+        reason: `${reason} (FEFO consumed ${packsAffected.length} packs)`,
+        metadata: { ...params.metadata, packsAffected },
+      });
     }
 
     return {
