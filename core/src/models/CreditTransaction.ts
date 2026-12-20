@@ -47,7 +47,7 @@ CreditTransactionSchema.index({ userId: 1, createdAt: -1 }, { name: 'idx_creditt
 CreditTransactionSchema.index({ listingId: 1 }, { name: 'idx_credittransaction_listing_idx', sparse: true });
 
 const connection = getUserConnection();
-export const CreditTransaction: Model<ICreditTransaction> =
+const CreditTransaction: Model<ICreditTransaction> =
     (connection.models.CreditTransaction as Model<ICreditTransaction>) ||
     connection.model<ICreditTransaction>("CreditTransaction", CreditTransactionSchema);
 applyToJSONTransform(CreditTransactionSchema);

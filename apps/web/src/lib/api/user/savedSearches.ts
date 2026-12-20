@@ -1,6 +1,5 @@
 import { API_ROUTES } from "@esparex/shared";
 import { apiClient } from "@/lib/api/client";
-import type { SavedSearchCreatePayload } from "@esparex/contracts";
 
 export interface SavedSearch {
   id: string;
@@ -53,14 +52,6 @@ export const listSavedSearches = async (): Promise<SavedSearch[]> => {
   return normalizeSavedSearchList(response);
 };
 
-export const createSavedSearch = async (
-  payload: SavedSearchCreatePayload
-): Promise<SavedSearch | null> => {
-  const response = await apiClient.post<unknown>(API_ROUTES.USER.SMART_ALERTS_SAVED_SEARCHES, payload);
-  return normalizeSavedSearch(response) ?? normalizeSavedSearch((response as { data?: unknown })?.data);
-};
-
 export const removeSavedSearch = async (id: string): Promise<void> => {
   await apiClient.delete(API_ROUTES.USER.SMART_ALERTS_SAVED_SEARCH_DETAIL(id));
 };
-

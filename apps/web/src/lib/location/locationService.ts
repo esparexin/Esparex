@@ -15,8 +15,6 @@ export {
 } from "./locationNormalizer";
 
 export type {
-    LocationDetectFailureReason,
-    LocationDetectFailure,
     LocationDetectResult,
     LocationDetectionState,
 } from "./locationDetection";
@@ -28,7 +26,6 @@ export {
 } from "./locationDetection";
 
 export {
-    getDisplayLocationLabel,
     getHeaderLocationText,
     getSearchLocationLabel,
     isGenericDetectedLocation,

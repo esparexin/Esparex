@@ -54,7 +54,7 @@ export class MongoServiceTypeRepositoryAdapter implements ServiceTypeRepositoryP
     }
 
     async update(id: string, data: Partial<ServiceType> | Record<string, unknown>, tx?: unknown): Promise<ServiceType | null> {
-        const query = ServiceTypeModel.findByIdAndUpdate(id, data as Record<string, unknown>, { new: true }).lean<DbServiceType | null>();
+        const query = ServiceTypeModel.findByIdAndUpdate(id, data as Record<string, unknown>, { returnDocument: 'after' }).lean<DbServiceType | null>();
         if (tx) query.session(tx as ClientSession);
         const doc = await query.exec();
         return doc ? this.toDomain(doc) : null;
@@ -62,7 +62,7 @@ export class MongoServiceTypeRepositoryAdapter implements ServiceTypeRepositoryP
 
     async softDelete(id: string, tx?: unknown): Promise<boolean> {
         const update = { isDeleted: true, isActive: false, deletedAt: new Date() };
-        const query = ServiceTypeModel.findByIdAndUpdate(id, update, { new: true });
+        const query = ServiceTypeModel.findByIdAndUpdate(id, update, { returnDocument: 'after' });
         if (tx) query.session(tx as ClientSession);
         const res = await query.exec();
         return !!res;

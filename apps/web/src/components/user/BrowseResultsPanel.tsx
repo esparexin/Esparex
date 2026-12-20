@@ -2,8 +2,8 @@
 import { Fragment } from "react";
 import { RefreshCw } from "@esparex/ui";
 import { SearchResultsHeader } from "@/components/search/SearchResultsHeader";
-import { Button, cn } from "@esparex/ui";
-import { BrowseGridSkeleton } from "./BrowseGridSkeleton";
+import { Button } from "@esparex/ui";
+import { BrowseGridSkeleton, browseResultsLayout } from "./BrowseGridSkeleton";
 import { BrowseEmptyState } from "./BrowseEmptyState";
 import { BrowseBreadcrumb } from "./BrowseBreadcrumb";
 import { AdPlacementSlot } from "@/components/common/AdPlacementSlot";
@@ -38,7 +38,7 @@ export function BrowseResultsPanel<TItem>({
     Boolean(VirtualizedListComponent) && items.length > virtualizationThreshold;
 
   return (
-    <section data-primary className="mx-auto max-w-7xl px-3 md:px-6 lg:px-8 pt-1 pb-6 md:pt-3 space-y-3 md:space-y-4">
+    <section data-primary className="mx-auto max-w-7xl px-3 md:px-6 lg:px-8 pt-1 pb-6 md:pt-3 space-y-1 md:space-y-4">
       {/* Category Breadcrumb & Title Banner */}
       <BrowseBreadcrumb
         categoryName={categoryName}
@@ -51,7 +51,7 @@ export function BrowseResultsPanel<TItem>({
       <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
         {/* Left Column: Desktop Facet Sidebar */}
         {sidebarNode && (
-          <aside className="hidden lg:block w-[260px] shrink-0 sticky top-4 space-y-6">
+          <aside className="hidden lg:block w-[260px] shrink-0 sticky top-[var(--page-header-offset)] space-y-6">
             {sidebarNode}
           </aside>
         )}
@@ -59,11 +59,9 @@ export function BrowseResultsPanel<TItem>({
         {/* Right Column: Results Grid & Controls */}
         <div className="flex-1 min-w-0 w-full space-y-3 md:space-y-4">
           <SearchResultsHeader
-            total={loading && items.length === 0 ? 0 : total}
             sort={sort}
             view={view}
             filterNode={filterNode}
-            activeFilterCount={activeFilterCount}
             onSortChange={onSortChange}
             onViewChange={onViewChange}
           />
@@ -72,8 +70,8 @@ export function BrowseResultsPanel<TItem>({
 
           {error ? (
             <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-6 text-center">
-              <p className="text-destructive font-medium mb-3">{error}</p>
-              <Button variant="outline" size="sm" onClick={onRetry} className="gap-2">
+              <p role="alert" className="text-destructive font-medium mb-3">{error}</p>
+              <Button variant="outline" size="sm" onClick={onRetry} className="h-11 gap-2">
                 <RefreshCw className="h-4 w-4" />
                 Retry
               </Button>
@@ -81,7 +79,7 @@ export function BrowseResultsPanel<TItem>({
           ) : null}
 
           {loading && items.length === 0 ? (
-            <BrowseGridSkeleton />
+            <BrowseGridSkeleton view={view} />
           ) : null}
 
           {!loading && items.length === 0 && !error ? (
@@ -97,13 +95,7 @@ export function BrowseResultsPanel<TItem>({
             ? shouldUseVirtualizedList && VirtualizedListComponent
               ? <VirtualizedListComponent items={items} view={view} />
               : (
-                <div
-                  className={cn(
-                    view === "list"
-                      ? "flex flex-col gap-2.5 sm:gap-3"
-                      : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5 lg:gap-5"
-                  )}
-                >
+                <div className={browseResultsLayout[view]}>
                   {items.map((item, index) => (
                     <Fragment key={getItemKey(item)}>
                       {renderCard(item, view, index)}
@@ -113,18 +105,17 @@ export function BrowseResultsPanel<TItem>({
               )
             : null}
 
-          {hasMore && !loading ? (
+          {hasMore && !error ? (
             <div className="flex justify-center pt-6">
-              <Button variant="outline" size="lg" onClick={onLoadMore} className="min-w-[180px]">
+              <Button variant="outline" size="lg" onClick={onLoadMore} disabled={loading} className="min-w-[180px]">
+                {loading && <RefreshCw aria-hidden="true" className="size-4 motion-safe:animate-spin" />}
                 Load More
               </Button>
             </div>
           ) : null}
 
           {loading && items.length > 0 ? (
-            <div className="flex justify-center py-6">
-              <RefreshCw className="h-5 w-5 animate-spin text-foreground-subtle" />
-            </div>
+            <span role="status" className="sr-only">Updating listings</span>
           ) : null}
         </div>
       </div>

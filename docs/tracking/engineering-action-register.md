@@ -3675,3 +3675,146 @@ The marketplace executor reports authentication and missing business registratio
 - తుది local verification — Core, Web production builds exit 0. మారిన Core build తర్వాత API type-check పాస్. Duplicate scan 0 clones, design-token adoption, PR quality, `repo:gate` PASS / Health Score 100%. Knip unused-export ratchet స్వయంగా 167 నుంచి 166కు తగ్గింది; debt baselineను సడలించలేదు. మొత్తం Web source మార్పులు తగ్గాయి; ఒక unused formatter file తొలగించాం. కొత్త runtime files లేదా dependencies లేవు.
 - UI verification పరిమితి — React DOM regression testsలో canonical display/ID selection, state persistence, panel search accessible name, ఒక్కసారి key handling, empty Escape, visible-result keyboard bounds పాస్. Mobile input 16px classes, focus styles, safe-area token static review చేశాం. Local production preview మొదలైనా browser visual checkను automatic approval review workspace credits అయిపోయాయని తిరస్కరించింది. Action execute కాలేదు, ప్రత్యామ్నాయ browserతో bypass చేయలేదు. Desktop/mobile visual, నిజమైన screen reader, touch verification పూర్తికాలేదు. WCAG పూర్తి certificationగా పరిగణించరాదు.
 - ప్రస్తుత స్థితి — `codex/location-ssot-cleanup`లో local మార్పులు మాత్రమే. Merge, deploy, production database edits చేయలేదు. అందువల్ల live Macherla correction పూర్తయిందని ఇంకా చెప్పలేం. Existing Nominatim-first geocode, contracts, UI packages యథాతథ canonical owners.
+
+### EA-079 — User Web mobile UI audit and targeted remediation · 18 December 2026
+
+**Status:** Implemented locally; release acceptance remains open.
+
+**Request and boundary:** Audit the user-facing frontend before changing it. Reviewed user Web/mobile Web. Backend, admin, business rules and existing location work are excluded. The location changes present at session start were committed separately as `6e8bb07c3` during this audit and are preserved.
+
+**Discovery and evidence:** Reused the existing [UI audit](../audits/UI_UX_AUDIT.md#user-frontend-audit--18-december-2026). Sixteen findings distinguish reproduced issues from unverified follow-ups. A 390px filter drawer extended to x=406; mobile controls measured 36–40px; price fields were unnamed; search location contrast measured 4.46:1; API-outage navigation repeatedly opened modal errors beside the status banner. Footer rendered its links twice and promo markup contained unsupported static claims. Repository Impact Statement and ownership review were recorded before implementation.
+
+**Implementation:** Extend existing Web consumers of canonical Sheet/Button/Input/Label primitives, feedback request policy, navigation configuration and semantic tokens. Correct drawer bounds/scrolling/labels/focus, 44px mobile controls, selection announcements and contrast. Simplify the posting promo and footer to one responsive link tree. Omit empty category sections, reserve the refresh status line and keep passive discovery errors in contextual status. No new runtime files, contracts, dependencies or notification libraries. No backend/admin/shared primitive changes. No orphan was deleted on inference.
+
+**Verification:** Web unit suite 95/95, 568/568 tests; Web type-check; 21/21 single-worker Chromium accessibility and UI governance tests, including axe and 320/390/768px drawer bounds, focus containment/return, mobile inputs, navigation, auth height and OTP states. Source ESLint: zero errors; two E2E files are ignored by existing lint policy. Initial test/setup mistakes were corrected; no axe rule was disabled. Fresh duplicate scan: zero clones. Design-token, typography and source-budget checks passed. Initial repository gate found an extra layout utility (corrected) and sandbox IPC denial; final build/gate status follows in the audit.
+
+**Limits:** No real assistive-technology, physical touch or production Web Vitals acceptance. Populated listing image sizes, false-empty API failure states, global reduced motion and authenticated FAB dismissal remain explicit follow-ups. No security/auth/domain behavior was changed. No merge or deployment was performed.
+
+**Rollback:** Revert only the EA-079 Web and documentation diff; retain the separately committed location changes. No database or data migration is involved.
+
+**Final checks:** Web production build exits 0. Final sequential source-budget, semantic-token, typography, zero-clone and `repo:gate` checks pass; repository health 100%. Sandbox IPC denials were resolved through approved execution, with no baseline relaxation. Existing framework/CSS warnings and unavailable sitemap API data are noted in the audit. No full monorepo build, native export, production performance or real assistive-technology sign-off is claimed.
+
+#### 20261218 · Branch-to-live operational note
+
+- యజమాని సూచన ప్రకారం `develop` integration శాఖ, `main` production/live శాఖ. తదుపరి సాధారణ ప్రవాహం task branch → develop → release PR → main → deployment. #745 ప్రత్యేకంగా mainలో merge అయింది; Render Eventsలో main commit `336c4076b3476c572231e57f4747cef92da437ce`, deployment `dep-dcibva3tqb8s73e687r0` Liveగా 10:40 AM ISTకి నిర్ధారించాం. Vercel user/admin deployments కూడా success. Develop ఇంకా `3227b2b022ad391da4e8161f4ee0d978d9ab7a14`లో ఉంది. Main fixను మళ్లీ merge/deploy చేయలేదు. Main/develop syncను విడిగా చేయాలి.
+- Live deployment నిర్ధారణ అనంతరం cacheలో లేని public sample (16.4815, 79.4415)పై API `Macherla, Andhra Pradesh` ఇచ్చింది; input coordinates అలాగే ఉన్నాయి. ముందు రెండు samples పాత cache/deployment-transition సమయంలో Amanizammalamadaka ఇచ్చాయి. User homepageలో persisted GPS selection refresh అవసరం; user screenపై Macherla ప్రత్యక్షంగా కనిపించిందని ఇంకా నిర్ధారించలేదు. మళ్లీ deployment లేదా audit చేయలేదు.
+
+### EA-080 — Web discovery, gallery and account usability · 18 December 2026
+
+Local continuation of EA-079. The [UX18 evidence and verification ledger](../audits/UI_UX_AUDIT.md#ux18-continuation-results--18-december-2026) records the 46-route fixture inventory, five redirects per width, decisions and replay instructions. Git confirmed source parity with main at 336c4076b before local edits.
+
+UX18-12 through UX18-15 have local fixes. Public navigation and the gallery use keyboard-accessible controls. Discovery retains request failures, cards advertise contextual image widths and Web motion honors user preferences. Account screens use one responsive heading and fewer duplicate actions. No backend, admin, shared contract, entitlement or checkout changes. No new runtime files or dependencies.
+
+Browser replay, physical-device interaction, assistive technology and production rendering acceptance remain open. No merge or deployment. Rollback is limited to the Web and documentation changes for this continuation. Preserve EA-079 and the location work.
+
+Verification passed for changed runtime TypeScript lint, Web type-check, 580 Web unit tests, Web build and repo:gate (100%). Dynamic sitemap fetches were unavailable during the build. The score covers repository checks only.
+
+### EA-081 — Mobile search and navigation · 18 December 2026
+
+Local Web follow-up to EA-080. [Browser evidence and limitations](../audits/UI_UX_AUDIT.md#ux18-browser-verification--18-december-2026) cover 46 requested paths at two widths, controlled request failures, touch emulation, keyboard focus and scroll retention. The existing navigation now owns the shortcuts. The discovery grid, card sizing, tablet toolbar and skeleton use their existing owners. Removed the redundant posting tile. No changes to contracts, admin, backend, payment rules or entitlements.
+
+Real-device, assistive technology and production performance acceptance remain open. No deployment or merge. Rollback scope is the affected Web layout, discovery, navigation, tests and documentation only.
+
+### EA-082 — Web listing photo transfer · 18 December 2026
+
+The development log identifies first-route compilation as a confounder. Real JPEG fixtures independently exposed oversized grid requests and original files on account, conversation and editing screens. Keep sizes in the existing Web image sizing module, use SafeImage for listing thumbnails and retain Next's native local preview behavior. The [audit](../audits/UI_UX_AUDIT.md) records matched build measurements, fixture boundaries and device checks. Release remains pending.
+
+### EA-083 — Web font and Home layout stability · 18 December 2026
+
+Keep Geist and the existing design scale. Prevent late swaps and remove the temporary empty ad spacer. [Local evidence and limits](../audits/UI_UX_AUDIT.md#mobile-font-stability--focused-follow-up) include delayed delivery and cached navigation. Physical device acceptance remains open.
+
+### EA-084 — Desktop header layout stability · 18 December 2026
+
+Reserved desktop space for session actions and the optional More trigger. The [header audit](../audits/UI_UX_AUDIT.md#desktop-header-stability--focused-follow-up) records both session states, narrower guest search and the separate fixture footer shift. Regression checks run in the existing UI governance suite. Pending release.
+
+### EA-085 — Home feed stability and tablet search · 18 December 2026
+
+Corrected the Home fixture and stabilized the first desktop row through local feed refresh. Reallocated tablet toolbar space to search. [Evidence and scope](../audits/UI_UX_AUDIT.md#ea-085-results) cover the EA-084 follow-up. No backend or admin changes. Pending release.
+
+### EA-086 — Home filter transitions · 18 December 2026
+
+Replaced the one-row minimum with responsive Home sizing and the shared empty state. [Measured results and device limits](../audits/UI_UX_AUDIT.md#ea-086-verification) cover delayed multi-row changes. Pending release.
+
+### EA-087 — Scrolled Home filters · 18 December 2026
+
+Preserve scroll when delayed filters reduce results and avoid showing the previous tab’s listing links. [Measurements and limits](../audits/UI_UX_AUDIT.md#ea-087-results) cover touch, focus and cached results. Pending release.
+
+### EA-088 — Short Home results and mobile footer · 18 December 2026
+
+Home counts categories toward the first screen when switching tabs at the top. The shared mobile footer retains all destinations in three columns. [Measurements and limitations](../audits/UI_UX_AUDIT.md#ea-088-verification) cover short feeds and delayed tab updates. Pending release.
+
+### EA-089 — Mobile WebKit category wrapping · 18 December 2026
+
+Kept the Home category text width stable after rotation. [WebKit evidence](../audits/UI_UX_AUDIT.md#mobile-webkit-check--ea-089) includes the keyboard limitation and remaining physical iPhone checks.
+
+### EA-090 — Native category keyboard navigation · 18 December 2026
+
+Added a browser-calibrated reverse Tab test and verified mobile footer dimensions. [Keyboard and accessibility evidence](../audits/UI_UX_AUDIT.md#native-category-keyboard-navigation--ea-090) distinguishes native link navigation from VoiceOver speech, which still needs a physical device.
+
+### EA-091 — Home tab swipe during loading · 18 December 2026
+
+Reduced footer flashing during a pending touch tab change. [Evidence and device checks](../audits/UI_UX_AUDIT.md#swipe-during-uncached-home-tab-changes--ea-091). Revert the Home pending attribute and its scoped global CSS together to restore previous behavior. Physical iPhone retest pending.
+
+### EA-092 — Home scroll range on touch tab changes · 18 December 2026
+
+Supersedes EA-091. Replaced spinner-only geometry and footer masking with the existing grid skeleton and temporary scroll reserve. [Evidence and limitations](../audits/UI_UX_AUDIT.md#home-scroll-range-during-tab-changes--ea-092). Roll back the Home viewport, feed and skeleton edits together if needed. Keep native footer behavior. The tester confirmed the reported vibration is resolved on iPhone Safari.
+
+### EA-093 — Balanced Modern grid cards · 18 December 2026
+
+Shared grid and loading geometry, compact type labels, native favorite state and dialog focus restoration. [Verification and limits](../audits/UI_UX_AUDIT.md#balanced-modern-grid-cards--ea-093). Revert the grid metadata, cover, actions and skeleton changes together if necessary. The EA-092 scroll implementation is unchanged.
+
+### EA-094 — Detail navigation and authenticated cards · 18 December 2026
+
+Aligned detail trails, loading and owner layout. Reused the shared grid for Seller and Saved with focus recovery. [Local evidence and pending device checks](../audits/UI_UX_AUDIT.md#detail-breadcrumbs-and-card-consumers--ea-094).
+
+### EA-095 — Mobile location search · 18 December 2026
+
+Follow the shared visual viewport during keyboard pan. [Evidence and device checks](../audits/UI_UX_AUDIT.md#location-keyboard--ea-095).
+
+### EA-096 — Mobile keyboard alignment · 18 December 2026
+
+Shared web focus and visible keyboard edge handling across search and editable overlays. [Results and device verification](../audits/UI_UX_AUDIT.md#mobile-keyboard-alignment--ea-096).
+
+### EA-097 — Dialog rotation and keyboard access · 18 December 2026
+
+Web picker continuity, landscape sign-in, focus return and promotion selection. Physical iPhone Safari and VoiceOver pending. [Audit and device steps](../audits/UI_UX_AUDIT.md#rotation-and-dialog-accessibility--ea-097)
+
+### EA-098 — User web form and CTA audit · 18 December 2026
+
+Implemented and verified locally. Physical Safari, VoiceOver, full workflow coverage and hosted CI remain open. [Original evidence, fixes and regression results](../audits/UI_UX_AUDIT.md#forms-dropdowns-and-calls-to-action--ea-098)
+
+### EA-099 — Conditional forms in dark mode · 18 December 2026
+
+System theme, control contrast, catalog states and reversible free pricing verified locally. Device, assistive technology and hosted CI checks remain open. [Evidence and limitations](../audits/UI_UX_AUDIT.md#conditional-forms-in-dark-mode--ea-099)
+
+### EA-100 — User web code quality · 18 December 2026
+
+Phase 1 verified locally for business name limits, OTP validation and listing prices. Phase 2 verified locally for responsive listing details, owner contrast, validation focus, attachment picking and business step navigation. Phase 3 removed verified unused web code. Phase 4 retired the four compatibility type re-exports and added regression coverage. Scoped Knip returned zero findings. Physical device checks remain open. [Audit and regression evidence](../audits/UI_UX_AUDIT.md#user-web-code-quality--ea-100)
+
+### EA-101 — WebKit seller screenshot evidence · 18 December 2026
+
+Web inventory now checks seller identity and rejects blank captures. Original transparent PNG rejected, populated control accepted. Local WebKit seller fixture passed at 390 and 1280px. The intermittent capture trigger remains open. No runtime change. See [audit evidence](../audits/UI_UX_AUDIT.md#seller-webkit-screenshot--ea-101).
+
+### EA-102 — Balanced Modern public seller and store profiles · 19 December 2026
+
+Shared profile header, stable store search, accessible catalog navigation and empty states verified locally. See [audit and limits](../audits/UI_UX_AUDIT.md#balanced-modern-public-profiles--ea-102--19-december-2026).
+
+### EA-103 — Mobile keyboard and search · 19 December 2026
+
+Extended the location surface behind browser chrome and scoped page scroll locking to mobile header editing. Automated geometry and gesture results in [the audit](../audits/UI_UX_AUDIT.md#iphone-search-keyboard-follow-up--ea-103). Awaiting physical Safari confirmation.
+
+### EA-104 — Mobile verification and viewport stability · 19 December 2026
+
+Shared OTP insertion and panel scrolling passed [local regression checks](../audits/UI_UX_AUDIT.md#mobile-input-and-verification--ea-104). Physical keyboard, autofill and screen reader confirmation remain open.
+
+### EA-104 follow-up · KB-01 through KB-07
+
+Profile tap interception, form focus, location timers and keyboard geometry were addressed in user web. [Local results](../audits/UI_UX_AUDIT.md#keyboard-follow-up--kb-01-through-kb-07) include synthetic GPS and new registration. Physical device verification is open.
+
+### EA-105 — Post Ad loading and dependency ownership
+
+[Production build comparison](../audits/UI_UX_AUDIT.md#ea-105--post-ad-loading-and-initial-javascript) covers the shared wizard entry and regression checks. Web and admin consume icons through the UI package. Removed redundant app dependencies and retained 76 previously classified export and type findings. Release evidence still requires physical device checks and CI on the changed revision.
+
+**EA-105 follow-up.** Mongoose 9.13.4 now receives `returnDocument: 'after'` at 57 update sites. Four comparisons using the real query layer and a stubbed collection produced equal filters, updates and driver options for ID and filter queries with and without upsert. Five assertions now verify the supported option.
+
+**CSP nonce review.** Keep the current policy for this revision. The isolated production HTML for /about, /offline and /privacy contained 15, 12 and 23 inline scripts respectively, including Next bootstrap and theme initialization, with no nonce. A fresh header alone would block those scripts. Before enforcement, isolate dynamically rendered documents from cached HTML, generate an unpredictable nonce per response in the proxy and forward the same policy to Next and the browser. Pass the nonce to the theme provider and custom scripts. Test hydration, theme, client navigation, third-party integrations and cache isolation under report-only policy before removing inline script allowances. Evaluate style attributes separately. See [Next.js CSP guidance](https://nextjs.org/docs/app/guides/content-security-policy).

@@ -66,6 +66,7 @@ export function useListingFormLoad({
     }, [config.listingType, form, loadBrandsForCategory, loadCatalogItems, setValue]);
 
     const { images, setImages, addImages, removeImage, isFetchingData, businessData } = useGenericListingForm({
+        maxImages: config.maxImages,
         form,
         editId,
         onDataLoaded,

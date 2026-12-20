@@ -113,5 +113,3 @@ const conn = getUserConnection();
 export const ChatReport: Model<IChatReport> =
   (conn.models.ChatReport as Model<IChatReport>) ||
   conn.model<IChatReport>('ChatReport', ChatReportSchema);
-
-export default ChatReport;

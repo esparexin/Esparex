@@ -1,8 +1,12 @@
-import { Request, Response, NextFunction } from 'express';
+import type { Request, Response, NextFunction } from 'express';
+import { smartAlertBodyBaseSchema, MIN_RADIUS_KM, MAX_RADIUS_KM } from '@esparex/contracts';
 import mongoose from 'mongoose';
 import { isValidGeoPoint } from "@esparex/shared";
 
 export const validateSmartAlert = (req: Request, res: Response, next: NextFunction) => {
+    const reject = (error: string) => {
+        res.status(400).json({ success: false, error, status: 400 });
+    };
     const { alertName, name, criteria, frequency } = req.body as {
         alertName?: string; name?: string;
         criteria?: Record<string, unknown>; frequency?: unknown;
@@ -12,103 +16,36 @@ export const validateSmartAlert = (req: Request, res: Response, next: NextFuncti
         ? name
         : (typeof alertName === 'string' ? alertName : undefined);
 
-    // Alert name validation
+    // Preserve the original 50-character limit and both output aliases for older callers.
     if (!incomingName) {
-        res.status(400).json({
-            success: false,
-            error: 'Alert name is required',
-            status: 400
-        });
-        return;
+        return reject('Alert name is required');
     }
 
     const trimmedName = incomingName.trim();
     if (trimmedName.length < 3 || trimmedName.length > 50) {
-        res.status(400).json({
-            success: false,
-            error: 'Alert name must be between 3 and 50 characters',
-            status: 400
-        });
-        return;
+        return reject('Alert name must be between 3 and 50 characters');
     }
 
     // Criteria validation
     if (!criteria || typeof criteria !== 'object') {
-        res.status(400).json({
-            success: false,
-            error: 'Alert criteria is required',
-            status: 400
-        });
-        return;
+        return reject('Alert criteria is required');
     }
 
-    // Category validation (optional)
-    if (criteria.categoryId && !mongoose.Types.ObjectId.isValid(criteria.categoryId as string)) {
-        res.status(400).json({
-            success: false,
-            error: 'Invalid category ID',
-            status: 400
-        });
-        return;
-    }
-
-    if (criteria.category && typeof criteria.category !== 'string') {
-        res.status(400).json({
-            success: false,
-            error: 'Category must be a string',
-            status: 400
-        });
-        return;
-    }
-
-    // Brand validation (optional)
-    if (criteria.brandId && !mongoose.Types.ObjectId.isValid(criteria.brandId as string)) {
-        res.status(400).json({
-            success: false,
-            error: 'Invalid brand ID',
-            status: 400
-        });
-        return;
-    }
-
-    if (criteria.brand && typeof criteria.brand !== 'string') {
-        res.status(400).json({
-            success: false,
-            error: 'Brand must be a string',
-            status: 400
-        });
-        return;
-    }
-
-    // Model validation (optional)
-    if (criteria.modelId && !mongoose.Types.ObjectId.isValid(criteria.modelId as string)) {
-        res.status(400).json({
-            success: false,
-            error: 'Invalid model ID',
-            status: 400
-        });
-        return;
-    }
-
-    if (criteria.model && typeof criteria.model !== 'string') {
-        res.status(400).json({
-            success: false,
-            error: 'Model must be a string',
-            status: 400
-        });
-        return;
+    for (const field of ['category', 'brand', 'model'] as const) {
+        const id = criteria[`${field}Id`];
+        if (id && !mongoose.Types.ObjectId.isValid(id as string)) {
+            return reject(`Invalid ${field} ID`);
+        }
+        if (criteria[field] && typeof criteria[field] !== 'string') {
+            return reject(`${field[0].toUpperCase()}${field.slice(1)} must be a string`);
+        }
     }
 
     // Price validation
     if (criteria.minPrice !== undefined) {
         const minPrice = Number(criteria.minPrice);
         if (isNaN(minPrice) || minPrice < 0) {
-            res.status(400).json({
-                success: false,
-                error: 'Minimum price must be a non-negative number',
-                status: 400
-            });
-            return;
+            return reject('Minimum price must be a non-negative number');
         }
         criteria.minPrice = minPrice;
     }
@@ -116,52 +53,31 @@ export const validateSmartAlert = (req: Request, res: Response, next: NextFuncti
     if (criteria.maxPrice !== undefined) {
         const maxPrice = Number(criteria.maxPrice);
         if (isNaN(maxPrice) || maxPrice < 0) {
-            res.status(400).json({
-                success: false,
-                error: 'Maximum price must be a non-negative number',
-                status: 400
-            });
-            return;
+            return reject('Maximum price must be a non-negative number');
         }
 
         if (criteria.minPrice !== undefined && maxPrice < (criteria.minPrice as number)) {
-            res.status(400).json({
-                success: false,
-                error: 'Maximum price must be greater than minimum price',
-                status: 400
-            });
-            return;
+            return reject('Maximum price must be greater than minimum price');
         }
         criteria.maxPrice = maxPrice;
     }
 
     if (frequency !== undefined) {
         const normalized = String(frequency).toLowerCase();
-        if (!['daily', 'instant'].includes(normalized)) {
-            res.status(400).json({
-                success: false,
-                error: 'Frequency must be daily or instant',
-                status: 400
-            });
-            return;
+        if (!smartAlertBodyBaseSchema.shape.frequency.safeParse(normalized).success) {
+            return reject('Frequency must be daily or instant');
         }
         (req.body as Record<string, unknown>).frequency = normalized;
     }
 
-    // Radius validation (Max 500km to match geoNear index bounds)
     const reqBody = req.body as Record<string, unknown>;
     const { radiusKm } = reqBody;
     if (radiusKm !== undefined) {
-        const r = Number(radiusKm);
-        if (isNaN(r) || r < 1 || r > 500) {
-            res.status(400).json({
-                success: false,
-                error: 'Radius must be between 1 and 500 kilometers',
-                status: 400
-            });
-            return;
+        const radius = smartAlertBodyBaseSchema.shape.radiusKm.unwrap().safeParse(radiusKm);
+        if (!radius.success) {
+            return reject(`Radius must be between ${MIN_RADIUS_KM} and ${MAX_RADIUS_KM} kilometers`);
         }
-        reqBody.radiusKm = r;
+        reqBody.radiusKm = radius.data;
     }
 
     // Coordinates strict bounds validation — uses isValidGeoPoint() from shared/utils/geoUtils
@@ -169,12 +85,7 @@ export const validateSmartAlert = (req: Request, res: Response, next: NextFuncti
     const { coordinates } = reqBody;
     if (coordinates !== undefined) {
         if (!isValidGeoPoint(coordinates)) {
-            res.status(400).json({
-                success: false,
-                error: 'Coordinates must be a valid GeoJSON Point with longitude [-180, 180] and latitude [-90, 90]. Coordinates [0,0] are not allowed.',
-                status: 400
-            });
-            return;
+            return reject('Coordinates must be a valid GeoJSON Point with longitude [-180, 180] and latitude [-90, 90]. Coordinates [0,0] are not allowed.');
         }
     }
 
@@ -184,10 +95,3 @@ export const validateSmartAlert = (req: Request, res: Response, next: NextFuncti
 
     next();
 };
-
-/**
- * SEARCH PARAMS VALIDATOR
- * 
- * Validates and sanitizes search/filter parameters.
- * Prevents invalid queries from reaching the database.
- */

@@ -27,7 +27,7 @@ export function usePaymentHistory({ payments, onBrowsePlans }: RecentPaymentsCar
       <span
         className={`inline-flex items-center px-2 py-0.5 rounded text-tiny font-bold ${
           isPaid
-            ? 'bg-success/10 text-success'
+            ? 'bg-success/10 text-success-dark'
             : isFailed
             ? 'bg-destructive/10 text-destructive'
             : 'bg-warning/10 text-warning'

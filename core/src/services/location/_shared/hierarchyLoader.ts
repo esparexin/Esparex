@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { locationRepository } from '../../../composition/location';
 import { toTitleCase } from '../../../utils/stringUtils';
-import { normalizeGeoPoint } from '@esparex/shared';
+
 import { AppError } from '../../../shared-kernel/errors/AppError';
 import { buildLocationSummary, loadHierarchyMapForLocations, type CanonicalLocationDoc } from '../../../utils/locationHierarchy';
 import { asString, buildDisplay, coerceLocationInput, extractObjectIdString, normalizeCoordinates, type LocationInputObject } from "../LocationService.helpers";
@@ -10,9 +10,6 @@ import { formatLocationResponse } from '../../../lib/location/formatLocation';
 import { type GeoJSONPoint, type NormalizedLocation } from '../../../domains/location/application/LocationHierarchyPolicy';
 
 export { type LatLng, type GeoJSONPoint, type NormalizedLocation, type LocationAnalyticsEventType, LOCATION_POPULARITY_WEIGHTS, HOT_ZONE_SEARCH_THRESHOLD, HOT_ZONE_ADS_THRESHOLD, type HierarchyLevel, VERIFIED_LOCATION_STATUS, PUBLIC_CANONICAL_LOCATION_FILTER, REVERSE_GEOCODE_LEVEL_PRIORITY, REVERSE_GEOCODE_SETTLEMENT_LEVELS, REVERSE_GEOCODE_SETTLEMENT_MAX_DISTANCE_METERS, REVERSE_GEOCODE_REGIONAL_LEVELS, REVERSE_GEOCODE_REGIONAL_MAX_DISTANCE_METERS, LOCATION_AUTOCOMPLETE_LIMIT, ATLAS_LOCATION_SEARCH_INDEX, SEARCH_RESULT_LEVEL_PRIORITY, withPublicCanonicalLocationFilter, toLocationObjectId, roundCacheCoord, buildReverseGeocodeCacheKey, getActiveLocationById, getPublicCanonicalLocationById } from '../../../domains/location/application/LocationHierarchyPolicy';
-export { normalizeGeoPoint };
-
-export { normalizeCoordinates };
 
 export interface NormalizedLocationResponse {
     id?: string;

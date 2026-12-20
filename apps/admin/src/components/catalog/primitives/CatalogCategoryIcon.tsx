@@ -2,7 +2,7 @@
 
 import { Box, Briefcase, Smartphone, Wrench as WrenchIcon, Drone, Tv, Laptop, Tablet } from "@esparex/ui";
 
-export function getListingTypeIcon(type: string, size = 16) {
+function getListingTypeIcon(type: string, size = 16) {
     const normalizedType = type.trim().replace(/\s+/g, " ").toLowerCase();
     switch (normalizedType) {
         case "ad": case "smartphone": case "mobile": case "mobiles": case "phone": return <Smartphone size={size} aria-hidden="true" focusable="false" />;

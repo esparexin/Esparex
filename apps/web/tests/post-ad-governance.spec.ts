@@ -1,7 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { holdResource, installUserExperienceFixtures, reviewListings } from "./fixtures/userExperience";
+import { expectNoAxeViolations } from "./helpers/axeHelper";
+import { expect, test } from "@playwright/test";
 import {
-  envelope,
-  fulfillJson,
   installAuthenticatedUserApiMocks,
   seedAuthenticatedUserSession,
 } from "./fixtures/authenticatedUserSession";
@@ -12,6 +12,29 @@ test.describe("Post-Ad Intercepted Modal & Governance Audit", () => {
   test.beforeEach(async ({ page, context }) => {
     await installAuthenticatedUserApiMocks(page);
     await seedAuthenticatedUserSession(context);
+  });
+
+  test("lazy Post Ad supports cancelling a slow load and reopening", async ({ page }) => {
+    await installUserExperienceFixtures(page);
+    await page.goto("/");
+    const trigger = page.getByRole("button", { name: /^(Create a new listing|Post Ad)$/ });
+    await expect(trigger).toBeEnabled();
+    const release = await holdResource(page, "**/_next/static/chunks/*.js");
+    try {
+      await trigger.focus();
+      await page.keyboard.press("Enter");
+      const loading = page.getByRole("dialog", { name: "Loading modal" });
+      await expect(loading).toBeVisible();
+      await expect(loading.getByRole("button", { name: "Close dialog" })).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(loading).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+    } finally {
+      release();
+    }
+    await trigger.click();
+    await expect(page.getByRole("dialog", { name: "Post Ad" })).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(1);
   });
 
   test("1. Intercepted modal navigation retains background DOM and updates URL", async ({ page }) => {
@@ -70,5 +93,52 @@ test.describe("Post-Ad Intercepted Modal & Governance Audit", () => {
     // Verify page renders without horizontal scroll overflow
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollWidth).toBeLessThanOrEqual(375);
+  });
+});
+
+test.describe("Listing owner controls", () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, colorScheme: "dark" });
+
+  test.beforeEach(async ({ page }) => {
+    await seedAuthenticatedUserSession(page.context());
+    await installUserExperienceFixtures(page);
+  });
+
+  test("service retains a single title across breakpoints and a readable owner notice", async ({ page }) => {
+    const service = reviewListings[1]!;
+    await page.goto(`/services/${service.seoSlug}-${service.id}`);
+    const heading = page.locator("h1").filter({ hasText: service.title });
+    await expect(heading).toHaveCount(1);
+    await expect(heading).toBeVisible();
+    const notice = page.getByText("You're viewing your active listing");
+    await expect(notice).toBeVisible();
+    await expectNoAxeViolations(page, { include: ["main"] });
+    const original = await heading.elementHandle();
+    await page.setViewportSize({ width: 1280, height: 812 });
+    await expect(heading).toHaveCount(1);
+    await expect(heading).toBeVisible();
+    expect(await original.evaluate(node => node.isConnected)).toBe(true);
+  });
+
+  test("Next only advances and cancelling the shop photo picker keeps review open", async ({ page }) => {
+    await page.goto("/business/edit");
+    const form = page.locator("#business-profile-wizard-form");
+    await form.evaluate(node => node.addEventListener("submit", event => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      node.dataset.submitted = "true";
+    }, true));
+    await page.getByRole("textbox", { name: /Full address/i }).fill("Fixture business street, Hyderabad 500001");
+    await page.getByRole("button", { name: "Next" }).tap();
+    const add = page.getByRole("button", { name: "Add shop photo", exact: true });
+    await expect(add).toBeVisible();
+    await expect(form).not.toHaveAttribute("data-submitted", "true");
+    await add.tap();
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Choose from Gallery" }).tap();
+    await (await chooser).setFiles([]);
+    await expect(add).toBeVisible();
+    await expect(form.getByText(/already added the maximum/)).toHaveCount(0);
+    await expect(form).not.toHaveAttribute("data-submitted", "true");
   });
 });

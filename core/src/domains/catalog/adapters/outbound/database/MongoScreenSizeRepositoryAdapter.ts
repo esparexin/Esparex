@@ -53,7 +53,7 @@ export class MongoScreenSizeRepositoryAdapter implements ScreenSizeRepositoryPor
     }
 
     async update(id: string, data: Partial<ScreenSize> | Record<string, unknown>, tx?: unknown): Promise<ScreenSize | null> {
-        const query = ScreenSizeMongoose.findByIdAndUpdate(id, data as Record<string, unknown>, { new: true }).lean<DbScreenSize | null>();
+        const query = ScreenSizeMongoose.findByIdAndUpdate(id, data as Record<string, unknown>, { returnDocument: 'after' }).lean<DbScreenSize | null>();
         if (tx) query.session(tx as ClientSession);
         const doc = await query.exec();
         return doc ? this.toDomain(doc) : null;

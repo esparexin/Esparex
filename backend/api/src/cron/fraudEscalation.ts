@@ -77,7 +77,7 @@ const runFraudEscalation = async (): Promise<void> => {
                             },
                             $inc: { tokenVersion: 1 }
                         },
-                        { new: true }
+                        { returnDocument: 'after' }
                     ).select('_id');
 
                     const markActioned = await FraudScore.updateOne(
@@ -146,6 +146,3 @@ export const startFraudEscalationCron = (): void => {
         threshold: FRAUD_AUTO_SUSPEND_THRESHOLD
     });
 };
-
-export default startFraudEscalationCron;
-

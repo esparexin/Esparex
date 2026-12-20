@@ -70,9 +70,8 @@ describe("Mobile Typography & Layout SSOT Governance", () => {
     it("ensures BusinessPostFAB suppresses on account, chat, and admin routes", () => {
         const fabPath = path.join(WEB_SRC, "components", "layout", "BusinessPostFAB.tsx");
         const content = readComponentSource(fabPath);
-        expect(content).toContain('pathname?.startsWith("/account")');
-        expect(content).toContain('pathname?.startsWith("/chat")');
-        expect(content).toContain('pathname?.startsWith("/admin")');
+        expect(content).toContain("getMobileChromePolicy(pathname)");
+        expect(content).toContain("if (!policy.showMobileBottomNav) return null");
     });
 
     it("ensures zero text-caption sm:text-body anti-pattern across all web components and pages", () => {

@@ -2,7 +2,7 @@
 import { Breadcrumbs } from "./Breadcrumbs";
 import { ListingDetailShell } from "./listing-detail/AdDetailShell";
 import dynamic from "next/dynamic";
-import { ROUTES } from "@/lib/routeUtils";
+import { ROUTES, resolveDetailNavigation } from "@/lib/routeUtils";
 import { type ListingDetailProps } from './listingDetailProps';
 import { useListingView } from './useListingView';
 import { renderListingBody } from './RenderListingBody';
@@ -15,9 +15,9 @@ const ListingDetailDialogs = dynamic(
 export function ListingDetail(props: ListingDetailProps) {
     const listingViewState = useListingView(props);
     const {
-        navigateTo, ad, refetch, isLoading, error, showReportDialog, showBoostDialog, showSoldDialog,
+        ad, refetch, isLoading, error, showReportDialog, showBoostDialog, showSoldDialog,
         setShowReportDialog, setShowBoostDialog, setShowSoldDialog, categoryLabel, categoryRoute,
-        locationLabel, isService, isSparePart, showAnalyticsDialog, setShowAnalyticsDialog,
+        isService, isSparePart, showAnalyticsDialog, setShowAnalyticsDialog,
         isAnalyticsLoading, analyticsSummary, showDeleteDialog, setShowDeleteDialog, isDeleting,
         listingUnavailableMessage, handleSoldConfirm, handleDeleteConfirm, handleListingUnavailable,
     } = listingViewState;
@@ -34,23 +34,22 @@ export function ListingDetail(props: ListingDetailProps) {
       {ad && (
         <>
           <Breadcrumbs
+            compactCurrent
+            className="mx-auto w-full max-w-7xl px-4 pt-px sm:px-6 lg:px-8"
             items={[
-              { label: "Home", onClick: () => navigateTo(ROUTES.HOME) },
+              { label: "Home", href: resolveDetailNavigation([ROUTES.HOME]) },
               {
-                label: isService ? "Browse Services" : isSparePart ? "Browse Spare Parts" : "Browse Ads",
-                onClick: () => navigateTo(
-                  isService ? ROUTES.BROWSE_SERVICES
-                  : isSparePart ? ROUTES.BROWSE_SPARE_PARTS
-                  : ROUTES.BROWSE
-                ),
+                label: isService ? "Services" : isSparePart ? "Spare Parts" : "Ads",
+                href: resolveDetailNavigation([
+                  isService ? ROUTES.BROWSE_SERVICES : isSparePart ? ROUTES.BROWSE_SPARE_PARTS : ROUTES.BROWSE,
+                ]),
               },
               {
                 label: categoryLabel,
-                onClick: () => categoryRoute
-                  ? navigateTo(ROUTES.CATEGORY, undefined, categoryRoute)
-                  : navigateTo(ROUTES.BROWSE)
+                href: categoryRoute
+                  ? resolveDetailNavigation([ROUTES.CATEGORY, undefined, categoryRoute])
+                  : resolveDetailNavigation([ROUTES.BROWSE]),
               },
-              { label: locationLabel },
               { label: ad.title },
             ]}
           />

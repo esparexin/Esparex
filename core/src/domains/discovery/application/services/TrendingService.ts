@@ -130,7 +130,7 @@ export const recordAdAnalyticsEvent = async (
             },
             {
                 upsert: true,
-                new: true,
+                returnDocument: 'after',
                 setDefaultsOnInsert: true,
             }
         ).lean<IAdMetrics | null>();

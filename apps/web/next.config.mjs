@@ -15,27 +15,30 @@ const BACKEND_INTERNAL_URL =
     process.env.NEXT_PUBLIC_API_URL ||
     'https://esparex-backend.onrender.com';
 
+const development = process.env.NODE_ENV === 'development';
 const dynamicApiConnectSources = (() => {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL;
     if (!apiUrl) return [];
     try {
         const parsed = new URL(apiUrl);
-        const httpOrigin = `${parsed.protocol}//${parsed.host}`;
-        const wsProtocol = parsed.protocol === 'https:' ? 'wss' : parsed.protocol === 'http:' ? 'ws' : null;
-        const socketOrigin = wsProtocol ? `${wsProtocol}://${parsed.host}` : null;
-        return [httpOrigin, socketOrigin].filter(Boolean);
+        const local = (development || process.env.NEXT_PUBLIC_APP_ENV === 'local') &&
+            ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname);
+        if (parsed.username || parsed.password || (parsed.protocol !== 'https:' && !(local && parsed.protocol === 'http:'))) return [];
+        return [parsed.origin, `${parsed.protocol === 'https:' ? 'wss' : 'ws'}://${parsed.host}`];
     } catch {
         return [];
     }
 })();
 
 const connectSrc = [
-    'esparex://*', 'http://10.0.2.2:*',
     "'self'",
-    'http://localhost:*',
-    'http://127.0.0.1:*',
-    'ws://localhost:*',
-    'ws://127.0.0.1:*',
+    ...(development ? [
+        'http://10.0.2.2:*',
+        'http://localhost:*',
+        'http://127.0.0.1:*',
+        'ws://localhost:*',
+        'ws://127.0.0.1:*',
+    ] : []),
     'https://maps.googleapis.com',
     'https://maps.gstatic.com',
     'https://nominatim.openstreetmap.org',
@@ -53,13 +56,12 @@ const connectSrc = [
     'https://lumberjack.razorpay.com',
     'https://*.razorpay.com',
     ...dynamicApiConnectSources,
-].join(' '); // Forced update for CSP
+].join(' ');
 
 const scriptSrc = [
-    'esparex://*', 'http://localhost:*', 'http://localhost',
     "'self'",
     "'unsafe-inline'",
-    ...(process.env.NODE_ENV === 'development' ? ["'unsafe-eval'"] : []),
+    ...(development ? ["'unsafe-eval'", 'http://localhost:*'] : []),
     'https://maps.googleapis.com',
     'https://maps.gstatic.com',
     'https://vercel.live',
@@ -76,7 +78,6 @@ const nextConfig = {
     experimental: {
         optimizePackageImports: [
             'lucide-react',
-            'framer-motion',
             'recharts',
             'socket.io-client',
             '@radix-ui/react-accordion',
@@ -107,8 +108,10 @@ const nextConfig = {
                             "default-src 'self'",
                             `script-src ${scriptSrc}`,
                             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-                            "img-src 'self' data: blob: https: http://localhost:* https://maps.googleapis.com https://maps.gstatic.com https://images.unsplash.com https://cdn.razorpay.com https://*.razorpay.com",
+                            `img-src 'self' data: blob: https:${development ? ' http://localhost:*' : ''}`,
                             "font-src 'self' data: https://fonts.gstatic.com https://vercel.live https://assets.vercel.com",
+                            "object-src 'none'",
+                            "script-src-attr 'none'",
                             "worker-src 'self' blob:",
 
                             `connect-src ${connectSrc}`,

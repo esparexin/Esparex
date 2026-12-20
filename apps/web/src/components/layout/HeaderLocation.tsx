@@ -17,14 +17,14 @@ export function HeaderLocation(...args: Parameters<typeof useHeaderLocationModel
         <div
             onClick={handleContainerClick}
             className={cn(
-                "flex items-center gap-1.5 rounded-xl border border-border bg-background px-2.5 h-11 shadow-sm transition-all w-[220px] lg:w-[260px] cursor-text",
+                "flex items-center gap-1 lg:gap-1.5 rounded-xl border border-border bg-background px-2 lg:px-2.5 h-11 shadow-sm transition-all w-36 lg:w-60 cursor-text",
                 isOpen
                     ? "border-primary ring-2 ring-primary/20 bg-background"
                     : "hover:border-primary/50 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
             )}
             title={mounted ? (tooltipText || resolvedHeaderText) : DEFAULT_APP_LOCATION.display}
         >
-            <MapPin className="h-4 w-4 text-primary shrink-0 transition-transform group-hover:scale-105" />
+            <MapPin aria-hidden="true" className="hidden lg:block h-4 w-4 text-primary shrink-0 transition-transform group-hover:scale-105" />
 
             <Input
                 ref={inputRef}
@@ -70,6 +70,7 @@ export function HeaderLocation(...args: Parameters<typeof useHeaderLocationModel
                     e.stopPropagation();
                     if (onOpenChange) onOpenChange(!isOpen);
                 }}
+                id="header-location-toggle"
                 aria-label={isOpen ? "Close location dropdown" : "Open location dropdown"}
                 className="flex items-center justify-center h-6 w-4 text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
             >

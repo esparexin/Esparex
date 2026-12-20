@@ -1,4 +1,5 @@
 "use client";
+import { getPreferredScrollBehavior } from "@/lib/utils";
 import { useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getBusinesses } from "@/lib/api/user/businesses";
@@ -93,7 +94,7 @@ export function useRelatedBusinesses({
     const scrollAmount = 320;
     carouselRef.current.scrollBy({
       left: direction === "left" ? -scrollAmount : scrollAmount,
-      behavior: "smooth",
+      behavior: getPreferredScrollBehavior(),
     });
   };
 

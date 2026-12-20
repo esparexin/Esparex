@@ -1,4 +1,5 @@
 "use client";
+import { focusSheetInput } from "@/hooks/useVisualViewport";
 
 import { useRef, useCallback } from "react";
 import { Button, Sheet, SheetContent, SheetTitle, SheetDescription, SheetClose, X, ArrowLeft } from "@esparex/ui";
@@ -13,7 +14,6 @@ interface AuthModalProps {
 
 export function AuthModal({ open, onOpenChange, callbackUrl }: AuthModalProps) {
   const backActionRef = useRef<(() => void) | null>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
 
   const handleOpenChange = useCallback((nextOpen: boolean) => {
     onOpenChange(nextOpen);
@@ -33,13 +33,9 @@ export function AuthModal({ open, onOpenChange, callbackUrl }: AuthModalProps) {
       <SheetContent
         aria-modal="true"
         side="none"
+        data-keyboard-anchor="auth"
         hideClose
-        onOpenAutoFocus={(e) => {
-          const phoneInput = contentRef.current?.querySelector<HTMLInputElement>('input[name="mobile"]');
-          if (!phoneInput) return;
-          e.preventDefault();
-          phoneInput.focus({ preventScroll: true });
-        }}
+        onOpenAutoFocus={focusSheetInput}
         className={cn(
           // Mobile: full-viewport opaque modal surface eliminating background bleed and keyboard gaps.
           "top-0 left-0 right-0 w-full max-w-none border-none rounded-none bg-card shadow-2xl flex flex-col overflow-hidden h-full bottom-0",
@@ -49,7 +45,7 @@ export function AuthModal({ open, onOpenChange, callbackUrl }: AuthModalProps) {
         <SheetTitle className="sr-only">Authentication</SheetTitle>
         <SheetDescription className="sr-only">Sign in or create an account.</SheetDescription>
 
-        <div ref={contentRef} className="w-full h-[var(--visual-viewport-height,100dvh)] max-h-full flex flex-col translate-y-[var(--visual-viewport-offset-top,0px)] sm:translate-y-0 p-4 pt-[max(1rem,env(safe-area-inset-top))] [[data-keyboard-open=true]_&]:pt-2 pb-0 sm:p-0 sm:h-auto sm:max-h-none sm:contents">
+        <div className="w-full h-[var(--visual-viewport-height,100dvh)] max-h-full flex flex-col translate-y-[var(--visual-viewport-offset-top,0px)] sm:translate-y-0 p-4 pt-[max(1rem,env(safe-area-inset-top))] [[data-keyboard-open=true]_&]:pt-2 pb-0 sm:p-0 sm:h-auto sm:max-h-none sm:contents">
           {/* Top Navigation Bar: Clear and Consistent Back and Close buttons */}
           <div className="flex items-center justify-between w-full shrink-0 mb-2 sm:mb-4 touch-none select-none [[data-keyboard-open=true]_&]:mb-1">
             <Button

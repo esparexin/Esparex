@@ -32,6 +32,8 @@ export function EntitySearchCombobox<T>(props: EntitySearchComboboxProps<T>) {
                 )}
                 <Input
                     id={id}
+                    aria-invalid={props.errorId ? true : undefined}
+                    aria-describedby={props.errorId}
                     autoFocus={autoFocus && !isMobile}
                     value={search || (isEditing ? "" : selectedName)}
                     onChange={(e) => {
@@ -69,7 +71,7 @@ export function EntitySearchCombobox<T>(props: EntitySearchComboboxProps<T>) {
 
                 {/* Clean inline + / X controls on the right side of the input field */}
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center">
-                    {isCustom || (selectedName && !isEditing) ? (
+                    {!disabled && (isCustom || (selectedName && !isEditing)) ? (
                         <button
                             type="button"
                             onClick={(e) => {
@@ -83,7 +85,7 @@ export function EntitySearchCombobox<T>(props: EntitySearchComboboxProps<T>) {
                         >
                             <X className="w-4 h-4" />
                         </button>
-                    ) : search.trim() && onProposeCustom ? (
+                    ) : !disabled && search.trim() && onProposeCustom ? (
                         <button
                             type="button"
                             onClick={(e) => {

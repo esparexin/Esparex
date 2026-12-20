@@ -3,7 +3,7 @@ import { getDatabaseHealthProbe, isDbReady } from '../config/db';
 import { getQueueHealthProbe } from '../queues/queueHealth';
 import type { QueueHealth } from '../queues/queueHealth';
 import { getRedisHealthProbe, isConnected as redisConnected } from './redisCache';
-import { getRedisOperationalObservabilityReport } from '../config/redisFactory';
+import { getRedisOperationalObservabilityReport } from '../config/redis';
 import logger from './logger';
 import { getWorkerStatusProbe } from './workerStatus';
 import type { WorkerStatusEntry } from './workerStatus';

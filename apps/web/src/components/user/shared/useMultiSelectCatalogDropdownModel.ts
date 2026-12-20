@@ -1,4 +1,5 @@
 "use client";
+import { useListKeyboardNavigation } from "@/hooks/useListKeyboardNavigation";
 import React, { useState, useRef, useEffect } from "react";
 
 export interface CatalogItem {
@@ -28,7 +29,7 @@ export function useMultiSelectCatalogDropdownModel({
 }: MultiSelectCatalogDropdownProps) {
 
     const [open, setOpen] = useState(false);
-    const [search, setSearch] = useState("");
+    const [search, updateSearch] = useState("");
     const containerRef = useRef<HTMLDivElement>(null);
     const listboxRef = useRef<HTMLDivElement>(null);
 
@@ -38,38 +39,9 @@ export function useMultiSelectCatalogDropdownModel({
         return items.filter((item) => (item.name || "").toLowerCase().includes(query));
     }, [items, search]);
 
-    useEffect(() => {
-        if (!open) return;
-        const timer = setTimeout(() => {
-            listboxRef.current?.scrollIntoView({
-                behavior: "smooth",
-                block: "nearest",
-            });
-        }, 60);
-        return () => clearTimeout(timer);
-    }, [open]);
-
-    useEffect(() => {
-        const handleOutsideClick = (e: MouseEvent) => {
-            if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-                setOpen(false);
-                setSearch("");
-            }
-        };
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape" && open) {
-                setOpen(false);
-            }
-        };
-        if (open) {
-            document.addEventListener("mousedown", handleOutsideClick);
-            document.addEventListener("keydown", handleKeyDown);
-        }
-        return () => {
-            document.removeEventListener("mousedown", handleOutsideClick);
-            document.removeEventListener("keydown", handleKeyDown);
-        };
-    }, [open]);
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    const searchRef = useRef<HTMLInputElement>(null);
+    const listId = id + "-options";
 
     const handleToggleItem = (itemId: string) => {
         const next = value.includes(itemId)
@@ -81,7 +53,38 @@ export function useMultiSelectCatalogDropdownModel({
     const handleRemoveChip = (itemId: string, e: React.MouseEvent) => {
         e.stopPropagation();
         onChange(value.filter((id) => id !== itemId));
+        triggerRef.current?.focus({ preventScroll: true });
     };
+
+    const { activeIndex, setActiveIndex, handleKeyDown } = useListKeyboardNavigation({
+        items: filteredItems,
+        isOpen: open,
+        onSelect: item => handleToggleItem(item.id || item._id!),
+        onClose: () => {
+            setOpen(false);
+            triggerRef.current?.focus({ preventScroll: true });
+        },
+    });
+    const setSearch = (next: string) => {
+        setActiveIndex(-1);
+        updateSearch(next);
+    };
+    const activeId = filteredItems[activeIndex] ? listId + "-" + activeIndex : undefined;
+
+    useEffect(() => {
+        if (!open) return;
+        searchRef.current?.focus({ preventScroll: true });
+        listboxRef.current?.scrollIntoView({ block: "nearest" });
+        const outside = (event: PointerEvent) => {
+            if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
+        };
+        document.addEventListener("pointerdown", outside);
+        return () => document.removeEventListener("pointerdown", outside);
+    }, [open]);
+
+    useEffect(() => {
+        if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
+    }, [activeId]);
 
     const selectedItems = items.filter((item) => {
         const itemId = item.id || (item._id as string);
@@ -89,7 +92,7 @@ export function useMultiSelectCatalogDropdownModel({
     });
 
     return {
-        items, value, placeholder, disabled, error, id, open, setOpen, search, setSearch, containerRef,
-        listboxRef, filteredItems, handleToggleItem, handleRemoveChip, selectedItems,
+        value, placeholder, disabled, error, id, open, setOpen, search, setSearch, containerRef,
+        triggerRef, searchRef, listId, activeId, handleKeyDown, setActiveIndex, listboxRef, filteredItems, handleToggleItem, handleRemoveChip, selectedItems,
     };
 }

@@ -138,6 +138,6 @@ import { installSafeSoftDeleteQuery } from '../utils/safeSoftDeleteQuery';
 ModelSchema.plugin(installSafeSoftDeleteQuery);
 
 import { getUserConnection } from '../config/db';
-export const Model: MongooseModel<IModel> = (getUserConnection().models.Model as MongooseModel<IModel> | undefined) || getUserConnection().model<IModel>('Model', ModelSchema);
+const Model: MongooseModel<IModel> = (getUserConnection().models.Model as MongooseModel<IModel> | undefined) || getUserConnection().model<IModel>('Model', ModelSchema);
 
 export default Model;

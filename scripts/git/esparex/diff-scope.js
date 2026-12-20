@@ -58,4 +58,4 @@ function getChangedFiles(cwd, diffFilter = 'ACMR') {
   return { files: out ? out.split('\n').filter(Boolean) : [], scope: 'staged' };
 }
 
-module.exports = { getChangedFiles, resolveBaseRef, resolveMergeBase };
+module.exports = { getChangedFiles };

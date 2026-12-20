@@ -58,5 +58,3 @@ export function loadEnvFiles(options: LoadEnvFilesOptions = {}): string[] {
 
     return loadedFiles;
 }
-
-export default loadEnvFiles;

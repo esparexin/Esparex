@@ -1,5 +1,5 @@
 "use client";
-import { Zap, Sparkles, CheckCircle2 } from "@esparex/ui";
+import { RadioGroupItem, Zap, Sparkles } from "@esparex/ui";
 import { type BoostPlan, type PromotionCategory } from "@/hooks/useBoostPlanDialog";
 
 /* -------------------------------------------------------------------------- */
@@ -12,7 +12,7 @@ export function WalletCreditCard({
   boostPlans,
   isSelected,
   durationDays,
-  onSelect,
+  value,
 }: {
   activeCategory: PromotionCategory;
   availableCredits: number;
@@ -20,16 +20,15 @@ export function WalletCreditCard({
   boostPlans: BoostPlan[];
   isSelected: boolean;
   durationDays?: number;
-  onSelect: () => void;
+  value: string;
 }) {
   const isSpotlight = activeCategory === "SPOTLIGHT";
   const creditType = isSpotlight ? "Spotlight" : "Top Ad";
   const duration = durationDays || selectedPlan?.durationDays || boostPlans[0]?.durationDays || 1;
 
   return (
-    <div
-      onClick={onSelect}
-      className={`relative flex items-center justify-between p-3.5 rounded-xl border transition-all cursor-pointer select-none ${
+    <label
+      className={`relative flex items-center justify-between focus-within:ring-2 focus-within:ring-ring p-3.5 rounded-xl border transition-all cursor-pointer select-none ${
         isSelected
           ? isSpotlight
             ? "border-warning/30 bg-warning/10 ring-2 ring-warning/20 shadow-sm"
@@ -39,16 +38,17 @@ export function WalletCreditCard({
           : "border-primary/20 bg-primary/5 hover:bg-primary/10"
       }`}
     >
-      <div className="flex items-center gap-3">
-        <div
+      <RadioGroupItem value={value} className="shrink-0" />
+      <span className="flex min-w-0 items-center gap-3">
+        <span
           className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${
             isSelected
               ? isSpotlight
                 ? "bg-warning text-warning-foreground"
                 : "bg-primary text-primary-foreground"
               : isSpotlight
-              ? "bg-warning/10 text-warning"
-              : "bg-primary/10 text-primary"
+              ? "bg-warning/10 text-foreground"
+              : "bg-primary/10 text-link-dark"
           }`}
         >
           {isSpotlight ? (
@@ -56,44 +56,37 @@ export function WalletCreditCard({
           ) : (
             <Zap className="h-[18px] w-[18px]" />
           )}
-        </div>
-        <div>
-          <div className="flex items-center gap-2">
-            <h4 className="text-body font-bold text-foreground">
+        </span>
+        <span>
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="text-body font-bold text-foreground">
               Use {creditType} Credit
-            </h4>
+            </span>
             <span
               className={`text-tiny font-bold px-2 py-0.5 rounded-full border ${
                 isSpotlight
-                  ? "bg-warning/10 text-warning border-warning/20"
-                  : "bg-primary/10 text-primary border-primary/20"
+                  ? "bg-warning/10 text-foreground border-warning/20"
+                  : "bg-primary/10 text-link-dark border-primary/20"
               }`}
             >
               {availableCredits} available in wallet
             </span>
-          </div>
-          <p className="text-tiny text-foreground-secondary mt-0.5 font-medium">
+          </span>
+          <span className="block text-tiny text-foreground-secondary mt-0.5 font-medium">
             Deducts 1 credit to promote this listing for {duration} day{duration > 1 ? "s" : ""}
-          </p>
-        </div>
-      </div>
-      <div className="text-right shrink-0 pl-3">
-        <p
+          </span>
+        </span>
+      </span>
+      <span className="text-right shrink-0 pl-3">
+        <span
           className={`text-caption font-bold ${
-            isSpotlight ? "text-warning" : "text-primary"
+            isSpotlight ? "text-warning-dark" : "text-link-dark"
           }`}
         >
           1 Credit
-        </p>
-        <p className="text-tiny text-foreground-subtle font-medium">₹0 to pay</p>
-        {isSelected && (
-          <CheckCircle2
-            className={`h-4 w-4 ml-auto mt-0.5 ${
-              isSpotlight ? "text-warning" : "text-primary"
-            }`}
-          />
-        )}
-      </div>
-    </div>
+        </span>
+        <span className="block text-tiny text-foreground-subtle font-medium">₹0 to pay</span>
+      </span>
+    </label>
   );
 }

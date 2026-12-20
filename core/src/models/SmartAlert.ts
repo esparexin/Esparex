@@ -89,7 +89,7 @@ SmartAlertSchema.index({ coordinates: '2dsphere' }, { name: 'idx_smartalert_geo_
 SmartAlertSchema.index({ coordinates: '2dsphere', isActive: 1 }, { name: 'idx_smartalert_geo_active_2dsphere' })
 SmartAlertSchema.index({ userId: 1, isActive: 1, expiresAt: 1 }, { name: 'idx_smartalert_user_active_idx' })
 
-export const SmartAlert: Model<ISmartAlert> = (getUserConnection().models.SmartAlert as Model<ISmartAlert>) || getUserConnection().model<ISmartAlert>(
+const SmartAlert: Model<ISmartAlert> = (getUserConnection().models.SmartAlert as Model<ISmartAlert>) || getUserConnection().model<ISmartAlert>(
   'SmartAlert', SmartAlertSchema
 )
 export default SmartAlert

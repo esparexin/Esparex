@@ -1,141 +1,83 @@
 #!/usr/bin/env node
-const fs = require('fs');
-const path = require('path');
-const { execSync } = require('child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const { runStandalone, ROOT } = require('../shared');
 
-const META = { id: 'KNIP-001', name: 'Knip Unused & Duplicate Export Baseline', version: '1.0.0', category: 'Architecture' };
+const META = { id: 'KNIP-001', name: 'Knip Unused & Duplicate Export Baseline', version: '2.0.0', category: 'Architecture' };
 const BASELINE_PATH = path.join(ROOT, 'scripts/policy/knip-baseline.json');
+const limits = {
+  files: 'maxUnusedFiles',
+  exports: 'maxUnusedExports',
+  types: 'maxUnusedTypes',
+  duplicates: 'maxDuplicateExports',
+};
 
-function extractJsonPayload(raw) {
-  if (!raw) return null;
-  const str = typeof raw === 'string' ? raw : raw.toString('utf8');
-  const start = str.indexOf('{');
-  const end = str.lastIndexOf('}');
-  if (start !== -1 && end !== -1 && end > start) {
-    try {
-      return JSON.parse(str.slice(start, end + 1));
-    } catch {
-      return null;
+function parseReport(raw) {
+  const report = JSON.parse(raw);
+  if (!Array.isArray(report?.issues) || 'files' in report) throw new Error('Unexpected Knip JSON report');
+  const files = new Set();
+  const dependencies = [];
+  const counts = { files: 0, exports: 0, types: 0, duplicates: 0 };
+  for (const row of report.issues) {
+    if (typeof row?.file !== 'string' || !row.file.trim()) throw new Error('Missing Knip issue path');
+    for (const key of Object.keys(limits)) {
+      if (!Array.isArray(row[key])) throw new Error(`Missing Knip ${key} array in ${row.file}`);
+      if (key !== 'files') counts[key] += row[key].length;
     }
+    if (row.files.length) files.add(row.file);
+    for (const dependency of row.dependencies ?? []) dependencies.push(`${row.file}: ${dependency.name}`);
   }
-  return null;
+  counts.files = files.size;
+  return { counts, files: [...files].sort(), dependencies };
 }
 
-function run(val) {
-  let baseline = {
-    maxUnusedExports: 262,
-    maxUnusedTypes: 100,
-    maxDuplicateExports: 41,
-    maxUnusedFiles: 0,
-  };
-
-  if (fs.existsSync(BASELINE_PATH)) {
-    try {
-      const fileBaseline = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'));
-      // RC-4 fix: Merge file baseline with defaults instead of replacing.
-      // The old code did `baseline = JSON.parse(...)` which dropped
-      // maxUnusedExports/maxUnusedTypes when the file didn't include them,
-      // causing `177 > undefined` to be false and the check to never fail.
-      baseline = { ...baseline, ...fileBaseline };
-    } catch {
-      /* fallback to defaults */
+function assess(report, baseline) {
+  const errors = [];
+  const next = { ...baseline };
+  for (const [key, limit] of Object.entries(limits)) {
+    const maximum = baseline[limit];
+    if (!Number.isSafeInteger(maximum) || maximum < 0) throw new Error(`Invalid Knip baseline: ${limit}`);
+    const actual = report.counts[key];
+    if (actual > maximum) {
+      const details = key === 'files' ? ` — ${report.files.join(', ')}` : '';
+      errors.push(`Knip ${key}: ${actual} exceeds ${maximum}${details}`);
     }
+    next[limit] = Math.min(actual, maximum);
   }
+  const improved = Object.values(limits).some(key => next[key] < baseline[key]);
+  return { ...report, errors, next: improved && !errors.length ? next : null };
+}
 
-  const knipBin = path.join(ROOT, 'node_modules/.bin/knip');
-  const knipJs = path.join(ROOT, 'node_modules/knip/bin/knip.js');
-  // RC-1 fix: --no-bin-links environments lack .bin/ symlinks; npx --no-install
-  // also requires them. Fall back to direct node invocation for resilience.
-  const cmd = fs.existsSync(knipBin)
-    ? `"${knipBin}" --reporter json --no-exit-code`
-    : fs.existsSync(knipJs)
-      ? `node "${knipJs}" --reporter json --no-exit-code`
-      : 'npx --no-install knip --reporter json --no-exit-code';
+function scan() {
+  const packageDir = path.join(ROOT, 'node_modules/knip');
+  const cli = path.join(packageDir, require(path.join(packageDir, 'package.json')).bin.knip);
+  // Use the installed CLI even on builds without npm bin links. Never accept partial stdout on failure.
+  const raw = execFileSync(process.execPath, [cli, '--reporter', 'json', '--no-exit-code'], {
+    cwd: ROOT, encoding: 'utf8', maxBuffer: 50 * 1024 * 1024, env: { ...process.env, CI: 'true' },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  return assess(parseReport(raw), JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8')));
+}
 
-  let data = null;
+function run(val, context = {}) {
   try {
-    const raw = execSync(cmd, {
-      cwd: ROOT,
-      encoding: 'utf8',
-      maxBuffer: 50 * 1024 * 1024,
-      stdio: ['pipe', 'pipe', 'ignore'],
-      env: { ...process.env, CI: 'true' }
-    });
-    data = extractJsonPayload(raw);
-  } catch (err) {
-    data = extractJsonPayload(err.stdout);
-    if (!data) {
-      val.error(`Knip Execution Failure: ${err.message || String(err)}`);
-      return;
+    context.knip = null;
+    const result = scan();
+    context.knip = result;
+    for (const error of result.errors) val.error(error);
+    if (result.dependencies.length) val.info(`Knip dependencies for review: ${result.dependencies.join(', ')}`);
+    val.info(`Knip findings: ${JSON.stringify(result.counts)}`);
+    if (result.next) {
+      fs.writeFileSync(BASELINE_PATH, JSON.stringify({ ...result.next, updatedAt: new Date().toISOString() }, null, 2) + '\n');
+      val.info('Knip baseline tightened');
     }
-  }
-
-  if (!data) {
-    val.error('Failed to parse Knip output');
-    return;
-  }
-
-  const unusedFiles = (data.files || []).length;
-  let unusedExports = 0;
-  let unusedTypes = 0;
-  let duplicateExports = 0;
-
-  const issues = data.issues || [];
-  for (const item of issues) {
-    unusedExports += (item.exports || []).length;
-    unusedTypes += (item.types || []).length;
-    duplicateExports += (item.duplicates || []).length;
-  }
-
-  let hasError = false;
-
-  if (unusedFiles > baseline.maxUnusedFiles) {
-    val.error(`Knip Violation: Detected ${unusedFiles} completely unused files (max allowed: ${baseline.maxUnusedFiles}). Files: ${(data.files || []).join(', ')}`);
-    hasError = true;
-  }
-
-  if (unusedExports > baseline.maxUnusedExports) {
-    val.error(`Knip Regression: Unused exports (${unusedExports}) exceeds baseline limit (${baseline.maxUnusedExports}). Remove dead exports before proceeding.`);
-    hasError = true;
-  }
-
-  if (unusedTypes > baseline.maxUnusedTypes) {
-    val.error(`Knip Regression: Unused types (${unusedTypes}) exceeds baseline limit (${baseline.maxUnusedTypes}). Remove dead exported types before proceeding.`);
-    hasError = true;
-  }
-
-  if (duplicateExports > baseline.maxDuplicateExports) {
-    val.error(`Knip Regression: Duplicate exports (${duplicateExports}) exceeds baseline limit (${baseline.maxDuplicateExports}). Unify duplicate exports before proceeding.`);
-    hasError = true;
-  }
-
-  // Auto-ratchet down if improved
-  let ratcheted = false;
-  if (!hasError) {
-    if (unusedExports < baseline.maxUnusedExports) {
-      baseline.maxUnusedExports = unusedExports;
-      ratcheted = true;
-    }
-    if (unusedTypes < baseline.maxUnusedTypes) {
-      baseline.maxUnusedTypes = unusedTypes;
-      ratcheted = true;
-    }
-    if (duplicateExports < baseline.maxDuplicateExports) {
-      baseline.maxDuplicateExports = duplicateExports;
-      ratcheted = true;
-    }
-    if (ratcheted) {
-      baseline.updatedAt = new Date().toISOString();
-      fs.writeFileSync(BASELINE_PATH, JSON.stringify(baseline, null, 2) + '\n');
-      val.info(`Knip Ratchet Lowered: exports=${baseline.maxUnusedExports}, types=${baseline.maxUnusedTypes}, dups=${baseline.maxDuplicateExports}`);
-    } else {
-      val.info(`Knip Quality Gate Passed: exports=${unusedExports}/${baseline.maxUnusedExports}, types=${unusedTypes}/${baseline.maxUnusedTypes}, dups=${duplicateExports}/${baseline.maxDuplicateExports}, unusedFiles=${unusedFiles}`);
-    }
+  } catch (error) {
+    val.error(`Knip validation failed: ${error.message}`);
   }
 }
 
 if (require.main === module) {
   runStandalone(META, run);
 }
-module.exports = { meta: META, run };
+module.exports = { meta: META, run, scan, parseReport, assess };

@@ -1,5 +1,5 @@
 /**
- * PlanService.checkPostLimit — unit tests
+ * PlanService — unit tests
  *
  * Verifies that:
  *  - spare_part_listing uses maxParts (not maxServices)
@@ -14,9 +14,13 @@ jest.mock('@esparex/core/domains/boosts/application/services/AdSlotService', () 
     getMonthlyCycleStart: jest.fn(),
 }));
 
+const mockFindUserPlan = jest.fn();
+
 jest.mock('@esparex/core/models/UserPlan', () => ({
     __esModule: true,
     default: {
+        findOne: mockFindUserPlan,
+        findOneAndUpdate: jest.fn(),
         find: jest.fn().mockReturnValue({
             populate: jest.fn().mockReturnValue({
                 session: jest.fn().mockReturnThis(),
@@ -47,7 +51,9 @@ jest.mock('@esparex/core/domains/payments/domain/policies/PlanEngine', () => ({
 
 import Ad from '../../models/Ad';
 import { calculateUserPlan } from '../../domains/payments';
-import { checkPostLimit } from '../../domains/payments/application/PlanService';
+import { Types } from 'mongoose';
+import UserPlan from '../../models/UserPlan';
+import { checkPostLimit, renewBusinessPlan } from '../../domains/payments/application/PlanService';
 
 const mockedAd = Ad as any;
 const mockedCalculateUserPlan = calculateUserPlan as jest.Mock;
@@ -131,5 +137,33 @@ describe('PlanService.checkPostLimit', () => {
                 code: 'QUOTA_EXCEEDED',
             });
         });
+    });
+});
+
+describe('PlanService.renewBusinessPlan', () => {
+    it('rejects malformed identifiers before any query', async () => {
+        const id = new Types.ObjectId();
+        await expect(renewBusinessPlan(id, 'invalid')).rejects.toMatchObject({ statusCode: 400 });
+        await expect(renewBusinessPlan('invalid', id)).rejects.toMatchObject({ statusCode: 400 });
+        expect(UserPlan.findOne).not.toHaveBeenCalled();
+        expect(UserPlan.findOneAndUpdate).not.toHaveBeenCalled();
+    });
+
+    it('matches the same exact IDs for lookup and renewal and extends an active plan', async () => {
+        const userId = new Types.ObjectId();
+        const planId = new Types.ObjectId();
+        const endDate = new Date(Date.now() + 86400000);
+        mockFindUserPlan.mockResolvedValueOnce({ endDate });
+        await renewBusinessPlan(userId, planId.toHexString(), 2);
+        const expected = {
+            userId: { $eq: userId.toHexString() },
+            planId: { $eq: planId.toHexString() },
+        };
+        expect(UserPlan.findOne).toHaveBeenCalledWith({ ...expected, status: 'active' });
+        expect(UserPlan.findOneAndUpdate).toHaveBeenCalledWith(
+            expected,
+            { $set: { startDate: expect.any(Date), endDate: new Date(endDate.getTime() + 2 * 86400000), status: 'active' } },
+            { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
+        );
     });
 });

@@ -8,12 +8,15 @@ describe("Accessibility & Form Focus Helpers Specifications", () => {
 
     it("queries for target element and invokes scrollIntoView and focus when element exists", () => {
         const mockTarget = {
+            matches: () => true,
+            getClientRects: () => [{}],
+            closest: () => null,
             scrollIntoView: vi.fn(),
             focus: vi.fn(),
         };
 
-        const mockQuerySelector = vi.fn().mockReturnValue(mockTarget);
-        const mockDoc = { querySelector: mockQuerySelector };
+        const mockQuerySelector = vi.fn().mockReturnValue([mockTarget]);
+        const mockDoc = { querySelectorAll: mockQuerySelector };
 
         const g = globalThis as Record<string, unknown>;
         const originalDoc = g.document;
@@ -29,6 +32,9 @@ describe("Accessibility & Form Focus Helpers Specifications", () => {
             );
             expect(mockTarget.scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "center" });
             expect(mockTarget.focus).toHaveBeenCalledWith({ preventScroll: true });
+            g.window = { matchMedia: () => ({ matches: true }) };
+            scrollToFirstError();
+            expect(mockTarget.scrollIntoView).toHaveBeenLastCalledWith({ behavior: "auto", block: "center" });
         } finally {
             g.document = originalDoc;
             g.window = originalWin;
@@ -37,11 +43,14 @@ describe("Accessibility & Form Focus Helpers Specifications", () => {
 
     it("respects containerRef boundaries when provided", () => {
         const mockTarget = {
+            matches: () => true,
+            getClientRects: () => [{}],
+            closest: () => null,
             scrollIntoView: vi.fn(),
             focus: vi.fn(),
         };
-        const mockQuerySelector = vi.fn().mockReturnValue(mockTarget);
-        const mockContainer = ({ querySelector: mockQuerySelector } as Partial<HTMLElement>) as HTMLElement;
+        const mockQuerySelector = vi.fn().mockReturnValue([mockTarget]);
+        const mockContainer = ({ querySelectorAll: mockQuerySelector } as Partial<HTMLElement>) as HTMLElement;
 
         const g = globalThis as Record<string, unknown>;
         const originalDoc = g.document;
@@ -51,7 +60,12 @@ describe("Accessibility & Form Focus Helpers Specifications", () => {
         const containerRef = { current: mockContainer };
 
         try {
+            const hidden = { ...mockTarget, getClientRects: () => [], focus: vi.fn() };
+            const group = { matches: () => false, querySelector: () => mockTarget };
+            mockQuerySelector.mockReturnValue([hidden, group]);
             const found = scrollToFirstError(containerRef);
+            expect(hidden.focus).not.toHaveBeenCalled();
+            expect(mockTarget.focus).toHaveBeenCalledWith({ preventScroll: true });
             expect(found).toBe(true);
             expect(mockQuerySelector).toHaveBeenCalled();
             expect(mockTarget.scrollIntoView).toHaveBeenCalled();

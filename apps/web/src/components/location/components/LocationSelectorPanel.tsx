@@ -41,11 +41,11 @@ export function LocationSelectorPanel({
     return (
         <div className={cn("flex h-full min-h-0 flex-col bg-background", className)} onKeyDown={onKeyDown}>
             {/* Sticky Header: 1. Title Row -> 2. Search Field -> 3. Auto-Detect / GPS Tile */}
-            <div className="sticky top-0 z-10 border-b border-border/80 bg-background/95 p-3.5 pb-3 backdrop-blur flex flex-col gap-2.5">
+            <div className="sticky top-0 z-10 border-b border-border/80 bg-background/95 p-3.5 pb-3 backdrop-blur flex flex-col gap-2.5 landscape:flex-row landscape:items-center landscape:gap-2 landscape:p-2">
                 {/* Title and Close Button */}
                 <div className="flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                        <p className="text-body-lg font-semibold text-foreground">Choose location</p>
+                    <div className="min-w-0 landscape:sr-only">
+                        <p aria-hidden="true" className="text-body-lg font-semibold text-foreground">Choose location</p>
                         <p className="text-caption text-foreground-subtle">Use GPS or search by city and state.</p>
                     </div>
                     {onClose ? (
@@ -53,7 +53,7 @@ export function LocationSelectorPanel({
                             type="button"
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 shrink-0 rounded-full hover:bg-muted cursor-pointer"
+                            className="h-11 w-11 shrink-0 rounded-full hover:bg-muted cursor-pointer"
                             onClick={onClose}
                             aria-label="Close location selector"
                         >
@@ -63,12 +63,12 @@ export function LocationSelectorPanel({
                 </div>
 
                 {/* 1. Crisp Search Field (On Top) */}
-                <div className="relative">
+                <div className="relative landscape:min-w-0 landscape:flex-1">
                     <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                         id="location-selector-search-input"
                         placeholder="Search city, area or district..."
-                        className="h-11 rounded-xl pl-9 pr-9 text-body-lg md:text-body bg-background border border-border shadow-sm hover:border-primary/50 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
+                        className="h-11 rounded-xl pl-9 pr-11 text-body-lg bg-background border border-border shadow-sm hover:border-primary/50 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         role="combobox"
@@ -85,7 +85,7 @@ export function LocationSelectorPanel({
                             className="absolute right-3 top-1/2 -translate-y-1/2"
                         />
                     ) : query ? (
-                        <button onClick={handleClearQuery} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer p-1 rounded-md" type="button" aria-label="Clear search">
+                        <button onClick={handleClearQuery} className="absolute right-0 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer grid size-11 place-items-center rounded-md" type="button" aria-label="Clear search">
                             <X className="size-[theme(spacing[3.5])]" />
                         </button>
                     ) : null}
@@ -96,7 +96,7 @@ export function LocationSelectorPanel({
                     type="button"
                     variant="outline"
                     className={cn(
-                        "h-auto min-h-11 w-full justify-between rounded-xl border-primary/25 bg-primary/5 px-3 py-2 text-body font-medium text-primary hover:bg-primary/10 transition-colors cursor-pointer",
+                        "h-auto min-h-11 w-full landscape:w-auto landscape:max-w-[40%] justify-between rounded-xl border-primary/25 bg-primary/5 px-3 py-2 text-body font-medium text-primary hover:bg-primary/10 transition-colors cursor-pointer",
                         isDetecting && "border-primary/50 bg-primary/10"
                     )}
                     disabled={disabled || isDetecting || !!successFeedback}

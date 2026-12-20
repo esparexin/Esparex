@@ -16,7 +16,7 @@ import cors from 'cors';
 import { securityHeaders } from './config/securityHeaders';
 import compression from 'compression';
 import morgan from 'morgan';
-import cookieParser from './middleware/cookieParser';
+import { cookieParser } from './middleware/cookieParser';
 import { env } from '@esparex/core';
 import { validateOtpConfiguration } from './middleware/otpGuard';
 import { registerDeprecationRoutes } from './middleware/deprecations';
@@ -52,8 +52,6 @@ import chatRoutes from './routes/chatRoutes';
 import analyticsRoutes from './routes/analyticsRoutes';
 import adminCatalogRequestRoutes from './routes/adminCatalogRequestRoutes';
 
-
-
 import editorialRoutes from './routes/editorialRoutes';
 import contactRoutes from './routes/contactRoutes';
 import rootRoutes from './routes/rootRoutes';
@@ -63,9 +61,6 @@ import adminCatalogRoutes from './routes/adminCatalogRoutes';
 import adminChatRoutes from './routes/adminChatRoutes';
 import googleAdsRoutes from './routes/googleAdsRoutes';
 import monetizationRoutes from './routes/monetizationRoutes';
-
-
-
 
 // MIDDLEWARE
 import { globalLimiter } from './middleware/rateLimiter';

@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { ModerationFilters, ModerationItem, ModerationPagination, ModerationSummary } from "@/components/moderation/moderationTypes";
+import { DEFAULT_SUMMARY, type ModerationFilters, type ModerationItem, type ModerationPagination, type ModerationSummary } from "@/components/moderation/moderationTypes";
 import { fetchAdminModerationAds, fetchAdminModerationSummary } from "@/lib/api/moderation";
 import { normalizeModerationAd } from "@/components/moderation/normalizeModerationAd";
-
-// ...existing code...
 
 type QueryState = {
     items: ModerationItem[];
@@ -20,16 +18,6 @@ const DEFAULT_PAGINATION: ModerationPagination = {
     limit: 20,
     total: 0,
     pages: 1
-};
-
-const DEFAULT_SUMMARY: ModerationSummary = {
-    total: 0,
-    pending: 0,
-    live: 0,
-    rejected: 0,
-    expired: 0,
-    sold: 0,
-    deactivated: 0
 };
 
 export function useAdminAdsQuery(input: {

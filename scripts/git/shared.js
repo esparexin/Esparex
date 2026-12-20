@@ -2,8 +2,6 @@
 const path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
 
-const SEVERITY = { ERROR: 'error', WARNING: 'warning', INFO: 'info' };
-
 class Validation {
   constructor(meta) {
     this.meta = meta || { id: 'UNKN-000', name: 'Unknown', version: '0.0.0', category: 'Uncategorized' };
@@ -165,4 +163,4 @@ function runStandalone(meta, fn) {
   process.exit(val.passed ? 0 : 1);
 }
 
-module.exports = { Validation, formatReport, runStandalone, ROOT, SEVERITY };
+module.exports = { Validation, formatReport, runStandalone, ROOT };

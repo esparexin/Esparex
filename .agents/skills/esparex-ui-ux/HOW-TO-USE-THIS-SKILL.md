@@ -1,49 +1,8 @@
 # 📖 HOW TO USE THE ESPAREX UI/UX SKILL - Complete Guide
 
-This guide walks you through exactly how to use the skill after you paste it into your system.
+## Step 1: Locate the skill
 
----
-
-## 📥 Step 1: Copy & Paste the Skill
-
-### 1.1 Get the Skill File
-```
-Open: SKILL.md
-```
-
-### 1.2 Copy All Content
-```
-Select All (Ctrl+A / Cmd+A)
-Copy (Ctrl+C / Cmd+C)
-```
-
-### 1.3 Paste into Your System
-
-**If using Claude Skills Manager:**
-```
-1. Go to: Settings > Skills > Import Skill
-2. Paste content
-3. Click: Save / Add Skill
-4. Name: esparex-ui-ux
-```
-
-**If using GitHub:**
-```
-1. Create: skills/esparex-ui-ux-skill.md
-2. Paste content
-3. Commit & Push
-4. Reference in project documentation
-```
-
-**If using Confluence/Wiki:**
-```
-1. Create new page: Design System > Esparex UI/UX Skill
-2. Paste content in markdown format
-3. Publish
-4. Add to sidebar for easy access
-```
-
----
+Use [SKILL.md](SKILL.md) and its companion index. See the [IDE guide](IDE-SETUP-GUIDE.md) for optional configuration.
 
 ## 🎯 Step 2: Share with Your Team
 
@@ -204,7 +163,7 @@ Welcome to the team! Here's how to build components correctly:
 STEP 1: Read the Skill (15 min)
 ────────────────────────────
 → Open: esparex-ui-ux-skill.md
-→ Read: "🚨 Non-Negotiable Core Laws" (all 6 rules)
+→ Read: "🚨 Non-Negotiable Core Laws"
 → Read: "🎯 Quick Decision Tree" (pick 3 examples you like)
 
 STEP 2: Build a Practice Button (15 min)
@@ -615,27 +574,7 @@ After 1 month:
 
 ---
 
-## 🎯 Quick Start (TL;DR)
-
-**Just starting out? Follow this:**
-
-```
-1. Download: SKILL.md ✓
-2. Bookmark it or save locally ✓
-3. Read: "🚨 Non-Negotiable Core Laws" (15 min) ✓
-4. Read: "🎯 Quick Decision Tree" (10 min) ✓
-5. When building component:
-   → Go to Decision Tree
-   → Find your component type
-   → Copy example code
-   → Adjust for your use case
-   → Use A11y Checklist (5 min)
-   → Done!
-
-You're now using the design system correctly ✓
-```
-
----
+See [the quick start](START-HERE.md) for onboarding.
 
 ## 📞 Support & Resources
 

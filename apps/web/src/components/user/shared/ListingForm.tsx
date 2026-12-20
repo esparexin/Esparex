@@ -1,6 +1,6 @@
 "use client";
-import { Field } from "@esparex/ui";
-import { MultiBrandSearchSelect } from "@/components/user/shared/MultiBrandSearchSelect";
+import { Button, Field } from "@esparex/ui";
+import { BrandSearchSelect } from "../BrandSearchSelect";
 import { CatalogSelectDropdown } from "@/components/user/shared/CatalogSelectDropdown";
 import { ListingTitleField, ListingPriceField, ListingDescriptionField, CategorySelectorGrid, getFirstFormErrorMessage } from "@/components/user/shared/ListingFormFields";
 import { ListingModalLoading } from "@/components/user/shared/ListingModalLayout";
@@ -12,8 +12,8 @@ import { useListingFormModel } from './useListingFormModel';
 export function ListingForm(...args: Parameters<typeof useListingFormModel>) {
     const listingFormModelState = useListingFormModel(...args);
     const {
-        config, isEditMode, router, submitted, register, setValue, errors, categoryId, selectedBrandIds,
-        setSelectedBrandIds, catalogValue, titleVal, descVal, dynamicCategories, availableBrands,
+        config, isEditMode, router, submitted, register, setValue, errors, categoryId, brandId,
+        categoriesLoading, retryCategories, isLoadingBrands, isLoadingItems, catalogValue, titleVal, descVal, dynamicCategories, availableBrands,
         brandMap, availableItems, isFetchingData, handleCategorySelect, sharedProps,
     } = listingFormModelState;
 
@@ -40,17 +40,28 @@ export function ListingForm(...args: Parameters<typeof useListingFormModel>) {
     return (
         <GenericPostForm
             {...sharedProps}
+            submitDisabled={!isEditMode && (!categoryId || isLoadingItems || !availableItems.length)}
+            submitLabel={isEditMode ? undefined : `Post ${config.entityLabel}`}
             title={isEditMode ? `Edit ${config.entityLabel}` : `Post ${config.entityLabel}`}
+            maxImages={config.maxImages}
             formId={config.formId}
             priceSlot={categoryId ? <ListingPriceField name="price" /> : null}
         >
             {isEditMode && (
-                <div className="rounded border border-warning/30 bg-warning/10 p-3 text-body text-warning-dark dark:text-warning">
+                <div className="rounded border border-warning/30 bg-warning/10 p-3 text-body text-foreground">
                     Category, brand, and type are locked for active listings. Update title, description, price, or photos below.
                 </div>
             )}
 
             <Field label="Category" labelClassName="text-caption sm:text-small font-medium text-foreground-secondary" error={getFirstFormErrorMessage(errors.categoryId)}>
+                {!dynamicCategories.length && !isEditMode && (
+                    categoriesLoading ? <p role="status">Loading categories…</p> : (
+                        <div className="flex items-center justify-between gap-2">
+                            <p role="status">No categories available.</p>
+                            <Button type="button" variant="outline" onClick={() => void retryCategories()}>Retry</Button>
+                        </div>
+                    )
+                )}
                 <CategorySelectorGrid
                     categories={dynamicCategories}
                     selectedCategoryId={categoryId}
@@ -64,10 +75,12 @@ export function ListingForm(...args: Parameters<typeof useListingFormModel>) {
                 <Field
                     label={config.catalogLabel}
                     labelClassName="text-caption sm:text-small font-medium text-foreground-secondary"
-                    error={catalogError}
+                    error={availableItems.length ? catalogError : undefined}
                 >
-                    {availableItems.length === 0 ? (
-                        <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-caption text-warning-dark dark:text-warning">
+                    {isLoadingItems ? (
+                        <p role="status">Loading options…</p>
+                    ) : availableItems.length === 0 && !isEditMode ? (
+                        <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-caption text-foreground">
                             {config.catalogEmptyErrorMessage}
                         </div>
                     ) : (
@@ -85,15 +98,14 @@ export function ListingForm(...args: Parameters<typeof useListingFormModel>) {
             )}
 
             {categoryId && (
-                <Field label="Compatible Brand(s) (Optional)" labelClassName="text-caption sm:text-small font-medium text-foreground-secondary" error={getFirstFormErrorMessage(errors.brandId)}>
-                    <MultiBrandSearchSelect
+                <Field label="Compatible brand (optional)" error={getFirstFormErrorMessage(errors.brandId)}>
+                    <BrandSearchSelect
+                        categoryId={categoryId}
                         brands={availableBrands}
                         brandMap={brandMap}
-                        values={selectedBrandIds}
-                        onChange={(selectedIds) => {
-                            setSelectedBrandIds(selectedIds);
-                            setValue("brandId", selectedIds[0] || "", { shouldValidate: true, shouldDirty: true });
-                        }}
+                        loading={isLoadingBrands}
+                        value={brandId}
+                        onChange={(id) => setValue("brandId", id, { shouldValidate: true, shouldDirty: true })}
                         disabled={isEditMode}
                     />
                 </Field>

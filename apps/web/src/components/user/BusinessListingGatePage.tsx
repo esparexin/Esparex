@@ -8,7 +8,6 @@ import { useAuth } from "@/context/AuthContext";
 import { useBusiness } from "@/hooks/useBusiness";
 import { Button } from "@esparex/ui";
 import { isBusinessActiveStatus } from "@/lib/status/statusNormalization";
-import { canPublishBusiness } from "@/guards/businessGuards";
 import { BusinessListingPageBackdrop } from "./BusinessListingPageBackdrop";
 
 interface BusinessListingGatePageProps {
@@ -36,7 +35,7 @@ export function BusinessListingGatePage({
         );
     }
 
-    const isLive = isBusinessActiveStatus(businessData?.status) || canPublishBusiness(businessData?.status) || isBusinessActiveStatus(user?.businessStatus);
+    const isLive = isBusinessActiveStatus(businessData?.status) || isBusinessActiveStatus(user?.businessStatus);
     if (!isLive) {
         return (
             <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">

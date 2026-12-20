@@ -11,27 +11,27 @@ export function MarketplaceRules() {
 
                 <div className="flex flex-col md:flex-row gap-3 text-caption">
                     <div className="p-3.5 rounded-xl bg-destructive/5 border border-destructive/20">
-                        <p className="font-bold text-destructive mb-1">🚫 Stolen &amp; Illicit Goods</p>
+                        <p className="font-bold text-foreground mb-1">🚫 Stolen &amp; Illicit Goods</p>
                         <p className="text-foreground-secondary">Stolen devices, lost property, blacklisted/blocked devices, or spare parts sourced from illegal salvage or theft.</p>
                     </div>
                     <div className="p-3.5 rounded-xl bg-destructive/5 border border-destructive/20">
-                        <p className="font-bold text-destructive mb-1">🚫 Counterfeit &amp; Trademark Infringements</p>
+                        <p className="font-bold text-foreground mb-1">🚫 Counterfeit &amp; Trademark Infringements</p>
                         <p className="text-foreground-secondary">Fake or clone devices, unauthorized replicas, or aftermarket parts deceitfully branded with OEM logos.</p>
                     </div>
                     <div className="p-3.5 rounded-xl bg-destructive/5 border border-destructive/20">
-                        <p className="font-bold text-destructive mb-1">🚫 Cybercrime &amp; Unlawful Services</p>
+                        <p className="font-bold text-foreground mb-1">🚫 Cybercrime &amp; Unlawful Services</p>
                         <p className="text-foreground-secondary">IMEI altering/spoofing tools, iCloud/FRP bypass unlocking for stolen devices, SIM cloning, spyware, or hacking utilities.</p>
                     </div>
                     <div className="p-3.5 rounded-xl bg-destructive/5 border border-destructive/20">
-                        <p className="font-bold text-destructive mb-1">🚫 Dangerous &amp; Non-Electronics Items</p>
+                        <p className="font-bold text-foreground mb-1">🚫 Dangerous &amp; Non-Electronics Items</p>
                         <p className="text-foreground-secondary">Damaged/swollen hazardous batteries, weapons, fireworks, adult/pornographic items, prescription pharmaceuticals, or non-tech items.</p>
                     </div>
                     <div className="p-3.5 rounded-xl bg-destructive/5 border border-destructive/20">
-                        <p className="font-bold text-destructive mb-1">🚫 Scams &amp; Financial Schemes</p>
+                        <p className="font-bold text-foreground mb-1">🚫 Scams &amp; Financial Schemes</p>
                         <p className="text-foreground-secondary">Advance-fee demands, fake lottery/investment schemes, multi-level marketing (MLM), or deceptive business loan offers.</p>
                     </div>
                     <div className="p-3.5 rounded-xl bg-destructive/5 border border-destructive/20">
-                        <p className="font-bold text-destructive mb-1">🚫 Abusive &amp; Defamatory Material</p>
+                        <p className="font-bold text-foreground mb-1">🚫 Abusive &amp; Defamatory Material</p>
                         <p className="text-foreground-secondary">Hate speech, harassment, profanity, threats, discriminatory content, or personal contact info published without consent.</p>
                     </div>
                 </div>
@@ -65,7 +65,7 @@ export function MarketplaceRules() {
                             All payments made for Spotlight ads, listing promotions, boost credits, and business storefront subscriptions are <strong>final, non-transferable, and non-refundable</strong> once the campaign is activated, published, or served on the Platform. We do not provide refunds or credits for partially used subscription periods, early ad removals by the user, or listings removed due to policy violations.
                         </p>
                         <p className="text-foreground-secondary mt-1">
-                            <em>Exception:</em> In the verified event of a technical billing error resulting in duplicate charges for the exact same transaction, affected users may contact <a href={`mailto:${LEGAL_SUPPORT_EMAIL}`} className="text-primary hover:underline">{LEGAL_SUPPORT_EMAIL}</a> within 7 days with payment proof for a direct reversal.
+                            <em>Exception:</em> In the verified event of a technical billing error resulting in duplicate charges for the exact same transaction, affected users may contact <a href={`mailto:${LEGAL_SUPPORT_EMAIL}`} className="text-link-dark underline underline-offset-2">{LEGAL_SUPPORT_EMAIL}</a> within 7 days with payment proof for a direct reversal.
                         </p>
                     </div>
                 </div>
@@ -93,7 +93,7 @@ export function MarketplaceRules() {
                         <strong>User-Generated Content License:</strong> You retain ownership of the photos, descriptions, and text you upload. However, by posting on Esparex, you grant us a non-exclusive, worldwide, royalty-free, perpetual license to host, display, index, format, resize, and distribute your content across our platform and search engines for the purpose of operating and promoting the marketplace.
                     </p>
                     <p>
-                        <strong>IP Infringement / Takedown Requests:</strong> If you believe your trademark or copyrighted work has been infringed by a listing, please notify our Grievance Officer at <a href={`mailto:${LEGAL_GRIEVANCE_EMAIL}`} className="text-primary hover:underline">{LEGAL_GRIEVANCE_EMAIL}</a> with proof of ownership and the exact listing URL for immediate takedown review.
+                        <strong>IP Infringement / Takedown Requests:</strong> If you believe your trademark or copyrighted work has been infringed by a listing, please notify our Grievance Officer at <a href={`mailto:${LEGAL_GRIEVANCE_EMAIL}`} className="text-link-dark underline underline-offset-2">{LEGAL_GRIEVANCE_EMAIL}</a> with proof of ownership and the exact listing URL for immediate takedown review.
                     </p>
                 </div>
             </section>

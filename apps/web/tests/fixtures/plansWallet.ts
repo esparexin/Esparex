@@ -1,7 +1,8 @@
-import { plansWalletV1Schema } from '@esparex/contracts';
-import type { Page } from '@playwright/test';
+import * as contracts from '@esparex/contracts';
+import { expect, type Page } from '@playwright/test';
 import { smokeUser, envelope, fulfillJson } from './authenticatedUserSession';
 
+const { plansWalletV1Schema } = contracts.default ?? contracts;
 export async function installPlansWalletMocks(page: Page, free = false) {
   await page.route('**/api/v1/chat/list**', route => fulfillJson(route, envelope([])));
   await page.route('**/api/v1/payments/credits/history**', route => fulfillJson(route, envelope({

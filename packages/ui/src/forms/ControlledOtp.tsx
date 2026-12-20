@@ -9,7 +9,6 @@ import {
   FieldRoot,
   FormItem,
 } from "./Form";
-import { useFormField } from "./Form"; // to get error state
 
 export type ControlledOtpProps<
   TFieldValues extends FieldValues = FieldValues,
@@ -21,15 +20,6 @@ export type ControlledOtpProps<
   required?: boolean;
   animateOnError?: boolean;
 };
-
-// We wrap OtpInput in a component that reads from useFormField
-const FieldAwareOtpInput = React.forwardRef<HTMLDivElement, Omit<OtpInputProps, "hasError">>(
-  (props, ref) => {
-    const { error } = useFormField();
-    return <OtpInput ref={ref} hasError={!!error} {...props} />;
-  }
-);
-FieldAwareOtpInput.displayName = "FieldAwareOtpInput";
 
 export function ControlledOtp<
   TFieldValues extends FieldValues = FieldValues,
@@ -50,7 +40,10 @@ export function ControlledOtp<
         <FormItem className={className}>
           {label && <FieldLabel required={required}>{label}</FieldLabel>}
           <FieldControl animateOnError={animateOnError}>
-            <FieldAwareOtpInput
+            <OtpInput
+              name={field.name}
+              inputRef={field.ref}
+              onBlur={field.onBlur}
               value={field.value}
               onChange={field.onChange}
               {...props}

@@ -1,7 +1,5 @@
 import { Request, Response } from 'express';
 
-export { respond } from "./respond";
-
 /**
  * 🔐 ESPAREX PERMISSION CHECKER
  * Ensures the admin user has the required scope for the action.
@@ -45,7 +43,6 @@ export const buildLogFn = (req: AdminRequest): AdminLogFn =>
             userAgent: getUserAgent(req),
         });
 
-
 export const getPaginationParams = (req: Request) => {
     const rawPage = Array.isArray(req.query.page) ? req.query.page[0] : req.query.page;
     const rawLimit = Array.isArray(req.query.limit) ? req.query.limit[0] : req.query.limit;
@@ -87,4 +84,3 @@ export const sendAdminError = (req: Request, res: Response, error: unknown, stat
 
     return ApiResponse.sendError(req, res, actualStatusCode, message, errorPayload);
 };
-

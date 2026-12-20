@@ -1,6 +1,6 @@
 "use client";
-import { formatPrice, formatShortRelativeTime } from "@/lib/formatters";
-import { resolveListingLocationLabel } from "@/lib/listings/listingPresentation";
+import { getListingPricePresentation, formatShortRelativeTime } from "@/lib/formatters";
+import { resolveListingLocationLabel, resolveListingTypeBadge } from "@/lib/listings/listingPresentation";
 import { type AdCardData, getConditionBadge, resolveDeviceCondition } from "../shared";
 import { type AdCardMetaProps } from './adCardMetaTypes';
 
@@ -19,21 +19,13 @@ export function resolveCardMeta(ad: AdCardData, variant: AdCardMetaProps["varian
   const isList = variant === "list";
   const locationLabel = resolveListingLocationLabel(ad.location, "brief");
 
-  /* ── Price display & Type guards ───────────────────────────────── */
-  const isService = typeof adRecord.listingType === "string" && adRecord.listingType === "service";
-  const isDevice = adRecord.listingType === "ad" || (!adRecord.listingType && Boolean(resolveDeviceCondition(ad)));
-  const conditionBadge = isDevice ? getConditionBadge(ad) : null;
+  const gridType = variant === "default" ? resolveListingTypeBadge(adRecord) : null;
+  const condition = variant === "default" && (!adRecord.listingType || adRecord.listingType === "ad")
+    ? resolveDeviceCondition(ad)
+    : undefined;
+  const conditionBadge = condition ? getConditionBadge(condition, condition === "power_on" ? "sr-only" : undefined) : null;
 
-  const priceDisplay = (() => {
-    if (isService && (adRecord.priceMin || adRecord.priceMax)) {
-      if (adRecord.priceMin && adRecord.priceMax)
-        return `${formatPrice(adRecord.priceMin as number)} – ${formatPrice(adRecord.priceMax as number)}`;
-      if (adRecord.priceMin) return `From ${formatPrice(adRecord.priceMin as number)}`;
-      return formatPrice(adRecord.priceMax as number);
-    }
-    return ad.price === 0 || ad.price === undefined ? "Free" : formatPrice(ad.price);
-  })();
-
+  const priceDisplay = getListingPricePresentation(ad).label;
   const postedDate =
     "publishedAt" in ad && typeof ad.publishedAt === "string" && ad.publishedAt
       ? formatShortRelativeTime(ad.publishedAt)
@@ -41,5 +33,5 @@ export function resolveCardMeta(ad: AdCardData, variant: AdCardMetaProps["varian
         ? formatShortRelativeTime(ad.createdAt as string)
         : "Just now";
 
-  return { dashboardViews, isDashboard, isList, locationLabel, conditionBadge, priceDisplay, postedDate };
+  return { dashboardViews, isDashboard, isList, locationLabel, typeLabel: gridType?.label, conditionBadge, powerOff: condition === "power_off", priceDisplay, postedDate };
 }

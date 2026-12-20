@@ -37,33 +37,6 @@ export const adminGetListingById = async (req: Request, res: Response) => {
     }
 };
 
-export const adminCreateListing = async (req: Request, res: Response) => {
-    try {
-        const ad = await adminListingsService.adminCreateListing(
-            getActorId(req),
-            req.body as Record<string, unknown>,
-            buildLogFn(req)
-        );
-        return sendSuccessResponse(res, ad, 'Listing created successfully', 201);
-    } catch (err: unknown) {
-        return sendAdminError(req, res, err);
-    }
-};
-
-export const adminUpdateListing = async (req: Request, res: Response) => {
-    try {
-        const updatedAd = await adminListingsService.adminUpdateListing(
-            req.params.id as string,
-            getActorId(req),
-            req.body as Record<string, unknown>,
-            buildLogFn(req)
-        );
-        return sendSuccessResponse(res, updatedAd, 'Listing updated successfully');
-    } catch (err: unknown) {
-        return sendAdminError(req, res, err);
-    }
-};
-
 export const adminApproveListing = async (req: Request, res: Response) => {
     try {
         const reviewVersion = typeof (req.body as Record<string, unknown>)?.reviewVersion === 'number'

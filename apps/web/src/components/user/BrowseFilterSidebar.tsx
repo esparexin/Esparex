@@ -25,7 +25,7 @@ export function BrowseFilterSidebar(props: BrowseFilterSidebarProps) {
     >
       {/* Header Bar */}
       <div className="flex items-center justify-between border-b border-border/60 pb-3.5">
-        <div className="flex items-center gap-2">
+        <div className="flex min-h-7 items-center gap-2">
           <SlidersHorizontal className="size-4 text-foreground-secondary" />
           <h2 className="text-body-lg font-bold text-foreground tracking-tight">Filters</h2>
           {activeFilterCount > 0 && (

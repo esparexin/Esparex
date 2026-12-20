@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { ChevronRight } from "@esparex/ui";
+import { Breadcrumbs } from "./Breadcrumbs";
 import { cn } from "@/lib/utils";
 
 interface BrowseBreadcrumbProps {
@@ -15,7 +14,7 @@ interface BrowseBreadcrumbProps {
 export function BrowseBreadcrumb({
   categoryName,
   locationLabel,
-  total: _total,
+  total,
   className,
   query,
 }: BrowseBreadcrumbProps) {
@@ -30,73 +29,33 @@ export function BrowseBreadcrumb({
 
   return (
     <div className={cn("space-y-1 py-1 md:py-2", className)}>
-      {/* Semantic Accessible Breadcrumb Navigation */}
-      <nav aria-label="Breadcrumb" className="flex items-center text-caption md:text-small text-foreground-secondary dark:text-muted-foreground font-normal overflow-x-auto scrollbar-hide">
-        <ol className="flex items-center space-x-1 md:space-x-2 whitespace-nowrap">
-          <li>
-            <Link
-              href="/"
-              className="hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded-sm"
-            >
-              Home
-            </Link>
-          </li>
-          <li aria-hidden="true" className="text-muted-foreground/40">
-            <ChevronRight className="size-3" />
-          </li>
-          <li>
-            <Link
-              href="/browse"
-              className={cn(
-                "hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded-sm",
-                !categoryName && !trimmedQuery && "text-foreground font-medium"
-              )}
-              aria-current={!categoryName && !trimmedQuery ? "page" : undefined}
-            >
-              Browse
-            </Link>
-          </li>
-          {categoryName && (
-            <>
-              <li aria-hidden="true" className="text-muted-foreground/40">
-                <ChevronRight className="size-3" />
-              </li>
-              <li
-                className={cn(
-                  "text-foreground/90 truncate max-w-[160px] md:max-w-[300px]",
-                  !trimmedQuery ? "font-medium" : "font-normal"
-                )}
-                aria-current={!trimmedQuery ? "page" : undefined}
-              >
-                {categoryName}
-              </li>
-            </>
-          )}
-          {trimmedQuery && (
-            <>
-              <li aria-hidden="true" className="text-muted-foreground/40">
-                <ChevronRight className="size-3" />
-              </li>
-              <li className="text-foreground/90 font-medium truncate max-w-[160px] md:max-w-[300px]" aria-current="page">
-                &ldquo;{trimmedQuery}&rdquo;
-              </li>
-            </>
-          )}
-        </ol>
-      </nav>
+      <Breadcrumbs
+        className="hidden md:block"
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Browse", href: "/search" },
+          ...(categoryName ? [{ label: categoryName }] : []),
+          ...(trimmedQuery ? [{ label: `“${trimmedQuery}”` }] : []),
+        ]}
+      />
 
       {/* Main Page Title + Location Context Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 border-b border-border/60 pb-2 pt-0.5">
-        <div>
-          <h1 className="text-body-lg sm:text-h4 font-medium sm:font-semibold text-foreground tracking-tight leading-relaxed">
+      <div className="flex items-baseline justify-between gap-2">
+        <div className="min-w-0">
+          <h1 className="break-words text-body-lg sm:text-h4 font-semibold text-foreground tracking-tight">
             {displayTitle}
             {locationLabel && locationLabel !== "Location unavailable" && (
-              <span className="text-muted-foreground font-normal text-caption md:text-small ml-1.5">
+              <span className="text-foreground-secondary font-normal text-caption md:text-small ml-1.5">
                 in <span className="font-medium text-foreground">{locationLabel}</span>
               </span>
             )}
           </h1>
         </div>
+        {total !== undefined && total > 0 && (
+          <span role="status" className="shrink-0 text-small tabular-nums text-foreground-secondary">
+            {total} {total === 1 ? "listing" : "listings"}
+          </span>
+        )}
       </div>
     </div>
   );

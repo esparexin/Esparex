@@ -39,7 +39,7 @@ describe("Dropdown Navigation & Viewport Constraint Regression Suite", () => {
         );
         const fileContent = readComponentSource(comboboxPath);
 
-        expect(fileContent).toContain("scrollIntoView({ block: \"nearest\", behavior: \"smooth\" })");
+        expect(fileContent).toContain("scrollIntoView({ block: \"nearest\", behavior: getPreferredScrollBehavior() })");
         expect(fileContent).toContain("select-option-");
     });
 
@@ -200,11 +200,11 @@ describe("Dropdown Navigation & Viewport Constraint Regression Suite", () => {
         const fileContent = readComponentSource(comboboxPath);
 
         // Must not have raw autoFocus in mobile Drawer branch
-        const mobileDrawerSection = fileContent.slice(fileContent.indexOf("<Drawer title={title}"));
+        const mobileDrawerSection = fileContent.slice(fileContent.indexOf("<SheetContent"));
         expect(mobileDrawerSection).not.toMatch(/<Input[^>]*autoFocus/);
 
-        // Must use delayed focus with preventScroll
-        expect(fileContent).toContain("mobileInputRef.current?.focus({ preventScroll: true })");
+        // Share opening focus with login and location.
+        expect(fileContent).toContain("onOpenAutoFocus={focusSheetInput}");
 
         // Must bound drawer max-height using visual viewport SSOT
         expect(fileContent).toContain("var(--visual-viewport-height,100dvh)");

@@ -23,7 +23,8 @@ jest.mock("@esparex/core/models/Business", () => ({
 }));
 
 jest.mock("@esparex/core/models/Transaction", () => ({
-    Transaction: {
+    __esModule: true,
+    default: {
         findOneAndUpdate: jest.fn(),
         findOne: jest.fn(),
         updateOne: jest.fn(),
@@ -31,10 +32,8 @@ jest.mock("@esparex/core/models/Transaction", () => ({
 }));
 
 jest.mock("@esparex/core/models/Invoice", () => ({
-    Invoice: {
-        findOne: jest.fn(),
-        create: jest.fn(),
-    },
+    __esModule: true,
+    default: { findOne: jest.fn(), create: jest.fn() },
 }));
 
 jest.mock("@esparex/core/models/User", () => ({
@@ -77,8 +76,8 @@ jest.mock("@esparex/core/config/razorpay", () => ({
 }));
 
 import { ensureInvoicePdf } from "../../domains/payments/application/InvoiceService";
-import { Invoice } from "../../models/Invoice";
-import { Transaction } from "../../models/Transaction";
+import Invoice from "../../models/Invoice";
+import Transaction from "../../models/Transaction";
 import { credit } from "../../domains/payments/application/WalletService";
 import { recordRevenue } from "../../domains/payments/application/RevenueAnalytics";
 import { processSuccessfulPayment, recoverPendingPayment } from "../../domains/payments/application/PaymentProcessingService";

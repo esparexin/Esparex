@@ -1,4 +1,5 @@
 "use client";
+import { isOtpComplete as isCompleteCode } from "@/lib/otpHelpers";
 import { type LoginOtpStepProps } from './loginOtpStepTypes';
 
 export function useOtpEntryView({
@@ -31,7 +32,7 @@ export function useOtpEntryView({
   } = flow;
 
   const otpInputDisabled = isBlocked || isLocked || (requiresName && !nameValue.trim());
-  const isOtpComplete = otpValue.length === 6;
+  const isOtpComplete = isCompleteCode(otpValue);
 
     return {
         form, mobileValue, nameValue, handleEditMobile, handleResend, step, existingUserName,

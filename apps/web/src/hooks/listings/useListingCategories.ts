@@ -12,7 +12,7 @@ interface UseListingCategoriesProps {
 }
 
 export function useListingCategories({ listingType, onError }: UseListingCategoriesProps) {
-    const { data: categories = [], error: categoriesError } = useCategoriesQuery();
+    const { data: categories = [], error: categoriesError, isFetching, refetch } = useCategoriesQuery();
 
     const dynamicCategories = useMemo(
         () => buildDynamicCategories(categories, listingType),
@@ -33,5 +33,7 @@ export function useListingCategories({ listingType, onError }: UseListingCategor
     return {
         dynamicCategories,
         categoryMap,
+        categoriesLoading: isFetching,
+        retryCategories: refetch,
     };
 }

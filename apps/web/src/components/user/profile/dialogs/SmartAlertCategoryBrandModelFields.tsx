@@ -63,6 +63,8 @@ export function SmartAlertCategoryBrandModelFields({
                     </Grid>
                 ) : (
                     <CategorySelectorGrid
+                        id="alert-category"
+                        error={errors?.category}
                         categories={categoriesWithIcons}
                         selectedCategoryId={selectedCategoryId}
                         onSelect={(catId) => {
@@ -76,7 +78,6 @@ export function SmartAlertCategoryBrandModelFields({
                         defaultIcon={Tag}
                     />
                 )}
-                <FormError message={errors?.category} />
             </div>
 
             {/* Brand & Model responsive grid (Post Ad Step 1 layout pattern) */}
@@ -87,6 +88,8 @@ export function SmartAlertCategoryBrandModelFields({
                         Brand <span className="text-destructive">*</span>
                     </Label>
                     <EntitySearchCombobox<Brand>
+                        id="alert-brand"
+                        errorId={formData.category && errors?.brand ? "alert-brand-error" : undefined}
                         items={brands}
                         loading={isLoadingBrands}
                         disabled={!formData.category}
@@ -99,7 +102,7 @@ export function SmartAlertCategoryBrandModelFields({
                         getLabel={(b) => b.name}
                         getId={(b) => b.id || b._id || b.name}
                     />
-                    <FormError message={errors?.brand} />
+                    {formData.category && <FormError id="alert-brand-error" message={errors?.brand} />}
                 </div>
 
                 {/* Model (Optional SSOT) */}
@@ -108,6 +111,8 @@ export function SmartAlertCategoryBrandModelFields({
                         Model
                     </Label>
                     <EntitySearchCombobox<DeviceModel>
+                        id="alert-model"
+                        errorId={formData.brand && errors?.model ? "alert-model-error" : undefined}
                         items={models}
                         loading={isLoadingModels}
                         disabled={!formData.brand}
@@ -120,6 +125,7 @@ export function SmartAlertCategoryBrandModelFields({
                         getLabel={(m) => m.name}
                         getId={(m) => m.id || m._id || m.name}
                     />
+                    {formData.brand && <FormError id="alert-model-error" message={errors?.model} />}
                 </div>
             </div>
         </>

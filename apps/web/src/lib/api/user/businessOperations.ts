@@ -57,7 +57,7 @@ export const getMyBusinessStats = async (
     }
 };
 
-export const getBusinessListings = async (
+const getBusinessListings = async (
     id: string,
     listingType?: string,
     options?: BusinessRequestOptions

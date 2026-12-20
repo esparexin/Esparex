@@ -24,7 +24,7 @@ Make sure you have:
 Based on the attached design system files, build a [COMPONENT_TYPE] component.
 
 Requirements:
-- Follow all 6 core rules from the skill
+- Follow all core rules from the skill
 - Use semantic tokens (not arbitrary colors)
 - Include proper accessibility (WCAG 2.2 AA)
 - Add focus ring for keyboard navigation
@@ -47,7 +47,7 @@ Return:
 Prompt: Based on the attached design system files, build a BUTTON component.
 
 Requirements:
-- Follow all 6 core rules from the skill
+- Follow all core rules from the skill
 - Use semantic tokens (not arbitrary colors)
 - Include proper accessibility (WCAG 2.2 AA)
 - Add focus ring for keyboard navigation

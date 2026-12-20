@@ -116,7 +116,7 @@ export const updateBusinessById = async (id: string, data: BusinessPayload) => {
     let updatedBusiness: Awaited<ReturnType<typeof Business.findByIdAndUpdate>> = undefined;
     try {
         await session.withTransaction(async () => {
-            updatedBusiness = await Business.findByIdAndUpdate(id, safeUpdate, { new: true, session });
+            updatedBusiness = await Business.findByIdAndUpdate(id, safeUpdate, { returnDocument: 'after', session });
         });
     } finally {
         await session.endSession();

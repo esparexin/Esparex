@@ -70,48 +70,4 @@ describe("Mobile Login Autofill, Phone Normalization & Gesture Suite", () => {
       expect(shouldDismissDrawer(40, 200)).toBe(false);
     });
   });
-
-  describe("Visual Viewport Android vs iOS Keyboard Invariants", () => {
-    function computeViewportState(params: {
-      maxObservedHeight: number;
-      layoutHeight: number;
-      currentHeight: number;
-    }) {
-      const { maxObservedHeight, layoutHeight, currentHeight } = params;
-      const benchmarkHeight = Math.max(maxObservedHeight, layoutHeight);
-      const keyboardActive = currentHeight < benchmarkHeight * 0.82;
-      const computedKeyboardHeight = keyboardActive
-        ? Math.max(0, Math.round(layoutHeight - currentHeight))
-        : 0;
-
-      return { keyboardActive, computedKeyboardHeight };
-    }
-
-    it("correctly identifies active keyboard on Android with interactiveWidget: 'resizes-content'", () => {
-      // On Android: initial unconstrained height 800px; keyboard shrinks both innerHeight and visualViewport to 500px
-      const state = computeViewportState({
-        maxObservedHeight: 800,
-        layoutHeight: 500,
-        currentHeight: 500,
-      });
-
-      // Keyboard must be detected as active to hide decorative logos
-      expect(state.keyboardActive).toBe(true);
-      // CSS elevation must be 0px because layout viewport already resized above keyboard
-      expect(state.computedKeyboardHeight).toBe(0);
-    });
-
-    it("correctly calculates keyboard height on iOS Safari where layout viewport stays static", () => {
-      // On iOS Safari: layoutHeight stays 844px; visualViewport shrinks to 500px
-      const state = computeViewportState({
-        maxObservedHeight: 844,
-        layoutHeight: 844,
-        currentHeight: 500,
-      });
-
-      expect(state.keyboardActive).toBe(true);
-      // CSS elevation raises drawer by 344px
-      expect(state.computedKeyboardHeight).toBe(344);
-    });
-  });
 });

@@ -1,3 +1,4 @@
+import { focusFieldError } from "@/lib/formHelpers";
 import type { FieldPath, UseFormReturn } from "react-hook-form";
 import { isAPIError } from "@/lib/api/APIError";
 import { EsparexError } from "@/lib/errorHandler";
@@ -77,25 +78,18 @@ export function injectApiErrors<T extends Record<string, unknown>>(
   const details = extractFieldErrors(extractDetailsPayload(error));
   if (details.length === 0) return false;
 
-  let injected = false;
+  let firstField: string | undefined;
   for (const item of details) {
     if (isFieldError(item)) {
       form.setError(item.field as FieldPath<T>, {
         type: "server",
         message: item.message,
       });
-      injected = true;
+      firstField ??= item.field;
     }
   }
 
-  // Scroll to the first errored field so it's visible
-  if (injected) {
-    const firstField = details.find(isFieldError) as BackendFieldError;
-    if (firstField && typeof document !== "undefined") {
-      const el = document.querySelector(`[name='${firstField.field}']`);
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  }
+  if (firstField) focusFieldError(firstField);
 
-  return injected;
+  return Boolean(firstField);
 }

@@ -1,7 +1,5 @@
 import { CATALOG_STATUS } from '@esparex/contracts';
-import { hasCatalogPollution, assertCleanCatalogText } from '@esparex/shared';
-
-export { hasCatalogPollution, assertCleanCatalogText };
+import { assertCleanCatalogText } from '@esparex/shared';
 
 export function normalizeCatalogCanonicalName(value: string): string {
     return (value || '').trim().toLowerCase().replace(/\s+/g, ' ');

@@ -45,5 +45,3 @@ export const cookieParser = (req: Request, _res: Response, next: NextFunction): 
     req.cookies = cookies;
     next();
 };
-
-export default cookieParser;

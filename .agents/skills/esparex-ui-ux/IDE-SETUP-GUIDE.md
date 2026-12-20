@@ -4,27 +4,7 @@
 
 ---
 
-## 🎯 WHAT YOU'LL DO
-
-```
-1. Upload 4 files to your IDE AI:
-   ✓ SKILL.md
-   ✓ HOW-TO-USE-THIS-SKILL.md
-   ✓ QUICK-REFERENCE-CARD.md
-   ✓ IDE-AI-PROMPTS.md
-
-2. Copy a prompt from IDE-AI-PROMPTS.md
-
-3. Paste into AI chat in your IDE
-
-4. AI reads the skill files and helps you build components
-
-5. Copy AI's code into your project
-
-6. Done! 🚀
-```
-
----
+Follow the context guidance in [SKILL.md](SKILL.md). Use just the setup for your editor. Check the generated code against existing components and run the required checks.
 
 ## 📍 IDE SETUPS (Choose Yours)
 
@@ -54,18 +34,7 @@
 2. You're ready to use prompts
 ```
 
-#### Step 4: Attach Design System Files
-```
-1. In Claude chat, look for: "+" or "Attach" button
-2. Click to attach files
-3. Select these 4 files:
-   ✓ SKILL.md
-   ✓ HOW-TO-USE-THIS-SKILL.md
-   ✓ QUICK-REFERENCE-CARD.md
-   ✓ IDE-AI-PROMPTS.md
-4. Click "Attach" or "Upload"
-5. Wait for upload to complete ✓
-```
+#### Step 4: Confirm access to the relevant section of [SKILL.md](SKILL.md)
 
 #### Step 5: Copy & Use a Prompt
 ```
@@ -120,14 +89,7 @@ You can:
 3. Ready to use ✓
 ```
 
-#### Step 4: Attach Files
-```
-1. In Copilot Chat, click: "+" button
-2. Select: "Attach files"
-3. Choose your 4 .md files
-4. Attach them
-5. Files are now available in chat ✓
-```
+#### Step 4: Confirm access to the relevant section of [SKILL.md](SKILL.md)
 
 #### Step 5: Use Prompts
 ```
@@ -164,14 +126,7 @@ You can:
 3. Or press: Cmd+Shift+I (or Ctrl+Shift+I)
 ```
 
-#### Step 4: Attach Files
-```
-1. In AI Chat, look for: "Attach" button
-2. Browse to your 4 .md files
-3. Select all 4 files
-4. Click: Attach
-5. Ready ✓
-```
+#### Step 4: Confirm access to the relevant section of [SKILL.md](SKILL.md)
 
 #### Step 5: Use Prompts
 ```
@@ -194,14 +149,7 @@ Cursor is built for AI, so it's extra easy:
 2. New AI tab opens
 ```
 
-#### Step 2: Attach Files (Easiest!)
-```
-1. In Cursor Tab, drag & drop your 4 .md files
-OR
-2. Click: "+" → "Attach files"
-3. Select files
-4. Done ✓
-```
+#### Step 2: Confirm access to the relevant section of [SKILL.md](SKILL.md)
 
 #### Step 3: Use Prompts
 ```
@@ -245,7 +193,7 @@ STEP 3: Create New Chat (30 sec)
 
 STEP 4: Attach Files (1 min)
 → Click "+" in chat
-→ Select 4 .md files
+→ Select the missing skill section
 → Click Attach
 → Wait for upload ✓
 
@@ -424,7 +372,7 @@ Before pasting a prompt:
    → Look for file icons in chat area
 2. Re-attach if needed:
    → Click "+" button
-   → Select all 4 files again
+   → Select the missing skill section
    → Wait for upload to complete
 3. Try new chat:
    → Close current chat
@@ -445,7 +393,7 @@ Before pasting a prompt:
 
 2. Re-attach files:
    → Remove attachment
-   → Re-attach all 4 files
+   → Re-attach the missing skill section
    → Wait for confirmation
 
 3. Try referencing specific file:

@@ -1,36 +1,37 @@
-import { describe, expect, it } from "vitest";
+// @vitest-environment jsdom
+import { act, createElement } from "react";
+import { createRoot } from "react-dom/client";
+import { expect, it, vi } from "vitest";
+import { useLoginStepFocus } from "@/hooks/useLoginStepFocus";
+import type { AuthStep } from "@/hooks/useOtpFlow";
 
-describe("Login Step Auto-Focus Target Logic", () => {
-  function getAutoFocusTarget(step: "enterMobile" | "enterNameAndOtp" | "enterOtp" | "locked") {
-    switch (step) {
-      case "enterMobile":
-        return { type: "field", target: "mobile" };
-      case "enterNameAndOtp":
-        return { type: "field", target: "name" };
-      case "enterOtp":
-        return { type: "elementId", target: "otp-digit-1" };
-      default:
-        return null;
+function LoginFields({ step }: { step: AuthStep }) {
+  const ref = useLoginStepFocus(step);
+  return createElement("form", { ref }, ...["mobile", "name", "otp"].map(name =>
+    createElement("input", { name, key: name })));
+}
+
+it("leaves opening focus to the sheet and changes focus once inside the current login form", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const render = (step: AuthStep) => act(() => root.render(createElement(LoginFields, { step })));
+  const focus = vi.spyOn(HTMLInputElement.prototype, "focus");
+  try {
+    render("enterMobile");
+    expect(focus).not.toHaveBeenCalled();
+    for (const [step, field] of [["enterNameAndOtp", "name"], ["enterOtp", "otp"], ["enterMobile", "mobile"]] as const) {
+      render(step);
+      render(step);
+      expect(document.activeElement).toBe(host.querySelector(`[name="${field}"]`));
+      expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+      focus.mockClear();
     }
+  } finally {
+    focus.mockRestore();
+    act(() => root.unmount());
+    host.remove();
+    vi.unstubAllGlobals();
   }
-
-  it("targets mobile input on enterMobile step", () => {
-    const result = getAutoFocusTarget("enterMobile");
-    expect(result).toEqual({ type: "field", target: "mobile" });
-  });
-
-  it("targets name input on enterNameAndOtp step for new users", () => {
-    const result = getAutoFocusTarget("enterNameAndOtp");
-    expect(result).toEqual({ type: "field", target: "name" });
-  });
-
-  it("targets first OTP digit box (otp-digit-1) on enterOtp step for existing users", () => {
-    const result = getAutoFocusTarget("enterOtp");
-    expect(result).toEqual({ type: "elementId", target: "otp-digit-1" });
-  });
-
-  it("returns null for locked state", () => {
-    const result = getAutoFocusTarget("locked");
-    expect(result).toBeNull();
-  });
 });

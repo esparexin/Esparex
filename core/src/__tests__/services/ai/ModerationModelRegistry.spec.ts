@@ -2,11 +2,11 @@ import {
     ModerationModelRegistry,
     DuplicateModelRegistrationError,
     ModelNotFoundError,
-} from '../../../services/ai/moderation/registry/ModerationModelRegistry';
-import { ModelAdapter, ModelType } from '../../../services/ai/moderation/registry/ModelAdapter';
+    type ModelAdapter,
+    type ModelType,
+} from '../../../services/ai/moderation';
 
-class MockModelAdapter<TInput = string, TOutput = Record<string, number>>
-    implements ModelAdapter<TInput, TOutput> {
+class MockModelAdapter implements ModelAdapter<string, { score: number }> {
     readonly modelId: string;
     readonly modelType: ModelType;
     readonly version: string;
@@ -24,11 +24,11 @@ class MockModelAdapter<TInput = string, TOutput = Record<string, number>>
         this.initializedTimestamp = Date.now();
     }
 
-    async predict(input: TInput): Promise<TOutput> {
+    async predict() {
         if (!this.loaded) {
             throw new Error(`Model ${this.modelId} is not initialized.`);
         }
-        return { score: 0.95 } as any;
+        return { score: 0.95 };
     }
 
     isLoaded(): boolean {

@@ -105,7 +105,9 @@ export const emptySmartAlertFieldErrors = (): SmartAlertFieldErrors => ({
     name: undefined,
     keywords: undefined,
     category: undefined,
+    brand: undefined,
+    model: undefined,
     location: undefined,
     radiusKm: undefined,
     notificationChannels: undefined,
-});
+} satisfies Record<keyof SmartAlertFieldErrors, undefined>);

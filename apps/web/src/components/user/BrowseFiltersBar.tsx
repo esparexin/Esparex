@@ -1,8 +1,9 @@
 "use client";
+import { focusSheetTrigger } from "@/hooks/useVisualViewport";
 import { memo, useState } from "react";
 import { SlidersHorizontal } from "@esparex/ui";
 import type { Category } from "@/lib/api/user/categories";
-import { Button, Sheet, SheetTrigger, SheetContent, SheetTitle } from "@esparex/ui";
+import { Button, Sheet, SheetTrigger, SheetContent, SheetTitle, SheetDescription } from "@esparex/ui";
 import type { PublicBrowseType } from "@/lib/publicBrowseRoutes";
 import { BrowseFiltersDrawerPanels, type FilterTab } from "./BrowseFiltersDrawerPanels";
 import { renderFilterTabs } from './FilterTabs';
@@ -75,12 +76,12 @@ export const BrowseFiltersHeaderTrigger = memo(function BrowseFiltersHeaderTrigg
       <SheetTrigger asChild>
         <Button
           variant="outline"
-          onClick={(e) => e.currentTarget.blur()}
+          onClickCapture={focusSheetTrigger}
           aria-label="Open search filters"
-          className="lg:hidden h-9 px-3 gap-1.5 text-foreground-secondary border-border hover:bg-muted font-normal text-caption rounded-full shadow-none"
+          className="lg:hidden h-11 px-3 gap-1.5 text-foreground-secondary border-border hover:bg-muted font-normal text-caption rounded-full shadow-none"
         >
           <SlidersHorizontal className="size-4 text-foreground-tertiary" />
-          <span className="hidden sm:inline font-normal">Filters</span>
+          <span className="font-normal">Filters</span>
           {activeFilterCount > 0 ? (
             <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-caption font-bold leading-none text-primary-foreground">
               {activeFilterCount}
@@ -90,10 +91,12 @@ export const BrowseFiltersHeaderTrigger = memo(function BrowseFiltersHeaderTrigg
       </SheetTrigger>
       <SheetContent
         side="right"
-        className="h-[min(380px,calc(var(--visual-viewport-height,100dvh)-5rem))] max-h-[calc(var(--visual-viewport-height,100dvh)-2rem)] -mx-4 -mb-4 p-0"
+        data-keyboard-anchor="top"
+        className="h-[var(--visual-viewport-height,100dvh)] w-full sm:max-w-md gap-0 overflow-hidden p-0"
       >
-        <SheetTitle className="sr-only">Filters</SheetTitle>
-        <div className="flex flex-col h-full">
+        <SheetTitle className="shrink-0 border-b border-border px-4 py-4 pr-16">Filters</SheetTitle>
+        <SheetDescription className="sr-only">Choose listing filters, then apply your price range.</SheetDescription>
+        <div className="flex min-h-0 flex-1 flex-col">
           {/* 2-Panel Layout: Left Tabs + Right Options */}
           <div className="flex flex-1 min-h-0 overflow-hidden">
           {/* Left Vertical Navigation Tabs */}
@@ -119,17 +122,17 @@ export const BrowseFiltersHeaderTrigger = memo(function BrowseFiltersHeaderTrigg
         </div>
 
         {/* Sticky Bottom Action Footer (Protected from Floating Elements) */}
-        <div className="p-3 bg-card border-t border-border flex items-center gap-3 pb-5 sm:pb-3">
+        <div className="p-3 bg-card border-t border-border flex items-center gap-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <Button
             variant="outline"
             onClick={handleClearAll}
-            className="flex-1 h-10 text-small font-semibold rounded-xl border-border text-foreground-secondary"
+            className="flex-1 h-11 md:h-10 text-small font-semibold rounded-xl border-border text-foreground-secondary"
           >
             Clear All
           </Button>
-<Button
+          <Button
             onClick={handleApply}
-            className="flex-1 h-10 text-small font-bold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
+            className="flex-1 h-11 md:h-10 text-small font-bold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
           >
             Apply Filters
           </Button>

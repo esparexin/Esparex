@@ -1,68 +1,22 @@
 "use client";
 
-import * as React from "react";
-import { LayoutGrid, List } from "@esparex/ui";
-import { cn } from "@/lib/utils";
+import { LayoutGrid, List, Button } from "@esparex/ui";
 
-type BrowseViewToggleValue = "grid" | "list";
+import type { BrowseViewMode } from "../user/browseViewPreference";
 
 interface ViewToggleProps {
-    view: BrowseViewToggleValue;
-    onViewChange: (v: BrowseViewToggleValue) => void;
+    view: BrowseViewMode;
+    onViewChange: (v: BrowseViewMode) => void;
 }
 
-function ViewToggleButton({
-    active,
-    label,
-    onClick,
-    children,
-}: {
-    active: boolean;
-    label: string;
-    onClick: () => void;
-    children: React.ReactNode;
-}) {
-    return (
-        <button
-            type="button"
-            onClick={onClick}
-            aria-label={label}
-            title={label}
-            aria-pressed={active}
-            className={cn(
-                "flex h-9 w-9 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer",
-                active
-                    ? "bg-muted text-foreground"
-                    : "text-foreground-secondary hover:bg-muted hover:text-foreground"
-            )}
-        >
-            {children}
-        </button>
-    );
-}
-
-/**
- * Icon-only grid/list view toggle.
- * Renders the existing persisted view state owned by browseViewPreference;
- * no state, persistence, or layout logic lives here.
- */
 export function ViewToggle({ view, onViewChange }: ViewToggleProps) {
+    const next = view === "grid" ? "list" : "grid";
+    const Icon = next === "list" ? List : LayoutGrid;
     return (
-        <div className="flex items-center gap-1" role="group" aria-label="Listing view">
-            <ViewToggleButton
-                active={view === "grid"}
-                label="Grid view"
-                onClick={() => onViewChange("grid")}
-            >
-                <LayoutGrid className="h-4 w-4" aria-hidden="true" />
-            </ViewToggleButton>
-            <ViewToggleButton
-                active={view === "list"}
-                label="List view"
-                onClick={() => onViewChange("list")}
-            >
-                <List className="h-4 w-4" aria-hidden="true" />
-            </ViewToggleButton>
-        </div>
+        <Button type="button" size="icon" variant="outline" className="h-11 w-11 shrink-0 rounded-full"
+            aria-label={next === "list" ? "Switch to list view" : "Switch to grid view"}
+            onClick={() => onViewChange(next)}>
+            <Icon className="size-4" aria-hidden="true" />
+        </Button>
     );
 }

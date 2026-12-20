@@ -1,3 +1,3 @@
 "use client";
 
-export { useCountdown, type UseCountdownOptions } from "@esparex/shared";
+export { useCountdown } from "@esparex/shared";

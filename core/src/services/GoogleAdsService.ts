@@ -69,7 +69,7 @@ const syncToAdvertisementCampaign = async (
                     endAt: placement.endDate || null,
                 },
             },
-            { upsert: true, new: true }
+            { upsert: true, returnDocument: "after" }
         );
     } catch (err) {
         logger.warn("[GoogleAdsService] Campaign sync warning:", err);

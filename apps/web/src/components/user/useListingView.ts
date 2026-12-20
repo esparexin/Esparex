@@ -10,7 +10,7 @@ import { usePhoneReveal } from "./hooks/usePhoneReveal";
 import { useAnalyticsDialog } from "./hooks/useAnalyticsDialog";
 import { adDetailUiReducer, initialAdDetailUiState } from "./listing-detail/adDetailUiState";
 import { useRouter } from "next/navigation";
-import { resolveListingCategoryBrowseValue, resolveListingCategoryLabel, resolveListingLocationLabel } from "@/lib/listings/listingPresentation";
+import { resolveListingCategoryBrowseValue, resolveListingCategoryLabel } from "@/lib/listings/listingPresentation";
 import { useListingDetailActions } from "@/hooks/listings/useListingDetailActions";
 import { type ListingDetailProps } from './listingDetailProps';
 
@@ -46,7 +46,6 @@ export function useListingView({
   const { data: savedAds = [] } = useSavedAdsQuery({ enabled: !!user });
   const categoryLabel = resolveListingCategoryLabel(ad, "Category");
   const categoryRoute = resolveListingCategoryBrowseValue(ad);
-  const locationLabel = resolveListingLocationLabel(ad?.location, "full");
 
   const viewCount = typeof ad?.views === "number" ? ad.views : (ad?.views && typeof ad.views === "object" ? (ad.views as { total: number }).total || 0 : 0);
 
@@ -104,7 +103,7 @@ export function useListingView({
     return {
         navigateTo, ad, refetch, isLoading, error, showReportDialog, showBoostDialog, showSoldDialog,
         setShowReportDialog, setShowBoostDialog, setShowSoldDialog, categoryLabel, categoryRoute,
-        locationLabel, viewCount, isService, isSparePart, adStatus, revealedPhone, phoneMessage,
+        isAuthResolved, isService, isSparePart, adStatus, revealedPhone, phoneMessage,
         isPhoneLoading, handleRevealPhone, showAnalyticsDialog, setShowAnalyticsDialog,
         isAnalyticsLoading, analyticsSummary, isFavorited, isOwner, isPendingOwner, isActiveSpotlight,
         sellerDisplayName, showDeleteDialog, setShowDeleteDialog, isDeleting, listingUnavailableMessage,
