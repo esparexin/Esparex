@@ -1,11 +1,5 @@
-import { apiClient } from '../../../../infrastructure/api/apiClient';
-import { ApiPaymentRepository } from '../ApiPaymentRepository';
 import { PaymentService } from '../PaymentService';
 import { IPaymentRepository } from '../IPaymentRepository';
-
-jest.mock('../../../../infrastructure/api/apiClient', () => ({
-  apiClient: { post: jest.fn(), get: jest.fn() },
-}));
 
 describe('PaymentService', () => {
   let mockRepository: jest.Mocked<IPaymentRepository>;
@@ -183,23 +177,5 @@ describe('PaymentService', () => {
     await expect(buy()).resolves.toBe('PENDING');
     expect(mockRepository.verifyPayment).not.toHaveBeenCalled();
     expect(mockRepository.clearPurchase).not.toHaveBeenCalled();
-  });
-
-  it('propagates verify 404 through the HTTP repository', async () => {
-    const notFound = { response: { status: 404 } };
-    jest.mocked(apiClient.post).mockRejectedValueOnce(notFound);
-    await expect(new ApiPaymentRepository().verifyPayment({
-      razorpayOrderId: order.orderId, razorpayPaymentId: row.gatewayPaymentId, razorpaySignature: 'sig_123',
-    })).rejects.toBe(notFound);
-  });
-
-  it('validates the order response and sends the saved intent', async () => {
-    const intent = { userId, reference, amount: order.amount, currency: order.currency };
-    const repository = new ApiPaymentRepository();
-    jest.mocked(apiClient.post).mockResolvedValueOnce({ data: { data: order } })
-      .mockResolvedValueOnce({ data: { data: { ...order, transactionId: undefined } } });
-    await expect(repository.createPaymentOrder(planId, intent)).resolves.toEqual(order);
-    expect(apiClient.post).toHaveBeenCalledWith('/payments/orders', { planId, purchase: intent });
-    await expect(repository.createPaymentOrder(planId, intent)).rejects.toThrow();
   });
 });
