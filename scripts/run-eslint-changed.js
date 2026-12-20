@@ -59,7 +59,7 @@ function main() {
       console.log("✅ No JS/TS changes detected for lint guard.");
       return;
     }
-    console.log(`Checking ${changedFiles.length} files changed relative to ${baseRef}...`);
+    console.log(`Checking ${changedFiles.length} files changed relative to ${baseSha}...`);
   }
 
   const grouped = groupFiles(changedFiles);
