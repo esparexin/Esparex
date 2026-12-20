@@ -1,7 +1,15 @@
-import { devices, test, expect } from "@playwright/test";
+import { devices, test, expect, type Locator } from "@playwright/test";
 import { expectNoAxeViolations } from "./helpers/axeHelper";
 import { checkListingNavigation, checkPendingSwipe, holdResource, installPublicPageMocks, rowTransitionResponse } from "./fixtures/userExperience";
 import { rotateWithKeyboard, envelope, fulfillJson, installAuthenticatedUserApiMocks, seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
+
+async function expectTouchTarget(control: Locator) {
+    // Wait for actionability and stable bounds without activating the control.
+    await control.click({ trial: true });
+    const box = await control.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+}
 
 test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
     test.beforeEach(async ({ page }) => installPublicPageMocks(page));
@@ -109,10 +117,7 @@ test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
         const dismiss = page.getByRole("button", { name: "Dismiss cookie banner" });
         await expect(dismiss).toHaveCount(1);
         for (const control of [menu, dismiss]) {
-            await expect(control).toBeVisible();
-            const box = await control.boundingBox();
-            expect(box?.width).toBeGreaterThanOrEqual(44);
-            expect(box?.height).toBeGreaterThanOrEqual(44);
+            await expectTouchTarget(control);
         }
     });
 
@@ -125,9 +130,7 @@ test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
         await expect(dialog.locator('input[name="mobile"]')).toBeFocused();
 
         for (const name of ["Back", "Close"]) {
-            const box = await dialog.getByRole("button", { name, exact: true }).boundingBox();
-            expect(box?.width).toBeGreaterThanOrEqual(44);
-            expect(box?.height).toBeGreaterThanOrEqual(44);
+            await expectTouchTarget(dialog.getByRole("button", { name, exact: true }));
         }
         await page.keyboard.press("Escape");
         await expect(dialog).toHaveCount(0);
@@ -201,10 +204,7 @@ test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
         await expect(footer.getByRole("navigation", { name: "Footer", exact: true }).getByRole("link")).toHaveCount(8);
         await expect(footer.locator('a[href="/privacy"]')).toHaveCount(1);
         for (const name of ["Open search filters", "Switch to list view", "Sort listings, current Newest"]) {
-            const control = page.getByRole("button", { name, exact: true });
-            const box = await control.boundingBox();
-            expect(box?.width).toBeGreaterThanOrEqual(44);
-            expect(box?.height).toBeGreaterThanOrEqual(44);
+            await expectTouchTarget(page.getByRole("button", { name, exact: true }));
         }
         await page.getByRole('button', { name: 'Switch to list view' }).click();
         const grid = page.getByRole('button', { name: 'Switch to grid view' });
