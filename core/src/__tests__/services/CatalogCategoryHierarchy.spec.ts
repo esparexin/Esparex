@@ -28,6 +28,18 @@ describe('CatalogCategoryHierarchy & CategoryQueryBuilder Safety', () => {
         await expect(validateCategoryParentHierarchy(undefined, 'invalid')).resolves.toBe(false);
     });
 
+    it('preserves catalog normalization, formatting and validation across public namespaces', () => {
+        const { category, brand, model, sparePart, serviceType, screenSize } = CatalogFacade;
+        const label = '  Smart TV  ';
+        expect(category.normalize.normalizeToken(label)).toBe('smart-tv');
+        expect(brand.normalize.buildBrandSlug(label)).toBe('smart-tv');
+        expect(model.normalize.normalizeModelName(label)).toBe('Smart TV');
+        expect(sparePart.format.formatSparePartDisplayName()).toBe('');
+        expect(serviceType.format.formatServiceTypeDisplayName(label)).toBe('Smart TV');
+        expect(screenSize.validate.validateScreenSizeName('!').ok).toBe(false);
+        expect(category.validate.assignableCategoryIdSet([{ id: 'a', isActive: true }])).toEqual(new Set(['a']));
+    });
+
     it('should canonicalize category slugs using CatalogFacade in @esparex/shared', () => {
         expect(CatalogFacade.category.normalize.canonicalizeCategorySlug('mobiles')).toBe('mobiles');
         expect(CatalogFacade.category.normalize.canonicalizeCategorySlug('smartphones')).toBe('mobiles');
