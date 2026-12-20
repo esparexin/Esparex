@@ -56,7 +56,7 @@ export function CatalogIndexPage<T extends { id: string | number }>({
 }: CatalogIndexPageProps<T>) {
     return (
         <AdminPageShell
-            title={isNested ? "" : title}
+            title={title}
             description={isNested ? "" : description}
             tabs={tabs}
             actions={actions}
