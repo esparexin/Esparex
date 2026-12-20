@@ -2,7 +2,7 @@ import type mongoose from 'mongoose';
 import { parseHexObjectId, toObjectId } from '../../../../utils/idUtils';
 import Business from '../../../../models/Business';
 import Ad from '../../../../models/Ad';
-import { normalizeLocationResponse } from "../../../../services/location/LocationNormalizer";
+import { normalizeLocationResponse } from "../../../location/application/LocationNormalizer";
 import { serializeDoc } from '../../../../utils/serialize';
 import { publishedBusinessStatusQuery } from '../../../../utils/businessStatus';
 import { LISTING_STATUS } from '@esparex/contracts';

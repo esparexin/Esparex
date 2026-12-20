@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { resolveCanonicalLocationForQuery } from '../../services/location/LocationQueryService';
+import { resolveCanonicalLocationForQuery } from '../../domains/location/application/LocationQueryService';
 import { locationRepository } from '../../composition/location';
 
 jest.mock('../../composition/location', () => ({
@@ -14,7 +14,7 @@ jest.mock('../../composition/location', () => ({
     },
 }));
 
-jest.mock('../../services/location/LocationCacheService', () => ({
+jest.mock('../../domains/location/application/LocationCacheService', () => ({
     LocationCacheService: {
         get: jest.fn().mockResolvedValue(null),
         set: jest.fn().mockResolvedValue(undefined),

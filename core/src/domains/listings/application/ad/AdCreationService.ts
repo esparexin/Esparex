@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import { AppError } from '../../../../shared-kernel/errors/AppError';
 import { sanitizePlainText } from '../../../../utils/stringUtils';
 import { getListingRepository } from '../../../../composition/listings';
-import { normalizeLocation } from '../../../../services/location/LocationNormalizer';
+import { normalizeLocation } from '../../../location/application/LocationNormalizer';
 import { normalizeGeoPoint } from '@esparex/shared';
 import { generateUniqueSlugWithChecker } from '../../../../utils/slugGenerator';
 import { LIFECYCLE_STATUS } from '@esparex/contracts';

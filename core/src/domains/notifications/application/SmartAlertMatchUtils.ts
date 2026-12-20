@@ -2,7 +2,7 @@ import { escapeRegExp } from '../../../utils/stringUtils';
 import type { ISmartAlert } from '../../../models/SmartAlert';
 import type { IAd } from '../../../models/Ad';
 import { optionalDocumentField } from '../../../utils/serialize';
-import { normalizeLocationResponse } from '../../../services/location/LocationNormalizer';
+import { normalizeLocationResponse } from '../../location/application/LocationNormalizer';
 import type { Types } from 'mongoose';
 import { toObjectId } from '../../../utils/idUtils';
 

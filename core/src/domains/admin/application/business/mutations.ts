@@ -7,7 +7,7 @@ import type { AdminLogFn } from '../../../../utils/adminLogger';
 import * as businessLifecycleService from '../../../identity/application/business/BusinessLifecycleService';
 import * as businessUtils from '../../../identity/application/business/BusinessUtils';
 import { findBusinessForAdmin, cascadeExpireBusinessListings, approveAdminBusiness, rejectAdminBusiness, expireAdminBusiness } from './business';
-import { normalizeLocation } from '../../../../services/location/LocationNormalizer';
+import { normalizeLocation } from '../../../location/application/LocationNormalizer';
 import logger from '../../../../utils/logger';
 import { dispatchTemplatedNotification } from '../../../notifications/application/NotificationService';
 

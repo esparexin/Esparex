@@ -1,13 +1,13 @@
-import mongoose from 'mongoose';
-import { escapeRegExp } from '../../utils/stringUtils';
-import { getCache, setCache } from '../../utils/redisCache';
-import { AppError } from '../../shared-kernel/errors/AppError';
-import { findLocationById, findLocationByIdLean, findActiveParentById, locationExists, findLocationParent, findDuplicateLocation, getDistinctStateLocations, getLocationsPaginated, countAdsForLocation, countUsersForLocation } from '../location/LocationQueryService';
-import { generateLocationId, createLocationRecord, saveLocation, softDeleteLocation } from '../location/LocationMutationService';
-import { normalizeCoordinates, normalizeLocationResponse } from '../location/LocationNormalizer';
-import { buildHierarchyPath, resolveParentLocation, resolveLocationScope, resolveLocationSummary, asString as resolveStringField } from '../../utils/locationHierarchy';
-import type { CanonicalLocationDoc } from '../../utils/locationHierarchy';
-import type { AdminLogFn } from '../../utils/adminLogger';
+import { generateObjectId, isValidObjectId, parseHexObjectId } from '../../../../utils/idUtils';
+import { escapeRegExp } from '../../../../utils/stringUtils';
+import { getCache, setCache } from '../../../../utils/redisCache';
+import { AppError } from '../../../../shared-kernel/errors/AppError';
+import { findLocationById, findLocationByIdLean, findActiveParentById, locationExists, findLocationParent, findDuplicateLocation, getDistinctStateLocations, getLocationsPaginated, countAdsForLocation, countUsersForLocation } from '../LocationQueryService';
+import { createLocationRecord, saveLocation, softDeleteLocation } from '../LocationMutationService';
+import { normalizeCoordinates, normalizeLocationResponse } from '../LocationNormalizer';
+import { buildHierarchyPath, resolveParentLocation, resolveLocationScope, resolveLocationSummary, asString as resolveStringField } from '../../../../utils/locationHierarchy';
+import type { CanonicalLocationDoc } from '../../../../utils/locationHierarchy';
+import type { AdminLogFn } from '../../../../utils/adminLogger';
 import type { AdminLocationPaginationQuery, AdminCreateLocationBody, AdminUpdateLocationBody } from './types';
 import { safeSlugify, toScopeQuery, hydrateLocationResponses, invalidateLocationStateCache, parsePaginationParams, ADMIN_STATES_CACHE_KEY } from './helpers';
 
@@ -36,7 +36,7 @@ export const adminGetAllLocations = async (query: AdminLocationPaginationQuery) 
         const escaped = escapeRegExp(search);
         dbQuery.$or = [{ name: { $regex: escaped, $options: 'i' } }, { normalizedName: { $regex: escaped, $options: 'i' } }, { slug: { $regex: escaped, $options: 'i' } }, { aliases: { $regex: escaped, $options: 'i' } }];
     }
-    const scope = state && state !== 'all' ? await resolveLocationScope({ state }) : { locationIds: null as mongoose.Types.ObjectId[] | null };
+    const scope = state && state !== 'all' ? await resolveLocationScope({ state }) : { locationIds: null };
     Object.assign(dbQuery, toScopeQuery(scope.locationIds));
     const { locations, total } = await getLocationsPaginated(dbQuery, skip, limit);
     const items = await hydrateLocationResponses(locations as CanonicalLocationDoc[]);
@@ -54,7 +54,7 @@ export const adminCreateCityLocation = async (body: AdminCreateLocationBody) => 
     const cityName = resolveStringField(body.name) || resolveStringField(body.city);
     if (!stateId) throw new AppError('stateId is required.', 400);
     if (!cityName) throw new AppError('City name is required.', 400);
-    if (!mongoose.Types.ObjectId.isValid(stateId)) throw new AppError('Invalid stateId.', 400);
+    if (!isValidObjectId(stateId)) throw new AppError('Invalid stateId.', 400);
     const stateAnchor = await findLocationByIdLean<CanonicalLocationDoc>(stateId, '_id name country level parentId path');
     const stateSummary = await resolveLocationSummary(stateAnchor);
     if (!stateSummary?.state) throw new AppError('State not found.', 404);
@@ -66,7 +66,7 @@ export const adminCreateAreaLocation = async (body: AdminCreateLocationBody) => 
     const areaName = resolveStringField(body.name) || resolveStringField(body.area);
     if (!cityId) throw new AppError('cityId is required.', 400);
     if (!areaName) throw new AppError('Area name is required.', 400);
-    if (!mongoose.Types.ObjectId.isValid(cityId)) throw new AppError('Invalid cityId.', 400);
+    if (!isValidObjectId(cityId)) throw new AppError('Invalid cityId.', 400);
     const cityAnchor = await findLocationByIdLean<CanonicalLocationDoc>(cityId, '_id name country level parentId path');
     const citySummary = await resolveLocationSummary(cityAnchor);
     if (!citySummary?.city || !citySummary?.state) throw new AppError('City not found.', 404);
@@ -84,7 +84,7 @@ export const adminCreateLocation = async (createBody: AdminCreateLocationBody) =
     const explicitParentId = resolveStringField(createBody.parentId);
     let parentLocation: { _id: unknown; level?: string; path?: unknown } | null = null;
     if (explicitParentId) {
-        if (!/^[a-f\d]{24}$/i.test(explicitParentId)) throw new AppError('Invalid parentId.', 400);
+        if (!isValidObjectId(explicitParentId)) throw new AppError('Invalid parentId.', 400);
         parentLocation = await findActiveParentById(explicitParentId);
         if (!parentLocation) throw new AppError('Parent location not found.', 404);
     } else {
@@ -95,7 +95,7 @@ export const adminCreateLocation = async (createBody: AdminCreateLocationBody) =
     const slug = safeSlugify([displayName, parentSummary?.state, normalizedCountry].filter((p): p is string => Boolean(p)).join('-'));
     const existing = await findDuplicateLocation(displayName, normalizedCountry, finalLevel, parentLocation?._id);
     if (existing) throw new AppError('Location already exists in this state.', 400);
-    const locationId = generateLocationId();
+    const locationId = generateObjectId();
     const parentNode = parentLocation ? { _id: parentLocation._id, path: Array.isArray(parentLocation.path) ? parentLocation.path : undefined } : undefined;
     const location = await createLocationRecord({ _id: locationId, name: displayName, country: normalizedCountry, coordinates: coords, level: finalLevel, parentId: parentLocation?._id || null, path: buildHierarchyPath(locationId, parentNode), slug, isActive: isActive !== undefined ? isActive : true, priority: 0 });
     await invalidateLocationStateCache();
@@ -115,8 +115,14 @@ export const adminUpdateLocation = async (id: string, updateBody: AdminUpdateLoc
     const parentIdFromBody = updateBody.parentId;
     const hasParentMutation = parentIdFromBody !== undefined;
     if (hasParentMutation) {
-        if (parentIdFromBody === undefined || parentIdFromBody === '') { location.parentId = undefined; }
-        else { const pid = resolveStringField(parentIdFromBody); if (!pid || !/^[a-f\d]{24}$/i.test(pid)) throw new AppError('Invalid parentId.', 400); const pe = await locationExists(pid); if (!pe) throw new AppError('Parent location not found.', 404); location.parentId = new mongoose.Types.ObjectId(pid); }
+        if (parentIdFromBody === '') {
+            location.parentId = undefined;
+        } else {
+            const parentId = parseHexObjectId(resolveStringField(parentIdFromBody));
+            if (!parentId) throw new AppError('Invalid parentId.', 400);
+            if (!await locationExists(parentId.toHexString())) throw new AppError('Parent location not found.', 404);
+            location.parentId = parentId;
+        }
     }
     if (latitude !== undefined && longitude !== undefined) {
         const coords = normalizeCoordinates({ lat: latitude, lng: longitude });

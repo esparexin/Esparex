@@ -7,7 +7,7 @@ import { LISTING_STATUS } from '@esparex/contracts';
 import { AppError } from '../../../../shared-kernel/errors/AppError';
 import { getUserConnection } from '../../../../config/db';
 import logger from '../../../../utils/logger';
-import { normalizeLocation } from "../../../../services/location/LocationNormalizer";
+import { normalizeLocation } from "../../../location/application/LocationNormalizer";
 import { BUSINESS_STATUS } from '@esparex/contracts';
 import { processImages } from '../../../../utils/imageProcessor';
 import { asBusinessDocView, getUniquenessConditions, toStringArray, toImageUrls, normalizeDocuments, buildBusinessLocationPayload, BusinessPayload, cleanupRemovedS3Objects } from './BusinessUtils';

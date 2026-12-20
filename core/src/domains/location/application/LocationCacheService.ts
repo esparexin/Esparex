@@ -1,6 +1,6 @@
-import { getCache, setCache, delCache } from '../../utils/redisCache/operations';
-import { CACHE_NAMESPACES, CACHE_TTLS } from '../../utils/redisCache/constants';
-import logger from '../../utils/logger';
+import { getCache, setCache, delCache } from '../../../utils/redisCache/operations';
+import { CACHE_NAMESPACES, CACHE_TTLS } from '../../../utils/redisCache/constants';
+import logger from '../../../utils/logger';
 
 const LOCATION_DOC_PREFIX = `${CACHE_NAMESPACES?.LOCATION || 'location'}:doc`;
 

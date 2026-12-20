@@ -1,5 +1,6 @@
+import type mongoose from 'mongoose';
+import { parseHexObjectId, requireObjectId } from '../../../utils/idUtils';
 import {
-    mongoose,
     Location,
     escapeRegExp,
     toTitleCase,
@@ -31,12 +32,13 @@ export const getStateLocations = async (): Promise<NormalizedLocationResponse[]>
 export const getCitiesByStateId = async (
     stateId: string
 ): Promise<NormalizedLocationResponse[]> => {
-    if (!mongoose.Types.ObjectId.isValid(stateId)) {
+    const anchorId = parseHexObjectId(stateId);
+    if (!anchorId) {
         throw new AppError('Invalid stateId', 400, 'INVALID_LOCATION_ID');
     }
 
     const stateAnchorDoc = await Location.findOne(
-        withPublicCanonicalLocationFilter({ _id: new mongoose.Types.ObjectId(stateId) })
+        withPublicCanonicalLocationFilter({ _id: anchorId })
     )
         .select('_id name level country')
         .lean<{ _id: mongoose.Types.ObjectId; name?: string; level?: string; country?: string } | null>();
@@ -61,12 +63,13 @@ export const getCitiesByStateId = async (
 export const getAreasByCityId = async (
     cityId: string
 ): Promise<NormalizedLocationResponse[]> => {
-    if (!mongoose.Types.ObjectId.isValid(cityId)) {
+    const anchorId = parseHexObjectId(cityId);
+    if (!anchorId) {
         throw new AppError('Invalid cityId', 400, 'INVALID_LOCATION_ID');
     }
 
     const cityAnchorDoc = await Location.findOne(
-        withPublicCanonicalLocationFilter({ _id: new mongoose.Types.ObjectId(cityId) })
+        withPublicCanonicalLocationFilter({ _id: anchorId })
     )
         .select('_id name level country')
         .lean<{ _id: mongoose.Types.ObjectId; name?: string; level?: string; country?: string } | null>();
@@ -131,8 +134,9 @@ export const getHierarchy = async (
         query.level = normalizedLevel;
     }
 
-    if (parentId && mongoose.Types.ObjectId.isValid(parentId)) {
-        query.path = new mongoose.Types.ObjectId(parentId);
+    const parsedParentId = parseHexObjectId(parentId);
+    if (parsedParentId) {
+        query.path = parsedParentId;
     } else {
         const normalizedState = toTitleCase(asString(state) || '');
         if (normalizedState) {
@@ -196,7 +200,7 @@ export const deriveLocationMetadata = async (
     }
 
     try {
-        const id = typeof locationId === 'string' ? new mongoose.Types.ObjectId(locationId) : locationId;
+        const id = typeof locationId === 'string' ? requireObjectId(locationId, 'locationId') : locationId;
         const loc = await Location.findById(id).select('name level parentId coordinates').lean<{ 
             _id: mongoose.Types.ObjectId; 
             name: string; 

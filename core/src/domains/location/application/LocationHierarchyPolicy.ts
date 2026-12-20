@@ -3,7 +3,7 @@ import type mongoose from 'mongoose';
 import { env } from '../../../config/env';
 import { locationRepository } from '../../../composition/location';
 import { CACHE_KEYS } from '../../../utils/redisCache';
-import { asString, type LocationInputObject } from "../../../services/location/LocationService.helpers";
+import { asString, type LocationInputObject } from "./LocationService.helpers";
 import { type LocationLevel } from '../../../utils/locationInputNormalizer';
 
 export interface LatLng {

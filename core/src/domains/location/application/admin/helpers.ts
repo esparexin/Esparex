@@ -1,9 +1,9 @@
-import mongoose from 'mongoose';
+import type mongoose from 'mongoose';
 import slugify from 'slugify';
-import logger from '../../utils/logger';
-import { delCache, invalidateLocationCaches } from '../../utils/redisCache';
-import { loadHierarchyMapForLocations, buildLocationSummary, type CanonicalLocationDoc } from '../../utils/locationHierarchy';
-import { normalizeLocationResponse } from '../location/LocationNormalizer';
+import logger from '../../../../utils/logger';
+import { delCache, invalidateLocationCaches } from '../../../../utils/redisCache';
+import { loadHierarchyMapForLocations, buildLocationSummary, type CanonicalLocationDoc } from '../../../../utils/locationHierarchy';
+import { normalizeLocationResponse } from '../LocationNormalizer';
 
 const ADMIN_STATES_CACHE_KEY = 'admin:locations:states';
 

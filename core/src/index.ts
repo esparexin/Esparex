@@ -107,11 +107,11 @@ export * from './domains/identity/application/business/BusinessLifecycleService'
 export * from './domains/identity/application/business/BusinessSearchService';
 export * from './domains/listings/application/lifecycle/ListingExpiryService';
 export * from './domains/listings/application/lifecycle/StatusMutationService';
-export * from './services/location/LocationEventService';
-export * from './services/location/LocationHierarchyService';
-export * from './services/location/LocationNormalizer';
-export * from './services/location/LocationSearchService';
-export * from './services/location/ReverseGeocodeService';
+export * from './domains/location/application/LocationEventService';
+export * from './domains/location/application/LocationHierarchyService';
+export * from './domains/location/application/LocationNormalizer';
+export * from './domains/location/application/LocationSearchService';
+export * from './domains/location/application/ReverseGeocodeService';
 export * from './types/auth';
 export * from './utils/FeedVisibilityGuard';
 export * from './utils/adFilterHelper';
@@ -201,11 +201,11 @@ export { CategoryFieldType, type CategoryQueryInput } from './utils/CategoryQuer
 export { default as CategoryQueryBuilder } from './utils/CategoryQueryBuilder';
 // Explicit resolutions for star-export name collisions (canonical per consumer usage)
 export { normalizeBusinessStatus } from './utils/businessStatus';
-export { normalizeLocation } from './services/location/LocationNormalizer';
+export { normalizeLocation } from './domains/location/application/LocationNormalizer';
 export { shouldDisableRedis } from './config/redis';
 export { isTimeoutError } from './utils/errorHelpers';
 export { isNetworkError } from './utils/errorHelpers';
 export { normalizeObjectIdLike } from './utils/idUtils';
-export { normalizeGeoPoint, normalizeCoordinates } from './services/location/_shared/locationServiceBase';
+export { normalizeGeoPoint, normalizeCoordinates } from './domains/location/application/_shared/locationServiceBase';
 
 export * from './workers';

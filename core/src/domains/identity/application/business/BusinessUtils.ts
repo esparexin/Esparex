@@ -1,4 +1,4 @@
-import { normalizeLocation } from "../../../../services/location/LocationNormalizer";
+import { normalizeLocation } from "../../../location/application/LocationNormalizer";
 import { normalizeGeoPoint } from '@esparex/shared';
 import { IBusinessDocument } from '../../../../models/Business';
 import { type BusinessDocuments } from './BusinessDocuments';

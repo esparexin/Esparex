@@ -1,8 +1,8 @@
 import { Location, logger, escapeRegExp, normalizeLocationNameForSearch, VERIFIED_LOCATION_STATUS, LOCATION_AUTOCOMPLETE_LIMIT, ATLAS_LOCATION_SEARCH_INDEX, SEARCH_RESULT_LEVEL_PRIORITY, withPublicCanonicalLocationFilter, mapLocationDocsToResponses } from './_shared/locationServiceBase';
 import type { LocationInputObject, NormalizedLocationResponse } from './_shared/locationServiceBase';
-import { lookupLocationByPincode } from '../../domains/location/application/PincodeSearch';
+import { lookupLocationByPincode } from './PincodeSearch';
 
-export { lookupLocationByPincode } from '../../domains/location/application/PincodeSearch';
+export { lookupLocationByPincode } from './PincodeSearch';
 export { normalizeGeoPoint, normalizeCoordinates } from './_shared/locationServiceBase';
 
 let hasWarnedAtlasSearchFallback = false;

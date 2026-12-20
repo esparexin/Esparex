@@ -1,6 +1,7 @@
-import { Types } from 'mongoose';
-import { ILocationEvent } from '../../models/LocationEvent';
-import { locationEventRepository } from '../../composition/location';
+import { requireObjectId } from '../../../utils/idUtils';
+import type { Types } from 'mongoose';
+import { ILocationEvent } from '../../../models/LocationEvent';
+import { locationEventRepository } from '../../../composition/location';
 
 interface CreateLocationEventInput {
     source?: string;
@@ -13,7 +14,7 @@ interface CreateLocationEventInput {
 
 export async function createLocationEvent(input: CreateLocationEventInput): Promise<ILocationEvent> {
     const userId =
-        typeof input.userId === 'string' ? new Types.ObjectId(input.userId) : input.userId;
+        typeof input.userId === 'string' ? requireObjectId(input.userId, 'userId') : input.userId;
 
     const payload: Record<string, unknown> = {
         source: input.source,

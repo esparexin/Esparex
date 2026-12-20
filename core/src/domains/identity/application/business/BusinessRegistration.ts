@@ -2,7 +2,7 @@ import { generateId } from '../../../../utils/idUtils';
 import Business from '../../../../models/Business';
 import User from '../../../../models/User';
 import { AppError } from '../../../../shared-kernel/errors/AppError';
-import { normalizeLocation } from "../../../../services/location/LocationNormalizer";
+import { normalizeLocation } from "../../../location/application/LocationNormalizer";
 import { BUSINESS_STATUS, DEFAULT_BUSINESS_TYPES } from '@esparex/contracts';
 import { processImages } from '../../../../utils/imageProcessor';
 import { tryLocalAutoApproveBusiness } from './BusinessLifecycleService';

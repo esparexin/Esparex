@@ -1,15 +1,15 @@
-import mongoose from 'mongoose';
-import { locationRepository } from '../../../composition/location';
-import { toTitleCase } from '../../../utils/stringUtils';
+import { isValidObjectId, parseHexObjectId } from '../../../../utils/idUtils';
+import { locationRepository } from '../../../../composition/location';
+import { toTitleCase } from '../../../../utils/stringUtils';
 
-import { AppError } from '../../../shared-kernel/errors/AppError';
-import { buildLocationSummary, loadHierarchyMapForLocations, type CanonicalLocationDoc } from '../../../utils/locationHierarchy';
+import { AppError } from '../../../../shared-kernel/errors/AppError';
+import { buildLocationSummary, loadHierarchyMapForLocations, type CanonicalLocationDoc } from '../../../../utils/locationHierarchy';
 import { asString, buildDisplay, coerceLocationInput, extractObjectIdString, normalizeCoordinates, type LocationInputObject } from "../LocationService.helpers";
-import { normalizeLocationNameForSearch } from '../../../utils/locationInputNormalizer';
-import { formatLocationResponse } from '../../../lib/location/formatLocation';
-import { type GeoJSONPoint, type NormalizedLocation } from '../../../domains/location/application/LocationHierarchyPolicy';
+import { normalizeLocationNameForSearch } from '../../../../utils/locationInputNormalizer';
+import { formatLocationResponse } from '../../../../lib/location/formatLocation';
+import { type GeoJSONPoint, type NormalizedLocation } from '../LocationHierarchyPolicy';
 
-export { type LatLng, type GeoJSONPoint, type NormalizedLocation, type LocationAnalyticsEventType, LOCATION_POPULARITY_WEIGHTS, HOT_ZONE_SEARCH_THRESHOLD, HOT_ZONE_ADS_THRESHOLD, type HierarchyLevel, VERIFIED_LOCATION_STATUS, PUBLIC_CANONICAL_LOCATION_FILTER, REVERSE_GEOCODE_LEVEL_PRIORITY, REVERSE_GEOCODE_SETTLEMENT_LEVELS, REVERSE_GEOCODE_SETTLEMENT_MAX_DISTANCE_METERS, REVERSE_GEOCODE_REGIONAL_LEVELS, REVERSE_GEOCODE_REGIONAL_MAX_DISTANCE_METERS, LOCATION_AUTOCOMPLETE_LIMIT, ATLAS_LOCATION_SEARCH_INDEX, SEARCH_RESULT_LEVEL_PRIORITY, withPublicCanonicalLocationFilter, toLocationObjectId, roundCacheCoord, buildReverseGeocodeCacheKey, getActiveLocationById, getPublicCanonicalLocationById } from '../../../domains/location/application/LocationHierarchyPolicy';
+export { type LatLng, type GeoJSONPoint, type NormalizedLocation, type LocationAnalyticsEventType, LOCATION_POPULARITY_WEIGHTS, HOT_ZONE_SEARCH_THRESHOLD, HOT_ZONE_ADS_THRESHOLD, type HierarchyLevel, VERIFIED_LOCATION_STATUS, PUBLIC_CANONICAL_LOCATION_FILTER, REVERSE_GEOCODE_LEVEL_PRIORITY, REVERSE_GEOCODE_SETTLEMENT_LEVELS, REVERSE_GEOCODE_SETTLEMENT_MAX_DISTANCE_METERS, REVERSE_GEOCODE_REGIONAL_LEVELS, REVERSE_GEOCODE_REGIONAL_MAX_DISTANCE_METERS, LOCATION_AUTOCOMPLETE_LIMIT, ATLAS_LOCATION_SEARCH_INDEX, SEARCH_RESULT_LEVEL_PRIORITY, withPublicCanonicalLocationFilter, toLocationObjectId, roundCacheCoord, buildReverseGeocodeCacheKey, getActiveLocationById, getPublicCanonicalLocationById } from '../LocationHierarchyPolicy';
 
 export interface NormalizedLocationResponse {
     id?: string;
@@ -97,10 +97,7 @@ export const buildNormalizedFromLocationDoc = (loc: LocationInputObject): Normal
     const country = toTitleCase(asString(loc?.country) || '');
     const fallbackDisplay = asString(loc?.name) || asString(loc?.display);
     const rawId = asString(loc?._id);
-    const locationId =
-        rawId && mongoose.Types.ObjectId.isValid(rawId)
-            ? new mongoose.Types.ObjectId(rawId)
-            : undefined;
+    const locationId = parseHexObjectId(rawId) ?? undefined;
 
     return {
         id: rawId,
@@ -196,7 +193,7 @@ export const resolveLocationFromDb = async (input: unknown): Promise<NormalizedL
 
     const rawLocationId = extractObjectIdString(normalized);
     if (rawLocationId) {
-        if (!mongoose.Types.ObjectId.isValid(rawLocationId)) {
+        if (!isValidObjectId(rawLocationId)) {
             throw new AppError('Invalid location ID format', 400, 'INVALID_LOCATION_ID');
         }
 

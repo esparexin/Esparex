@@ -1,7 +1,6 @@
-import mongoose from 'mongoose';
-import { normalizeLocationInput } from './_shared/locationServiceBase';
-import type { LocationLevel } from './_shared/locationServiceBase';
-import { locationRepository } from '../../composition/location';
+import { generateObjectId } from '../../../utils/idUtils';
+import { normalizeLocationInput, type LocationLevel } from './_shared/locationServiceBase';
+import { locationRepository } from '../../../composition/location';
 
 export interface LocationImportInput {
     name: string;
@@ -41,7 +40,7 @@ export class LocationImportService {
                         }
                     },
                     {
-                        documentId: new mongoose.Types.ObjectId(),
+                        documentId: generateObjectId(),
                         resolveHierarchy: true,
                         ensureUnique: false,
                         defaultCountry: typeof item.country === 'string' ? item.country : 'Unknown'

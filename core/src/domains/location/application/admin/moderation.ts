@@ -1,13 +1,13 @@
 import { LOCATION_STATUS } from '@esparex/contracts';
-import logger from '../../utils/logger';
-import { AppError } from '../../shared-kernel/errors/AppError';
-import { findLocationById } from '../location/LocationQueryService';
-import { getModerationQueuePaginated } from '../location/LocationQueryService';
-import { saveLocation } from '../location/LocationMutationService';
-import { dispatchTemplatedNotification } from '../../domains/notifications/application/NotificationService';
-import { resolveLocationSummary } from '../../utils/locationHierarchy';
+import logger from '../../../../utils/logger';
+import { AppError } from '../../../../shared-kernel/errors/AppError';
+import { findLocationById } from '../LocationQueryService';
+import { getModerationQueuePaginated } from '../LocationQueryService';
+import { saveLocation } from '../LocationMutationService';
+import { dispatchTemplatedNotification } from '../../../notifications/application/NotificationService';
+import { resolveLocationSummary } from '../../../../utils/locationHierarchy';
 import { invalidateLocationStateCache } from './helpers';
-import type { AdminLogFn } from '../../utils/adminLogger';
+import type { AdminLogFn } from '../../../../utils/adminLogger';
 import type { AdminLocationPaginationQuery } from './types';
 import { parsePaginationParams } from './helpers';
 
@@ -36,7 +36,7 @@ export const adminApproveRejectLocation = async (id: string, status: 'verified' 
 };
 
 export const adminRefreshLocationStats = async (logFn: AdminLogFn) => {
-    const { updateLocationStats } = await import('../../workers/locationAnalyticsWorker');
+    const { updateLocationStats } = await import('../../../../workers/locationAnalyticsWorker');
     updateLocationStats('manual').catch((err: unknown) => logger.error('Location stats update failed', { error: err instanceof Error ? err.message : String(err) }));
     await logFn('REFRESH_STATS', 'System', 'LocationAnalytics', {});
     return true;

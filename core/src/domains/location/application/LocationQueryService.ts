@@ -1,11 +1,12 @@
-import mongoose, { type HydratedDocument } from 'mongoose';
-import { locationRepository } from '../../composition/location';
-import type { ILocation } from '../../models/Location';
-import { getListingRepository } from '../../composition/listings';
-import type { ListingFilter } from '../../domains/listings/ports/ListingRepositoryPort';
-import User from '../../models/User';
+import type { HydratedDocument } from 'mongoose';
+import { locationRepository } from '../../../composition/location';
+import type { ILocation } from '../../../models/Location';
+import { getListingRepository } from '../../../composition/listings';
+import type { ListingFilter } from '../../listings/ports/ListingRepositoryPort';
+import User from '../../../models/User';
 import { LOCATION_STATUS, type LocationLevel } from '@esparex/contracts';
-import logger from '../../utils/logger';
+import { isValidObjectId } from '../../../utils/idUtils';
+import logger from '../../../utils/logger';
 import {
     Location, formatLocationResponse, withPublicCanonicalLocationFilter, type NormalizedLocationResponse,
     mapLocationDocsToResponses, type LocationInputObject, normalizeLocationLevel } from './_shared/locationServiceBase';
@@ -30,7 +31,7 @@ export interface CanonicalLocationQueryResult {
 export const resolveCanonicalLocationForQuery = async (
     locationId: string | undefined
 ): Promise<CanonicalLocationQueryResult | null> => {
-    if (!locationId || typeof locationId !== 'string' || !mongoose.Types.ObjectId.isValid(locationId)) {
+    if (!locationId || !isValidObjectId(locationId)) {
         return null;
     }
 

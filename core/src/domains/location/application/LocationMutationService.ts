@@ -1,14 +1,11 @@
-import mongoose, { type HydratedDocument } from 'mongoose';
-import { locationRepository } from '../../composition/location';
-import type { ILocation } from '../../models/Location';
+import type { HydratedDocument } from 'mongoose';
+import { locationRepository } from '../../../composition/location';
+import type { ILocation } from '../../../models/Location';
 import { LocationCacheService } from './LocationCacheService';
-
 
 /**
  * Handles all state-changing operations for the Location domain via LocationRepositoryPort.
  */
-
-export const generateLocationId = () => new mongoose.Types.ObjectId();
 
 export const createLocationRecord = async (data: Record<string, unknown>) => {
     const location = await locationRepository.createLocation(data);
@@ -17,7 +14,6 @@ export const createLocationRecord = async (data: Record<string, unknown>) => {
     }
     return location;
 };
-
 
 export const saveLocation = async (location: HydratedDocument<ILocation>): Promise<HydratedDocument<ILocation>> => {
     const saved = await location.save();
@@ -33,6 +29,5 @@ export const softDeleteLocation = async (location: HydratedDocument<ILocation>):
         LocationCacheService.invalidate(location._id.toString()).catch(() => {});
     }
 };
-
 
 

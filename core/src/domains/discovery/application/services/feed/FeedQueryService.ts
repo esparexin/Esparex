@@ -12,7 +12,7 @@ import logger from '../../../../../utils/logger';
 import { FeedDecisionEngine } from '../FeedDecisionEngine';
 import { HomeFeedRequest, ParsedHomeFeedCursor } from './FeedCursorService';
 import type { ListingTypeValue } from '@esparex/contracts';
-import { resolveCanonicalLocationForQuery } from '../../../../../services/location/LocationQueryService';
+import { resolveCanonicalLocationForQuery } from '../../../../location/application/LocationQueryService';
 import { 
     filterBeforeCursor, 
     mergeRankedFeed, 

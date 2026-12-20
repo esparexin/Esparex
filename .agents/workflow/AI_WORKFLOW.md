@@ -376,7 +376,7 @@ This is the single duplicate-detection gate in this workflow. All other phases (
 
 Process
 Before creating any new artifact, search existing locations:
-ArtifactSearch LocationHookapps/*/src/hooks/Componentapps/*/src/components/Service methodcore/src/services/API endpointbackend/api/src/routes/Utility functioncore/src/utils/, shared/src/Validator / schemacore/src/validators/Type / interfaceshared/src/types/Constant / enumshared/src/constants/Middlewarebackend/api/src/middleware/Business logiccore/src/services/
+ArtifactSearch LocationHookapps/*/src/hooks/Componentapps/*/src/components/Service methodcore/src/domains/<context>/application/API endpointbackend/api/src/routes/Utility functioncore/src/utils/, shared/src/Validator / schemacore/src/validators/Type / interfaceshared/src/types/Constant / enumshared/src/constants/Middlewarebackend/api/src/middleware/Business logiccore/src/domains/<context>/application/
 For every match or near-match, record it using the Evidence Standard (file:line, Type: Duplicate, Action: Reuse/Extend/Remove). Extend existing files instead of creating new ones whenever practical. Before creating a new utility, hook, manager, provider, abstraction, or ownership mechanism, prove the existing SSOT cannot satisfy the requirement; a second owner for an already-owned behavior is prohibited.
 Exit Criteria
 | PASS | Every required artifact resolved to Reuse/Extend, or new creation is justified with evidence that no existing artifact fits |
@@ -386,7 +386,7 @@ Exit Criteria
 
 Classification: Execution Gate
 Process
-Validate against invariants: dependency direction (Apps → API → Core → Shared, no upstream imports), no circular dependencies, Core is framework-independent (no Express/HTTP in core/src/), controllers stay thin (no DB queries/business logic), no direct model access from apps/*, transactions live only in core/src/services/, UI components are presentational (no direct fetch calls), correct layer ownership, backward compatibility (breaking changes need an ADR), new packages need an ADR. Preserve existing provider hierarchy and behavior ownership (scroll, keyboard, viewport, retry, badge/status domains, navigation); do not introduce a competing owner.
+Validate against invariants: dependency direction (Apps → API → Core → Shared, no upstream imports), no circular dependencies, Core is framework-independent (no Express/HTTP in core/src/), controllers stay thin (no DB queries/business logic), no direct model access from apps/*, transaction infrastructure lives in core/src/db/mutations/, UI components are presentational (no direct fetch calls), correct layer ownership, backward compatibility (breaking changes need an ADR), new packages need an ADR. Preserve existing provider hierarchy and behavior ownership (scroll, keyboard, viewport, retry, badge/status domains, navigation); do not introduce a competing owner.
 For changes to system structure, record reviewer verification of dependency
 direction, new packages or workspace roots, Core public exports, ADR needs,
 runtime connection ownership, and deployment or environment impact.
@@ -452,7 +452,7 @@ Build Order
 Contract types — shared/src/types/
 DTO schemas — core/src/validators/
 Database models — core/src/models/
-Domain services — core/src/services/
+Domain services — core/src/domains/<context>/application/
 Unit tests
 Controllers — backend/api/src/controllers/
 Route bindings — backend/api/src/routes/

@@ -1,5 +1,5 @@
+import type mongoose from 'mongoose';
 import {
-    mongoose,
     locationRepository,
     adminBoundaryRepository,
     logger,

@@ -169,7 +169,6 @@ function run(val) {
   // 4. Legacy Core Services and Models Ratchet (ADR-008 DDD Migration)
   const CORE_SERVICES_DIR = path.join(ROOT, 'core/src/services');
   const CORE_MODELS_DIR = path.join(ROOT, 'core/src/models');
-  let MAX_SERVICES_COUNT = 19;
   let MAX_MODELS_COUNT = 62;
 
   function countSourceFiles(dir) {
@@ -191,23 +190,8 @@ function run(val) {
   }
 
   const currentServicesCount = countSourceFiles(CORE_SERVICES_DIR);
-  if (currentServicesCount > MAX_SERVICES_COUNT) {
-    val.error(`DDD Migration Violation: core/src/services contains ${currentServicesCount} files (max allowed: ${MAX_SERVICES_COUNT}). New services must be created within their bounded context under core/src/domains/<context>/ per ADR-008.`);
-  } else if (currentServicesCount < MAX_SERVICES_COUNT) {
-    try {
-      const selfContent = fs.readFileSync(__filename, 'utf-8');
-      const updated = selfContent.replace(
-        new RegExp(`let MAX_SERVICES_COUNT = ${MAX_SERVICES_COUNT};`),
-        `let MAX_SERVICES_COUNT = ${currentServicesCount};`
-      );
-      if (updated !== selfContent) {
-        fs.writeFileSync(__filename, updated, 'utf-8');
-        val.info(`SSOT Ratchet Lowered: core/src/services limit lowered from ${MAX_SERVICES_COUNT} to ${currentServicesCount}`);
-        MAX_SERVICES_COUNT = currentServicesCount;
-      }
-    } catch {
-      val.info(`SSOT Ratchet improved: core/src/services count reduced to ${currentServicesCount}`);
-    }
+  if (currentServicesCount > 0) {
+    val.error(`DDD Migration Violation: core/src/services contains ${currentServicesCount} files. New services must be created within their bounded context under core/src/domains/<context>/ per ADR-008.`);
   }
 
   const currentModelsCount = countSourceFiles(CORE_MODELS_DIR);

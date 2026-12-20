@@ -53,7 +53,7 @@ jest.mock('../../utils/serviceQuality', () => ({
 }), { virtual: true });
 
 // Util Mocks
-jest.mock('../../services/location/LocationNormalizer', () => ({
+jest.mock('../../domains/location/application/LocationNormalizer', () => ({
     normalizeLocation: jest.fn(),
 }));
 
@@ -119,7 +119,7 @@ jest.mock('../../utils/serviceTypeResolver', () => ({
 
 import mongoose from 'mongoose';
 import { AdCreationService } from '../../domains/listings/application/ad/AdCreationService';
-import { normalizeLocation } from '../../services/location/LocationNormalizer';
+import { normalizeLocation } from '../../domains/location/application/LocationNormalizer';
 import { generateUniqueSlug, generateUniqueSlugWithChecker } from '../../utils/slugGenerator';
 import { processImages } from '../../utils/imageProcessor';
 import { validateListingCategoryCapability } from '../../domains/catalog/application/services/CatalogValidationService';

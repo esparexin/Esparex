@@ -6,29 +6,28 @@
  * LocationAnalyticsService, and ReverseGeocodeService.
  */
 
-export { default as mongoose } from 'mongoose';
 export { default as https } from 'https';
-export { default as Location } from '../../../models/Location';
-export { default as AdminBoundary } from '../../../models/AdminBoundary';
-export { default as LocationAnalytics } from '../../../models/LocationAnalytics';
+export { default as Location } from '../../../../models/Location';
+export { default as AdminBoundary } from '../../../../models/AdminBoundary';
+export { default as LocationAnalytics } from '../../../../models/LocationAnalytics';
 export {
     locationRepository,
     locationAnalyticsRepository,
     adminBoundaryRepository,
     geofenceRepository
-} from '../../../composition/location';
-export { default as logger } from '../../../utils/logger';
+} from '../../../../composition/location';
+export { default as logger } from '../../../../utils/logger';
 
-export { escapeRegExp, toTitleCase } from '../../../utils/stringUtils';
-export { formatLocationResponse } from '../../../lib/location/formatLocation';
+export { escapeRegExp, toTitleCase } from '../../../../utils/stringUtils';
+export { formatLocationResponse } from '../../../../lib/location/formatLocation';
 export { normalizeGeoPoint } from '@esparex/shared';
-export { CACHE_KEYS, CACHE_TTLS, getCache, setCache } from '../../../utils/redisCache';
-export { AppError } from '../../../shared-kernel/errors/AppError';
+export { CACHE_KEYS, CACHE_TTLS, getCache, setCache } from '../../../../utils/redisCache';
+export { AppError } from '../../../../shared-kernel/errors/AppError';
 export {
     buildLocationSummary,
     loadHierarchyMapForLocations,
-} from '../../../utils/locationHierarchy';
-export type { CanonicalLocationDoc } from '../../../utils/locationHierarchy';
+} from '../../../../utils/locationHierarchy';
+export type { CanonicalLocationDoc } from '../../../../utils/locationHierarchy';
 export {
     asString,
     buildDisplay,
@@ -42,8 +41,8 @@ export {
     normalizeLocationInput,
     normalizeLocationLevel,
     normalizeLocationNameForSearch,
-} from '../../../utils/locationInputNormalizer';
-export type { LocationLevel } from '../../../utils/locationInputNormalizer';
+} from '../../../../utils/locationInputNormalizer';
+export type { LocationLevel } from '../../../../utils/locationInputNormalizer';
 export type {
     LatLng,
     GeoJSONPoint,

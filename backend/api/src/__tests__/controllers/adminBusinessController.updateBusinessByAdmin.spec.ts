@@ -67,7 +67,7 @@ jest.mock("../../utils/content-handler", () => ({
     handlePaginatedContent: jest.fn(),
 }));
 
-jest.mock("@esparex/core/services/location/LocationNormalizer", () => ({
+jest.mock("@esparex/core/domains/location/application/LocationNormalizer", () => ({
     normalizeLocation: jest.fn()
 }));
 

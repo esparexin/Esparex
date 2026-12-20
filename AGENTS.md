@@ -525,7 +525,7 @@ This standard applies to all domain modules (Location, Listings, Payments, Auth,
 
 #### Pillar 3: Single-Instance Domain Formatters (One Domain, One Formatter)
 * **Ban on Use-Case Formatters:** Creating UI-specific domain formatters (e.g., `getHeaderLocationLabel`, `getSearchPriceLabel`, `getMobileCardDate`) is strictly forbidden across all features.
-* **Centralized Domain Formatter Standard:** Every domain concept has **exactly one canonical formatter** in `core/src/services` or `@esparex/shared`. All UI and state code must use this centralized formatter.
+* **Centralized Domain Formatter Standard:** Every domain concept has **exactly one canonical formatter** in `core/src/domains/<context>/application` or `@esparex/shared`. All UI and state code must use this centralized formatter.
 
 #### Pillar 4: 100% Spec Matrix Coverage for Domain Hierarchies
 * **Variant Sufficiency:** Before implementing or refactoring any domain entity, developers must document a 100% Hierarchy & Variant Matrix in the design specification (e.g., Location levels: `Country` → `State` → `City` → `Area/Locality` → `Village`).
@@ -573,7 +573,7 @@ Every artifact across the Esparex platform must have exactly one canonical owner
 | --- | --- | --- |
 | **UI Primitives** | `@esparex/ui` (`packages/ui`) | `apps/*/src/components/ui` |
 | **DTOs & Contracts** | `@esparex/contracts` (`packages/contracts`) | `apps/*/types`, `apps/*/schemas` |
-| **Shared Utilities & Formatters**| `packages/shared`, `core/src/services` | Feature sub-folders, inline helpers |
+| **Shared Utilities & Formatters**| `packages/shared`, `core/src/domains/<context>/application` | Feature sub-folders, inline helpers |
 | **Business Logic & Services** | `@esparex/core` | React components, hooks |
 | **API Client Methods** | Shared API layer (`listingMutationAPI`, `client`) | Individual pages or components |
 | **Validation Schemas** | `@esparex/contracts` | Duplicate feature schemas |

@@ -32,7 +32,7 @@
 * **Goal:** **DDD Core Consolidation & Architecture Implementation Completion**
 * **Tasks:**
   - Complete DDD Core Migration Sprints 1–3 (`core/src/domains/` for Payments, Notifications, Fraud, Boosts).
-  - Eliminate legacy flat `core/src/services/` directory (Milestone M8).
+  - Completed M8 on PR #755. The SSOT guard blocks any new TypeScript services in the retired flat directory.
   - Centralize environment variable validation and configuration SSOT.
   - Document queue ownership manifest and complete worker abstraction layering.
   - Standardize API controller response formats and remove legacy compatibility shims.

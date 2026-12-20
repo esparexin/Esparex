@@ -1,4 +1,4 @@
-import { geofenceRepository } from '../../composition/location';
+import { geofenceRepository } from '../../../composition/location';
 
 /**
  * Handles all Geofence-specific CRUD operations via GeofenceRepositoryPort.

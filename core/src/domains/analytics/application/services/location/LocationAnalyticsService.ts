@@ -10,9 +10,9 @@ import {
     HOT_ZONE_ADS_THRESHOLD,
     toLocationObjectId,
     getActiveLocationById
-} from '../../../../../services/location/_shared/locationServiceBase';
-import type { LocationAnalyticsEventType } from '../../../../../services/location/_shared/locationServiceBase';
-export { normalizeGeoPoint, normalizeCoordinates } from '../../../../../services/location/_shared/locationServiceBase';
+} from '../../../../location/application/_shared/locationServiceBase';
+import type { LocationAnalyticsEventType } from '../../../../location/application/_shared/locationServiceBase';
+export { normalizeGeoPoint, normalizeCoordinates } from '../../../../location/application/_shared/locationServiceBase';
 
 export const touchLocationAnalytics = async (
     locationId: unknown,

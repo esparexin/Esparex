@@ -1,5 +1,5 @@
 import { CatalogImportService } from '../domains/catalog/application/services/CatalogImportService';
-import { LocationImportService } from '../services/location/LocationImportService';
+import { LocationImportService } from '../domains/location/application/LocationImportService';
 
 export const bulkImportService = {
     importCategories: CatalogImportService.importCategories,
