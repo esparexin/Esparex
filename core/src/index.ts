@@ -164,7 +164,6 @@ export * from './validators/ai.validator';
 export * from './validators/auth.validator';
 export * from './validators/business.validator';
 export * from './validators/catalog.validator';
-export * from './validators/catalogRequest.validator';
 export * from './validators/chat.validator';
 export * from './validators/common';
 export * from './validators/finance.validator';

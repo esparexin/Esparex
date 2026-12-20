@@ -1,5 +1,7 @@
+import type { CatalogRequestType } from '../schema/catalogRequest.schema';
+
 export interface CatalogRequestPayload {
-    requestType: 'brand' | 'model';
+    requestType: CatalogRequestType;
     categoryId: string;
     parentBrandId?: string;
     requestedName: string;

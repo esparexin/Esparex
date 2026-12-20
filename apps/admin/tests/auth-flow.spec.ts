@@ -1,20 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { buildAdminPayload, CLEAR_AUTH_COOKIE } from './catalogRequestFixtures';
 const ADMIN_BASE_URL = process.env.ADMIN_FRONTEND_BASE_URL || "http://127.0.0.1:3001";
-const CLEAR_AUTH_COOKIE = "admin_token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0";
-
-const buildAdminPayload = () => ({
-  success: true,
-  data: {
-    admin: {
-      id: "admin-1",
-      email: "admin@example.com",
-      role: "super_admin",
-      name: "Test Admin",
-      permissions: ["*"]
-    }
-  }
-});
 
 test("redirects unauthenticated dashboard access to login", async ({ page }) => {
   await page.route("**/api/v1/admin/**", async (route) => {

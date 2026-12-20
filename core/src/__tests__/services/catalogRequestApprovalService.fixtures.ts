@@ -21,7 +21,6 @@ jest.mock('@esparex/core/models/CatalogRequest', () => ({
     default: {
         findById: (...args: unknown[]) => mockCatalogRequestFindById(...args),
     },
-    CATALOG_REQUEST_STATUS_VALUES: ['pending', 'approved', 'rejected', 'duplicate'],
 }));
 
 jest.mock('@esparex/core/models/Brand', () => ({

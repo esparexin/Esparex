@@ -1,3 +1,4 @@
+import { catalogRequestTypeSchema, storedCatalogRequestStatusSchema, type CatalogRequestType } from '@esparex/contracts';
 import { Schema, type Document, type Model, Types } from 'mongoose';
 import { optionalDocumentField } from '../utils/serialize';
 import { normalizeCatalogCanonicalName } from '../utils/catalogGovernance';
@@ -5,14 +6,10 @@ import slugify from 'slugify';
 import { getUserConnection } from '../config/db';
 import { applyToJSONTransform } from '../utils/schemaOptions';
 
-export const CATALOG_REQUEST_TYPE_VALUES = ['brand', 'model'] as const;
-export type CatalogRequestTypeValue = (typeof CATALOG_REQUEST_TYPE_VALUES)[number];
-
-export const CATALOG_REQUEST_STATUS_VALUES = ['pending', 'approved', 'rejected', 'merged', 'resolved'] as const;
-export type CatalogRequestStatusValue = (typeof CATALOG_REQUEST_STATUS_VALUES)[number];
+export type CatalogRequestStatusValue = (typeof storedCatalogRequestStatusSchema.options)[number];
 
 export interface ICatalogRequest extends Document {
-    requestType: CatalogRequestTypeValue;
+    requestType: CatalogRequestType;
     categoryId: Types.ObjectId;
     parentBrandId?: Types.ObjectId | null;
 
@@ -71,7 +68,7 @@ const CatalogRequestSchema = new Schema<ICatalogRequest>(
     {
         requestType: {
             type: String,
-            enum: CATALOG_REQUEST_TYPE_VALUES,
+            enum: catalogRequestTypeSchema.options,
             required: true,
         },
 
@@ -93,7 +90,7 @@ const CatalogRequestSchema = new Schema<ICatalogRequest>(
 
         status: {
             type: String,
-            enum: CATALOG_REQUEST_STATUS_VALUES,
+            enum: storedCatalogRequestStatusSchema.options,
             default: 'pending',
             required: true,
         },

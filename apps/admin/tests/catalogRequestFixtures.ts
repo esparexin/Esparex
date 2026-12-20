@@ -1,3 +1,8 @@
+import { createRequire } from 'node:module';
+import type { CatalogRequestItem } from '@esparex/contracts';
+
+const { catalogRequestResponses }: typeof import('@esparex/contracts') = createRequire(import.meta.url)('@esparex/contracts');
+
 export const AUTH_COOKIE = 'admin_token=e2e-admin-token; Path=/; HttpOnly; SameSite=Lax';
 
 export const CLEAR_AUTH_COOKIE = 'admin_token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0';
@@ -41,18 +46,37 @@ export const catalogRequestItems = [
     createdAt: '2026-05-10T00:00:00.000Z',
     updatedAt: '2026-05-10T00:00:00.000Z',
   },
-];
+] satisfies CatalogRequestItem[];
 
 export const paginated = (items: unknown[]) => ({
   success: true,
   data: { items },
+  error: null,
   meta: {
     pagination: {
       page: 1,
       limit: 20,
       total: items.length,
-      pages: 1,
-      totalPages: 1,
+      pages: items.length ? 1 : 0,
+      totalPages: items.length ? 1 : 0,
+      hasMore: false,
     },
   },
 });
+
+export function catalogRequestPage(items: CatalogRequestItem[], path: string) {
+  const page = paginated(items);
+  return catalogRequestResponses.list.parse({
+    ...page,
+    meta: { ...page.meta, path, timestamp: new Date().toISOString() },
+  });
+}
+
+export function bulkRequestSuccess(path: string) {
+  return catalogRequestResponses.bulk.parse({
+    success: true,
+    data: { results: [{ id: catalogRequestItems[0]?.id, status: 'success' }] },
+    error: null,
+    meta: { path, timestamp: new Date().toISOString() },
+  });
+}

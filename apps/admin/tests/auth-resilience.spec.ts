@@ -1,17 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const buildAdminPayload = () => ({
-  success: true,
-  data: {
-    admin: {
-      id: "admin-1",
-      email: "admin@example.com",
-      role: "super_admin",
-      name: "Test Admin",
-      permissions: ["*"]
-    }
-  }
-});
+import { buildAdminPayload } from './catalogRequestFixtures';
 
 test.describe("Admin Auth Resilience", () => {
   test.beforeEach(async ({ page }) => {

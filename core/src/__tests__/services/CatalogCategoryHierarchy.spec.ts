@@ -1,3 +1,5 @@
+import { catalogRequestResponses } from '@esparex/contracts';
+import { getCatalogRequestStats } from '../../domains/catalog/application/services/CatalogRequestService';
 import CatalogRequest from '../../models/CatalogRequest';
 import { serializeDoc } from '../../utils/serialize';
 import { categorySchemaUpdateBodySchema } from '../../validators/catalog.validator';
@@ -28,6 +30,27 @@ describe('CatalogCategoryHierarchy & CategoryQueryBuilder Safety', () => {
         const model = new CatalogRequest({ ...fields, requestType: 'model', parentBrandId: id, listingId: id });
         await model.validate();
         expect(serializeDoc(model)).toMatchObject({ parentBrandId: String(id), listingId: String(id) });
+    });
+
+    it('groups merged and historical duplicate requests in the same reporting bucket', async () => {
+        const rows = [
+            { _id: { requestType: 'brand', status: 'merged' }, count: 2 },
+            { _id: { requestType: 'model', status: 'duplicate' }, count: 1 },
+            { _id: { requestType: 'model', status: 'resolved' }, count: 3 },
+        ];
+        const aggregate = jest.spyOn(mongoose.Aggregate.prototype, 'exec').mockResolvedValueOnce(rows);
+        const count = jest.spyOn(mongoose.Query.prototype, 'exec').mockResolvedValueOnce(6);
+        try {
+            const stats = await getCatalogRequestStats({});
+            expect(catalogRequestResponses.stats.shape.data.parse(stats)).toMatchObject({
+                total: 6,
+                byStatus: { total: 6, duplicate: 3, resolved: 3 },
+                byRequestType: { brand: { duplicate: 2, total: 2 }, model: { duplicate: 1, total: 4 } },
+            });
+        } finally {
+            aggregate.mockRestore();
+            count.mockRestore();
+        }
     });
 
     it('allows clearing filters and persists only contract fields for category options', () => {

@@ -1,6 +1,6 @@
 import express from 'express';
 import inject from 'light-my-request';
-import { errorEnvelopeSchema, paginatedEnvelopeSchema, successEnvelopeSchema } from '@esparex/contracts';
+import { catalogRequestResponses, errorEnvelopeSchema, paginatedEnvelopeSchema, successEnvelopeSchema } from '@esparex/contracts';
 import { sendPaginatedResponse, sendSuccessResponse } from '../../utils/respond';
 import { sendErrorResponse } from '../../utils/errorResponse';
 
@@ -15,6 +15,27 @@ describe('serialized API envelopes', () => {
     });
     app.get('/deleted', (_req, res) => sendSuccessResponse(res, null, 'Deleted'));
     app.get('/replay', (req, res) => sendErrorResponse(req, res, 200, 'Event already processed'));
+
+    it('validates serialized catalog records before sending data', async () => {
+        const createdAt = new Date();
+        const item = {
+            _id: 'request', requestType: 'brand', categoryId: 'category', requestedBy: 'user',
+            requestedName: 'Acme', canonicalName: 'acme', slug: 'acme', status: 'pending',
+            adminNotes: null, createdAt, updatedAt: createdAt,
+        };
+        app.get('/requests', (_req, res) => sendPaginatedResponse(res,
+            { items: [item], total: 1, page: 1, limit: 20 }, catalogRequestResponses.list));
+        const response = await inject(app, { method: 'GET', url: '/requests' });
+        const result = catalogRequestResponses.list.parse(response.json());
+        expect(result.data.items).toMatchObject([{ id: 'request', createdAt: createdAt.toISOString(), adminNotes: null }]);
+        app.get('/bad-request', (_req, res) => {
+            const send = () => sendSuccessResponse(res, { ...item, listingId: null }, { schema: catalogRequestResponses.detail });
+            expect(send).toThrow('Invalid server response');
+            expect(res.headersSent).toBe(false);
+            res.end();
+        });
+        expect((await inject(app, { method: 'GET', url: '/bad-request' })).payload).toBe('');
+    });
 
     it('serializes IDs before returning verified page metadata', async () => {
         const response = await inject(app, { method: 'GET', url: '/items' });
