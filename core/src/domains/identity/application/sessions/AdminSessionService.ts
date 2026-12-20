@@ -90,6 +90,6 @@ export const revokeAdminSessionById = async (id: string) => {
     return AdminSession.findByIdAndUpdate(
         id,
         { revokedAt: new Date() },
-        { new: true }
+        { returnDocument: 'after' }
     );
 };

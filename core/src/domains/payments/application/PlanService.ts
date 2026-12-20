@@ -72,7 +72,7 @@ export const upsertUserPlan = async (
     return UserPlan.findOneAndUpdate(
         { userId, planId },
         { $set: { startDate, endDate, status: 'ACTIVE' } },
-        { upsert: true, new: true, setDefaultsOnInsert: true }
+        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
     );
 };
 
@@ -91,7 +91,7 @@ export const renewBusinessPlan = async (
     return UserPlan.findOneAndUpdate(
         { userId, planId },
         { $set: { startDate: new Date(), endDate: newEndDate, status: 'active' } },
-        { upsert: true, new: true, setDefaultsOnInsert: true }
+        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
     );
 };
 

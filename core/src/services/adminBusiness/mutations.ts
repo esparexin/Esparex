@@ -39,7 +39,7 @@ export const updateAdminBusinessFields = async (id: string, rawBody: Record<stri
         patch.location = resolved.location;
         if (resolved.locationId) patch.locationId = resolved.locationId;
     }
-    const business = await Business.findByIdAndUpdate(id, { $set: patch }, { new: true, runValidators: true }).populate('userId');
+    const business = await Business.findByIdAndUpdate(id, { $set: patch }, { returnDocument: 'after', runValidators: true }).populate('userId');
     if (!business) throw new AppError('Business not found', 404);
     await logFn('UPDATE_BUSINESS', 'Business', id, { patch });
     return business;

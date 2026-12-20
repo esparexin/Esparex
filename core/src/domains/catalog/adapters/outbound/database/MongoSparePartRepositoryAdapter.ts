@@ -68,7 +68,7 @@ export class MongoSparePartRepositoryAdapter implements SparePartRepositoryPort 
     }
 
     async update(id: string, data: Partial<SparePart>, tx?: unknown): Promise<SparePart | null> {
-        const query = SparePartMongoose.findByIdAndUpdate(id, data, { new: true }).lean<DbSparePart | null>();
+        const query = SparePartMongoose.findByIdAndUpdate(id, data, { returnDocument: 'after' }).lean<DbSparePart | null>();
         if (tx) query.session(tx as ClientSession);
         const doc = await query.exec();
         return doc ? this.toDomain(doc) : null;
@@ -76,7 +76,7 @@ export class MongoSparePartRepositoryAdapter implements SparePartRepositoryPort 
 
     async softDelete(id: string, tx?: unknown): Promise<boolean> {
         const update = { isDeleted: true, isActive: false, deletedAt: new Date() };
-        const query = SparePartMongoose.findByIdAndUpdate(id, update, { new: true });
+        const query = SparePartMongoose.findByIdAndUpdate(id, update, { returnDocument: 'after' });
         if (tx) query.session(tx as ClientSession);
         const res = await query.exec();
         return !!res;

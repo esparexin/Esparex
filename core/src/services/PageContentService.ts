@@ -11,7 +11,7 @@ export const upsertContentBySlug = async (
     return PageContent.findOneAndUpdate(
         { slug },
         { ...data },
-        { new: true, upsert: true, runValidators: true }
+        { returnDocument: 'after', upsert: true, runValidators: true }
     );
 };
 

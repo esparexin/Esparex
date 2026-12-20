@@ -95,7 +95,7 @@ export class MongoAdminDashboardRepositoryAdapter implements AdminDashboardRepos
     public async updateContactSubmissionById(id: string, status: string): Promise<ContactSubmissionDocument | null> {
         const safeId = typeof id === 'string' ? id : String(id);
         // eslint-disable-next-line esparex/no-status-mutation-outside-status-mutation-service
-        return await ContactSubmission.findByIdAndUpdate(safeId, { $set: { status: typeof status === 'string' ? status : String(status) } }, { new: true }).lean<ContactSubmissionDocument | null>();
+        return await ContactSubmission.findByIdAndUpdate(safeId, { $set: { status: typeof status === 'string' ? status : String(status) } }, { returnDocument: 'after' }).lean<ContactSubmissionDocument | null>();
     }
 
     public async getLocationAnalyticsRawData(params: LocationAnalyticsParams): Promise<LocationAnalyticsRawData> {

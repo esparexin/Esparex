@@ -131,7 +131,7 @@ export const adminUpdatePlan = async (planId: string, payload: Record<string, un
             const updated = await Plan.findByIdAndUpdate(
                 existing._id,
                 { ...payload, isSystemPlan: true, active: true },
-                { new: true, session }
+                { returnDocument: 'after', session }
             );
             await session.commitTransaction();
             return updated;
@@ -143,7 +143,7 @@ export const adminUpdatePlan = async (planId: string, payload: Record<string, un
         }
     }
 
-    return Plan.findByIdAndUpdate(existing._id, payload, { new: true });
+    return Plan.findByIdAndUpdate(existing._id, payload, { returnDocument: 'after' });
 };
 
 export const adminArchivePlan = async (
@@ -193,7 +193,7 @@ export const adminArchivePlan = async (
                 archiveReason: reason ?? 'Admin archived plan',
             },
         },
-        { new: true }
+        { returnDocument: 'after' }
     );
 
     if (!updated) {
@@ -231,7 +231,7 @@ export const adminRestorePlan = async (
                 restoredByAdmin: adminId,
             },
         },
-        { new: true }
+        { returnDocument: 'after' }
     );
 
     if (!updated) {

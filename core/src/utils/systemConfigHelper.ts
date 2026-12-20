@@ -38,7 +38,7 @@ export const ensureSystemConfig = async (defaults: Record<string, unknown> = {})
     return ModelObj.findOneAndUpdate(
         { singletonKey: SYSTEM_CONFIG_KEY },
         { $setOnInsert: { singletonKey: SYSTEM_CONFIG_KEY, ...defaults } },
-        { upsert: true, new: true, setDefaultsOnInsert: true }
+        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
     );
 };
 

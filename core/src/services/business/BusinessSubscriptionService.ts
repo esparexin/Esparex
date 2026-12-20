@@ -58,7 +58,7 @@ export async function upgradePlan(
                     status: 'active',
                 },
             },
-            { upsert: true, new: true, setDefaultsOnInsert: true }
+            { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
         );
 
         logger.info('BusinessSubscriptionService.upgradePlan: plan activated (idempotent)', {
@@ -122,7 +122,7 @@ export async function renewPlan(
                     status: 'active',
                 },
             },
-            { upsert: true, new: true, setDefaultsOnInsert: true }
+            { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
         );
 
         logger.debug('BusinessSubscriptionService.renewPlan: plan renewed', {

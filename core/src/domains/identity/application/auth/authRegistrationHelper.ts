@@ -27,7 +27,7 @@ export async function provisionNewUser(mobile: string, name: string, now: Date) 
             await UserPlan.findOneAndUpdate(
                 { userId: user._id, planId: freePlan._id },
                 { $set: { startDate: now, endDate: expiryDate, status: 'active' } },
-                { upsert: true, new: true, setDefaultsOnInsert: true }
+                { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
             );
         }
 

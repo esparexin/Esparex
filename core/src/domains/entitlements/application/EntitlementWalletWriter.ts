@@ -197,7 +197,7 @@ export async function bootstrapWallet(params: {
         return UserWallet.findOneAndUpdate(
             { userId },
             { $setOnInsert: { ...WALLET_BOOTSTRAP_DEFAULTS, lastMonthlyReset: now } },
-            { upsert: true, new: true, setDefaultsOnInsert: true, ...(activeSession ? { session: activeSession } : {}) }
+            { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true, ...(activeSession ? { session: activeSession } : {}) }
         );
     });
 }
@@ -218,7 +218,7 @@ export async function adjustWalletCredits(params: {
         return UserWallet.findOneAndUpdate(
             { userId },
             { $inc: delta },
-            { new: true, upsert, ...(activeSession ? { session: activeSession } : {}) }
+            { returnDocument: 'after', upsert, ...(activeSession ? { session: activeSession } : {}) }
         );
     });
 }

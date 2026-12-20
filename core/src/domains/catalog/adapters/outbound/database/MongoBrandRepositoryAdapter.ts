@@ -70,7 +70,7 @@ export class MongoBrandRepositoryAdapter implements BrandRepositoryPort {
     }
 
     async update(id: string, data: Partial<Brand> | Record<string, unknown>, tx?: unknown): Promise<Brand | null> {
-        const query = BrandModel.findByIdAndUpdate(id, data as Record<string, unknown>, { new: true }).lean<DbBrand | null>();
+        const query = BrandModel.findByIdAndUpdate(id, data as Record<string, unknown>, { returnDocument: 'after' }).lean<DbBrand | null>();
         if (tx) query.session(tx as ClientSession);
         const doc = await query.exec();
         return doc ? this.toDomain(doc) : null;
@@ -88,7 +88,7 @@ export class MongoBrandRepositoryAdapter implements BrandRepositoryPort {
 
     async softDelete(brandId: string, tx?: unknown): Promise<boolean> {
         const update = { isDeleted: true, isActive: false, deletedAt: new Date() };
-        const query = BrandModel.findByIdAndUpdate(brandId, update, { new: true });
+        const query = BrandModel.findByIdAndUpdate(brandId, update, { returnDocument: 'after' });
         if (tx) query.session(tx as ClientSession);
         const res = await query.exec();
         return !!res;

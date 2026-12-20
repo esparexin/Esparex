@@ -69,7 +69,7 @@ export async function updateModelHierarchyTransactionally(id: string, rawData: R
             const updateFilter: Record<string, unknown> = { _id: id, isDeleted: { $ne: true } };
             if (typeof existingPlain.__v === 'number') updateFilter.__v = existingPlain.__v;
 
-            const root = await Model.findOneAndUpdate(updateFilter, { $set: validated, $inc: { __v: 1 } }, { new: true, runValidators: true, session });
+            const root = await Model.findOneAndUpdate(updateFilter, { $set: validated, $inc: { __v: 1 } }, { returnDocument: 'after', runValidators: true, session });
             if (!root) throw new Error('Model hierarchy changed concurrently; reload before saving');
 
             if (hierarchyChanged) {
