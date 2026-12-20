@@ -1,6 +1,5 @@
 import { parseAdminResponse } from "@/lib/api/parseAdminResponse";
 import { type AdminListPagination } from "@/hooks/useAdminCrudList";
-import { AdminApiError } from "@/lib/api/adminClient";
 
 type FilterValue = string | number | boolean | null | undefined;
 
@@ -20,16 +19,21 @@ export type MutationOptions = {
     successMessage: string;
     errorMessage: string;
     onSuccess?: () => Promise<void> | void;
+    onError?: (error: unknown) => void | Promise<void>;
 };
+
+export interface CatalogPageOptions<F extends AdminCollectionFilters> {
+    initialFilters: F;
+    fetchList: (query: Record<string, string | number | boolean>, options?: { signal?: AbortSignal }) => Promise<AdminResponseLike>;
+    listErrorMessage: string;
+    initialPagination?: Partial<AdminListPagination>;
+}
 
 export interface UseAdminCatalogCollectionOptions<
     F extends AdminCollectionFilters,
     CreatePayload,
     UpdatePayload = CreatePayload,
-> {
-    initialFilters: F;
-    fetchList: (query: Record<string, string | number | boolean>, options?: { signal?: AbortSignal }) => Promise<AdminResponseLike>;
-    listErrorMessage: string;
+> extends CatalogPageOptions<F> {
     createItem: (data: CreatePayload) => Promise<AdminResponseLike>;
     createSuccessMessage: string;
     createErrorMessage: string;
@@ -39,13 +43,7 @@ export interface UseAdminCatalogCollectionOptions<
     deleteItem: (id: string) => Promise<AdminResponseLike>;
     deleteSuccessMessage: string;
     deleteErrorMessage: string;
-    _deleteConfirmMessage?: string;
     deleteStrategy?: "filter" | "refresh";
-    initialPagination?: Partial<AdminListPagination>;
-}
-
-export function extractAdminApiErrorMessage(error: unknown, fallback: string): string {
-    return AdminApiError.resolveMessage(error, fallback);
 }
 
 function buildAdminListQuery<F extends AdminCollectionFilters>(
@@ -77,7 +75,7 @@ export async function fetchAdminCatalogPage<T, F extends AdminCollectionFilters>
 }: {
     filters: F;
     pagination: { page: number; limit: number };
-    fetchList: (query: Record<string, string | number | boolean>, options?: { signal?: AbortSignal }) => Promise<AdminResponseLike>;
+    fetchList: CatalogPageOptions<F>['fetchList'];
     errorMessage: string;
     signal?: AbortSignal;
 }) {

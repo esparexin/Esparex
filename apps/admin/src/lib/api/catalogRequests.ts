@@ -9,13 +9,13 @@ import type {
     bulkRejectCatalogRequestSchema, bulkMarkCatalogRequestDuplicateSchema,
 } from '@esparex/contracts';
 
-export type { CatalogRequestItem, CatalogRequestStatus } from '@esparex/contracts';
+export type { CatalogRequestItem } from '@esparex/contracts';
 
-export async function listAdminCatalogRequests(filters: CatalogRequestListFilters) {
+export async function listAdminCatalogRequests(filters: CatalogRequestListFilters, options?: { signal?: AbortSignal }) {
     const query = buildQueryString(filters);
     const suffix = query ? `?${query}` : '';
     return adminFetch<CatalogRequestData<'list'>>(
-        `${ADMIN_ROUTES.CATALOG_REQUESTS}${suffix}`
+        `${ADMIN_ROUTES.CATALOG_REQUESTS}${suffix}`, options
     );
 }
 

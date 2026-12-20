@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { catalogRequestListQuerySchema } from "@esparex/contracts";
 import {
     listAdminCatalogRequests,
     approveAdminCatalogRequest,
@@ -9,27 +9,21 @@ import {
     bulkMarkAdminCatalogRequestsDuplicate,
     bulkDeleteAdminCatalogRequests,
     type CatalogRequestItem,
-    type CatalogRequestStatus,
 } from "@/lib/api/catalogRequests";
-import { useAdminCatalogCollection } from "@/hooks/useAdminCatalogCollection";
+import { useCatalogPage } from "./useCatalogPage";
 import { useCatalogMutation } from "./useCatalogMutation";
+
+function fetchList(query: Record<string, string | number | boolean>, options?: { signal?: AbortSignal }) {
+    const { status, page, limit, q } = catalogRequestListQuerySchema.parse({
+        status: query.status, page: query.page, limit: query.limit, q: query.search,
+    });
+    return listAdminCatalogRequests({ status, page, limit, q }, options);
+}
 
 export function useAdminCatalogRequests(options?: {
     initialFilters?: { search: string; status: string };
     initialPagination?: { page: number; limit: number };
 }) {
-    const fetchList = useCallback(
-        (query: Record<string, string | number | boolean>) => {
-            return listAdminCatalogRequests({
-                q: query.search as string,
-                status: query.status as "all" | CatalogRequestStatus,
-                page: query.page as number,
-                limit: query.limit as number,
-            });
-        },
-        []
-    );
-
     const {
         items: requests,
         loading,
@@ -40,10 +34,9 @@ export function useAdminCatalogRequests(options?: {
         setPage,
         refresh,
         runAction,
-    } = useAdminCatalogCollection<
+    } = useCatalogPage<
         CatalogRequestItem,
-        { search: string; status: string },
-        Record<string, never>
+        { search: string; status: string }
     >({
         initialFilters: options?.initialFilters || {
             search: "",
@@ -51,15 +44,6 @@ export function useAdminCatalogRequests(options?: {
         },
         fetchList,
         listErrorMessage: "Failed to fetch catalog requests",
-        createItem: async () => ({ success: false, message: "Not implemented" }),
-        createSuccessMessage: "",
-        createErrorMessage: "",
-        updateItem: async () => ({ success: false, message: "Not implemented" }),
-        updateSuccessMessage: "",
-        updateErrorMessage: "",
-        deleteItem: async () => ({ success: false, message: "Not implemented" }),
-        deleteSuccessMessage: "",
-        deleteErrorMessage: "",
         initialPagination: options?.initialPagination,
     });
 
@@ -76,9 +60,7 @@ export function useAdminCatalogRequests(options?: {
         await runAction(() => markAdminCatalogRequestDuplicate(id, { duplicateOfEntityId }), {
             successMessage: "Request marked as duplicate",
             errorMessage: "Failed to mark as duplicate",
-            onSuccess: async () => {
-                await refresh();
-            },
+            onSuccess: refresh,
         });
     };
 
@@ -86,9 +68,7 @@ export function useAdminCatalogRequests(options?: {
         await runAction(() => bulkRejectAdminCatalogRequests({ requestIds: ids, reason }), {
             successMessage: "Selected requests rejected",
             errorMessage: "Failed to reject selected requests",
-            onSuccess: async () => {
-                await refresh();
-            },
+            onSuccess: refresh,
         });
     };
 
@@ -96,9 +76,7 @@ export function useAdminCatalogRequests(options?: {
         await runAction(() => bulkMarkAdminCatalogRequestsDuplicate({ requestIds: ids, duplicateOfId }), {
             successMessage: "Selected requests marked as duplicate",
             errorMessage: "Failed to mark selected requests as duplicate",
-            onSuccess: async () => {
-                await refresh();
-            },
+            onSuccess: refresh,
         });
     };
 
@@ -106,9 +84,7 @@ export function useAdminCatalogRequests(options?: {
         await runAction(() => bulkDeleteAdminCatalogRequests({ requestIds: ids }), {
             successMessage: "Selected requests deleted",
             errorMessage: "Failed to delete selected requests",
-            onSuccess: async () => {
-                await refresh();
-            },
+            onSuccess: refresh,
         });
     };
 

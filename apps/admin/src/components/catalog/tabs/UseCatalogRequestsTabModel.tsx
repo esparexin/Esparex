@@ -1,4 +1,5 @@
 "use client";
+import { catalogRequestListQuerySchema } from "@esparex/contracts";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAdminCatalogRequests } from "@/hooks/useAdminCatalogRequests";
@@ -6,16 +7,11 @@ import { useAdminQuerySync } from "@/hooks/useAdminQuerySync";
 import { normalizeSearchParamValue, parsePositiveIntParam } from "@/lib/urlSearchParams";
 import { useCatalogRequestsBulkActions } from "./useCatalogRequestsBulkActions";
 
-const REQUEST_STATUS_VALUES = new Set(["all", "pending", "approved", "rejected", "duplicate", "merged", "resolved"]);
-
-const normalizeRequestStatusParam = (value: string | null) =>
-  value && REQUEST_STATUS_VALUES.has(value) ? value : "all";
-
 export function useCatalogRequestsTabModel() {
 
   const searchParams = useSearchParams();
   const initialSearch = normalizeSearchParamValue(searchParams.get("q") ?? searchParams.get("search"));
-  const initialStatus = normalizeRequestStatusParam(searchParams.get("status"));
+  const initialStatus = catalogRequestListQuerySchema.shape.status.safeParse(searchParams.get("status")).data ?? "all";
   const initialPage = parsePositiveIntParam(searchParams.get("page"), 1);
 
   const [searchInput, setSearchInput] = useState(initialSearch);

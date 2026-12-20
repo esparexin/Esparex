@@ -1,25 +1,39 @@
 import { useCallback } from "react";
 import { useAdminCrudList, type AdminListPagination } from "@/hooks/useAdminCrudList";
-import { type AdminCollectionFilters, type UseAdminCatalogCollectionOptions, fetchAdminCatalogPage } from './catalogCollectionQuery';
+import { AdminApiError } from "@/lib/api/adminClient";
+import { showAdminPopup } from "@/lib/popup/popupEvents";
+import {
+    type AdminCollectionFilters, type AdminResponseLike, type CatalogPageOptions,
+    type MutationOptions, fetchAdminCatalogPage,
+} from './catalogCollectionQuery';
 
-export function useCatalogPage<T extends { id: string }, F extends AdminCollectionFilters, CreatePayload, UpdatePayload = CreatePayload>({
-    initialFilters,
-    fetchList,
-    listErrorMessage,
-    createItem,
-    createSuccessMessage,
-    createErrorMessage,
-    updateItem,
-    updateSuccessMessage,
-    updateErrorMessage,
-    deleteItem,
-    deleteSuccessMessage,
-    deleteErrorMessage,
-    _deleteConfirmMessage,
-    deleteStrategy = "filter",
-    initialPagination,
-}: UseAdminCatalogCollectionOptions<F, CreatePayload, UpdatePayload>, options?: { initialFilters?: Partial<F>; initialPagination?: Partial<AdminListPagination> }) {
+async function runAction(
+    operation: () => Promise<AdminResponseLike>,
+    { successMessage, errorMessage, onSuccess, onError }: MutationOptions
+) {
+    try {
+        const response = await operation();
+        if (!response.success) {
+            const message = response.message || errorMessage;
+            showAdminPopup({ type: "error", title: "Error", message });
+            await onError?.(new Error(message));
+            return false;
+        }
+        showAdminPopup({ type: "success", title: "Success", message: successMessage });
+        await onSuccess?.();
+        return true;
+    } catch (error) {
+        const message = AdminApiError.resolveMessage(error, errorMessage);
+        showAdminPopup({ type: "error", title: "Error", message });
+        await onError?.(error);
+        return false;
+    }
+}
 
+export function useCatalogPage<T extends { id: string }, F extends AdminCollectionFilters>(
+    { initialFilters, initialPagination, fetchList, listErrorMessage }: CatalogPageOptions<F>,
+    options?: { initialFilters?: Partial<F>; initialPagination?: Partial<AdminListPagination> }
+) {
     const fetchPage = useCallback(
         (params: { filters: F; pagination: AdminListPagination; signal?: AbortSignal }) =>
             fetchAdminCatalogPage<T, F>({
@@ -32,31 +46,10 @@ export function useCatalogPage<T extends { id: string }, F extends AdminCollecti
         [fetchList, listErrorMessage]
     );
 
-    const {
-        items,
-        setItems,
-        loading,
-        error,
-        pagination,
-        filters,
-        setFilters,
-        setPage,
-        refresh,
-    } = useAdminCrudList<T, F>({
-        initialFilters: {
-            ...initialFilters,
-            ...options?.initialFilters,
-        } as F,
+    const list = useAdminCrudList<T, F>({
+        initialFilters: { ...initialFilters, ...options?.initialFilters },
         fetchPage,
-        initialPagination: {
-            ...initialPagination,
-            ...options?.initialPagination,
-        },
+        initialPagination: { ...initialPagination, ...options?.initialPagination },
     });
-
-    return {
-        createItem, createSuccessMessage, createErrorMessage, updateItem, updateSuccessMessage,
-        updateErrorMessage, deleteItem, deleteSuccessMessage, deleteErrorMessage, deleteStrategy,
-        options, items, setItems, loading, error, pagination, filters, setFilters, setPage, refresh,
-    };
+    return { ...list, runAction };
 }
