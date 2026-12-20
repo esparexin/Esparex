@@ -18,7 +18,7 @@ category: architecture
 # The Policy Engine
 
 > Authority: data map only. Lifecycle owned by `.agents/workflow/AI_WORKFLOW.md`
-> (Phases 2.5/8); classification owned by `.agents/skills/skill-orchestrator/SKILL.md`.
+> (Phases 2.5/8), including classification.
 > This module maps intent to skills/rules/verification; it never owns execution order.
 
 This module determines exactly what engineering knowledge to load for a given task. It is the data map consulted during AI_WORKFLOW Phases 2.5/8 to dictate context injection.
@@ -36,9 +36,7 @@ Before resolution begins, the AI must collect:
 ## Outputs
 [`POLICY_ENGINE.json`](POLICY_ENGINE.json) owns workspace and risk mappings,
 change rules, verification profiles, `verification_matrix`, and
-`scope_contract`. The
-[Skill Orchestrator](../skills/skill-orchestrator/SKILL.md) classifies the task.
-The [AI Workflow](../workflow/AI_WORKFLOW.md) owns skill resolution, policy
+`scope_contract`. The [AI Workflow](../workflow/AI_WORKFLOW.md) owns skill resolution, policy
 application, and verification in Phases 2.5, 8, and 16.
 
 ## Execution

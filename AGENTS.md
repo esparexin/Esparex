@@ -578,7 +578,7 @@ Every artifact across the Esparex platform must have exactly one canonical owner
 | **API Client Methods** | Shared API layer (`listingMutationAPI`, `client`) | Individual pages or components |
 | **Validation Schemas** | `@esparex/contracts` | Duplicate feature schemas |
 | **Layout Shell & Bounds** | `PageContainer` / `PageShell` | Feature sub-tabs, internal components |
-| **Design Tokens** | `packages/ui/src/tokens` | Local inline magic values |
+| **Design Tokens** | `packages/design-tokens` (web mappings in `packages/ui/src/tokens`) | Local inline magic values |
 
 **Rule:** Every file must have exactly one canonical owner. If ownership is unclear, stop implementation until ownership is resolved.
 
@@ -1002,7 +1002,7 @@ export default Entitlement;
 ## 7. MANDATORY PRE-COMMIT CODE QUALITY & CLEAN CODE GOVERNANCE STANDARD (SSOT & SOP)
 
 > **CORE OPERATING PRINCIPLE**:  
-> Code quality, modularity, and repository hygiene audits MUST be performed BEFORE committing. Every code change must satisfy the [code-quality skill](.agents/skills/code-quality/SKILL.md) and the discovery and hygiene steps below, pass pre-commit quality gates (`npm run guard:pr-quality`), and leave the repository cleaner than it was before.
+> Code quality, modularity, and repository hygiene audits MUST be performed BEFORE committing. Every code change must satisfy the [engineering skill](.agents/skills/esparex_engineering_stack/SKILL.md) and the discovery and hygiene steps below, pass pre-commit quality gates (`npm run guard:pr-quality`), and leave the repository cleaner than it was before.
 
 ### 1. Mandatory Pre-Commit Workflow Protocol (8 Sequential Steps)
 
@@ -1013,7 +1013,7 @@ Every developer and AI agent MUST execute these 8 steps sequentially before stag
    - Audit target files, imports, exports, and dependency chains.
    - Calculate existing component line counts (`wc -l`).
 
-2. **Modularization Pre-Check (`code-quality` skill)**:
+2. **Modularization Pre-Check (engineering skill)**:
    - Check the file size thresholds in the matrix below.
    - Compare against the integration merge base. Existing over-budget files cannot grow or acquire more debt through a rename.
    - If adding logic will exceed the threshold, **extract sub-modules BEFORE editing**.
@@ -1103,7 +1103,7 @@ Safe-area insets and dynamic positioning concerns must use Tailwind arbitrary br
 
 ### 19.1 Four-Tier Skill & Governance Precedence Hierarchy
 1. **Tier 1 (Master SSOT Pillars)**: `AGENTS.md`, `PLATFORM_ARCHITECTURE.md`, `REPOSITORY-GOVERNANCE.md`, `engineering-action-register.md`, `packages/ui/GOVERNANCE.md`. Highest authority.
-2. **Tier 2 (AI Execution & Pre-Commit Gates)**: [AI Workflow](.agents/workflow/AI_WORKFLOW.md), [Skill Orchestrator](.agents/skills/skill-orchestrator/SKILL.md), [code-quality](.agents/skills/code-quality/SKILL.md). Mandatory lifecycle gates.
+2. **Tier 2 (AI Execution & Pre-Commit Gates)**: [AI Workflow](.agents/workflow/AI_WORKFLOW.md). Mandatory lifecycle gates.
 3. **Tier 3 (Authoritative Monorepo Skills)**: `esparex-ui-ux`, `esparex_engineering_stack`. Binding constraints for design tokens, Geist font, and library limits.
 4. **Tier 4 (Auxiliary Design Guides)**: Generic external templates (`design`, `design-system`, `brand`, `slides`, `banner-design`, `ui-styling`, `ui-ux-pro-max`) are deprecated and removed. All visual styling, tokens, and component guidelines are consolidated into Tier 3 `esparex-ui-ux`.
 

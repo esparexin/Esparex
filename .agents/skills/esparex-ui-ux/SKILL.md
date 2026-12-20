@@ -1,36 +1,13 @@
 ---
 name: esparex-ui-ux
-description: "Authoritative Esparex UI/UX Skill v2.0: design system tokens (@esparex/design-tokens), Geist typography SSOT, single-instance responsive architecture, WCAG 2.2 AA accessibility, native popup bus, Admin density, Web marketplace UX, mobile input zoom prevention, and visual QA. Includes code examples, checklists, decision trees, and 16 IDE AI prompts."
-argument-hint: "[component|page|view] [web|admin|mobile]"
-license: MIT
-quality_score: "10/10"
-maturity: "production"
-metadata:
-  author: esparex
-  version: "2.0.0"
-  last_updated: "2026-09-21"
-  status: "Active"
+description: Use for Esparex Web, Admin and native UI implementation or review. Covers product workflows, design tokens, accessible interactions, responsiveness and browser verification.
 ---
 
-# ⭐ Esparex UI/UX Design System & Experience Skill v2.0
+# Esparex UI and experience review
 
-**Authoritative, actionable guide with code examples, checklists, decision trees, and IDE AI workflows for building consistent, accessible, and high-performance UIs across Web, Admin, and Mobile.**
+Start with the user's task, primary action and success criteria. Trace the existing screen and shared primitives before proposing changes. Preserve marketplace identity, admin density and native interaction conventions. Use the [workflow](../../workflow/AI_WORKFLOW.md#phase-25--skill-resolution) and open only relevant domain guides below.
 
----
-
-## 🧭 Companion Ecosystem & Quick Navigation
-
-This file owns UI requirements. Use the [workflow selection record](../../workflow/AI_WORKFLOW.md#phase-25--skill-resolution) throughout the task. The following guides are optional human references. Open only the section needed. For an IDE without repository access, supply the relevant excerpts once and refresh them only when they change.
-
-| Document | Purpose | When to Use |
-|---|---|---|
-| [START-HERE.md](./START-HERE.md) | Entry point & daily developer workflow | First-time orientation, 10-minute quick start, routine daily structure |
-| [QUICK-REFERENCE-CARD.md](./QUICK-REFERENCE-CARD.md) | 1-page printable desk cheat sheet | Fast token lookup, copy-paste snippets, 5-minute A11y checklist |
-| [IDE-AI-PROMPTS.md](./IDE-AI-PROMPTS.md) | 16 production-ready IDE AI prompts | Generating components, a11y fixes, reviews, token conversion in chat |
-| [HOW-TO-USE-THIS-SKILL.md](./HOW-TO-USE-THIS-SKILL.md) | Step-by-step scenario walkthroughs | Common developer scenarios, PR reviews, 40-minute onboarding |
-| [IDE-SETUP-GUIDE.md](./IDE-SETUP-GUIDE.md) | IDE setup for Claude / Copilot / Cursor | Connecting design system files to your IDE AI assistant |
-
----
+Prefer shared controls and semantic variants. Remove redundant labels, actions, nested surfaces and padding only when the workflow remains clear. Check loading, empty, success, error and permission states. Use motion purposefully and respect reduced motion.
 
 ## 🚨 Non-Negotiable Core Laws
 
@@ -302,59 +279,6 @@ Before submitting any UI for code review or PR approval, verify every item:
 
 ---
 
-## 📋 Copy-Paste Component Reference
-
-### 1. Primary Action Button
-```tsx
-<button
-  type="button"
-  className="inline-flex items-center justify-center font-medium bg-primary text-primary-foreground px-4 py-2.5 rounded-md hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
->
-  Save Changes
-</button>
-```
-
-### 2. Accessible Responsive Form Input
-```tsx
-<div className="w-full space-y-1.5">
-  <label htmlFor="user-email" className="block text-body font-medium text-foreground">
-    Email Address <span className="text-destructive">*</span>
-  </label>
-  <input
-    id="user-email"
-    name="email"
-    type="email"
-    placeholder="you@company.com"
-    className="w-full text-body-lg md:text-body px-3.5 py-2.5 rounded-md border border-border bg-background text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-    aria-invalid={Boolean(error)}
-    aria-describedby={error ? "user-email-error" : undefined}
-    required
-  />
-  {error && (
-    <p id="user-email-error" className="text-caption text-destructive" role="alert">
-      {error}
-    </p>
-  )}
-</div>
-```
-
-### 3. Surface Card
-```tsx
-<div className="rounded-lg border border-border bg-card p-4 md:p-6 shadow-sm space-y-3">
-  <div className="flex items-center justify-between">
-    <h3 className="text-h4 font-semibold text-foreground">Account Summary</h3>
-    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-tiny font-medium bg-primary/10 text-primary">
-      Active
-    </span>
-  </div>
-  <p className="text-body text-muted-foreground">
-    Manage your subscription and credit balance across all services.
-  </p>
-</div>
-```
-
----
-
 ## 📚 Deep-Dive Domain Guides Map
 
 For detailed domain-specific architectural standards, consult the modular guides:
@@ -377,34 +301,6 @@ For detailed domain-specific architectural standards, consult the modular guides
 
 ---
 
-## 🤖 AI IDE Prompts Integration
+## Verification
 
-When implementing or reviewing UI code, utilize the 16 structured prompts in [IDE-AI-PROMPTS.md](./IDE-AI-PROMPTS.md):
-
-- **Prompt #1**: Build a Component (Design system & A11y compliant)
-- **Prompt #2**: Audit Component Against Design System
-- **Prompt #3**: Make Component Accessible (WCAG 2.2 AA)
-- **Prompt #4**: Implement Single-Instance Responsive Layout
-- **Prompt #5**: Ready Copy-Paste Component Template
-- **Prompt #6**: Fix axe DevTools Accessibility Issues
-- **Prompt #7**: Convert Arbitrary Hex Colors to Semantic Tokens
-- **Prompt #8**: Create Standard Component Variants
-- **Prompt #9**: Verify & Fix Dark Mode Compatibility
-- **Prompt #10**: Complete Design System Compliance Review
-- **Prompt #11**: Generate Storybook Stories & Unit Tests
-- **Prompt #12**: Clarify Architectural Design Rule
-- **Prompt #13**: Implement Quick Reference Card Snippets
-- **Prompt #14**: Quick Fix for Code Review Comments
-- **Prompt #15**: Debug Dark Mode Contrast Issues
-- **Prompt #16**: Generate Component Documentation
-
----
-
-## 🏁 Quality Assurance & Signoff Gate
-
-Before marking any UI task complete, ensure:
-1. `npm run type-check` passes with **0 errors**.
-2. `npm run build` succeeds cleanly.
-3. axe DevTools scan reports **0 critical or serious violations**.
-4. Visual inspection verified on both Mobile (375px/390px) and Desktop (1280px+) viewports.
-5. All Non-Negotiable Core Laws are fully satisfied.
+Run the [visual QA checklist](visual-qa.md), accessibility checks and workflow gates. Require passing type checks and builds, and zero critical or serious axe findings. Record tested workflows, devices and limitations.

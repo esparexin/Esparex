@@ -1,6 +1,6 @@
 ---
 name: esparex_engineering_stack
-description: Technical guidelines, authoritative frameworks, library boundaries, and implementation patterns for the Esparex Platform.
+description: Use for Esparex implementation, debugging, refactoring and review. Covers architecture, contracts, TypeScript quality, performance, security and testing.
 ---
 
 # Esparex Engineering Stack Skill
@@ -24,8 +24,17 @@ This skill establishes the authoritative engineering contract, library limits, a
 ---
 
 ## Directives
-Before executing any task involving code changes:
+For each affected workspace, read only applicable sections.
 1. Resolve the specific workspace boundaries by loading [frameworks.md](references/frameworks.md).
 2. Validate that the proposed library or API client is not banned in [prohibited.md](references/prohibited.md).
 3. Follow the canonical execution steps defined in [patterns.md](references/patterns.md).
 4. Verify conformity using the validation checklists in [checklists/](checklists/).
+
+## Engineering and review
+
+- Follow [workflow discovery and verification](../../workflow/AI_WORKFLOW.md). Trace owners, callers, tests and compatibility before changing a boundary. Reuse existing implementations.
+- Prefer strict TypeScript, clear names, early returns and cohesive functions. Extract responsibilities before splitting files. Use the [executable limits](../../../scripts/policy/source-limits.cjs) and existing ratchets.
+- Derive API types from shared schemas. Preserve input/output differences and parse schema-backed responses on the server, including envelopes and pagination. Keep mapping in mappers and policy in core. Preserve nullable values and valid falsy inputs. Omit absent optional fields and explicitly unset removed database fields.
+- Validate untrusted input, enforce server authorization, protect secrets and check injection, CSRF, object access and rate limits. Propagate failures through centralized error handling. Avoid unsafe casts and silent errors.
+- Check query bounds, indexes, repeated requests, N+1 queries and unnecessary renders. Measure before adding caching or memoization.
+- Before each commit inspect every staged change and its consumers for duplicated logic, hardcoded policy, placeholders, dead paths, unused symbols, stale references, unnecessary wrappers and architecture drift. Preserve required fixtures and compatibility. Run relevant regression, security and governance checks. Report evidence, remaining risks and unverified behavior.
