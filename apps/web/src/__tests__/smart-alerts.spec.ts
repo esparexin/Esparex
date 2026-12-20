@@ -131,8 +131,8 @@ describe('SmartAlerts API Tests', () => {
             vi.mocked(apiClient.get).mockResolvedValueOnce([
                 { _id: 'old', active: true, isActive: false, totalMatches: 0, name: '', criteria: { locationId: null } },
             ]);
-            const [alert] = await fetchSmartAlerts();
-            expect(mapAlertToListItem(alert)).toMatchObject({ id: 'old', active: false, name: '', totalMatches: 0 });
+            const alerts = await fetchSmartAlerts();
+            expect(alerts.map(mapAlertToListItem)).toMatchObject([{ id: 'old', active: false, name: '', totalMatches: 0 }]);
         });
 
         it('returns empty array when response is empty', async () => {
