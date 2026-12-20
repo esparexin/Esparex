@@ -1,7 +1,12 @@
 import { API_ROUTES } from "@esparex/shared";
 import { apiClient } from "@/lib/api/client";
 import type { SmartAlert } from "@/hooks/useSmartAlerts";
-import { SMART_ALERT_MATCH_PAGE, type FetchSmartAlertMatchesResponse, type SmartAlertMatchesEnvelope, type SmartAlertCreatePayload, type SmartAlertQuotaDTO } from "@esparex/contracts";
+import {
+  SMART_ALERT_MATCH_PAGE, SmartAlertMatchesEnvelopeSchema, SmartAlertMatchesResponseSchema,
+  SmartAlertQuotaEnvelopeSchema, SmartAlertQuotaSchema,
+  type FetchSmartAlertMatchesParams, type FetchSmartAlertMatchesResponse,
+  type SmartAlertCreatePayload, type SmartAlertQuotaDTO,
+} from "@esparex/contracts";
 
 const normalizeSmartAlert = (raw: unknown): SmartAlert | null => {
   if (!raw || typeof raw !== "object") return null;
@@ -33,16 +38,19 @@ export const fetchSmartAlerts = async (): Promise<SmartAlert[]> => {
 export const fetchSmartAlertsWithQuota = async (): Promise<SmartAlertsResponse> => {
   const response = await apiClient.get<unknown>(API_ROUTES.USER.SMART_ALERTS);
   const alerts = normalizeSmartAlertList(response);
-  const rawObj = response as Record<string, unknown> | null;
-  const quota = (rawObj?.quota as SmartAlertQuotaDTO) || null;
-  return { alerts, quota };
+  const quota = response && typeof response === "object" && "quota" in response
+    ? SmartAlertQuotaSchema.safeParse(response.quota).data
+    : undefined;
+  return { alerts, quota: quota ?? null };
 };
 
 export const fetchSmartAlertQuota = async (): Promise<SmartAlertQuotaDTO | null> => {
   try {
-    const response = await apiClient.get<unknown>(`${API_ROUTES.USER.SMART_ALERTS}/quota`);
-    const payload = (response as Record<string, unknown>)?.data ?? response;
-    return (payload as SmartAlertQuotaDTO) ?? null;
+    const response = await apiClient.get<unknown>(API_ROUTES.USER.SMART_ALERTS_QUOTA);
+    if (response && typeof response === "object" && "data" in response) {
+      return SmartAlertQuotaEnvelopeSchema.parse(response).data;
+    }
+    return SmartAlertQuotaSchema.parse(response);
   } catch {
     return null;
   }
@@ -79,13 +87,7 @@ export const toggleSmartAlertStatus = async (
   return normalizeSmartAlert(data);
 };
 
-export interface FetchSmartAlertMatchesParams {
-  page?: number;
-  limit?: number;
-  alertId?: string;
-}
-
-export type { FetchSmartAlertMatchesResponse };
+export type { FetchSmartAlertMatchesParams, FetchSmartAlertMatchesResponse };
 
 export const fetchSmartAlertMatches = async (
   params: FetchSmartAlertMatchesParams = {}
@@ -95,17 +97,12 @@ export const fetchSmartAlertMatches = async (
   if (params.limit !== undefined) queryParams.limit = params.limit;
   if (params.alertId) queryParams.alertId = params.alertId;
 
-  const response = await apiClient.get<FetchSmartAlertMatchesResponse | SmartAlertMatchesEnvelope | null>(
-    API_ROUTES.USER.SMART_ALERTS_MATCHES,
-    { params: queryParams }
-  );
-  const payload = response && "data" in response ? response.data : response;
-
-  return {
-    matches: Array.isArray(payload?.matches) ? payload.matches : [],
-    total: typeof payload?.total === "number" ? payload.total : 0,
-    page: typeof payload?.page === "number" ? payload.page : SMART_ALERT_MATCH_PAGE.page,
-    limit: typeof payload?.limit === "number" ? payload.limit : SMART_ALERT_MATCH_PAGE.limit,
-    totalPages: typeof payload?.totalPages === "number" ? payload.totalPages : 1,
-  };
+  const response = await apiClient.get<unknown>(API_ROUTES.USER.SMART_ALERTS_MATCHES, { params: queryParams });
+  if (response == null) {
+    const { page, limit } = SMART_ALERT_MATCH_PAGE;
+    return { matches: [], total: 0, page, limit, totalPages: 1 };
+  }
+  return typeof response === "object" && "data" in response
+    ? SmartAlertMatchesEnvelopeSchema.parse(response).data
+    : SmartAlertMatchesResponseSchema.parse(response);
 };

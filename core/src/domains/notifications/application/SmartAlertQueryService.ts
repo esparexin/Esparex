@@ -1,6 +1,6 @@
 import { parseHexObjectId, parseHexObjectIds } from '../../../utils/idUtils';
 import { adminAlertFilter, adminAlertRecord } from './SmartAlertMatchUtils';
-import { SMART_ALERT_MATCH_PAGE, NOTIFICATION_TYPE, PLAN_STATUS, PLATFORM_QUOTAS, type SmartAlertMatchesResponseDTO, type SmartAlertQuotaDTO } from '@esparex/contracts';
+import { SMART_ALERT_MATCH_PAGE, NOTIFICATION_TYPE, PLAN_STATUS, PLATFORM_QUOTAS, type FetchSmartAlertMatchesParams, type SmartAlertMatchesResponseDTO, type SmartAlertQuotaDTO } from '@esparex/contracts';
 import { optionalDocumentField } from '../../../utils/serialize';
 import SmartAlert from '../../../models/SmartAlert';
 import Notification from '../../../models/Notification';
@@ -30,18 +30,14 @@ export const getSmartAlertsForUser = async (userId?: string) => {
     return SmartAlert.find(query).sort({ createdAt: -1 }).lean();
 };
 
-export interface GetSmartAlertMatchesOptions {
-    page?: number;
-    limit?: number;
-    alertId?: string;
-}
+export type { FetchSmartAlertMatchesParams as GetSmartAlertMatchesOptions } from '@esparex/contracts';
 
 /**
  * Fetch delivered smart alert matches for a user with batched listing hydration
  */
 export const getSmartAlertMatchesForUser = async (
     userId: string,
-    options: GetSmartAlertMatchesOptions = {}
+    options: FetchSmartAlertMatchesParams = {}
 ): Promise<SmartAlertMatchesResponseDTO> => {
     const page = Math.max(1, options.page ?? SMART_ALERT_MATCH_PAGE.page);
     const limit = Math.max(1, Math.min(options.limit ?? SMART_ALERT_MATCH_PAGE.limit, SMART_ALERT_MATCH_PAGE.maxLimit));

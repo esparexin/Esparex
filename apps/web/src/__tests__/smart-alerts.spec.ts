@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createSmartAlert, deleteSmartAlert, fetchSmartAlerts, fetchSmartAlertMatches } from "@/lib/api/user/smartAlerts";
+import { createSmartAlert, deleteSmartAlert, fetchSmartAlerts, fetchSmartAlertMatches, fetchSmartAlertQuota, fetchSmartAlertsWithQuota } from "@/lib/api/user/smartAlerts";
 import { removeSavedSearch } from "@/lib/api/user/savedSearches";
 import { apiClient } from '@/lib/api/client';
 
@@ -136,7 +136,25 @@ describe('SmartAlerts API Tests', () => {
 
     // ── fetchSmartAlertMatches ─────────────────────────────────────────────────
 
+    it('preserves zero quota values and rejects malformed quota data', async () => {
+        const quota = { limit: 1, used: 1, remaining: 0, resetsAt: '2027-01-01T00:00:00Z' };
+        vi.mocked(apiClient.get)
+            .mockResolvedValueOnce({ success: true, data: quota })
+            .mockResolvedValueOnce({ success: true, data: [], quota })
+            .mockResolvedValueOnce({ success: true, data: { ...quota, remaining: null } });
+        expect(await fetchSmartAlertQuota()).toEqual(quota);
+        expect(await fetchSmartAlertsWithQuota()).toEqual({ alerts: [], quota });
+        expect(await fetchSmartAlertQuota()).toBeNull();
+    });
+
     describe('fetchSmartAlertMatches', () => {
+        it('rejects invalid match pages instead of displaying a false empty result', async () => {
+            vi.mocked(apiClient.get).mockResolvedValueOnce({
+                success: true, data: { matches: [], total: 0, page: -1, limit: 4, totalPages: 1 },
+            });
+            await expect(fetchSmartAlertMatches()).rejects.toThrow();
+        });
+
         it('returns paginated matches payload on success', async () => {
             vi.mocked(apiClient.get).mockResolvedValueOnce({
                 success: true,

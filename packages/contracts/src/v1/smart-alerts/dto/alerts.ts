@@ -1,6 +1,12 @@
 import type { SmartAlertMatchDTO, SmartAlertMatchesResponseDTO } from '../schema/smartAlert.schema';
 
 export type SmartAlertMatchRecord = SmartAlertMatchDTO;
+export interface FetchSmartAlertMatchesParams {
+    page?: number;
+    limit?: number;
+    alertId?: string;
+}
+
 export type FetchSmartAlertMatchesResponse = SmartAlertMatchesResponseDTO;
 
 export type SmartAlertCriteriaPayload = {
