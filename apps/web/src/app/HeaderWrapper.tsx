@@ -1,8 +1,9 @@
 "use client";
+import { useBackgroundPathname } from "@/context/PostAdModalContext";
 
 
 import { Header } from '@/components/user/Header';
-import { useRouter, useSearchParams, useSelectedLayoutSegments, usePathname } from 'next/navigation';
+import { useRouter, useSearchParams, useSelectedLayoutSegments } from 'next/navigation';
 import { useMemo, useCallback } from 'react';
 import { useAuthModal } from "@/context/AuthModalContext";
 import { useAuth } from "@/context/AuthContext";
@@ -24,7 +25,7 @@ import logger from "@/lib/logger";
 export function HeaderWrapper() {
     const router = useRouter();
     const segments = useSelectedLayoutSegments();
-    const pathname = usePathname();
+    const pathname = useBackgroundPathname();
     const searchParams = useSearchParams();
     const { user, status, logout } = useAuth();
     const { confirmNavigation } = useNavigation();

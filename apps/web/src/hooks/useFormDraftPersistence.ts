@@ -2,80 +2,52 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import type { UseFormReturn, FieldValues, Path, PathValue } from "react-hook-form";
 import { generateIdempotencyKey } from "@/lib/listings/submissionUtils";
-import { getBusinessDraftKey, type DraftStorageEnvelope, DRAFT_VERSION, DRAFT_TTL_MS } from './draftStorage';
+import { readDraft, getPostAdDraftKey, getBusinessDraftKey, type DraftStorageEnvelope, DRAFT_VERSION } from './draftStorage';
 
 export { type DraftStorageEnvelope, getBusinessDraftKey } from './draftStorage';
+const excluded = ["idProof", "businessProof", "certificates", "images"];
+
 export function useFormDraftPersistence<TFieldValues extends FieldValues>({
     form,
     userId,
     enabled = true,
-    nonPersistedFields = ["idProof", "businessProof", "certificates", "images"],
+    domain = "business",
+    nonPersistedFields = excluded,
 }: {
     form: UseFormReturn<TFieldValues>;
     userId?: string | null;
+    domain?: "business" | "post-ad";
     enabled?: boolean;
     nonPersistedFields?: Array<keyof TFieldValues | string>;
 }) {
-    const storageKey = getBusinessDraftKey(userId);
-    const [idempotencyKey, setIdempotencyKey] = useState<string>(() => {
-        if (typeof window !== "undefined") {
-            try {
-                const raw = window.sessionStorage.getItem(storageKey);
-                if (raw) {
-                    const envelope = JSON.parse(raw) as DraftStorageEnvelope<Record<string, unknown>>;
-                    if (
-                        envelope &&
-                        envelope.version === DRAFT_VERSION &&
-                        typeof envelope.updatedAt === "number" &&
-                        Date.now() - envelope.updatedAt <= DRAFT_TTL_MS &&
-                        envelope.idempotencyKey
-                    ) {
-                        return envelope.idempotencyKey;
-                    }
-                }
-            } catch {
-                // fallback to generating key
-            }
-        }
-        return generateIdempotencyKey();
-    });
+    const storage = domain === "post-ad" ? "localStorage" : "sessionStorage";
+    const storageKey = domain === "post-ad" ? getPostAdDraftKey(userId ?? "") : getBusinessDraftKey(userId);
+    const [initialDraft] = useState(() => enabled ? readDraft(storage, storageKey) : undefined);
+    const [idempotencyKey, setIdempotencyKey] = useState<string>(() => initialDraft?.idempotencyKey || generateIdempotencyKey());
     const isRestoringRef = useRef(false);
 
     const clearDraft = useCallback(() => {
         try {
-            if (typeof window !== "undefined") {
-                window.sessionStorage.removeItem(storageKey);
+            if (enabled && typeof window !== "undefined") {
+                window[storage].removeItem(storageKey);
             }
         } catch {
             // Ignore storage revocation errors
         }
-    }, [storageKey]);
+    }, [enabled, storage, storageKey]);
 
     // Restore draft on mount
     useEffect(() => {
         if (!enabled || typeof window === "undefined") return;
 
         try {
-            const raw = window.sessionStorage.getItem(storageKey);
-            if (!raw) return;
-
-            const envelope = JSON.parse(raw) as DraftStorageEnvelope<Record<string, unknown>>;
-            if (
-                !envelope ||
-                envelope.version !== DRAFT_VERSION ||
-                typeof envelope.updatedAt !== "number" ||
-                Date.now() - envelope.updatedAt > DRAFT_TTL_MS ||
-                !envelope.form
-            ) {
-                clearDraft();
-                return;
-            }
-
+            const envelope = domain === "post-ad" ? initialDraft : readDraft(storage, storageKey);
+            if (!envelope) return;
             isRestoringRef.current = true;
 
             const nonPersistedSet = new Set(nonPersistedFields as string[]);
             Object.entries(envelope.form).forEach(([key, value]) => {
-                if (nonPersistedSet.has(key)) return;
+                if (nonPersistedSet.has(key) || (domain === "post-ad" && !Object.prototype.hasOwnProperty.call(form.getValues(), key))) return;
                 if (value !== undefined && value !== null) {
                     form.setValue(key as Path<TFieldValues>, value as PathValue<TFieldValues, Path<TFieldValues>>, {
                         shouldDirty: true,
@@ -88,7 +60,7 @@ export function useFormDraftPersistence<TFieldValues extends FieldValues>({
             clearDraft();
             isRestoringRef.current = false;
         }
-    }, [enabled, storageKey, form, clearDraft, nonPersistedFields]);
+    }, [domain, initialDraft, enabled, storage, storageKey, form, clearDraft, nonPersistedFields]);
 
     // Save draft on form values change
     useEffect(() => {
@@ -116,14 +88,14 @@ export function useFormDraftPersistence<TFieldValues extends FieldValues>({
             };
 
             try {
-                window.sessionStorage.setItem(storageKey, JSON.stringify(envelope));
+                window[storage].setItem(storageKey, JSON.stringify(envelope));
             } catch {
                 // Storage quota exceeded or blocked
             }
         });
 
         return () => subscription.unsubscribe();
-    }, [enabled, storageKey, form, idempotencyKey, nonPersistedFields]);
+    }, [enabled, storage, storageKey, form, idempotencyKey, nonPersistedFields]);
 
     const resetIdempotencyKey = useCallback(() => {
         const nextKey = generateIdempotencyKey();
@@ -133,7 +105,7 @@ export function useFormDraftPersistence<TFieldValues extends FieldValues>({
 
     return {
         idempotencyKey,
-        clearDraft,
+        restored: Boolean(initialDraft) && form.formState.isReady, clearDraft,
         resetIdempotencyKey,
     };
 }
