@@ -33,7 +33,7 @@ export const BaseSparePartPayloadSchema = z.object({
 });
 
 /** Full create schema — used by backend POST handler */
-export const SparePartPayloadSchema = BaseSparePartPayloadSchema;
+export { BaseSparePartPayloadSchema as SparePartPayloadSchema };
 
 /** Partial update schema — used by backend PATCH handler */
 export const PartialSparePartPayloadSchema = BaseSparePartPayloadSchema.partial();
@@ -62,6 +62,6 @@ export const EditPostSparePartFormSchema = PartialSparePartPayloadSchema.pick({
     images: z.array(z.string()).min(SPARE_PART_LIMITS.IMAGES.MIN, SPARE_PART_LIMITS.IMAGES.ERROR_MIN).max(SPARE_PART_LIMITS.IMAGES.MAX, SPARE_PART_LIMITS.IMAGES.ERROR_MAX),
 });
 
-export type SparePartPayload = z.infer<typeof SparePartPayloadSchema>;
+export type SparePartPayload = z.infer<typeof BaseSparePartPayloadSchema>;
 export type PartialSparePartPayload = z.infer<typeof PartialSparePartPayloadSchema>;
 export type PostSparePartFormValues = z.infer<typeof PostSparePartFormSchema>;

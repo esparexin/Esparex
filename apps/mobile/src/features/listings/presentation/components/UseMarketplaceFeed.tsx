@@ -1,14 +1,8 @@
-import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ListingQueryParams, LocationMeta } from '@esparex/contracts';
 import { useListings } from '../hooks/useListings';
-import { useSavedListings } from '../hooks/useSavedListings';
-import { useToggleSaveListing } from '../hooks/useToggleSaveListing';
-import { useAuth } from '../../../../providers/AuthProvider';
-import { ListingCard } from './ListingCard';
-import { navigate } from '../../../../navigation/navigationRef';
-import { ROUTES } from '../../../../navigation/routes';
-import { Listing } from '../../domain/Listing';
+import { useMarketplaceCards } from '../hooks/useMarketplaceCards';
 
 export function useMarketplaceFeed() {
 
@@ -17,16 +11,6 @@ export function useMarketplaceFeed() {
   const [searchQuery, setSearchQuery] = useState('');
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [selectedLocationDisplay, setSelectedLocationDisplay] = useState('All India');
-
-  const { status: authStatus } = useAuth();
-
-  const { data: savedListings } = useSavedListings(authStatus === 'authenticated');
-  const toggleSaveMutation = useToggleSaveListing();
-
-  const savedAdIdSet = useMemo(
-    () => new Set((savedListings || []).map((s) => s.id)),
-    [savedListings],
-  );
 
   // Debounced search query updating filters
   useEffect(() => {
@@ -78,40 +62,7 @@ export function useMarketplaceFeed() {
     }
   }, []);
 
-  const handlePress = useCallback((id: string) => {
-    navigate(ROUTES.MAIN_STACK, {
-      screen: ROUTES.LISTING_DETAILS,
-      params: { id },
-    });
-  }, []);
-
-  const handleToggleSave = useCallback(
-    (id: string) => {
-      if (authStatus !== 'authenticated') {
-        navigate(ROUTES.AUTH_STACK);
-        return;
-      }
-      const isSaved = savedAdIdSet.has(id);
-      toggleSaveMutation.mutate({ adId: id, isSaved });
-    },
-    [authStatus, savedAdIdSet, toggleSaveMutation],
-  );
-
-  const renderItem = useCallback(
-    ({ item }: { item: Listing }) => (
-      <ListingCard
-        listing={item}
-        onPress={handlePress}
-        isSaved={savedAdIdSet.has(item.id)}
-        onToggleSave={handleToggleSave}
-      />
-    ),
-    [handlePress, savedAdIdSet, handleToggleSave],
-  );
-
-  const keyExtractor = useCallback((item: Listing) => item.id, []);
-
-  const listings = useMemo(() => data?.pages.flat() || [], [data?.pages]);
+  const { renderItem, keyExtractor, listings } = useMarketplaceCards(data?.pages);
 
     return {
         insets, filters, searchQuery, setSearchQuery, isLocationModalOpen, setIsLocationModalOpen,

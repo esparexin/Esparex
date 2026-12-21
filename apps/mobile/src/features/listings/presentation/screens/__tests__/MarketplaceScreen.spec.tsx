@@ -30,9 +30,12 @@ jest.mock('../../hooks/useSavedListings', () => ({
   }),
 }));
 
+const mockMutate = jest.fn();
+const mockNavigate = jest.fn();
+jest.mock('../../../../../navigation/navigationRef', () => ({ navigate: (...args: unknown[]) => mockNavigate(...args) }));
 jest.mock('../../hooks/useToggleSaveListing', () => ({
   useToggleSaveListing: () => ({
-    mutate: jest.fn(),
+    mutate: mockMutate,
     isLoading: false,
   }),
 }));
@@ -66,6 +69,7 @@ jest.mock('react-native-safe-area-context', () => {
   };
 });
 
+import { ROUTES } from '../../../../../navigation/routes';
 import { MarketplaceScreen } from '../MarketplaceScreen';
 import { useListings } from '../../hooks/useListings';
 import { Listing } from '../../../domain/Listing';
@@ -120,8 +124,15 @@ describe('MarketplaceScreen', () => {
       isFetchingNextPage: false,
     } as any);
 
-    const { getByText } = render(<MarketplaceScreen />);
+    const { getByText, getByLabelText } = render(<MarketplaceScreen />);
     expect(getByText('Samsung Galaxy S22')).toBeTruthy();
+    fireEvent.press(getByLabelText('Save ' + sampleListing.title));
+    expect(mockMutate).toHaveBeenCalledWith({ adId: sampleListing.id, isSaved: false });
+    expect(mockNavigate).not.toHaveBeenCalled();
+    fireEvent.press(getByText(sampleListing.title));
+    expect(mockNavigate).toHaveBeenCalledWith(ROUTES.MAIN_STACK, {
+      screen: ROUTES.LISTING_DETAILS, params: { id: sampleListing.id },
+    });
   });
 
   it('renders empty state when listings list is empty', () => {

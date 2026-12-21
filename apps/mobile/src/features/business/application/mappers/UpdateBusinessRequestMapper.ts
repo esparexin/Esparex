@@ -1,4 +1,5 @@
-import type { UpdateBusinessPayload, IdProofTypeValue } from '@esparex/contracts';
+import { mapBusinessDocuments } from './mapBusinessDocuments';
+import type { UpdateBusinessPayload } from '@esparex/contracts';
 import { BusinessFormState } from '../../domain/BusinessFormState';
 
 /**
@@ -54,23 +55,7 @@ export class UpdateBusinessRequestMapper {
     }
 
     if (state.documents !== undefined) {
-      const idProof = state.documents
-        .filter((doc) => doc.type === 'id_proof')
-        .map((doc) => doc.url);
-      const businessProof = state.documents
-        .filter((doc) => doc.type === 'business_proof')
-        .map((doc) => doc.url);
-      const certificates = state.documents
-        .filter((doc) => doc.type === 'certificate')
-        .map((doc) => doc.url);
-      const idProofType: IdProofTypeValue =
-        state.documents.find((doc) => doc.type === 'id_proof')?.idProofType ?? 'aadhaar';
-      payload.documents = {
-        idProofType,
-        idProof,
-        businessProof,
-        ...(certificates.length > 0 ? { certificates } : {}),
-      };
+      payload.documents = mapBusinessDocuments(state.documents);
     }
 
     return payload;
