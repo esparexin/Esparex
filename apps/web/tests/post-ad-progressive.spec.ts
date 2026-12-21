@@ -1,20 +1,10 @@
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { installUserExperienceFixtures, reviewListings } from "./fixtures/userExperience";
 import { simulateKeyboardPan, envelope, seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
-import { installPostAdSmokeMocks, openPostAd, selectCategory, completeIdentitySteps, smokeCategory, CATEGORY_ID, BRAND_ID, MODEL_ID } from './postAdCatalogFixtures';
+import { attachSmokeScreenshot, smokePhoto, preparePhotoPair, checkPhotoTargets, installPostAdSmokeMocks, openPostAd, selectCategory, completeIdentitySteps, smokeCategory, CATEGORY_ID, BRAND_ID, MODEL_ID } from './postAdCatalogFixtures';
 import { expectNoAxeViolations } from './helpers/axeHelper';
 import { withRuntimeEvidence } from './postAdRuntimeEvidence';
 test.use({ video: "on", trace: "retain-on-failure", screenshot: "only-on-failure" });
-async function attachSmokeScreenshot(page: Page, testInfo: TestInfo, name: string) {
-  await page.screenshot({
-    path: testInfo.outputPath(`${name}.png`),
-    fullPage: true,
-  });
-}
-const smokePhoto = {
-  name: "post-ad-smoke.png", mimeType: "image/png",
-  buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=", "base64"),
-};
 test.describe("Post Ad authenticated smoke", () => {
   test("opens the guarded Post Ad wizard with an authenticated session", async ({ page }, testInfo) =>
     withRuntimeEvidence(page, testInfo, async () => {
@@ -66,24 +56,31 @@ test.describe("Post Ad authenticated smoke", () => {
     await expect(page.getByAltText("Photo 1", { exact: true })).toHaveCount(0);
     await expect(page.getByRole("status").filter({ hasText: /reselect photos/i })).toBeVisible();
   });
-  test("rejects duplicates and keeps the selected cover when removing another photo", async ({ page }) => {
-    await installPostAdSmokeMocks(page);
-    await openPostAd(page);
-    await completeIdentitySteps(page);
-    const other = { ...smokePhoto, name: "other.png", buffer: await page.locator("footer:visible").last().screenshot() };
-    await page.locator('input[type="file"][multiple]').first().setInputFiles([smokePhoto, smokePhoto, other]);
-    const second = page.getByAltText("Photo 2", { exact: true });
-    await expect(second).toBeVisible();
-    await expect(page.getByAltText("Photo 3", { exact: true })).toHaveCount(0);
-    const cover = await second.getAttribute("src");
-    await page.getByRole("button", { name: /Make Cover/i }).press("Enter");
+  async function verifyPhotoActions(page: Page, input: "keyboard" | "touch") {
+    const second = await preparePhotoPair(page);
+    const source = await second.getAttribute("src");
+    const cover = page.getByRole("button", { name: "Make cover photo 2" });
+    const remove = page.getByRole("button", { name: "Remove photo 2 of 2" });
+    if (input === "touch") await checkPhotoTargets(cover, remove);
+    const activate = (control: typeof cover) => input === "touch" ? control.tap() : control.press("Enter");
+    await activate(cover);
     const first = page.getByAltText("Photo 1", { exact: true });
-    await expect(first).toHaveAttribute("src", cover!);
-    await page.getByRole("button", { name: "Remove photo 2 of 2" }).press("Enter");
-    await page.getByRole("alertdialog").getByRole("button", { name: "Remove" }).press("Enter");
+    await expect(first).toHaveAttribute("src", source!);
+    await activate(remove);
+    await activate(page.getByRole("alertdialog").getByRole("button", { name: "Remove" }));
     await expect(second).toHaveCount(0);
-    await expect(first).toHaveAttribute("src", cover!);
+    await expect(first).toHaveAttribute("src", source!);
     await expect(page.getByRole("button", { name: "Remove photo 1 of 1" })).toBeFocused();
+  }
+  test("rejects duplicates and keeps the selected cover when removing another photo", async ({ page }) => {
+    await verifyPhotoActions(page, "keyboard");
+  });
+  test.describe("Photo touch targets", () => {
+    test.use({ hasTouch: true });
+    for (const width of [320, 375]) test(`cover and removal at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 667 });
+      await verifyPhotoActions(page, "touch");
+    });
   });
   test("Post Ad keeps manual scroll during keyboard pan", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });

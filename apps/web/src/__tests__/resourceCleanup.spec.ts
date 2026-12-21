@@ -3,7 +3,7 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useUserRequestState } from '@/context/auth/useUserRequestState';
 import { useBrowseSync } from '@/components/user/useBrowseSync';
-import { usePostAdForm } from "@/hooks/usePostAdForm";
+import type { usePostAdForm } from "@/hooks/usePostAdForm";
 import { useListingImages } from '@/hooks/listings/useListingImages';
 import { describe, it, expect, vi } from 'vitest';
 
@@ -91,35 +91,53 @@ it('releases resources created after mount and keeps remote previews intact', as
     }
 });
 
-it('isolates listing drafts by account and edit mode and excludes temporary previews', () => {
+const session = vi.hoisted(() => ({
+    user: null as { id: string } | null,
+    capture: vi.fn<(hook: ReturnType<typeof usePostAdForm>) => void>(),
+}));
+vi.mock("@/context/AuthContext", () => ({ useAuth: () => session }));
+vi.mock("@/components/user/post-ad/context", () => ({
+    PostAdProvider({ formHook }: { formHook: ReturnType<typeof usePostAdForm> }) {
+        session.capture(formHook);
+        return null;
+    },
+}));
+
+it('isolates listing drafts by account and edit mode and excludes temporary previews', async () => {
+    const { PostAdWizard } = await import('@/components/user/post-ad/PostAdWizard');
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
     const root = createRoot(document.createElement('div'));
     const storage = new Map<string, string>();
     vi.stubGlobal("localStorage", { getItem: (k: string) => storage.get(k), setItem: (k: string, v: string) => storage.set(k, v), removeItem: (k: string) => storage.delete(k) });
     let draft!: ReturnType<typeof usePostAdForm>;
-    function Probe({ id, edit }: { id: string; edit: boolean }) {
-        draft = usePostAdForm(edit, id);
-        return null;
-    }
-    function mount(id: string, edit = false) {
-        act(() => root.render(createElement(Probe, { key: id + edit, id, edit })));
+    session.capture.mockImplementation(hook => { draft = hook; });
+    function renderSession(id: string | null, editAdId?: string) {
+        session.user = id ? { id } : null;
+        act(() => root.render(createElement(PostAdWizard, { navigateTo: vi.fn(), editAdId })));
     }
     try {
-        mount('seller');
+        renderSession('seller');
         act(() => {
             draft.setValue('title', 'Personal listing');
             draft.setValue('images', ['blob:temporary']);
         });
-        mount('buyer');
+        renderSession(null);
         expect(draft.form.getValues('title')).toBe('');
-        mount('seller', true);
+        renderSession('buyer');
         expect(draft.form.getValues('title')).toBe('');
-        mount('seller');
+        act(() => draft.setValue('title', 'Buyer listing'));
+        renderSession(null);
+        expect(draft.form.getValues('title')).toBe('');
+        renderSession('seller');
         expect(draft.form.getValues('title')).toBe('Personal listing');
         expect(draft.form.getValues('images')).toEqual([]);
         act(() => draft.clearDraft());
-        mount('buyer');
-        mount('seller');
+        renderSession('buyer', 'editing');
+        expect(draft.form.getValues('title')).toBe('');
+        renderSession(null);
+        renderSession('buyer');
+        expect(draft.form.getValues('title')).toBe('Buyer listing');
+        renderSession('seller');
         expect(draft.form.getValues('title')).toBe('');
     } finally {
         act(() => root.unmount());

@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, type TestInfo, type Locator } from "@playwright/test";
 import { installAuthenticatedUserApiMocks, seedAuthenticatedUserSession, envelope, fulfillJson, smokeLocation, smokeUser } from "./fixtures/authenticatedUserSession";
 
 export const CATEGORY_ID = "64b000000000000000000001";
@@ -169,4 +169,41 @@ export async function completeIdentitySteps(page: Page) {
   await page.getByRole("radio", { name: "Power On" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator('[data-testid="step-two-fields"]')).toBeVisible();
+}
+
+export async function attachSmokeScreenshot(page: Page, testInfo: TestInfo, name: string) {
+  await page.screenshot({
+    path: testInfo.outputPath(`${name}.png`),
+    fullPage: true,
+  });
+}
+
+export const smokePhoto = {
+  name: "post-ad-smoke.png", mimeType: "image/png",
+  buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=", "base64"),
+};
+
+export async function preparePhotoPair(page: Page) {
+  await installPostAdSmokeMocks(page);
+  await openPostAd(page);
+  await completeIdentitySteps(page);
+  const other = { ...smokePhoto, name: "other.png", buffer: await page.locator("footer:visible").last().screenshot() };
+  await page.locator('input[type="file"][multiple]').first().setInputFiles([smokePhoto, smokePhoto, other]);
+  const second = page.getByAltText("Photo 2", { exact: true });
+  await expect(second).toBeVisible();
+  await expect(page.getByAltText("Photo 3", { exact: true })).toHaveCount(0);
+  return second;
+}
+
+export async function checkPhotoTargets(cover: Locator, remove: Locator) {
+  await cover.scrollIntoViewIfNeeded();
+  for (const action of [remove, cover]) {
+    await expect(action).toBeInViewport({ ratio: 1 });
+    const box = await action.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+  }
+  const top = await remove.boundingBox();
+  const bottom = await cover.boundingBox();
+  expect(top!.y + top!.height).toBeLessThanOrEqual(bottom!.y);
 }
