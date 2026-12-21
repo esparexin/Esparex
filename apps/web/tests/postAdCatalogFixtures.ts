@@ -1,5 +1,5 @@
-import { type Page } from "@playwright/test";
-import { envelope, fulfillJson, smokeLocation, smokeUser } from "./fixtures/authenticatedUserSession";
+import { expect, type Page } from "@playwright/test";
+import { installAuthenticatedUserApiMocks, seedAuthenticatedUserSession, envelope, fulfillJson, smokeLocation, smokeUser } from "./fixtures/authenticatedUserSession";
 
 export const CATEGORY_ID = "64b000000000000000000001";
 
@@ -80,7 +80,7 @@ export async function installPostAdCatalogMocks(page: Page) {
   );
 }
 
-export async function installPostAdMutationMocks(
+async function installPostAdMutationMocks(
   page: Page,
   captures: {
     listings: Record<string, unknown>[];
@@ -133,4 +133,40 @@ export async function installPostAdMutationMocks(
       updatedAt: "2024-01-01T00:00:00.000Z",
     }));
   });
+}
+
+export async function installPostAdSmokeMocks(page: Page, captures = { listings: [] as Record<string, unknown>[] }) {
+  await seedAuthenticatedUserSession(page.context());
+  await installAuthenticatedUserApiMocks(page);
+  await installPostAdCatalogMocks(page);
+  await installPostAdMutationMocks(page, captures);
+  return captures;
+}
+export async function openPostAd(page: Page) {
+  await page.goto("/post-ad", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Post Ad" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: smokeCategory.name, pressed: false })).toBeVisible();
+}
+export async function selectCategory(page: Page) {
+  await page.getByRole("button", { name: smokeCategory.name, pressed: false }).click();
+}
+async function selectApprovedBrandAndModel(page: Page) {
+  await page.getByPlaceholder(/Search or select brand/i).fill("Apple");
+  await page.getByRole("option", { name: "Apple" }).click();
+  await expect(page.getByRole("combobox", { name: /^Brand$/i })).toHaveValue("Apple");
+  await page.getByPlaceholder(/Search model/i).fill("iPhone");
+  await page.getByRole("option", { name: "iPhone 14" }).click();
+  await expect(page.getByRole("combobox", { name: /^Model$/i })).toHaveValue("iPhone 14");
+}
+export async function completeIdentitySteps(page: Page) {
+  await selectCategory(page);
+  await selectApprovedBrandAndModel(page);
+  const parts = page.getByRole("button", { name: "Working Spare Parts" });
+  await parts.click();
+  await page.getByRole("option", { name: "Battery" }).click();
+  await expect(page.getByRole("button", { name: "Remove Battery" })).toBeVisible();
+  await parts.click();
+  await page.getByRole("radio", { name: "Power On" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.locator('[data-testid="step-two-fields"]')).toBeVisible();
 }

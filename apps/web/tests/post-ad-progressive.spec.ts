@@ -1,51 +1,20 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { installUserExperienceFixtures, reviewListings } from "./fixtures/userExperience";
-import { simulateKeyboardPan, envelope, installAuthenticatedUserApiMocks, seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
-import { installPostAdCatalogMocks, installPostAdMutationMocks, smokeCategory, CATEGORY_ID, BRAND_ID, MODEL_ID } from './postAdCatalogFixtures';
+import { simulateKeyboardPan, envelope, seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
+import { installPostAdSmokeMocks, openPostAd, selectCategory, completeIdentitySteps, smokeCategory, CATEGORY_ID, BRAND_ID, MODEL_ID } from './postAdCatalogFixtures';
 import { expectNoAxeViolations } from './helpers/axeHelper';
 import { withRuntimeEvidence } from './postAdRuntimeEvidence';
 test.use({ video: "on", trace: "retain-on-failure", screenshot: "only-on-failure" });
-async function installPostAdSmokeMocks(page: Page, captures = { listings: [] as Record<string, unknown>[] }) {
-  await seedAuthenticatedUserSession(page.context());
-  await installAuthenticatedUserApiMocks(page);
-  await installPostAdCatalogMocks(page);
-  await installPostAdMutationMocks(page, captures);
-  return captures;
-}
-async function openPostAd(page: Page) {
-  await page.goto("/post-ad", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("heading", { name: "Post Ad" })).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole("button", { name: smokeCategory.name, pressed: false })).toBeVisible();
-}
-async function selectCategory(page: Page) {
-  await page.getByRole("button", { name: smokeCategory.name, pressed: false }).click();
-}
-async function selectApprovedBrandAndModel(page: Page) {
-  await page.getByPlaceholder(/Search or select brand/i).fill("Apple");
-  await page.getByRole("option", { name: "Apple" }).click();
-  await expect(page.getByRole("combobox", { name: /^Brand$/i })).toHaveValue("Apple");
-  await page.getByPlaceholder(/Search model/i).fill("iPhone");
-  await page.getByRole("option", { name: "iPhone 14" }).click();
-  await expect(page.getByRole("combobox", { name: /^Model$/i })).toHaveValue("iPhone 14");
-}
-async function completeIdentitySteps(page: Page) {
-  await selectCategory(page);
-  await selectApprovedBrandAndModel(page);
-  const parts = page.getByRole("button", { name: "Working Spare Parts" });
-  await parts.click();
-  await page.getByRole("option", { name: "Battery" }).click();
-  await expect(page.getByRole("button", { name: "Remove Battery" })).toBeVisible();
-  await parts.click();
-  await page.getByRole("radio", { name: "Power On" }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.locator('[data-testid="step-two-fields"]')).toBeVisible();
-}
 async function attachSmokeScreenshot(page: Page, testInfo: TestInfo, name: string) {
   await page.screenshot({
     path: testInfo.outputPath(`${name}.png`),
     fullPage: true,
   });
 }
+const smokePhoto = {
+  name: "post-ad-smoke.png", mimeType: "image/png",
+  buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=", "base64"),
+};
 test.describe("Post Ad authenticated smoke", () => {
   test("opens the guarded Post Ad wizard with an authenticated session", async ({ page }, testInfo) =>
     withRuntimeEvidence(page, testInfo, async () => {
@@ -63,22 +32,18 @@ test.describe("Post Ad authenticated smoke", () => {
       await page
         .getByPlaceholder(/Describe the condition/i)
         .fill("Smoke test listing with a working battery and a display issue. Includes charger and original box.");
-      const imageBytes = Buffer.from(
-        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=",
-        "base64"
-      );
-      await page.locator('input[type="file"][multiple]').or(page.locator('input[type="file"]').last()).first().setInputFiles({
-        name: "post-ad-smoke.png",
-        mimeType: "image/png",
-        buffer: imageBytes,
-      });
+      await page.locator('input[type="file"][multiple]').first().setInputFiles(smokePhoto);
       await expect(page.getByAltText("Photo 1", { exact: true })).toBeVisible({ timeout: 10_000 });
       await expect(page.getByLabel(/Selected location Hyderabad/i)).toBeVisible({ timeout: 10_000 });
       await page.getByPlaceholder("Enter amount").fill("50000");
       await attachSmokeScreenshot(page, testInfo, "post-ad-authenticated-ready-to-submit");
-      await page.getByRole("dialog").getByRole("button", { name: "Post Ad", exact: true }).click();
+      const publish = page.getByRole("dialog").getByRole("button", { name: "Post Ad", exact: true });
+      await publish.evaluate(button => button.addEventListener("click", () => button.click(), { once: true }));
+      await publish.click();
       await expect(page.getByText("Device Submitted", { exact: true })).toBeVisible({ timeout: 20_000 });
       expect(captures.listings).toHaveLength(1);
+      await page.reload();
+      await expect(page.getByRole("button", { name: smokeCategory.name, pressed: false })).toBeVisible();
       expect(captures.listings[0]).toMatchObject({
         categoryId: CATEGORY_ID,
         brandId: BRAND_ID,
@@ -86,6 +51,40 @@ test.describe("Post Ad authenticated smoke", () => {
         price: 50000,
       });
     }));
+  test("recovers the draft after reload without temporary photo URLs", async ({ page }) => {
+    await installPostAdSmokeMocks(page);
+    await openPostAd(page);
+    await completeIdentitySteps(page);
+    const title = page.locator('input[name="title"]');
+    await title.fill("My recovered phone listing");
+    await page.locator('input[type="file"][multiple]').first().setInputFiles(smokePhoto);
+    await expect(page.getByAltText("Photo 1", { exact: true })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Remove Battery" })).toBeVisible();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(title).toHaveValue("My recovered phone listing");
+    await expect(page.getByAltText("Photo 1", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: /reselect photos/i })).toBeVisible();
+  });
+  test("rejects duplicates and keeps the selected cover when removing another photo", async ({ page }) => {
+    await installPostAdSmokeMocks(page);
+    await openPostAd(page);
+    await completeIdentitySteps(page);
+    const other = { ...smokePhoto, name: "other.png", buffer: await page.locator("footer:visible").last().screenshot() };
+    await page.locator('input[type="file"][multiple]').first().setInputFiles([smokePhoto, smokePhoto, other]);
+    const second = page.getByAltText("Photo 2", { exact: true });
+    await expect(second).toBeVisible();
+    await expect(page.getByAltText("Photo 3", { exact: true })).toHaveCount(0);
+    const cover = await second.getAttribute("src");
+    await page.getByRole("button", { name: /Make Cover/i }).press("Enter");
+    const first = page.getByAltText("Photo 1", { exact: true });
+    await expect(first).toHaveAttribute("src", cover!);
+    await page.getByRole("button", { name: "Remove photo 2 of 2" }).press("Enter");
+    await page.getByRole("alertdialog").getByRole("button", { name: "Remove" }).press("Enter");
+    await expect(second).toHaveCount(0);
+    await expect(first).toHaveAttribute("src", cover!);
+    await expect(page.getByRole("button", { name: "Remove photo 1 of 1" })).toBeFocused();
+  });
   test("Post Ad keeps manual scroll during keyboard pan", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await installPostAdSmokeMocks(page);
@@ -102,6 +101,7 @@ test.describe("Post Ad authenticated smoke", () => {
     await simulateKeyboardPan(page, { height: 360, offsetTop: 80, toolbar: 54 });
     await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue("--visual-viewport-offset-top"))).toBe("80px");
     await expect(title).toBeFocused();
+    await expect(page.getByRole("dialog").getByRole("button", { name: "Post Ad" })).toBeInViewport({ ratio: 1 });
     expect(await panel.evaluate(el => el.scrollTop)).toBe(end);
   });
 });

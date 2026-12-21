@@ -13,6 +13,7 @@ interface ListingImageTileItem {
 
 interface ListingImageTileProps {
   img: ListingImageTileItem;
+  removeRef?: React.Ref<HTMLButtonElement>;
   index: number;
   totalImages: number;
   disabled?: boolean;
@@ -28,7 +29,7 @@ interface ListingImageTileProps {
 }
 
 export function ListingImageTile({
-  img,
+  img, removeRef,
   index,
   totalImages,
   disabled,
@@ -92,11 +93,13 @@ export function ListingImageTile({
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30 opacity-100 sm:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity flex flex-col justify-between p-1.5 pointer-events-auto">
         <div className="flex justify-end">
           <button
+            disabled={disabled}
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               setConfirmOpen(true);
             }}
+            ref={removeRef}
             aria-label={getRemovePhotoAriaLabel(index, totalImages)}
             className="p-1 bg-black/70 text-white rounded-full hover:bg-destructive-dark transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white touch-manipulation min-h-[28px] min-w-[28px] flex items-center justify-center cursor-pointer shadow-sm"
           >
@@ -106,11 +109,13 @@ export function ListingImageTile({
       </div>
         {onSetMain && index !== 0 && (
           <button
+            disabled={disabled}
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onSetMain(index);
             }}
+            aria-label={`Make cover photo ${index + 1}`}
             className="w-full min-h-11 py-1 text-tiny font-bold text-background bg-foreground/90 rounded backdrop-blur-xs hover:bg-primary transition-colors uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white touch-manipulation cursor-pointer"
           >
             Make Cover

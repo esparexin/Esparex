@@ -65,7 +65,7 @@ export function ListingModalLayout({ title, subtitle, onClose, fullScreen, class
         <Dialog open={true} onOpenChange={(open) => { if (!open) onClose(); }}>
             <DialogContent
                 hideClose
-                variant="bottomSheet" data-keyboard-anchor="responsive"
+                variant="bottomSheet" aria-modal="true" data-keyboard-anchor="responsive"
                 // F-V3: height uses the visual-viewport var (keyboard-aware).
                 // Was fixed h-[88dvh]: on iOS keyboard-open the dialog kept
                 // layout-viewport height and pushed its header off-screen.

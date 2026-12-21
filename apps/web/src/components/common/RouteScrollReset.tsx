@@ -1,10 +1,10 @@
 "use client";
+import { useBackgroundPathname } from "@/context/PostAdModalContext";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
 
 export function RouteScrollReset() {
-  const pathname = usePathname();
+  const pathname = useBackgroundPathname();
   // Query-only navigation respects the caller’s scroll option.
 
   useEffect(() => {

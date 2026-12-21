@@ -1,7 +1,7 @@
 "use client";
+import { useBackgroundPathname } from "@/context/PostAdModalContext";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { getMobileChromePolicy } from "@/lib/mobile/chromePolicy";
 import { isWizardPathname } from "@/lib/routeUtils";
 import { cn } from "@/lib/utils";
@@ -50,7 +50,7 @@ export const FOOTER_LINK_SECTIONS: FooterLinkSection[] = [
 
 export function useFooterLinks({ theme = "light", onNavigate, className, currentYear }: FooterProps) {
 
-    const pathname = usePathname();
+    const pathname = useBackgroundPathname();
     const { hasAnyBottomNav, showFooter } = getMobileChromePolicy(pathname);
 
     // Hide footer on Post Ad wizard to prevent sticky CTA conflicts

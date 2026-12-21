@@ -9,20 +9,20 @@ import { ListingModalLayout, ListingModalBody, ListingModalFooter } from "@/comp
 import { ListingSubmissionSuccessModal } from "@/components/user/shared/ListingSubmissionSuccessModal";
 import { EditAdWrapper } from "./EditAdWrapper";
 import { Button, Spinner, FormError } from "@esparex/ui";
+import { useAuth } from "@/context/AuthContext";
 import { usePostAdForm } from "@/hooks/usePostAdForm";
 import { FormProvider } from "react-hook-form";
 import { EntitlementExhaustedShell } from "@/components/user/shared/EntitlementExhaustedShell";
 import type { PostAdWizardProps } from "./types";
 import { usePostAdWizardContentModel } from './usePostAdWizardContentModel';
-
-function PostAdWizardContent(...args: Parameters<typeof usePostAdWizardContentModel>) {
-    const postAdWizardContentModelState = usePostAdWizardContentModel(...args);
+function PostAdWizardContent({ restored, navigateTo, onDismiss }: Pick<PostAdWizardProps, "navigateTo" | "onDismiss"> & { restored?: boolean }) {
+    const postAdWizardContentModelState = usePostAdWizardContentModel({ navigateTo });
     const {
         currentStep, isEditMode, isSubmitting, submittedAd, formError, prevStep, nextStep, submitAd,
         entitlement, isAllowed, isLoadingEntitlement, handleGoHome, handleGoMyAds, handleGoPlans,
-        handleClose, isButtonDisabled,
+        handleClose: closePage, isButtonDisabled,
     } = postAdWizardContentModelState;
-
+    const handleClose = onDismiss ?? closePage;
   if (!isEditMode && !isLoadingEntitlement && !isAllowed && entitlement) {
     return (
       <PostAdShell>
@@ -37,7 +37,6 @@ function PostAdWizardContent(...args: Parameters<typeof usePostAdWizardContentMo
       </PostAdShell>
     );
   }
-
   if (submittedAd) {
     return (
       <PostAdShell>
@@ -51,7 +50,6 @@ function PostAdWizardContent(...args: Parameters<typeof usePostAdWizardContentMo
       </PostAdShell>
     );
   }
-
   return (
     <PostAdShell>
       <a
@@ -65,16 +63,14 @@ function PostAdWizardContent(...args: Parameters<typeof usePostAdWizardContentMo
         onClose={handleClose}
       >
         <ListingModalBody id="post-ad-content" data-post-ad-scroll className="space-y-4">
-
           <div hidden={currentStep !== 1}>
             <StepOne />
           </div>
           <div hidden={currentStep !== 2}>
+            {restored && <p role="status" className="text-body">Draft restored. Please reselect photos before posting.</p>}
             <StepTwo />
           </div>
-
         </ListingModalBody>
-
         <ListingModalFooter>
           {formError && (
             <div className="w-full mb-3">
@@ -86,7 +82,7 @@ function PostAdWizardContent(...args: Parameters<typeof usePostAdWizardContentMo
               <Button
                 type="button"
                 variant="outline"
-                onClick={prevStep}
+                onClick={prevStep} disabled={isButtonDisabled}
                 className="h-11 px-4 sm:px-5 rounded-xl font-semibold text-body shrink-0"
               >
                 ← Back
@@ -125,9 +121,12 @@ function PostAdWizardContent(...args: Parameters<typeof usePostAdWizardContentMo
     </PostAdShell>
   );
 }
-
-export function PostAdWizard({ navigateTo, editAdId }: PostAdWizardProps) {
-  const formHook = usePostAdForm(!!editAdId)
+export function PostAdWizard(props: PostAdWizardProps) {
+  const { user } = useAuth();
+  return <ListingSession key={user?.id} {...props} userId={user?.id} />;
+}
+function ListingSession({ navigateTo, editAdId, onDismiss, userId }: PostAdWizardProps & { userId?: string }) {
+  const formHook = usePostAdForm(!!editAdId, userId)
   return (
     <FormProvider {...formHook.form}>
       <PostAdProvider
@@ -139,7 +138,7 @@ export function PostAdWizard({ navigateTo, editAdId }: PostAdWizardProps) {
             <PostAdWizardContent navigateTo={navigateTo} />
           </EditAdWrapper>
         ) : (
-          <PostAdWizardContent navigateTo={navigateTo} />
+          <PostAdWizardContent navigateTo={navigateTo} restored={formHook.restored && !formHook.watch("images")?.length} onDismiss={onDismiss} />
         )}
       </PostAdProvider>
     </FormProvider>

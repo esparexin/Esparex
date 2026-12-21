@@ -42,8 +42,9 @@ test.describe("Post-Ad Intercepted Modal & Governance Audit", () => {
     await page.waitForLoadState("networkidle");
 
     // Click "Post Ad" from Header
-    const postAdBtn = page.getByRole("button", { name: /Post Ad/i }).first();
+    const postAdBtn = page.getByRole("button", { name: /^(Create a new listing|Post Ad)$/ });
     await expect(postAdBtn).toBeVisible();
+    const trigger = await postAdBtn.elementHandle();
     await postAdBtn.click();
 
     // Verify URL updates to /post-ad
@@ -51,9 +52,14 @@ test.describe("Post-Ad Intercepted Modal & Governance Audit", () => {
     expect(page.url()).toContain("/post-ad");
 
     // Verify modal overlay is visible with aria-modal="true"
-    const dialog = page.locator('[role="dialog"]').first();
+    const dialog = page.getByRole("dialog", { name: "Post Ad" });
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveAttribute("aria-modal", "true");
+    expect(await trigger.evaluate(node => node.isConnected)).toBe(true);
+    await page.goBack();
+    await expect(dialog).toHaveCount(0);
+    await page.goForward();
+    await expect(dialog).toBeVisible();
   });
 
   test("2. Direct route navigation renders standalone page shell cleanly", async ({ page }) => {
@@ -61,7 +67,7 @@ test.describe("Post-Ad Intercepted Modal & Governance Audit", () => {
     await page.waitForLoadState("networkidle");
 
     // Address bar direct navigation should load standalone page shell
-    await expect(page).toHaveURL("**/post-ad");
+    await expect(page).toHaveURL(/\/post-ad$/);
     const container = page.locator("main").first();
     await expect(container).toBeVisible();
   });
@@ -70,19 +76,14 @@ test.describe("Post-Ad Intercepted Modal & Governance Audit", () => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
 
-    const postAdBtn = page.getByRole("button", { name: /Post Ad/i }).first();
+    const postAdBtn = page.getByRole("button", { name: /^(Create a new listing|Post Ad)$/ });
     await postAdBtn.click();
 
-    const dialog = page.locator('[role="dialog"]').first();
+    const dialog = page.getByRole("dialog", { name: "Post Ad" });
     await expect(dialog).toBeVisible();
-
-    // Press Escape to dismiss/close
     await page.keyboard.press("Escape");
-
-    // Verify dialog closes or confirmation opens
-    const confirmationOrClosed = page.locator('text=/Discard draft/i, [role="dialog"]');
-    const isVisible = await confirmationOrClosed.count();
-    expect(isVisible).toBeGreaterThanOrEqual(0);
+    await expect(dialog).toHaveCount(0);
+    await expect(postAdBtn).toBeFocused();
   });
 
   test("4. Mobile viewport safe-area padding & responsive layout", async ({ page }) => {

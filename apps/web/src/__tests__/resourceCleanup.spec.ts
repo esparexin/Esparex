@@ -3,6 +3,7 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useUserRequestState } from '@/context/auth/useUserRequestState';
 import { useBrowseSync } from '@/components/user/useBrowseSync';
+import { usePostAdForm } from "@/hooks/usePostAdForm";
 import { useListingImages } from '@/hooks/listings/useListingImages';
 import { describe, it, expect, vi } from 'vitest';
 
@@ -73,6 +74,10 @@ it('releases resources created after mount and keeps remote previews intact', as
             { id: 'new', preview: 'blob:local', isRemote: false },
             { id: 'existing', preview: 'https://example.org/photo', isRemote: true },
         ]));
+        act(() => images.removeImage('unknown'));
+        expect(images.listingImages).toHaveLength(2);
+        act(() => images.removeImage('existing'));
+        expect(images.listingImages.map(image => image.id)).toEqual(['new']);
         expect(request.signal.aborted).toBe(false);
         expect(revoke).not.toHaveBeenCalled();
         act(() => root.unmount());
@@ -82,6 +87,42 @@ it('releases resources created after mount and keeps remote previews intact', as
         expect(revoke).toHaveBeenCalledExactlyOnceWith('blob:local');
     } finally {
         vi.useRealTimers();
+        vi.unstubAllGlobals();
+    }
+});
+
+it('isolates listing drafts by account and edit mode and excludes temporary previews', () => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    const root = createRoot(document.createElement('div'));
+    const storage = new Map<string, string>();
+    vi.stubGlobal("localStorage", { getItem: (k: string) => storage.get(k), setItem: (k: string, v: string) => storage.set(k, v), removeItem: (k: string) => storage.delete(k) });
+    let draft!: ReturnType<typeof usePostAdForm>;
+    function Probe({ id, edit }: { id: string; edit: boolean }) {
+        draft = usePostAdForm(edit, id);
+        return null;
+    }
+    function mount(id: string, edit = false) {
+        act(() => root.render(createElement(Probe, { key: id + edit, id, edit })));
+    }
+    try {
+        mount('seller');
+        act(() => {
+            draft.setValue('title', 'Personal listing');
+            draft.setValue('images', ['blob:temporary']);
+        });
+        mount('buyer');
+        expect(draft.form.getValues('title')).toBe('');
+        mount('seller', true);
+        expect(draft.form.getValues('title')).toBe('');
+        mount('seller');
+        expect(draft.form.getValues('title')).toBe('Personal listing');
+        expect(draft.form.getValues('images')).toEqual([]);
+        act(() => draft.clearDraft());
+        mount('buyer');
+        mount('seller');
+        expect(draft.form.getValues('title')).toBe('');
+    } finally {
+        act(() => root.unmount());
         vi.unstubAllGlobals();
     }
 });

@@ -54,7 +54,7 @@ export function usePostAdStepNavigation({
         if (isValid) {
             trackPostAdEvent({ event: "step_completed", step: currentStep });
             if (currentStep < maxStep) {
-                setCurrentStep((prev) => prev + 1);
+                setCurrentStep(currentStep + 1);
                 document.querySelector("[data-post-ad-scroll]")?.scrollTo({ top: 0, behavior: getPreferredScrollBehavior() });
             }
             return;
@@ -79,7 +79,7 @@ export function usePostAdStepNavigation({
 
     const prevStep = useCallback(() => {
         if (currentStep > 1) {
-            setCurrentStep((prev) => prev - 1);
+            setCurrentStep(currentStep - 1);
             document.querySelector("[data-post-ad-scroll]")?.scrollTo({ top: 0, behavior: getPreferredScrollBehavior() });
         }
     }, [currentStep, setCurrentStep]);

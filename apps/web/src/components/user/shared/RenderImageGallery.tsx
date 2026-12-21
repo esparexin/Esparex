@@ -12,7 +12,7 @@ export function renderImageGallery(imageFieldState: NonNullable<ReturnType<typeo
         maxImages, images, onUpload, onRemove, onSetMain, onReorder, firstImageBadgeLabel, disabled, pickerOpen,
         setPickerOpen, draggedIndex, setDraggedIndex, dropTargetIndex, setDropTargetIndex,
         cameraInputRef, galleryInputRef, isDraggingOver, dropzoneProps, handleOpenPicker, handleCamera,
-        handleGallery, handleDrop,
+        handleGallery, handleDrop, photoActions,
     } = imageFieldState;
     return (
         <div className="w-full" {...dropzoneProps}>
@@ -27,6 +27,7 @@ export function renderImageGallery(imageFieldState: NonNullable<ReturnType<typeo
                         ) : (
                             <button
                                 type="button"
+                                ref={node => { photoActions.current[0] = node; }}
                                 name="images"
                                 disabled={disabled}
                                 onClickCapture={focusSheetTrigger} onClick={handleOpenPicker}
@@ -51,6 +52,7 @@ export function renderImageGallery(imageFieldState: NonNullable<ReturnType<typeo
                         {images.map((img, index) => (
                             <ListingImageTile
                                 key={img.id || index}
+                                removeRef={node => { photoActions.current[index] = node; }}
                                 img={img}
                                 index={index}
                                 totalImages={images.length}
