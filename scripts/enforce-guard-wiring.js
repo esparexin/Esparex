@@ -125,7 +125,7 @@ const knip = 'scripts/git/esparex/knip-validator.js';
 if (!validatorPaths.includes(path.join(ROOT, knip))) fail('repo:gate must run the Knip validator');
 for (const [workflow, job] of [['ci', 'ci'], ['governance', 'validate']]) {
   const yaml = fs.readFileSync(path.join(ROOT, '.github/workflows', workflow + '.yml'), 'utf8').replace(/\r\n/g, '\n');
-  const steps = yaml.split('\n  ' + job + ':\n')[1]?.split(/\n  [\w-]+:/)[0] || '';
+  const steps = yaml.split('\n  ' + job + ':\n')[1]?.split(/\n {2}[\w-]+:/)[0] || '';
   const runs = [...steps.matchAll(/^\s*(?:run:\s*)?npm run ([\w:-]+)\s*$/gm)].map(match => match[1]);
   for (const owner of ['repo:gate', 'governance:check']) {
     if (runs.filter(name => name === owner).length !== 1) fail(workflow + ': expected one ' + owner);
