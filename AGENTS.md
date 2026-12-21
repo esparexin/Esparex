@@ -49,8 +49,11 @@ Understand requirement → Reuse existing implementation → Reproduce defect �
   `npm run build` and applicable integration, contract, Playwright and mobile export checks.
   Reuse results for unchanged inputs. The repository gate includes API contract parity and Knip.
   Check failure, rollback, authorization and retry paths for sensitive changes. Use test infrastructure only.
-- Open a draft PR with meaningful changes. Complete the template with ownership, impact, results and remaining gaps.
-  Verify required CI against the latest commit. Keep workflow job names synchronized with branch protection.
+- After local verification, commit with hooks enabled, push and create or update the draft PR.
+  Complete the template with ownership, impact, results and remaining gaps.
+  Report the commit, PR link and local results, then stop. The owner monitors CI and deployments.
+  Unless explicitly requested, do not poll, wait for or retry remote checks or monitor deployments.
+  Keep required CI checks and branch protection in sync. Both remain mandatory for merge.
 - Use issues, PRs and Git history for progress and evidence. Update the owning document in place.
   Review semantic duplication manually. Document paths and limits are enforced by the
   [documentation guard](scripts/guard-doc-hygiene.js) and [Tier A map](governance/tier-a-enforcement.json).

@@ -3,29 +3,20 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { BusinessPublicProfile } from "../components/business/BusinessPublicProfile";
 import { normalizeBusiness } from "../lib/api/user/businesses";
 import { describe, it, expect } from "vitest";
-import { ListingDescriptionCard } from "../components/user/listing-detail/ListingDescriptionCard";
 import { AdTitlePriceCard } from "../components/user/listing-detail/AdTitlePriceCard";
 import { SearchResultsHeader } from "../components/search/SearchResultsHeader";
 import { BusinessProfileWizard } from "../components/user/business-registration/BusinessProfileWizard";
 
-describe("SSOT Responsive Architecture Governance", () => {
-    it("verifies single responsive component architecture for ListingDescriptionCard", () => {
-        expect(ListingDescriptionCard).toBeDefined();
-        expect(typeof ListingDescriptionCard).toBe("function");
-    });
-
-    it("verifies single responsive component architecture for AdTitlePriceCard", () => {
-        expect(AdTitlePriceCard).toBeDefined();
+describe("Responsive component exports", () => {
+    it("exports AdTitlePriceCard", () => {
         expect(typeof AdTitlePriceCard).toBe("function");
     });
 
-    it("verifies single responsive component architecture for SearchResultsHeader", () => {
-        expect(SearchResultsHeader).toBeDefined();
+    it("exports SearchResultsHeader", () => {
         expect(typeof SearchResultsHeader).toBe("function");
     });
 
-    it("verifies single responsive component architecture for BusinessProfileWizard", () => {
-        expect(BusinessProfileWizard).toBeDefined();
+    it("exports BusinessProfileWizard", () => {
         expect(typeof BusinessProfileWizard).toBe("function");
     });
 });

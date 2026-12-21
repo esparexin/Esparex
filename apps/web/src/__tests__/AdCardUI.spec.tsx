@@ -31,6 +31,7 @@ describe("AdCard Component SSOT & Architecture", () => {
     expect(typeof AdCardMeta).toBe("object"); // memoized component
     expect(typeof AdCardCover).toBe("object"); // memoized component
     expect(typeof AdCardActions).toBe("object"); // memoized component
+    expect(AdCardActions.displayName).toBe("AdCardActions");
     expect(typeof AdCardShell).toBe("object"); // memoized component
     expect(typeof useFavoriteAd).toBe("function");
   });
@@ -101,13 +102,6 @@ describe("AdCard Component SSOT & Architecture", () => {
           props: { className: expect.stringContaining(token) },
         });
       }
-    });
-  });
-
-  describe("Touch Target & WCAG 2.2 Accessibility Standards", () => {
-    it("verifies AdCardActions exports valid React component with touch manipulation contract", () => {
-      expect(typeof AdCardActions).toBe("object");
-      expect(AdCardActions.displayName).toBe("AdCardActions");
     });
   });
 });
