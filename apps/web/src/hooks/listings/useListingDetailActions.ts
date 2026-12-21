@@ -1,9 +1,7 @@
 "use client";
 import { useCallback } from "react";
-import type { UserListing as Ad } from "@/lib/api/user/listings";
-import { saveAd, unsaveAd } from "@/lib/api/user/users";
+import { useSavedAdMutation } from "@/hooks/queries/useListingsQuery";
 import { notify } from "@/lib/feedback";
-import { queryKeys } from "@/hooks/queries/queryKeys";
 import { isListingUnavailableError } from "@/lib/listings/listingUnavailable";
 import { buildPublicListingDetailRoute } from "@/lib/publicListingRoutes";
 import { getListingPricePresentation } from "@/lib/formatters";
@@ -15,13 +13,14 @@ export function useListingDetailActions(...args: Parameters<typeof useListingMan
     const listingManagementActionsState = useListingManagementActions(...args);
     const listingChatState = useListingChat(listingManagementActionsState);
     const {
-        ad, user, isOwner, isFavorited, categoryLabel, setShowReportDialog, queryClient, showLogin,
+        ad, user, isOwner, isFavorited, categoryLabel, setShowReportDialog, showLogin,
         showDeleteDialog, setShowDeleteDialog, isDeleting, listingUnavailableMessage, isStartingChat,
         handleListingUnavailable, handleEdit, handleMarkSoldClick, handleSoldConfirm, handlePromote,
         handleDeleteClick, handleDeleteConfirm,
     } = listingManagementActionsState;
     const { handleChatWithSeller } = listingChatState;
 
+    const { changeSaved } = useSavedAdMutation();
     const handleFavorite = async () => {
         if (!ad) return;
         if (isOwner) return;
@@ -32,20 +31,8 @@ export function useListingDetailActions(...args: Parameters<typeof useListingMan
         }
 
         try {
-            if (isFavorited) {
-                await unsaveAd(ad.id);
-                queryClient.setQueryData<Ad[]>(queryKeys.ads.saved(), (current = []) =>
-                    current.filter((savedAd) => String(savedAd.id) !== String(ad.id))
-                );
-                notify.success("Removed from favorites");
-            } else {
-                await saveAd(ad.id);
-                queryClient.setQueryData<Ad[]>(queryKeys.ads.saved(), (current = []) => {
-                    const exists = current.some((savedAd) => String(savedAd.id) === String(ad.id));
-                    if (exists) return current;
-                    return [ad, ...current];
-                });
-                notify.success("Added to favorites");
+            if (await changeSaved({ id: ad.id, remove: isFavorited, listing: ad })) {
+                notify.success(isFavorited ? "Removed from favorites" : "Added to favorites");
             }
         } catch (favoriteError) {
             if (isListingUnavailableError(favoriteError)) {

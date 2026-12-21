@@ -1,10 +1,7 @@
 "use client";
 import React, { useState } from "react";
-import { useSavedAdsQuery } from "@/hooks/queries/useListingsQuery";
-import { unsaveAd, type SavedAd } from "@/lib/api/user/users";
+import { useSavedAdsQuery, useSavedAdMutation } from "@/hooks/queries/useListingsQuery";
 import { notify } from "@/lib/feedback";
-import { useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/hooks/queries/queryKeys";
 
 interface SavedAdsTabProps {
   navigateTo: (page: string) => void;
@@ -12,7 +9,7 @@ interface SavedAdsTabProps {
 
 export function useSavedAdsTabModel({ navigateTo }: SavedAdsTabProps) {
 
-  const queryClient = useQueryClient();
+  const { changeSaved } = useSavedAdMutation();
   const { data: savedAds = [], isLoading, isError } = useSavedAdsQuery();
   const [removingId, setRemovingId] = useState<string | null>(null);
 
@@ -26,11 +23,7 @@ export function useSavedAdsTabModel({ navigateTo }: SavedAdsTabProps) {
     setRemovingId(idStr);
 
     try {
-      await unsaveAd(idStr);
-      queryClient.setQueryData<SavedAd[]>(queryKeys.ads.saved(), (prev = []) =>
-        prev.filter((ad) => String(ad.id) !== idStr)
-      );
-      setMessage("Ad removed from saved");
+      if (await changeSaved({ id: idStr, remove: true })) setMessage("Ad removed from saved");
     } catch {
       notify.error("Failed to remove ad");
     } finally {
