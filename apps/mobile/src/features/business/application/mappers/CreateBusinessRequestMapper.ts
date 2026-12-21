@@ -1,4 +1,5 @@
-import type { CreateBusinessPayload, IdProofTypeValue } from '@esparex/contracts';
+import { mapBusinessDocuments } from './mapBusinessDocuments';
+import type { CreateBusinessPayload } from '@esparex/contracts';
 import { BusinessFormState } from '../../domain/BusinessFormState';
 
 /**
@@ -19,18 +20,6 @@ import { BusinessFormState } from '../../domain/BusinessFormState';
  */
 export class CreateBusinessRequestMapper {
   static toPayload(state: BusinessFormState): CreateBusinessPayload {
-    const idProof = state.documents
-      .filter((doc) => doc.type === 'id_proof')
-      .map((doc) => doc.url);
-    const businessProof = state.documents
-      .filter((doc) => doc.type === 'business_proof')
-      .map((doc) => doc.url);
-    const certificates = state.documents
-      .filter((doc) => doc.type === 'certificate')
-      .map((doc) => doc.url);
-    const idProofType: IdProofTypeValue =
-      state.documents.find((doc) => doc.type === 'id_proof')?.idProofType ?? 'aadhaar';
-
     return {
       name: state.name.trim(),
       description: state.description.trim() || undefined,
@@ -45,12 +34,7 @@ export class CreateBusinessRequestMapper {
         state: state.state.trim() || undefined,
         pincode: state.pincode.trim() || undefined,
       },
-      documents: {
-        idProofType,
-        idProof,
-        businessProof,
-        ...(certificates.length > 0 ? { certificates } : {}),
-      },
+      documents: mapBusinessDocuments(state.documents),
     };
   }
 }

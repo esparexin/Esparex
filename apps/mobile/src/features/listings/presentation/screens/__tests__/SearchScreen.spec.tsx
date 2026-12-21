@@ -25,23 +25,17 @@ jest.mock('../../../../postAd/presentation/hooks/useCategories', () => ({
 }));
 
 jest.mock('../../hooks/useSavedListings', () => ({
-  useSavedListings: () => ({
-    data: [],
-    isLoading: false,
-    isRefetching: false,
-    refetch: jest.fn(),
-  }),
+  useSavedListings: () => ({ data: [] }),
 }));
 
+const mockSave = jest.fn();
 jest.mock('../../hooks/useToggleSaveListing', () => ({
-  useToggleSaveListing: () => ({
-    mutate: jest.fn(),
-    isLoading: false,
-  }),
+  useToggleSaveListing: () => ({ mutate: mockSave }),
 }));
 
+let mockStatus = 'authenticated';
 jest.mock('../../../../../providers/AuthProvider', () => ({
-  useAuth: () => ({ status: 'authenticated' }),
+  useAuth: () => ({ status: mockStatus }),
 }));
 
 jest.mock('lucide-react-native', () => {
@@ -66,6 +60,9 @@ jest.mock('react-native-safe-area-context', () => {
 
 import { SearchScreen } from '../SearchScreen';
 import { useSearch } from '../../hooks/useSearch';
+import { navigate } from '../../../../../navigation/navigationRef';
+import { ROUTES } from '../../../../../navigation/routes';
+jest.mock('../../../../../navigation/navigationRef', () => ({ navigate: jest.fn() }));
 import { Listing } from '../../../domain/Listing';
 
 jest.mock('../../hooks/useSearch');
@@ -151,7 +148,8 @@ describe('SearchScreen', () => {
     expect(queryByText('OnePlus 11 5G')).toBeNull();
   });
 
-  it('renders matching search results', () => {
+  it.each(['authenticated', 'anonymous'])('renders matching search results for %s', status => {
+    mockStatus = status;
     mockUseSearch.mockReturnValue({
       query: 'OnePlus',
       debouncedQuery: 'OnePlus',
@@ -176,8 +174,16 @@ describe('SearchScreen', () => {
       isFetchingNextPage: false,
     } as any);
 
-    const { getByText } = render(<SearchScreen />);
+    const { getByText, getByLabelText } = render(<SearchScreen />);
     expect(getByText('OnePlus 11 5G')).toBeTruthy();
+    fireEvent.press(getByLabelText('Save ' + sampleListing.title));
+    if (status === 'anonymous') {
+      expect(navigate).toHaveBeenCalledWith(ROUTES.AUTH_STACK);
+      expect(mockSave).not.toHaveBeenCalled();
+    } else {
+      expect(mockSave).toHaveBeenCalledWith({ adId: sampleListing.id, isSaved: false });
+    }
+    mockStatus = 'authenticated';
   });
 
   it('renders empty search results when no listings match query', () => {

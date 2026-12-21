@@ -1,3 +1,4 @@
+import { UpdateBusinessRequestMapper } from '../UpdateBusinessRequestMapper';
 import { CreateBusinessRequestMapper } from '../CreateBusinessRequestMapper';
 import { BusinessFormState } from '../../../domain/BusinessFormState';
 
@@ -35,6 +36,10 @@ describe('CreateBusinessRequestMapper', () => {
     expect(payload.documents.idProof).toEqual(['https://s3.example.com/id.jpg']);
     expect(payload.documents.businessProof).toEqual(['https://s3.example.com/shop.jpg']);
     expect(payload.documents.certificates).toBeUndefined();
+    state.documents.push({ type: 'certificate', url: 'https://s3.example.com/cert.pdf' });
+    const expected = { ...payload.documents, certificates: ['https://s3.example.com/cert.pdf'] };
+    expect(CreateBusinessRequestMapper.toPayload(state).documents).toEqual(expected);
+    expect(UpdateBusinessRequestMapper.toPayload({ documents: state.documents }).documents).toEqual(expected);
   });
 
   it('omits empty optionals and defaults idProofType', () => {
