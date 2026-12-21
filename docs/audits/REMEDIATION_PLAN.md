@@ -32,7 +32,7 @@ The size queue is empty. Release remains open for production-like provider and d
 
 ## Historical remediation review · 15 December 2026
 
-Approved implementation on the working tree based on `77f954154`. The original register below records the conditions before remediation. [Regression results](REGRESSION_REPORT.md) supersede the historical verdicts. No deployment, remote settings change, production query or data migration was performed.
+Approved implementation on the working tree based on `77f954154`. The original register below records the conditions before remediation. [Regression results](https://github.com/esparexin/Esparex/blob/fa4a32a92a3d1e369ed309fdbbcab943d4607f3f/docs/audits/REGRESSION_REPORT.md) supersede the historical verdicts. No deployment, remote settings change, production query or data migration was performed.
 
 | Wave | Findings | Current evidence and remaining acceptance |
 |---|---|---|
@@ -217,7 +217,7 @@ P1 remediation priority, with 5 critical/12 high package advisories reported by 
 ## Release evidence update · 14 December 2026
 
 1. **F-15 · P0** blocks the production build. Start with the Next.js portion of F-11. [Security evidence and acceptance](SECURITY_AUDIT.md) cover both workspaces. The five critical npm package entries overlap with this blocker.
-2. **F-12 · P1** fixes deterministic wallet-cycle coverage. [Test failure and acceptance](REGRESSION_REPORT.md) describe the fixture and reset path.
+2. **F-12 · P1** fixes deterministic wallet-cycle coverage. [Test failure and acceptance](https://github.com/esparexin/Esparex/blob/fa4a32a92a3d1e369ed309fdbbcab943d4607f3f/docs/audits/REGRESSION_REPORT.md) describe the fixture and reset path.
 3. **F-13 · P1** addresses 15 checkout fixture schema errors before wallet E2E acceptance. [Contract evidence](SHARED_CONTRACTS_AUDIT.md) documents the affected paths. Pair with F-01.
 4. **F-14 · P2** covers the undersized browse actions. [Screenshots and acceptance](UI_UX_AUDIT.md) describe the measurements and layout risk.
 5. **F-16 · P2 · deployment**. `render.yaml:33` specifies OTP_PROVIDER and `render.yaml:118` delegates the same key to the dashboard. Two configuration owners make future OTP deployment behavior ambiguous. The effective value is unverified. Reconcile with the deployment owner, retain one declaration, validate unique keys and verify staging provider delivery before rollout. An incorrect choice can interrupt login.

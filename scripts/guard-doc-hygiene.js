@@ -1,29 +1,19 @@
 #!/usr/bin/env node
 
-/**
- * NEW FILE JUSTIFICATION
- * ----------------------
- * Repository Search Completed:
- *   - scripts/guard-repository-hygiene.js (root junk files, tracked gitignored files — no docs counting)
- *   - scripts/git/esparex/auditor-validator.js (validates audit-reports/repository-audit.json freshness — no docs sprawl cap)
- *   - scripts/enforce-agents-ssot.js (required docs tracked — no new-file gate)
- * Reason: No existing guard caps docs/*.md growth or allowlists audit-reports/
- * outputs per AGENTS.md Documentation Hygiene (5 Master SSOT Pillars).
- * Decision: New file approved (governance consolidation EA).
- *
- * Doc Hygiene Ratchet (AGENTS.md Documentation Hygiene):
- * 1. docs/ markdown count must not exceed DOC_BASELINE. To add a doc, include a
- *    New File Justification and bump DOC_BASELINE in the same change.
- * 2. audit-reports/ may contain only canonical generator outputs.
- */
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path').posix;
+const { physicalLines } = require('./policy/source-limits.cjs');
+const { pillars, retainedDocuments } = require('../governance/tier-a-enforcement.json');
 
-const fs = require('fs');
-const path = require('path');
-
-const repoRoot = path.resolve(__dirname, '..');
-// EA-078. Ten requested audit deliverables and PDR-004 bring 56 tracked
-// documents to 67. No capacity reserved for future additions.
-const DOC_BASELINE = 67;
+const required = new Set([
+  ...Object.keys(pillars),
+  ...retainedDocuments,
+  'SECURITY.md',
+  'ENVIRONMENT_VARIABLES.md',
+  '.github/PULL_REQUEST_TEMPLATE.md',
+  'governance/IMPLEMENTATION_PROGRESS.md',
+]);
 
 const AUDIT_REPORTS_ALLOWLIST = new Set([
   'repository-audit.json',
@@ -32,44 +22,65 @@ const AUDIT_REPORTS_ALLOWLIST = new Set([
   'jscpd-report.json',
 ]);
 
-const countMarkdown = (dir) => {
-  let count = 0;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
-    const abs = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      count += countMarkdown(abs);
-    } else if (entry.name.endsWith('.md')) {
-      count += 1;
+const obsolete = [
+  /single authoritative engineering governance document/i,
+  /^1\.\s+\*\*UI Foundation Blueprint \(SSOT\)\*\*/m,
+  /serves as the Single Source of Truth \(SSOT\) for UI tokens/i,
+  /AI_WORKFLOW\.md|--allow-empty|mandatory empty opening commit/i,
+  /(?:must|required to) (?:open|create) (?:a )?draft PR before implementation/i,
+];
+
+function checkDocuments(files, read) {
+  const tracked = new Set(files);
+  const errors = [];
+  for (const file of tracked) {
+    if (/\.(?:md(?:x|own)?|markdown|mkdn?)$/i.test(file) && !required.has(file)) {
+      errors.push(file + ': unauthorized document');
     }
   }
-  return count;
-};
-
-const main = () => {
-  const failures = [];
-  const docsDir = path.join(repoRoot, 'docs');
-
-  if (fs.existsSync(docsDir)) {
-    const count = countMarkdown(docsDir);
-    if (count > DOC_BASELINE) {
-      failures.push(
-        `docs/ markdown sprawl: ${count} files exceed baseline ${DOC_BASELINE}. ` +
-        `Add a New File Justification and bump DOC_BASELINE in scripts/guard-doc-hygiene.js in the same change.`
-      );
-    } else {
-      console.log(`- docs/ markdown files: ${count} (baseline ${DOC_BASELINE})`);
+  for (const file of required) {
+    if (!tracked.has(file)) {
+      errors.push(file + ': missing required document');
+      continue;
+    }
+    const text = read(file);
+    if (!text.trim()) errors.push(file + ': empty document');
+    if (pillars[file] && physicalLines(text) > pillars[file]) {
+      errors.push(file + ': exceeds ' + pillars[file] + ' lines');
+    }
+    // The append-only log quotes retired workflow paths as historical evidence.
+    const content = file === '.agents/logs/DECISION_LOG.md' ? text.replaceAll('AI_WORKFLOW.md', '') : text;
+    for (const pattern of obsolete) {
+      if (pattern.test(content)) errors.push(file + ': obsolete instruction ' + pattern);
+    }
+    for (const [, target] of text.replace(/`[^`\n]+`/g, '').matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)) {
+      if (/^[a-z]+:/i.test(target)) continue;
+      const resolved = path.join(path.dirname(file), target).replace(/\/$/, '');
+      if (!tracked.has(resolved) && !files.some(name => name.startsWith(resolved + '/'))) {
+        errors.push(file + ': broken reference ' + target);
+      }
     }
   }
+  return errors;
+}
 
-  const auditReportsDir = path.join(repoRoot, 'audit-reports');
+module.exports = { checkDocuments };
+
+if (require.main === module) {
+  const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0');
+  const failures = checkDocuments(files, file => {
+    if (!fs.lstatSync(file).isFile()) throw new Error(file + ': expected regular file');
+    return fs.readFileSync(file, 'utf8');
+  });
+
+  const auditReportsDir = 'audit-reports';
   if (fs.existsSync(auditReportsDir)) {
     for (const entry of fs.readdirSync(auditReportsDir)) {
       if (entry.startsWith('.')) continue;
       if (!AUDIT_REPORTS_ALLOWLIST.has(entry)) {
         failures.push(
           `audit-reports/${entry} is not a canonical generator output ` +
-          `(${[...AUDIT_REPORTS_ALLOWLIST].join(', ')}). AGENTS.md bans ad-hoc files here.`
+          `(${[...AUDIT_REPORTS_ALLOWLIST].join(', ')}).`
         );
       }
     }
@@ -81,6 +92,4 @@ const main = () => {
     process.exit(1);
   }
   console.log('✅ Doc hygiene guard passed.');
-};
-
-main();
+}

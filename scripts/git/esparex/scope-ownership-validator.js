@@ -2,10 +2,9 @@
 /**
  * SCOPE-001 — Narrow-Scope Ownership & Blast-Radius Control.
  *
- * Mechanical enforcement for AGENTS.md §25 (pointer only — lifecycle lives in
- * `.agents/workflow/AI_WORKFLOW.md`, owners in
+ * Mechanical enforcement for AGENTS.md with owners in
  * `.agents/governance/CANONICAL_OWNERSHIP_REGISTRY.json`, contract + matrix in
- * `.agents/policy_engine/POLICY_ENGINE.json`).
+ * `.agents/policy_engine/POLICY_ENGINE.json`.
  *
  * Compares DECLARED SCOPE vs ACTUAL DIFF on the branch merge-base and blocks:
  *  1. Mechanically provable second owners (scroll lock, keyboard compensator,

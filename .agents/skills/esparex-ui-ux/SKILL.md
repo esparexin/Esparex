@@ -5,11 +5,11 @@ description: Use for Esparex Web, Admin and native UI implementation or review. 
 
 # Esparex UI and experience review
 
-Use [AGENTS.md](../../../AGENTS.md) for policy, the [workflow](../../workflow/AI_WORKFLOW.md#phase-25--skill-resolution) for gates and the [engineering skill](../esparex_engineering_stack/SKILL.md) for data flow. Before editing, trace the user's primary task, existing components and success criteria. Audit keyboard, focus, semantics, screen reader and mobile behavior on the affected screen.
+Use [AGENTS.md](../../../AGENTS.md) for policy and the [engineering skill](../esparex_engineering_stack/SKILL.md) for data flow. Before editing, trace the user's primary task, existing components and success criteria. Audit keyboard, focus, semantics, screen reader and mobile behavior on the affected screen.
 
 ## Component and layout checklist
 
-- Extend `@esparex/ui` or `@esparex/mobile-ui`. Consume semantic or component tokens from the shared design system. Follow the green and warm neutral palette in AGENTS.md §21. Avoid raw colors, local palettes, arbitrary spacing and inline overrides.
+- Extend `@esparex/ui` or `@esparex/mobile-ui`. Consume semantic or component tokens from the shared design system. Follow the green and warm neutral palette in `@esparex/design-tokens`. Avoid raw colors, local palettes, arbitrary spacing and inline overrides.
 - Use Geist through `--font-primary`, the discrete typography and line-height scale and the 4px spacing grid. Give one shell ownership of width and safe padding. Remove redundant labels, nested cards and competing primary actions.
 - Render one responsive instance. Use CSS breakpoints for layout. Reserve viewport JS for dynamic canvas sizing or backdrop dismissal. Keep hidden subtrees inert. Preserve pinch zoom and mobile input sizes of at least 16px, for example `text-base md:text-sm`.
 - Web listings use existing cards and canonical display fields, trust badges and a clear action. Preserve wizard state and visible step errors. Admin tables use shared filters, clear sorting, pagination, aligned numeric columns and compact desktop density. Keep controls reachable on touch devices.
@@ -28,4 +28,4 @@ Use existing Playwright suites and browser tools. Capture comparable before and 
 
 Check overflow, clipping, overlap, hidden actions, scroll, keyboard navigation, touch targets, virtual keyboards, drawers, dialogs, focus restoration, screen reader behavior and performance. Exercise actual workflows. Source inspection alone cannot verify rendering.
 
-Require passing type checks and builds and zero critical or serious axe findings. Report workflow, device, keyboard, focus, ARIA, screen reader and WCAG results, issues, causes, fixes, retest outcomes and gaps.
+Require zero critical or serious axe findings. Report workflow, device, keyboard, focus, ARIA, screen reader and WCAG results, issues, causes, fixes, retest outcomes and gaps.

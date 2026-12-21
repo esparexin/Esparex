@@ -16,8 +16,7 @@
  *   ├── ports/                (empty dir held by .gitkeep)
  *   ├── __tests__/            (empty dir held by .gitkeep)
  *   ├── manifest.yaml         (populated from CLI flags)
- *   ├── index.ts              (empty barrel with guidance comments)
- *   └── README.md             (Purpose / Owner / Dependencies)
+ *   └── index.ts              (empty barrel with guidance comments)
  *
  * Sub-folders like entities/, services/, policies/, events/ are NOT created
  * upfront. Teams add them when they are genuinely needed.
@@ -183,7 +182,6 @@ function generate(opts: GeneratorOptions): void {
     const files: Array<[string, string]> = [
         ['manifest.yaml', render(loadTemplate(template, 'manifest.yaml'), vars)],
         ['index.ts', render(loadTemplate(template, 'index.ts'), vars)],
-        ['README.md', render(loadTemplate(template, 'README.md'), vars)],
     ];
 
     for (const [fileName, content] of files) {

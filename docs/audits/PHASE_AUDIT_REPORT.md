@@ -16,7 +16,7 @@ The repository gate, type-check, changed-file guard (1,147 sources) and lint pas
 
 ## Historical size verification · 15 December 2026
 
-Release remains open. The absolute guard still fails on 308 oversized files. [Per-file evidence](evidence/post/size-verification.json) and [verification details](REGRESSION_REPORT.md) supersede earlier counts.
+Release remains open. The absolute guard still fails on 308 oversized files. [Per-file evidence](evidence/post/size-verification.json) and [verification details](https://github.com/esparexin/Esparex/blob/fa4a32a92a3d1e369ed309fdbbcab943d4607f3f/docs/audits/REGRESSION_REPORT.md) supersede earlier counts.
 
 | Completed batch | Oversized after batch | Complexity after batch | Verification |
 |---|---:|---:|---|
@@ -32,11 +32,11 @@ Release remains open. The absolute guard still fails on 308 oversized files. [Pe
 
 ## Release follow-up · 14 December 2026
 
-The dependency phase reached zero registry findings. Five additional payment and entitlement sources met their size limits and all three measured clones were removed. The absolute guard still fails on 382 files and 12 complexity findings. See the [register](REMEDIATION_PLAN.md) for remaining acceptance and the [test record](REGRESSION_REPORT.md) for evidence.
+The dependency phase reached zero registry findings. Five additional payment and entitlement sources met their size limits and all three measured clones were removed. The absolute guard still fails on 382 files and 12 complexity findings. See the [register](REMEDIATION_PLAN.md) for remaining acceptance and the [test record](https://github.com/esparexin/Esparex/blob/fa4a32a92a3d1e369ed309fdbbcab943d4607f3f/docs/audits/REGRESSION_REPORT.md) for evidence.
 
 ## Remediation review · 14 December 2026
 
-The [approved work register](REMEDIATION_PLAN.md) and [regression evidence](REGRESSION_REPORT.md) supersede the original findings below. Local build, wallet contracts, database omission policy, invoice persistence, OTP suite organization, governance checks and responsive actions have changed. Source debt, moderate dependency findings and operational evidence remain open. Clean iOS and Android Expo exports passed. No phase is certified for production and the permanent lock remains inactive.
+The [approved work register](REMEDIATION_PLAN.md) and [regression evidence](https://github.com/esparexin/Esparex/blob/fa4a32a92a3d1e369ed309fdbbcab943d4607f3f/docs/audits/REGRESSION_REPORT.md) supersede the original findings below. Local build, wallet contracts, database omission policy, invoice persistence, OTP suite organization, governance checks and responsive actions have changed. Source debt, moderate dependency findings and operational evidence remain open. Clean iOS and Android Expo exports passed. No phase is certified for production and the permanent lock remains inactive.
 
 ## Original audit snapshot
 
@@ -233,4 +233,4 @@ Counts cover TypeScript under each domain. Tests elsewhere in core and backend a
 
 ## Current acceptance evidence · 14 December 2026
 
-Backend 417/417, core 538/542, Web 525/525, Admin 111/111 and mobile 307/307. The four core failures affect C-15 balance agreement. Phase 10 and Wave 5 remain open because build and browser acceptance failed. Wave 0 has a confirmed release blocker F-15. Wave 2 has the F-13 fixture mismatch. Web discovery has the measured F-14 target-size issue. The full results and limits are in [regression evidence](REGRESSION_REPORT.md).
+Backend 417/417, core 538/542, Web 525/525, Admin 111/111 and mobile 307/307. The four core failures affect C-15 balance agreement. Phase 10 and Wave 5 remain open because build and browser acceptance failed. Wave 0 has a confirmed release blocker F-15. Wave 2 has the F-13 fixture mismatch. Web discovery has the measured F-14 target-size issue. The full results and limits are in [regression evidence](https://github.com/esparexin/Esparex/blob/fa4a32a92a3d1e369ed309fdbbcab943d4607f3f/docs/audits/REGRESSION_REPORT.md).

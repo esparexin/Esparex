@@ -86,7 +86,7 @@
 
 ## Unreleased · 14 December 2026
 
-Wallet loading failures now surface a retry action. Checkout rate limits now tell the user when to try again. Dashboard snapshots retain zero-value transactions, pack names and posting dates. Mobile search actions have larger touch targets. Browse and admin messages use higher contrast colors. Deployment awaits the [regression review](../../audits/REGRESSION_REPORT.md).
+Wallet loading failures now surface a retry action. Checkout rate limits now tell the user when to try again. Dashboard snapshots retain zero-value transactions, pack names and posting dates. Mobile search actions have larger touch targets. Browse and admin messages use higher contrast colors. Deployment awaits the [regression review](https://github.com/esparexin/Esparex/blob/fa4a32a92a3d1e369ed309fdbbcab943d4607f3f/docs/audits/REGRESSION_REPORT.md).
 
 Post Ad and business listing dialogs now use the same decorative background. The background stays outside keyboard navigation and the accessibility tree while users interact with the foreground.
 

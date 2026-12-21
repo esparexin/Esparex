@@ -35,7 +35,7 @@ const declared = evidence('Declared Files');
 if (/scope-contract/i.test(prBody) || (risk && !/^(none|n\/a|-)$/i.test(risk)) || (declared && !absent.test(declared))) {
   for (const label of ['High-Risk Touched', 'Ownership Evidence', 'Blast Radius', 'Regression Rows']) {
     const field = evidence(label);
-    if (!field || absent.test(field)) errors.push(`Provide "${label}" evidence in section 6.`);
+    if (!field || absent.test(field)) errors.push(`Provide "${label}" evidence in the PR.`);
   }
 }
 
