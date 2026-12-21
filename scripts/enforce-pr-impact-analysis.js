@@ -16,7 +16,7 @@ const prBody = process.env.PR_BODY || "";
 if (!prBody.trim()) {
   console.error("❌ PR impact analysis guard failed: empty PR description.");
   console.error(
-    "Add the impact analysis section from .github/pull_request_template.md before merging."
+    "Add the impact analysis section from .github/PULL_REQUEST_TEMPLATE.md before merging."
   );
   process.exit(1);
 }
@@ -29,7 +29,7 @@ if (missing.length > 0) {
     console.error(`- ${entry.label}`);
   }
   console.error(
-    "\nFill the 'Impact Analysis' section in .github/pull_request_template.md."
+    "\nFill the 'Impact Analysis' section in .github/PULL_REQUEST_TEMPLATE.md."
   );
   process.exit(1);
 }

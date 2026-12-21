@@ -2,7 +2,7 @@
   "version": "2026-09-29",
   "status": "active",
   "primary": {
-    "executionWorkflow": ".agents/workflow/AI_WORKFLOW.md"
+    "executionWorkflow": "AGENTS.md"
   },
   "developerAiTools": [
     {

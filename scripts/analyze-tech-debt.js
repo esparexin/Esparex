@@ -10,8 +10,6 @@ const fs = require('fs');
 const path = require('path');
 
 const BASELINE_PATH = path.join(__dirname, '../eslint-baseline.json');
-const REPORT_PATH = path.join(__dirname, '../docs/reports/tech-debt-insights-2026-07.md');
-
 if (!fs.existsSync(BASELINE_PATH)) {
     console.error('❌ Error: eslint-baseline.json not found. Run generate-eslint-baseline.js first.');
     process.exit(1);
@@ -92,5 +90,4 @@ report += `1. **Cleanup the Hotspots:** Addressing the top 15 files will remove 
 report += `2. **Type Safety Drive:** Fix the \`@typescript-eslint/no-explicit-any\` issues to restore type integrity.\n`;
 report += `3. **Governance Zero:** There should be 0 \`esparex/\` rules in this list. Fix those immediately.\n`;
 
-fs.writeFileSync(REPORT_PATH, report);
-console.log(`🎉 Insights report generated at: ${REPORT_PATH}`);
+process.stdout.write(report);

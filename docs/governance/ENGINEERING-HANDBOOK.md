@@ -79,7 +79,7 @@ For architecture, schema, breaking API, authentication, payment, infrastructure 
 
 ## 14. Governance Map
 
-[AGENTS.md](../../AGENTS.md) defines authority and precedence. The [documentation hub](../README.md) indexes standards and evidence. The [agent workflow](../../.agents/workflow/AI_WORKFLOW.md) governs execution.
+[AGENTS.md](../../AGENTS.md) defines authority and precedence. The [documentation hub](../README.md) indexes standards and evidence.
 
 ## 15. Troubleshooting / Snaps (wip: extended in wave)
 

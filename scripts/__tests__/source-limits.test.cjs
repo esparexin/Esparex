@@ -158,3 +158,21 @@ test('main-only checkout checks the entire PR and the full push after main advan
   assert.equal(files({ GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/heads/main',
     GITHUB_EVENT_PATH: event }), 'first,second');
 });
+
+test('documentation policy rejects replacements, extra reports, stale rules and broken links', () => {
+  const { checkDocuments } = require('../guard-doc-hygiene.js');
+  const fs = require('node:fs');
+  const paths = require('node:child_process').execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0');
+  const read = file => fs.readFileSync(file, 'utf8');
+  const violations = (files, override) => checkDocuments(files, file => override?.[file] ?? read(file));
+  assert.deepEqual(violations(paths), []);
+  for (const extra of ['docs/audit.MD', '.agents/other/SKILL.md', 'architecture.markdown', 'PLAN.mdx']) {
+    assert.ok(violations([...paths, extra]).some(error => error.includes(extra)));
+  }
+  const replaced = paths.map(file => file === 'AGENTS.md' ? 'docs/rules.md' : file);
+  assert.ok(violations(replaced).some(error => error.includes('AGENTS.md')));
+  for (const content of [' ', 'line\n'.repeat(151), 'Mandatory empty opening commit',
+    'single authoritative engineering governance document', '[old](gone.md)']) {
+    assert.ok(violations(paths, { 'AGENTS.md': content }).length, content);
+  }
+});

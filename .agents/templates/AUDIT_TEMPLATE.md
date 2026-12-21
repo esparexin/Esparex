@@ -2,7 +2,7 @@
 
 **Scope:** [Describe exactly what is being audited — fields, flows, or components.]
 **Audit Mode:** AUDIT ONLY. No implementation. No code changes.
-**Governance:** All findings classified per `AI_WORKFLOW.md § Audit Governance Rules`.
+**Policy** [AGENTS.md](../../AGENTS.md)
 
 ---
 
