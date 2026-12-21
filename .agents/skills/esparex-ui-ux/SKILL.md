@@ -9,7 +9,7 @@ Use [AGENTS.md](../../../AGENTS.md) for policy and the [engineering skill](../es
 
 ## Component and layout checklist
 
-- Extend `@esparex/ui` or `@esparex/mobile-ui`. Consume semantic or component tokens from the shared design system. Follow the green and warm neutral palette in `@esparex/design-tokens`. Avoid raw colors, local palettes, arbitrary spacing and inline overrides.
+- Extend `@esparex/ui` or `@esparex/mobile-ui`. Consume semantic or component tokens from the shared design system. Use primary and action tokens for actions and success tokens for verification. Avoid raw colors, local palettes, arbitrary spacing and inline overrides.
 - Use Geist through `--font-primary`, the discrete typography and line-height scale and the 4px spacing grid. Give one shell ownership of width and safe padding. Remove redundant labels, nested cards and competing primary actions.
 - Render one responsive instance. Use CSS breakpoints for layout. Reserve viewport JS for dynamic canvas sizing or backdrop dismissal. Keep hidden subtrees inert. Preserve pinch zoom and mobile input sizes of at least 16px, for example `text-base md:text-sm`.
 - Web listings use existing cards and canonical display fields, trust badges and a clear action. Preserve wizard state and visible step errors. Admin tables use shared filters, clear sorting, pagination, aligned numeric columns and compact desktop density. Keep controls reachable on touch devices.
@@ -18,9 +18,14 @@ Use [AGENTS.md](../../../AGENTS.md) for policy and the [engineering skill](../es
 ## Interaction and accessibility checklist
 
 - Check default, hover, focus-visible, active, disabled, loading, empty, success, error and permission states. Respect reduced motion. Use `hover:text-primary` for interactive text, `group-hover:text-primary transition-colors` on listing titles and `hover:bg-muted hover:text-primary` on surface controls.
-- Use native semantics and meaningful names. Associate labels, instructions and errors. Focus the first invalid field. Announce status changes and expose expanded, selected and checked states where appropriate. Use `popupBus` / `notify` for notifications.
+- Use native semantics and meaningful names. Associate labels, instructions and errors. Focus the first invalid field. Announce status changes and expose expanded, selected and checked states where appropriate.
 - Use shared Dialog, Sheet or Drawer primitives with DialogPortal to document.body, Z_INDEX tokens, an accessible title and modal semantics. Trap focus while open, block background interaction, support Escape and restore trigger focus. Avoid raw fixed overlays.
 - Check logical Tab and Shift+Tab order, visible unobscured focus, Enter, Space, Escape, arrows, Home and End as applicable. Test with keyboard, mouse, touch and relevant screen readers (VoiceOver, NVDA, TalkBack, JAWS). Verify WCAG 2.2 AA, including reflow, non-color cues and contrast of 4.5:1 for normal text and 3:1 for large text and essential graphics.
+
+## Performance
+
+Use stable skeletons for asynchronous catalog selection. Check reflow at 320px and avoid layout shifts.
+Target LCP below 2.5s, CLS below 0.1 and catalog suggestions under 500ms. Measure on low-end devices.
 
 ## Verification
 

@@ -166,13 +166,17 @@ test('documentation policy rejects replacements, extra reports, stale rules and 
   const read = file => fs.readFileSync(file, 'utf8');
   const violations = (files, override) => checkDocuments(files, file => override?.[file] ?? read(file));
   assert.deepEqual(violations(paths), []);
-  for (const extra of ['docs/audit.MD', '.agents/other/SKILL.md', 'architecture.markdown', 'PLAN.mdx']) {
+  for (const extra of [
+    'docs/audit.MD', '.agents/other/SKILL.md', 'architecture.markdown', 'PLAN.mdx',
+    'docs/audits/PHASE_AUDIT_REPORT.md', 'docs/architecture/adr/PDR-001-action-color.md',
+  ]) {
     assert.ok(violations([...paths, extra]).some(error => error.includes(extra)));
   }
+  assert.ok(violations(paths, { 'README.md': read('AGENTS.md') }).some(error => error.includes('duplicate')));
   const replaced = paths.map(file => file === 'AGENTS.md' ? 'docs/rules.md' : file);
   assert.ok(violations(replaced).some(error => error.includes('AGENTS.md')));
   for (const content of [' ', 'line\n'.repeat(151), 'Mandatory empty opening commit',
-    'single authoritative engineering governance document', '[old](gone.md)']) {
+    'Mandatory responsibility audit scoring', 'single authoritative engineering governance document', '[old](gone.md)']) {
     assert.ok(violations(paths, { 'AGENTS.md': content }).length, content);
   }
 });

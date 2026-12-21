@@ -4,7 +4,7 @@ const { loadAllEvidence, loadAllWaivers } = require('./load-evidence');
 
 const GOVERNANCE_DIR = path.join(process.cwd(), 'governance');
 
-function buildManifest() {
+function buildManifest(writeToDisk = true) {
   const evidenceList = loadAllEvidence().sort((a, b) => a.id.localeCompare(b.id));
   const waiverList = loadAllWaivers().sort((a, b) => a.id.localeCompare(b.id));
 
@@ -15,8 +15,11 @@ function buildManifest() {
     waivers: waiverList.map(w => w.id)
   };
 
-  fs.writeFileSync(path.join(GOVERNANCE_DIR, 'release', 'release.manifest.json'), JSON.stringify(manifest, null, 2));
-  console.log('Successfully generated release.manifest.json');
+  if (writeToDisk) {
+    fs.writeFileSync(path.join(GOVERNANCE_DIR, 'release', 'release.manifest.json'), JSON.stringify(manifest, null, 2));
+    console.log('Successfully generated release.manifest.json');
+  }
+  return manifest;
 }
 
 if (require.main === module) {

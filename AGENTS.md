@@ -25,6 +25,8 @@ Understand requirement → Reuse existing implementation → Reproduce defect �
   INR pricing and counterfeit moderation. Confirm destructive dependent-field resets before clearing selections.
 - Use bound database connections. Preserve data, audit history and session consistency.
   Do not substitute TTL deletion for soft deletion. Keep wallet, boost and slot writes atomic.
+  Record admin mutations with deterministic audit entries. Use versioned migrations and document
+  data effects, recovery and compatibility for destructive changes.
   Require a verified backup and compatible recovery plan before approved migrations.
 - Verify gateway order ID, payment ID and signature via `POST /api/v1/payments/verify`.
   Bind each purchase to the authenticated user, immutable intent and durable idempotency key.
@@ -39,10 +41,13 @@ Understand requirement → Reuse existing implementation → Reproduce defect �
 
 - During development run focused checks. Before committing inspect the entire staged diff and affected callers for
   duplicated logic, placeholders, hardcoded policy, unused files, stale references and unintended changes.
+  Test behavior at its owner. Keep consumer tests for distinct integration and failure paths.
+  Avoid repeating method-existence checks when the tests already call those methods.
 - Use descriptive Conventional Commits. Preserve Git hooks, worker limits, coverage, file and duplication ratchets.
   Never bypass checks, skip failing tests, add suppressions or lower baselines to pass.
 - Final verification requires `npm run repo:gate`, `npm run lint`, `npm run type-check`, `npm test`,
-  `npm run contract:api`, `npm run build` and applicable integration, contract, Playwright and mobile export checks.
+  `npm run build` and applicable integration, contract, Playwright and mobile export checks.
+  Reuse results for unchanged inputs. The repository gate includes API contract parity and Knip.
   Check failure, rollback, authorization and retry paths for sensitive changes. Use test infrastructure only.
 - Open a draft PR with meaningful changes. Complete the template with ownership, impact, results and remaining gaps.
   Verify required CI against the latest commit. Keep workflow job names synchronized with branch protection.

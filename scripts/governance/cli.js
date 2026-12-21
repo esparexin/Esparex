@@ -3,43 +3,32 @@ const { validateReferences } = require('./validate-references');
 const { validateDag } = require('./validate-dag');
 const { generateLedger } = require('./build-ledger');
 const { buildManifest } = require('./build-manifest');
-const fs = require('fs');
-const path = require('path');
+const { isDeepStrictEqual } = require('node:util');
 
 const command = process.argv[2];
+if (command === 'graph') {
+  console.log('DAG visualization not yet implemented.');
+  process.exit(0);
+}
+if (!['validate', 'generate', 'check'].includes(command)) {
+  console.error('Expected validate, generate or check.');
+  process.exit(1);
+}
 
-switch (command) {
-  case 'validate':
-    validateSchema();
-    validateReferences();
-    validateDag();
-    break;
-  case 'generate':
-    validateSchema();
-    validateReferences();
-    validateDag();
-    generateLedger();
-    buildManifest();
-    break;
-  case 'check': {
-    validateSchema();
-    validateReferences();
-    validateDag();
-    
-    // Read current
-    const current = fs.readFileSync(path.join(process.cwd(), 'governance', 'IMPLEMENTATION_PROGRESS.md'), 'utf-8');
-    const generated = generateLedger(false);
-    if (current !== generated) {
-      console.error('Governance ledger is out of sync. Please run `npm run governance:generate` and commit the result.');
-      process.exit(1);
-    }
-    console.log('Governance ledger snapshot check passed.');
-    break;
-  }
-  case 'graph':
-    console.log('DAG visualization not yet implemented.');
-    break;
-  default:
-    console.error('Unknown command:', command);
+validateSchema();
+validateReferences();
+validateDag();
+
+if (command === 'generate') {
+  generateLedger();
+  buildManifest();
+} else if (command === 'check') {
+  // Exercise ledger rendering without tracking a second copy of the evidence.
+  generateLedger(false);
+  const current = require('../../governance/release/release.manifest.json');
+  if (!isDeepStrictEqual(current, buildManifest(false))) {
+    console.error('Release manifest is out of sync. Run npm run governance:generate and review the changes.');
     process.exit(1);
+  }
+  console.log('Release evidence and waiver manifest verified.');
 }

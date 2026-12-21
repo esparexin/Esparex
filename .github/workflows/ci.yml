@@ -154,7 +154,7 @@ jobs:
       - name: Tighten JSCPD baseline on green (C-5)
         run: node scripts/git/esparex/duplicate-validator.js --write-baseline
 
-      - name: Validate governance schema, references, DAG and ledger snapshot
+      - name: Validate governance schema, references, DAG and release manifest
         run: npm run governance:check
 
       - name: Verify circular dependencies and package boundaries
