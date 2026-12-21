@@ -12,7 +12,8 @@ import {
     markLogoutRedirectBypass,
     shouldUseLogoutRedirectBypass,
 } from "@/lib/authHelpers";
-import { buildPublicBrowseRouteFromPathname } from "@/lib/publicBrowseRoutes";
+import { PUBLIC_BROWSE_PATH } from "@/lib/browseParameters";
+import { buildPublicBrowseRoute, parsePublicBrowseParams, buildPublicBrowseRouteFromPathname } from "@/lib/publicBrowseRoutes";
 import { isWizardPathname } from "@/lib/routeUtils";
 
 import { MobileNavDrawerProvider } from "@/components/mobile/MobileNavDrawerProvider";
@@ -63,8 +64,12 @@ export function HeaderWrapper() {
 
     const handleSearch = useCallback((query: string) => {
         if (!query.trim()) return;
-        void router.push(buildPublicBrowseRouteFromPathname(pathname || "/", { q: query.trim() }));
-    }, [pathname, router]);
+        const q = query.trim();
+        const url = pathname === PUBLIC_BROWSE_PATH
+            ? buildPublicBrowseRoute({ ...parsePublicBrowseParams(searchParams), q, page: undefined })
+            : buildPublicBrowseRouteFromPathname(pathname || "/", { q });
+        router.push(url);
+    }, [pathname, router, searchParams]);
 
     if (isAdminRoute || isWizardRoute) return null;
 

@@ -11,6 +11,11 @@ interface UseHeaderSearchProps {
 
 export function useHeaderSearch({ onSearch, initialQuery = "" }: UseHeaderSearchProps = {}) {
   const [searchQuery, setSearchQuery] = useState(initialQuery);
+  const [previousQuery, setPreviousQuery] = useState(initialQuery);
+  if (previousQuery !== initialQuery) {
+    setPreviousQuery(initialQuery);
+    setSearchQuery(initialQuery);
+  }
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   const { items: searchItems, isRecent, saveSearch, clearHistory } = useSearchHistory();

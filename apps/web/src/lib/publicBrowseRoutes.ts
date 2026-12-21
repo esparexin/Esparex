@@ -54,12 +54,12 @@ export const buildPublicBrowseRoute = (input: PublicBrowseRouteParams = {}): str
     }
 
     const minPrice = readNumber(input.minPrice);
-    if (typeof minPrice === "number" && minPrice > 0) {
+    if (typeof minPrice === "number" && minPrice >= 0) {
         params.set("minPrice", String(minPrice));
     }
 
     const maxPrice = readNumber(input.maxPrice);
-    if (typeof maxPrice === "number" && maxPrice > 0) {
+    if (typeof maxPrice === "number" && maxPrice >= 0) {
         params.set("maxPrice", String(maxPrice));
     }
 
@@ -67,6 +67,7 @@ export const buildPublicBrowseRoute = (input: PublicBrowseRouteParams = {}): str
     if (normalizedLocationId) {
         appendIfPresent(params, "location", normalizedLocation);
     }
+    appendIfPresent(params, "condition", input.condition);
     appendIfPresent(params, "brands", serializeBrowseTokenList(input.brands));
 
     const radiusKm = readNumber(input.radiusKm);

@@ -22,6 +22,7 @@ const buildBrowseFilters = (
         ...(typeof parsed.minPrice === "number" ? { minPrice: parsed.minPrice } : {}),
         ...(typeof parsed.maxPrice === "number" ? { maxPrice: parsed.maxPrice } : {}),
         ...(parsed.locationId ? { locationId: parsed.locationId } : {}),
+        ...(parsed.condition ? { deviceCondition: parsed.condition } : {}),
         ...(parsed.brands ? { brandId: parsed.brands } : {}),
         ...(typeof parsed.radiusKm === "number" && parsed.locationId ? { radiusKm: parsed.radiusKm } : {}),
     };

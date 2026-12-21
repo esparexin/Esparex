@@ -49,6 +49,7 @@ export async function installForensicRoutes({ page }: { page: import('@playwrigh
         }
 
         if (url.includes('/listings')) {
+            const current = Number(new URL(url).searchParams.get('page') ?? 1);
             return route.fulfill({
                 status: 200,
                 contentType: 'application/json',
@@ -56,9 +57,9 @@ export async function installForensicRoutes({ page }: { page: import('@playwrigh
                     success: true,
                     data: [
                         {
-                            id: 'ad_1',
-                            title: 'iPhone 13 128GB Midnight',
-                            price: 35000,
+                            id: `ad_${current}`,
+                            title: current === 1 ? 'iPhone 13 128GB Midnight' : 'iPhone 13 256GB Blue',
+                            price: current === 1 ? 10000 : 15000,
                             category: 'Mobile Phones',
                             categoryId: 'cat_mobile',
                             listingType: 'ad',
@@ -67,7 +68,7 @@ export async function installForensicRoutes({ page }: { page: import('@playwrigh
                             createdAt: new Date().toISOString(),
                         },
                     ],
-                    pagination: { total: 1, page: 1, limit: 20, hasMore: false },
+                    pagination: { total: 2, page: current, limit: 1, hasMore: current === 1 },
                 }),
             });
         }

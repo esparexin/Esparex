@@ -6,6 +6,7 @@ import type { Category } from "@/lib/api/user/categories";
 import { Button, Sheet, SheetTrigger, SheetContent, SheetTitle, SheetDescription } from "@esparex/ui";
 import type { PublicBrowseType } from "@/lib/publicBrowseRoutes";
 import { BrowseFiltersDrawerPanels, type FilterTab } from "./BrowseFiltersDrawerPanels";
+import { usePriceInputs } from "./useFilterSidebar";
 import { renderFilterTabs } from './FilterTabs';
 
 export interface BrowseFiltersHeaderTriggerProps {
@@ -52,11 +53,12 @@ export const BrowseFiltersHeaderTrigger = memo(function BrowseFiltersHeaderTrigg
   const [open, setOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<FilterTab>("category");
 
-  const [localMin, setLocalMin] = useState<string>(minPrice ? String(minPrice) : "");
-  const [localMax, setLocalMax] = useState<string>(maxPrice ? String(maxPrice) : "");
+  const {
+    minInput: localMin, setMinInput: setLocalMin, maxInput: localMax, setMaxInput: setLocalMax,
+  } = usePriceInputs(minPrice, maxPrice);
 
   const handleApply = () => {
-    if (onPriceChange && (localMin || localMax)) {
+    if (onPriceChange && (localMin !== String(minPrice ?? "") || localMax !== String(maxPrice ?? ""))) {
       const min = localMin ? Number(localMin) : undefined;
       const max = localMax ? Number(localMax) : undefined;
       onPriceChange(min, max);

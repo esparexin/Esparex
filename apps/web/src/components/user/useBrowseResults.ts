@@ -31,7 +31,7 @@ export function useBrowseResults<TItem, TFilters>({
   const { location } = useLocationData();
   const {
     query,
-    inputValue,
+    minPrice, maxPrice, deviceCondition,
     selectedCategory,
     sort,
     view,
@@ -46,7 +46,7 @@ export function useBrowseResults<TItem, TFilters>({
     handleCategoryChange,
     handleSortChange,
     setView,
-    handleInputChange,
+    updateBrowse, handleInputChange,
     handleReset,
     handleLoadMore,
     handleRetry,
@@ -65,9 +65,9 @@ export function useBrowseResults<TItem, TFilters>({
     return {
         browseType, searchAriaLabel, searchPlaceholder, inputId, getCategoryValue, inputClassName,
         selectTriggerClassName, emptyTitle, getEmptyDescription, renderCard, getItemKey,
-        VirtualizedListComponent, virtualizationThreshold, location, query, inputValue,
+        VirtualizedListComponent, virtualizationThreshold, location, query, minPrice, maxPrice, deviceCondition,
         selectedCategory, sort, view, loading, error, hasMore, total, categories, items,
         activeFilterCount, activeFilterBadges, handleCategoryChange, handleSortChange, setView,
-        handleInputChange, handleReset, handleLoadMore, handleRetry,
+        updateBrowse, handleInputChange, handleReset, handleLoadMore, handleRetry,
     };
 }
