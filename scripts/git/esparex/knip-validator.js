@@ -4,6 +4,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { runStandalone, ROOT } = require('../shared');
 
+const { newFindings } = require('./diff-scope');
 const META = { id: 'KNIP-001', name: 'Knip Unused & Duplicate Export Baseline', version: '2.0.0', category: 'Architecture' };
 const BASELINE_PATH = path.join(ROOT, 'scripts/policy/knip-baseline.json');
 const limits = {
@@ -17,19 +18,31 @@ function parseReport(raw) {
   const report = JSON.parse(raw);
   if (!Array.isArray(report?.issues) || 'files' in report) throw new Error('Unexpected Knip JSON report');
   const files = new Set();
+  const identities = [];
   const dependencies = [];
   const counts = { files: 0, exports: 0, types: 0, duplicates: 0 };
   for (const row of report.issues) {
     if (typeof row?.file !== 'string' || !row.file.trim()) throw new Error('Missing Knip issue path');
     for (const key of Object.keys(limits)) {
       if (!Array.isArray(row[key])) throw new Error(`Missing Knip ${key} array in ${row.file}`);
-      if (key !== 'files') counts[key] += row[key].length;
+      if (key === 'files') continue;
+      counts[key] += row[key].length;
+      for (const finding of row[key]) {
+        const names = [finding].flat().map(item => item?.name).sort();
+        if (!names.length || names.some(name => typeof name !== 'string' || !name)) throw new Error('Invalid Knip symbol');
+        identities.push([key, row.file, names.join(',')].join(':'));
+      }
     }
     if (row.files.length) files.add(row.file);
-    for (const dependency of row.dependencies ?? []) dependencies.push(`${row.file}: ${dependency.name}`);
+    if (!Array.isArray(row.dependencies)) throw new Error('Missing Knip dependencies');
+    for (const dependency of row.dependencies) {
+      if (!dependency?.name) throw new Error('Missing Knip dependency name');
+      dependencies.push(`${row.file}: ${dependency.name}`);
+    }
   }
   counts.files = files.size;
-  return { counts, files: [...files].sort(), dependencies };
+  for (const dependency of dependencies) identities.push('dependencies:' + dependency);
+  return { counts, files: [...files].sort(), dependencies, identities: identities.sort() };
 }
 
 function assess(report, baseline) {
@@ -45,7 +58,10 @@ function assess(report, baseline) {
     }
     next[limit] = Math.min(actual, maximum);
   }
-  const improved = Object.values(limits).some(key => next[key] < baseline[key]);
+  for (const id of newFindings(report.identities, baseline.identities)) errors.push('New Knip finding: ' + id);
+  next.identities = report.identities;
+  const improved = next.identities.length < baseline.identities.length ||
+    Object.values(limits).some(key => next[key] < baseline[key]);
   return { ...report, errors, next: improved && !errors.length ? next : null };
 }
 
@@ -70,7 +86,7 @@ function run(val, context = {}) {
     val.info(`Knip findings: ${JSON.stringify(result.counts)}`);
     if (result.next) {
       fs.writeFileSync(BASELINE_PATH, JSON.stringify({ ...result.next, updatedAt: new Date().toISOString() }, null, 2) + '\n');
-      val.info('Knip baseline tightened');
+      val.error('Knip baseline tightened. Review and commit the updated baseline before pushing.');
     }
   } catch (error) {
     val.error(`Knip validation failed: ${error.message}`);

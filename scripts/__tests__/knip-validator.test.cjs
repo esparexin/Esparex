@@ -4,9 +4,10 @@ const { parseReport, assess } = require('../git/esparex/knip-validator');
 const auditor = require('../git/esparex/auditor-validator');
 
 const baseline = Object.freeze({
+  identities: ['types:module.ts:example'],
   maxUnusedFiles: 0, maxUnusedExports: 2, maxUnusedTypes: 2, maxDuplicateExports: 2,
 });
-const row = { file: 'module.ts', files: [], exports: [], types: [], duplicates: [] };
+const row = { file: 'module.ts', dependencies: [], files: [], exports: [], types: [], duplicates: [] };
 const symbol = { name: 'example' };
 const parse = (...issues) => parseReport(JSON.stringify({ issues }));
 
@@ -30,7 +31,7 @@ test('rejects malformed, partial and incompatible reports', () => {
 test('blocks every symbol regression and rejects incomplete limits', () => {
   for (const key of ['exports', 'types', 'duplicates']) {
     const result = assess(parse({ ...row, [key]: [symbol, symbol, symbol] }), baseline);
-    assert.equal(result.errors.length, 1);
+    assert.match(result.errors[0], /3 exceeds 2/);
     assert.equal(result.next, null);
   }
   assert.throws(() => assess(parse(), { ...baseline, maxUnusedFiles: undefined }));
@@ -66,4 +67,40 @@ test('Metro config discovery leaves a clean workspace and Knip stdout untouched'
   assert.equal(fs.existsSync(path.join(cwd, 'nativewind-env.d.ts')), false);
   assert.equal(fs.readFileSync(path.join(cwd, 'tsconfig.json'), 'utf8'),
     fs.readFileSync(path.join(root, 'tsconfig.json'), 'utf8'));
+});
+
+test('same-count replacements, new dependencies and restored findings are blocked', () => {
+  const original = parse({ ...row, types: [symbol] });
+  const fixed = assess(original, baseline).next;
+  for (const issue of [{ file: 'other.ts', types: [symbol] }, { types: [{ name: 'other' }] },
+    { dependencies: [symbol] }]) {
+    assert.ok(assess(parse({ ...row, ...issue }), fixed).errors.length);
+  }
+  const zero = assess(parse(), fixed).next;
+  assert.deepEqual(zero.identities, []);
+  assert.ok(assess(original, zero).errors.length);
+});
+
+test('duplicate guard rejects empty scans, rounded-down clones and clone replacements', () => {
+  const { cloneIdentities } = require('../git/esparex/duplicate-validator');
+  const report = { statistics: { total: { sources: 1, clones: 0, percentage: 0 } }, duplicates: [] };
+  assert.throws(() => cloneIdentities({}));
+  assert.deepEqual(cloneIdentities(report), []);
+  const clone = { firstFile: { name: 'a.ts' }, secondFile: { name: 'b.ts' }, fragment: 'original' };
+  report.duplicates.push(clone);
+  assert.throws(() => cloneIdentities(report));
+  report.statistics.total.clones++;
+  const previous = cloneIdentities(report);
+  assert.equal(previous.length, 1);
+  clone.fragment = 'replacement';
+  assert.notDeepEqual(cloneIdentities(report), previous);
+});
+
+test('policy edits cannot restore a resolved identity, raise zero or duplicate an exception', () => {
+  const { verifyFindings } = require('../guard-pr-quality');
+  const zero = { ...baseline, maxUnusedTypes: 0, identities: [] };
+  assert.doesNotThrow(() => verifyFindings(zero, baseline));
+  assert.throws(() => verifyFindings({ ...zero, maxUnusedTypes: 1 }, zero));
+  assert.throws(() => verifyFindings({ ...zero, identities: baseline.identities }, zero));
+  assert.throws(() => verifyFindings({ ...baseline, identities: baseline.identities.concat(baseline.identities) }, baseline));
 });

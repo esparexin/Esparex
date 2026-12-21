@@ -12,7 +12,8 @@ Understand requirement → Reuse existing implementation → Reproduce defect �
   Resolve unclear ownership before editing. Explain necessary new files and compatibility decisions in the PR.
 - Keep unrelated work out. Obtain explicit approval for scope expansion, breaking changes, production writes,
   infrastructure changes, deployment or merge. Record architectural decisions and rollout risks on the PR.
-- For defects, demonstrate the failure before fixing it and retain a regression test for the affected user journey.
+- For defects, reproduce the failure and identify its cause. Fix it at the owner and in affected consumers.
+  Retain a journey regression and strengthen guards only for demonstrated gaps.
 
 ## Safety invariants
 

@@ -3,6 +3,23 @@ const fs = require('fs');
 const path = require('path');
 const { runStandalone, ROOT } = require('../shared');
 
+const { newFindings } = require('./diff-scope');
+const { createHash } = require('node:crypto');
+const { execFileSync } = require('node:child_process');
+
+function cloneIdentities(report) {
+  const total = report.statistics?.total;
+  if (!(total?.sources > 0) || !Array.isArray(report.duplicates) || report.duplicates.length !== total.clones ||
+      !Number.isFinite(total.percentage) || (!total.clones && total.percentage !== 0)) {
+    throw new Error('Incomplete jscpd scan');
+  }
+  return report.duplicates.map(({ firstFile, secondFile, fragment }) => {
+    if (!firstFile?.name || !secondFile?.name || !fragment) throw new Error('Missing clone evidence');
+    const hash = createHash('sha256').update(fragment.replace(/\r\n/g, '\n')).digest('hex');
+    return [firstFile.name, secondFile.name].sort().join('|') + ':' + hash;
+  }).sort();
+}
+
 const META = { id: 'DUP-001', name: 'Duplicate & Dead Code Baseline', version: '2.1.0', category: 'Architecture' };
 
 function run(val) {
@@ -141,63 +158,34 @@ function run(val) {
     val.info('Zero orphan files detected (import/require dependency resolution verified)');
   }
 
-  // 2. Automatic Zero-Config Dynamic Baseline & Regression Guard
+  // Actions generates the report immediately before repo:gate. Local reports may be stale.
   const reportPath = path.join(ROOT, '.jscpd-report/jscpd-report.json');
   const baselinePath = path.join(ROOT, '.jscpd-baseline.json');
-  let previousBaseline = 0.11;
-
-  if (fs.existsSync(baselinePath)) {
-    try {
-      const b = JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
-      previousBaseline = typeof b.baselinePercentage === 'number' ? b.baselinePercentage : 0.11;
-    } catch { /* fallback */ }
-  }
-
-  if (!fs.existsSync(reportPath)) {
-    try {
-      const { execSync } = require('child_process');
-      execSync('npm run guard:duplicate-code', { cwd: ROOT, stdio: ['pipe', 'pipe', 'pipe'] });
-    } catch {
-      val.error('JSCPD report not found and could not be generated. Run npm run guard:duplicate-code before repo:gate.');
-      return;
-    }
-  }
-
   try {
-    const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
-    const currentRate = report.statistics?.total?.percentage || 0;
-    // DECISION-GATE C-5: the effective baseline IS the persisted baseline — no
-    // floor. The writer above tightens it on green runs, so the ratchet is real.
-    const effectiveBaseline = previousBaseline;
-
-    if (currentRate > effectiveBaseline + 0.01) {
-      val.error(`Duplicate Rate Regression: Current ${currentRate}% exceeds baseline ${effectiveBaseline}%`);
-    } else {
-      val.info(`Duplicate Rate Preserved: ${currentRate}% (Baseline: ${effectiveBaseline}%)`);
-      // DECISION-GATE C-5: the baseline tightens on green runs. The AGENTS.md
-      // "automatic dynamic duplication ratchet" is made real by persisting the
-      // lower rate, so the next run must beat it. Only writes on green runs and
-      // only when explicitly asked (--write-baseline), so plain repo:gate runs
-      // stay read-only.
-      if (process.argv.includes('--write-baseline') && currentRate < previousBaseline) {
-        const tightened = Math.round(currentRate * 10000) / 10000;
-        try {
-          fs.writeFileSync(
-            baselinePath,
-            JSON.stringify({ baselinePercentage: tightened, lastUpdated: new Date().toISOString() }, null, 2) + '\n'
-          );
-          val.info(`JSCPD baseline tightened: ${previousBaseline}% -> ${tightened}% (green run)`);
-        } catch (e) {
-          val.error(`Failed to write tightened JSCPD baseline: ${e.message}`);
-        }
-      }
+    if (process.env.GITHUB_ACTIONS !== 'true' || !fs.existsSync(reportPath)) {
+      execFileSync('npm', ['run', 'guard:duplicate-code'], { cwd: ROOT, stdio: 'pipe' });
     }
-  } catch {
-    val.warning('Could not parse JSCPD report file');
+    const baseline = JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
+    if (baseline.baselinePercentage !== 0) throw new Error('Expected zero unapproved duplication');
+    const identities = cloneIdentities(JSON.parse(fs.readFileSync(reportPath, 'utf8')));
+    const added = newFindings(identities, baseline.identities);
+    if (added.length) {
+      for (const id of added) val.error('New duplicate: ' + id);
+    } else if (identities.length < baseline.identities.length) {
+      if (process.argv.includes('--write-baseline')) {
+        const next = { ...baseline, identities, lastUpdated: new Date().toISOString() };
+        fs.writeFileSync(baselinePath, JSON.stringify(next, null, 2) + '\n');
+      }
+      val.error('Run duplicate-validator.js --write-baseline and commit the reduced identities.');
+    } else {
+      val.info('No new clones. Known clones: ' + identities.length);
+    }
+  } catch (error) {
+    val.error('JSCPD validation failed: ' + error.message);
   }
 }
 
 if (require.main === module) {
   runStandalone(META, run);
 }
-module.exports = { meta: META, run };
+module.exports = { meta: META, run, cloneIdentities };

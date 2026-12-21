@@ -149,4 +149,16 @@ if (require.main === module) {
   }
 }
 
-module.exports = { getChangedFiles, resolveMergeBase, verificationCommands, pushPlan };
+// Match each exception once so an extra copy cannot reuse an existing identity.
+function newFindings(current, approved) {
+  if (!Array.isArray(approved)) throw new Error('Missing finding identities');
+  const remaining = [...approved];
+  return current.filter(id => {
+    const index = remaining.indexOf(id);
+    if (index < 0) return true;
+    remaining.splice(index, 1);
+    return false;
+  });
+}
+
+module.exports = { newFindings, getChangedFiles, resolveMergeBase, verificationCommands, pushPlan };

@@ -8,16 +8,21 @@ test('all maintained categories have a limit, including pages and unknown owners
   for (const [file, limit] of Object.entries({
     'app/page.tsx': 100, 'app/layout.jsx': 100, 'ui/Button.tsx': 150, 'useWallet.ts': 150,
     'backend/api/src/controllers/invoice.ts': 200, 'app/route.ts': 200,
+    'app/page.js': 100, 'hooks/layout.ts': 100, 'hooks/state.ts': 150,
+    'backend/api/src/handlers/Widget.tsx': 150, 'backend/api/src/handlers/helpers/id.ts': 150,
+    'app/route.js': 200, 'apps/web/src/components/Button.js': 150, 'other.mts': 250,
     'tests/user.spec.tsx': 250, 'other.css': 250, 'tools/unknown.cjs': 250,
   })) {
     assert.ok(maintained(file));
     assert.equal(classify(file)[1], limit);
     assert.equal(allowedLines(file, 0), limit);
   }
+  assert.ok(!excluded('src/generated/manual.ts'));
   assert.ok(excluded('types.d.ts'));
   assert.ok(!maintained('dist/index.js'));
   assert.equal(physicalLines('hello\n\n'), 2);
   assert.equal(physicalLines('hello'), 1);
+  assert.equal(physicalLines('one\r\ntwo\rthree\n'), 3);
 });
 
 test('no extra lines on existing debt or increased debt on rename', () => {

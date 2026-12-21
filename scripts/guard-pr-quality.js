@@ -76,7 +76,7 @@ function git(...args) {
   return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
 }
 
-const { resolveMergeBase } = require('./git/esparex/diff-scope');
+const { resolveMergeBase, newFindings } = require('./git/esparex/diff-scope');
 
 function changes(base, staged) {
   const args = staged ? ['--cached', base] : [base];
@@ -173,6 +173,19 @@ function verifyStagedPolicy(text, baseText, headText, upstream) {
   if (!tightened) throw new Error(error);
 }
 
+function verifyFindings(current, prior) {
+  if (!Array.isArray(current.identities)) throw new Error('Missing finding identities');
+  // Pre-identity policies have only aggregate ceilings during initial adoption.
+  if (prior.identities !== undefined && newFindings(current.identities, prior.identities).length) {
+    throw new Error('Cannot add or replace baseline identities');
+  }
+  for (const [key, limit] of Object.entries(prior)) {
+    if (typeof limit === 'number' && (!Number.isFinite(current[key]) || current[key] > limit)) {
+      throw new Error('Cannot raise baseline ' + key);
+    }
+  }
+}
+
 function run() {
   const staged = process.argv.includes('--staged');
   const absolute = process.argv.includes('--absolute');
@@ -180,6 +193,12 @@ function run() {
   if (!absolute && !base) throw new Error('No integration merge base');
   const files = git('ls-files', '-co', '--exclude-standard', '-z').split('\0').filter(file => file && (staged || fs.existsSync(path.join(ROOT, file))));
   const read = staged ? file => git('show', ':' + file) : file => fs.readFileSync(path.join(ROOT, file), 'utf8');
+  for (const file of ['scripts/policy/knip-baseline.json', '.jscpd-baseline.json']) {
+    const current = JSON.parse(read(file));
+    for (const ref of new Set([base, staged && 'HEAD'].filter(Boolean))) {
+      verifyFindings(current, JSON.parse(git('show', ref + ':' + file)));
+    }
+  }
   // Validate the staged baseline as well. Full census runs in CI and absolute mode.
   if (staged) {
     const policyAt = ref => git('show', ref + ':' + baselinePath);
@@ -188,17 +207,28 @@ function run() {
     verifyCensus(files, read, base);
   }
   const entries = absolute ? files.map(file => ({ file, oldFile: file, status: 'A' })) : changes(base, staged);
-  const priorFiles = base ? new Set(git('ls-tree', '-r', '--name-only', '-z', base).split('\0')) : new Set();
+  // A later staged commit must also respect reductions made earlier on this branch.
+  const sources = new Map();
+  function include(ref, change) {
+    if (!sources.has(change.file)) sources.set(change.file, []);
+    sources.get(change.file).push({ ref, ...change });
+  }
+  for (const change of entries) include(base, change);
+  if (staged && !absolute) {
+    for (const change of changes('HEAD', true)) include('HEAD', change);
+  }
   const failures = [];
   let audited = 0;
-  for (const { file, oldFile, status } of entries) {
+  for (const [file, history] of sources) {
     if (!maintained(file) || excluded(file)) continue;
     audited++;
     const content = read(file);
     const lines = physicalLines(content);
-    const previous = status !== 'A' && priorFiles.has(oldFile) && maintained(oldFile)
-      ? physicalLines(git('show', base + ':' + oldFile)) : 0;
-    const max = allowedLines(file, previous, oldFile);
+    const max = Math.min(...history.map(({ ref, oldFile, status }) => {
+      const previous = status !== 'A' && maintained(oldFile)
+        ? physicalLines(git('show', ref + ':' + oldFile)) : 0;
+      return allowedLines(file, previous, oldFile);
+    }));
     if (lines > max) failures.push(file + ' (' + classify(file)[0] + ') ' + lines + ' > ' + max);
     if (/\.tsx?$/.test(file)) {
       for (const issue of evaluateCodeComplexity(file, content)) failures.push(file + ' ' + issue);
@@ -210,4 +240,4 @@ function run() {
 }
 
 if (require.main === module) run();
-module.exports = { readBaseline, verifyCaps, verifyStagedPolicy };
+module.exports = { verifyFindings, readBaseline, verifyCaps, verifyStagedPolicy };

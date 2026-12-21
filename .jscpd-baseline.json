@@ -1,4 +1,9 @@
 {
   "baselinePercentage": 0,
-  "lastUpdated": "2026-12-14T02:53:03.352Z"
+  "lastUpdated": "2026-12-14T02:53:03.352Z",
+  "identities": [
+    "features/business/application/mappers/CreateBusinessRequestMapper.ts|features/business/application/mappers/UpdateBusinessRequestMapper.ts:0fb57b9a9208078d087f1a91cf0a8321e03c84e2f8750c8b913757c99460c5e3",
+    "features/listings/presentation/components/UseMarketplaceFeed.tsx|features/listings/presentation/components/UseMarketplaceSearch.tsx:fc253688d4b66fabbb564b78be6ea9f1f3dc990b989334537de17d68d80d4182",
+    "features/postAd/infrastructure/ExpoImagePicker.ts|features/postAd/infrastructure/ExpoImagePicker.ts:c65cf28067a71c5c38ba6a12d84b18002658dd9c234f93fd108852b145dafe68"
+  ]
 }
