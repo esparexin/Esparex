@@ -1,9 +1,10 @@
 "use client";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Category } from "@/lib/api/user/categories";
-import { useLocationData, type LocationData } from "@/context/LocationContext";
+import { useLocationData } from "@/context/LocationContext";
 import { sanitizeLocationLabel } from "@esparex/shared";
+import type { BrowseBuildFiltersArgs } from "./browseTypes";
 import type { SortOption } from "@/components/search/SearchResultsHeader";
 import { parsePublicBrowseParams, resolvePublicBrowseCategory, type PublicBrowseType } from "@/lib/publicBrowseRoutes";
 import { usePersistedBrowseView } from "@/components/user/browseViewPreference";
@@ -18,21 +19,7 @@ interface BrowseListingsControllerConfig<TItem, TFilters> {
   pageSize?: number;
   logScope: string;
   loadErrorMessage?: string;
-  buildFilters: (args: {
-    page: number;
-    pageSize: number;
-    query: string;
-    selectedCategory: string;
-    categories: Category[];
-    location: LocationData;
-    sort: SortOption;
-    urlLocationId?: string;
-    urlLocationLabel?: string;
-    radiusKm?: number;
-    minPrice?: number;
-    maxPrice?: number;
-    deviceCondition?: string;
-  }) => TFilters;
+  buildFilters: (args: BrowseBuildFiltersArgs) => TFilters;
   fetchPage: (filters: TFilters) => Promise<BrowsePageResult<TItem>>;
 }
 
@@ -52,20 +39,15 @@ export function useBrowseQuery<TItem, TFilters>({
   const router = useRouter();
   const searchParams = useSearchParams();
   const { location, isLoaded } = useLocationData();
-  const routeParams = parsePublicBrowseParams(searchParams);
+  const routeParams = useMemo(() => parsePublicBrowseParams(searchParams), [searchParams]);
   const routeCategory = resolvePublicBrowseCategory(routeParams) ?? "";
 
-  const initialSelectedCategory = routeCategory || initialCategory || "";
-  const initialSort = (routeParams.sort as SortOption | undefined) ?? "newest";
-  const initialPage = routeParams.page && routeParams.page > 0 ? routeParams.page : 1;
-
-  const [query, setQuery] = useState(routeParams.q ?? initialSearchQuery);
-  const [inputValue, setInputValue] = useState(routeParams.q ?? initialSearchQuery);
-  const [selectedCategory, setSelectedCategory] = useState<string>(initialSelectedCategory);
-  const [sort, setSort] = useState<SortOption>(initialSort);
+  const selectedCategory = routeCategory || initialCategory || "";
+  const sort = (routeParams.sort as SortOption | undefined) ?? "newest";
+  const page = routeParams.page ?? 1;
+  const query = routeParams.q ?? initialSearchQuery;
   const [view, setView] = usePersistedBrowseView("grid");
-  const [page, setPage] = useState(initialPage);
-
+  const { minPrice, maxPrice, condition: deviceCondition, brands: brandId, modelId } = routeParams;
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const skippedInitialFetchRef = useRef(false);
   const urlLocationId = routeParams.locationId ?? "";
@@ -73,14 +55,6 @@ export function useBrowseQuery<TItem, TFilters>({
   const urlRadiusKm = routeParams.radiusKm;
   const stableLocation = location;
   const categoriesRef = useRef<Category[]>(initialCategories ?? []);
-  const minPriceParam = searchParams.get("minPrice");
-  const maxPriceParam = searchParams.get("maxPrice");
-  const urlDeviceCondition = searchParams.get("condition") || searchParams.get("deviceCondition") || "";
-  const urlBrandId = searchParams.get("brandId") || "";
-  const minPrice = minPriceParam ? Number.parseInt(minPriceParam, 10) : undefined;
-  const maxPrice = maxPriceParam ? Number.parseInt(maxPriceParam, 10) : undefined;
-  const deviceCondition = urlDeviceCondition === "power_on" || urlDeviceCondition === "power_off" ? urlDeviceCondition : undefined;
-
   const constructFilters = useCallback(
     (requestedPage: number) =>
       buildFilters({
@@ -96,9 +70,9 @@ export function useBrowseQuery<TItem, TFilters>({
         radiusKm: urlRadiusKm,
         minPrice,
         maxPrice,
-        deviceCondition,
+        deviceCondition, brandId, modelId,
       }),
-    [buildFilters, deviceCondition, maxPrice, minPrice, pageSize, query, selectedCategory, sort, stableLocation, urlLocationId, urlLocationLabel, urlRadiusKm]
+    [buildFilters, brandId, modelId, deviceCondition, maxPrice, minPrice, pageSize, query, selectedCategory, sort, stableLocation, urlLocationId, urlLocationLabel, urlRadiusKm]
   );
 
   const {
@@ -121,9 +95,8 @@ export function useBrowseQuery<TItem, TFilters>({
 
     return {
         browseType, initialCategory, initialSearchQuery, initialResults, router, isLoaded, query,
-        setQuery, inputValue, setInputValue, selectedCategory, setSelectedCategory, sort, setSort, view,
-        setView, initialPage, page, setPage, debounceRef, skippedInitialFetchRef, urlLocationId, urlLocationLabel,
-        urlRadiusKm, stableLocation, categoriesRef, urlDeviceCondition, urlBrandId, minPrice, maxPrice,
+        routeParams, debounceRef, selectedCategory, sort, view, setView, page, skippedInitialFetchRef, urlLocationId, urlLocationLabel,
+        urlRadiusKm, stableLocation, categoriesRef, brandId, modelId, minPrice, maxPrice,
         deviceCondition, items, total, hasMore, loading, setLoading, error, categories, loadPageData,
     };
 }

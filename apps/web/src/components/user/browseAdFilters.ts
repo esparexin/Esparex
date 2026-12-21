@@ -21,6 +21,8 @@ export const buildAdFilters = ({
   minPrice,
   maxPrice,
   deviceCondition,
+  brandId,
+  modelId,
 }: BrowseBuildFiltersArgs): ListingFilters => {
   const filters = buildBaseBrowseFilters<ListingFilters>({
     page,
@@ -33,6 +35,8 @@ export const buildAdFilters = ({
     deviceCondition,
   });
 
+  if (brandId) filters.brandId = brandId;
+  if (modelId) filters.modelId = modelId;
   filters.sortBy = PUBLIC_BROWSE_SORT_MAP[sort];
 
   if (

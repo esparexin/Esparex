@@ -7,7 +7,8 @@ import { services } from '../../../../bootstrap';
 import { useAuth } from '../../../../providers/AuthProvider';
 import { navigate } from '../../../../navigation/navigationRef';
 import { ROUTES } from '../../../../navigation/routes';
-import { PaymentTransaction } from '../../domain/PaymentTransaction';
+import { PAYMENT_STATUS } from '@esparex/contracts';
+import { PaymentTransaction, paymentState } from '../../domain/PaymentTransaction';
 import { formatAppDate } from '@esparex/shared';
 
 interface TransactionHistoryScreenProps {
@@ -65,7 +66,8 @@ export function TransactionHistoryScreen({ onBack }: TransactionHistoryScreenPro
   }
 
   const renderTransactionItem = ({ item }: { item: PaymentTransaction }) => {
-    const isSuccess = item.status === 'SUCCESS';
+    const status = paymentState(item);
+    const isSuccess = status === PAYMENT_STATUS.SUCCESS;
     return (
       <Card className="p-3.5 rounded-xl bg-card border border-border mb-2.5">
         <View className="flex-row justify-between mb-1.5">
@@ -84,7 +86,7 @@ export function TransactionHistoryScreen({ onBack }: TransactionHistoryScreenPro
             variant="caption"
             className={`font-bold ${isSuccess ? 'text-success-dark' : 'text-warning-dark'}`}
           >
-            {item.status}
+            {status}
           </AppText>
         </View>
       </Card>
@@ -115,7 +117,7 @@ export function TransactionHistoryScreen({ onBack }: TransactionHistoryScreenPro
         ) : (
           <FlatList
             data={transactions || []}
-            keyExtractor={(item) => item.id || item.orderId}
+            keyExtractor={(item) => item.id}
             renderItem={renderTransactionItem}
             showsVerticalScrollIndicator={false}
             removeClippedSubviews={true}

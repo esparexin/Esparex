@@ -81,7 +81,7 @@ describe("server browse queries", () => {
         api.getCategories.mockResolvedValue(categories);
         api.getAdsPage.mockResolvedValue(results);
         const pending = loadPublicBrowsePage({
-            type: "ad", category, page: 2, q: "screen", brands: BRAND_ID, sort: "price_low_high",
+            type: "ad", category, page: 2, q: "screen", condition: "power_on", brands: BRAND_ID, sort: "price_low_high",
             locationId: "city", radiusKm: 10, minPrice: 0, maxPrice: 900,
         }, route);
         expect(api.getAdsPage).toHaveBeenCalledTimes(parallel ? 1 : 0);
@@ -90,7 +90,7 @@ describe("server browse queries", () => {
         expect(api.getAdsPage).toHaveBeenCalledTimes(1);
         expect(api.getAdsPage).toHaveBeenCalledWith({
             type: expectedType, categoryId: CATEGORY_ID, page: 2, limit: 20, status: "live",
-            search: "screen", brandId: BRAND_ID, sortBy: "price-low", locationId: "city",
+            search: "screen", deviceCondition: "power_on", brandId: BRAND_ID, sortBy: "price-low", locationId: "city",
             radiusKm: 10, minPrice: 0, maxPrice: 900,
         }, { endpoint: API_ROUTES.USER.LISTINGS, fetchOptions: { next: { revalidate: 60 } } });
     });

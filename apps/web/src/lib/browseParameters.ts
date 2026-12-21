@@ -1,4 +1,4 @@
-import { LISTING_TYPE, type ListingTypeValue } from "@esparex/contracts";
+import { type ListingQueryParams, LISTING_TYPE, type ListingTypeValue } from "@esparex/contracts";
 import { sanitizeLocationLabel } from "@esparex/shared";
 import { serializeBrowseTokenList } from "@/lib/browse/browseFilterNormalization";
 
@@ -16,6 +16,7 @@ export interface PublicBrowseRouteParams {
     location?: unknown;
     locationId?: unknown;
     brands?: unknown;
+    condition?: unknown;
     radiusKm?: unknown;
     page?: unknown;
 }
@@ -32,6 +33,7 @@ export interface ParsedPublicBrowseParams {
     location?: string;
     locationId?: string;
     brands?: string;
+    condition?: ListingQueryParams["deviceCondition"];
     radiusKm?: number;
     page?: number;
     [key: string]: unknown;
@@ -121,6 +123,8 @@ export const parsePublicBrowseParams = (
 
     const type = normalizePublicBrowseType(read("type"));
     const sort = read("sort");
+    const condition = read("condition") ?? read("deviceCondition");
+    const page = readNumber(read("page"));
 
     return {
         type,
@@ -133,8 +137,9 @@ export const parsePublicBrowseParams = (
         maxPrice: readNumber(read("maxPrice")),
         location: sanitizeLocationLabel(read("location")),
         locationId: read("locationId"),
-        brands: serializeBrowseTokenList(read("brands")),
+        brands: serializeBrowseTokenList(read("brands") ?? read("brandId")),
+        condition: condition === "power_on" || condition === "power_off" ? condition : undefined,
         radiusKm: readNumber(read("radiusKm")),
-        page: readNumber(read("page")),
+        page: page && Number.isSafeInteger(page) && page > 0 ? page : undefined,
     };
 };
