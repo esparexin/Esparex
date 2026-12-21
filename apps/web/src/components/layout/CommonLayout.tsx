@@ -1,7 +1,7 @@
 "use client";
+import { useBackgroundPathname } from "@/context/PostAdModalContext";
 
 import { ReactNode, Suspense } from 'react';
-import { usePathname } from 'next/navigation';
 import { BottomBarProvider } from '@/context/BottomBarContext';
 import { RouteScrollReset } from '@/components/common/RouteScrollReset';
 import { Footer } from '@/components/common/Footer';
@@ -33,7 +33,7 @@ export function CommonLayout({
     currentYear,
 }: CommonLayoutProps) {
     const activeYear = currentYear ?? new Date().getUTCFullYear();
-    const pathname = usePathname();
+    const pathname = useBackgroundPathname();
     const isWizardRoute = isWizardPathname(pathname);
     const chromePolicy = getMobileChromePolicy(pathname);
 

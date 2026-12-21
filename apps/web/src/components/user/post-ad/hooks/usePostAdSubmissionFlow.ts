@@ -18,7 +18,7 @@ import {
 interface UsePostAdSubmissionFlowProps {
     form: UseFormReturn<PostAdFormData>;
     listingImages: ListingImage[];
-    setListingImages: (images: ListingImage[]) => void;
+    clearDraft: () => void;
     isEditMode: boolean;
     editAdId?: string;
     isLocationLocked: boolean;
@@ -29,6 +29,7 @@ interface UsePostAdSubmissionFlowProps {
 export function usePostAdSubmissionFlow({
     form,
     listingImages,
+    clearDraft,
     isEditMode,
     editAdId,
     isLocationLocked,
@@ -76,10 +77,10 @@ export function usePostAdSubmissionFlow({
     const handleSuccess = useCallback((ad: UserListing) => {
         trackPostAdEvent({ event: "publish_success", metadata: { adId: ad.id } });
         if (!isEditMode) {
-            localStorage.removeItem("esparex_post_ad_draft");
+            clearDraft();
         }
         setSubmittedAd(ad);
-    }, [setSubmittedAd, isEditMode]);
+    }, [clearDraft, setSubmittedAd, isEditMode]);
 
     const handleError = useCallback((error: string | null) => {
         if (error) {

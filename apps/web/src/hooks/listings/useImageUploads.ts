@@ -19,6 +19,12 @@ export function useImageUploads({
 
     const [listingImages, setListingImages] = useState<ListingImage[]>([]);
     const listingImagesRef = useRef<ListingImage[]>([]);
+    const processing = useRef(false);
+    const mounted = useRef(false);
+    useEffect(() => {
+        mounted.current = true;
+        return () => { mounted.current = false; };
+    }, []);
     const [isUploadingImages, setIsUploadingImages] = useState(false);
     const [imageUploadError, setImageUploadError] = useState<string | null>(null);
 
@@ -28,6 +34,7 @@ export function useImageUploads({
     }, [listingImages, onImagesChange]);
 
     const addImages = useCallback(async (files: File[]) => {
+        if (processing.current) return;
         setImageUploadError(null);
         const currentCount = listingImagesRef.current.length;
         const remaining = maxImages - currentCount;
@@ -49,14 +56,14 @@ export function useImageUploads({
             setImageUploadError("Some selected files were skipped because they are not images.");
         }
 
+        processing.current = true;
         setIsUploadingImages(true);
         try {
             const processedFiles: { file: File, hash: string }[] = [];
             for (const file of imageFiles) {
                 try {
                     const hash = await generateFileHash(file);
-                    // Check duplicate across existing images
-                    if (listingImagesRef.current.some(img => img.hash === hash)) {
+                    if (listingImagesRef.current.some(img => img.hash === hash) || processedFiles.some(img => img.hash === hash)) {
                         setImageUploadError("⚠️ Duplicate image detected. Please choose another.");
                         continue;
                     }
@@ -80,6 +87,7 @@ export function useImageUploads({
                 })
             );
 
+            if (!mounted.current) return;
             const oversized = compressedFiles.find((item) => item.file.size > MAX_AD_IMAGE_BYTES);
             if (oversized) {
                 notify.error(`Each image must be less than ${Math.floor(MAX_AD_IMAGE_BYTES / (1024 * 1024))}MB.`);
@@ -94,8 +102,10 @@ export function useImageUploads({
                 hash: item.hash
             }));
 
-            setListingImages(prev => [...prev, ...newListingImages]);
+            listingImagesRef.current = [...listingImagesRef.current, ...newListingImages];
+            setListingImages(listingImagesRef.current);
         } finally {
+            processing.current = false;
             setIsUploadingImages(false);
         }
     }, [maxImages]);

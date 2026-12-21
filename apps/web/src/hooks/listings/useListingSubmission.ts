@@ -1,6 +1,6 @@
 "use client";
 import { focusFieldError } from "@/lib/formHelpers";
-import { useState, useCallback } from "react";
+import { useRef, useState, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/hooks/queries/queryKeys";
 import { FieldValues, Path, UseFormReturn } from "react-hook-form";
@@ -53,6 +53,7 @@ export function useListingSubmission<T extends ListingSubmissionValues, R = unkn
     onError,
 }: UseListingSubmissionProps<T, R>) {
     const queryClient = useQueryClient();
+    const submitting = useRef(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [idempotencyKey, setIdempotencyKey] = useState(generateIdempotencyKey);
     const { setIsDirty } = useNavigation();
@@ -60,6 +61,8 @@ export function useListingSubmission<T extends ListingSubmissionValues, R = unkn
     const resetIdempotency = useCallback(() => setIdempotencyKey(generateIdempotencyKey()), []);
 
     const onValidSubmit = useCallback(async (data: T, overrideImages?: ListingImage[]) => {
+        if (submitting.current) return null;
+        submitting.current = true;
         setIsSubmitting(true);
         if (onError) onError("");
 
@@ -128,6 +131,7 @@ export function useListingSubmission<T extends ListingSubmissionValues, R = unkn
             }
             resetIdempotency();
         } finally {
+            submitting.current = false;
             setIsSubmitting(false);
         }
         return null;
