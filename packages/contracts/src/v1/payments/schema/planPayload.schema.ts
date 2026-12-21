@@ -52,10 +52,10 @@ export const BasePlanPayloadSchema = z.object({
 });
 
 /** Full create schema */
-export const PlanPayloadSchema = BasePlanPayloadSchema;
+export { BasePlanPayloadSchema as PlanPayloadSchema };
 
 /** Partial update schema */
 export const PartialPlanPayloadSchema = BasePlanPayloadSchema.partial();
 
-export type PlanPayload = z.infer<typeof PlanPayloadSchema>;
+export type PlanPayload = z.infer<typeof BasePlanPayloadSchema>;
 export type PartialPlanPayload = z.infer<typeof PartialPlanPayloadSchema>;

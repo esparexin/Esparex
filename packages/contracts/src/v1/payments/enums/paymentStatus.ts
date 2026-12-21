@@ -18,5 +18,5 @@ export type PaymentStatusValue = (typeof PAYMENT_STATUS)[keyof typeof PAYMENT_ST
 export const PAYMENT_STATUS_VALUES = Object.values(PAYMENT_STATUS) as [PaymentStatusValue, ...PaymentStatusValue[]];
 
 /** Canonical Transaction Status Alias (SSOT: PAYMENT_STATUS) */
-export const TRANSACTION_STATUS = PAYMENT_STATUS;
+export { PAYMENT_STATUS as TRANSACTION_STATUS };
 export type TransactionStatusValue = PaymentStatusValue;

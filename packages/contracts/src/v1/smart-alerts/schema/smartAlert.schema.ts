@@ -50,10 +50,10 @@ export const smartAlertBodyBaseSchema = z
     })
     .strict();
 
-export const smartAlertBodySchema = smartAlertBodyBaseSchema;
+export { smartAlertBodyBaseSchema as smartAlertBodySchema };
 
 const normalizeSmartAlertBody = (
-    data: z.infer<typeof smartAlertBodySchema>,
+    data: z.infer<typeof smartAlertBodyBaseSchema>,
     options: { applyFrequencyDefault: boolean }
 ) => {
     const normalizedName = data.name ?? data.alertName;
@@ -66,7 +66,7 @@ const normalizeSmartAlertBody = (
     };
 };
 
-export const SmartAlertCreateSchema = smartAlertBodySchema
+export const SmartAlertCreateSchema = smartAlertBodyBaseSchema
     .superRefine((data, ctx) => {
         const candidateName = data.name ?? data.alertName;
         if (!candidateName) {
@@ -95,7 +95,7 @@ export const SmartAlertCreateSchema = smartAlertBodySchema
     })
     .transform((data) => normalizeSmartAlertBody(data, { applyFrequencyDefault: true }));
 
-export const SmartAlertUpdateSchema = smartAlertBodySchema
+export const SmartAlertUpdateSchema = smartAlertBodyBaseSchema
     .superRefine((data, ctx) => {
         if (Object.keys(data).length === 0) {
             ctx.addIssue({

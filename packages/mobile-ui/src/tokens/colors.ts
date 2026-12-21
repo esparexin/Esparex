@@ -17,5 +17,5 @@ export const colors = {
   semantic,
 };
 
-export const COLOR_PALETTE = colors;
+export { colors as COLOR_PALETTE };
 

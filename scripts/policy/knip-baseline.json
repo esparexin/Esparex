@@ -1,16 +1,10 @@
 {
   "maxUnusedExports": 0,
   "maxUnusedTypes": 0,
-  "maxDuplicateExports": 5,
+  "maxDuplicateExports": 0,
   "maxUnusedFiles": 0,
   "$schema": "http://json-schema.org/draft-07/schema#",
   "version": "1.0.0",
-  "updatedAt": "2026-12-21T16:30:57.827Z",
-  "identities": [
-    "duplicates:packages/contracts/src/v1/catalog/schema/sparePartPayload.schema.ts:BaseSparePartPayloadSchema,SparePartPayloadSchema",
-    "duplicates:packages/contracts/src/v1/payments/enums/paymentStatus.ts:PAYMENT_STATUS,TRANSACTION_STATUS",
-    "duplicates:packages/contracts/src/v1/payments/schema/planPayload.schema.ts:BasePlanPayloadSchema,PlanPayloadSchema",
-    "duplicates:packages/contracts/src/v1/smart-alerts/schema/smartAlert.schema.ts:smartAlertBodyBaseSchema,smartAlertBodySchema",
-    "duplicates:packages/mobile-ui/src/tokens/colors.ts:COLOR_PALETTE,colors"
-  ]
+  "updatedAt": "2026-12-21T16:31:59.940Z",
+  "identities": []
 }
