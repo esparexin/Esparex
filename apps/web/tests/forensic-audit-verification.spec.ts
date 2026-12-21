@@ -10,44 +10,96 @@ function recordEvidence(label: string, value?: unknown) {
 
 test.describe('Forensic User Frontend Runtime Verification', () => {
     test.beforeEach(installForensicRoutes);
-
-    test('PRIORITY 1 (FIND-005) — Desktop search filter sidebar callback propagation', async ({ page }) => {
-        await page.setViewportSize({ width: 1280, height: 800 });
-
-        let lastListingRequestUrl = '';
-        page.on('request', (req) => {
-            if (req.url().includes('/api/v1/listings') && !req.url().includes('/home')) {
-                lastListingRequestUrl = req.url();
-            }
+    test('FIND-005 — applied filters survive sorting, Load More, Back and reload', async ({ page, isMobile }) => {
+        await page.addInitScript(() => localStorage.setItem('esparex_location_permission_blocked', 'true'));
+        const brand = '507f1f77bcf86cd799439012';
+        const category = '507f1f77bcf86cd799439013';
+        const location = '507f1f77bcf86cd799439014';
+        const requests: URLSearchParams[] = [];
+        page.on('request', req => {
+            const url = new URL(req.url());
+            if (url.pathname === '/api/v1/listings') requests.push(url.searchParams);
         });
-
-        await page.goto('/search?type=ad');
-        await page.waitForLoadState('networkidle');
-
-        // Check if sidebar controls exist
-        const minPriceInput = page.locator('#sidebar-min-price');
-        const maxPriceInput = page.locator('#sidebar-max-price');
-        const applyPriceButton = page.getByRole('button', { name: 'Apply Price' });
-
-        await expect(minPriceInput).toBeVisible();
-        await expect(maxPriceInput).toBeVisible();
-        await expect(applyPriceButton).toBeVisible();
-
-        // Type price values
-        await minPriceInput.fill('5000');
-        await maxPriceInput.fill('20000');
-
-        lastListingRequestUrl = '';
-        await applyPriceButton.click();
-        await page.waitForTimeout(500);
-
-        // Record finding: URL and API call do NOT update with price filters
-        const currentUrl = page.url();
-        recordEvidence('[FIND-005 RUNTIME EVIDENCE] URL after Apply Price:', currentUrl);
-        recordEvidence('[FIND-005 RUNTIME EVIDENCE] Last API request after Apply Price:', lastListingRequestUrl);
-
-        expect(currentUrl).not.toContain('minPrice=5000');
-        expect(lastListingRequestUrl).not.toContain('minPrice');
+        await page.goto(`/search?type=ad&q=phone&brands=${brand}&categoryId=${category}&locationId=${location}&condition=power_on`);
+        await expect.poll(() => requests.at(-1)?.get('q')).toBe('phone');
+        const trigger = page.getByRole('button', { name: 'Open search filters' });
+        const openBudget = async () => {
+            if (!isMobile) return;
+            await trigger.click();
+            await page.getByRole('button', { name: 'Budget' }).click();
+        };
+        await openBudget();
+        const prefix = isMobile ? 'drawer' : 'sidebar';
+        const min = page.locator(`#${prefix}-min-price`);
+        const max = page.locator(`#${prefix}-max-price`);
+        await min.fill('5000');
+        await max.fill('20000');
+        await page.getByRole('button', { name: isMobile ? 'Apply Filters' : 'Apply Price' }).click();
+        await expect(page).toHaveURL(/minPrice=5000/);
+        await expect.poll(() => requests.at(-1)?.get('minPrice')).toBe('5000');
+        const sort = page.getByRole('button', { name: /Sort listings/ });
+        await sort.click();
+        await page.getByRole('menuitem', { name: 'Price: Low to High' }).click();
+        const check = async (number: number) => {
+            const shared = { minPrice: '5000', maxPrice: '20000', q: 'phone', categoryId: category, locationId: location };
+            await expect.poll(() => Object.fromEntries(new URL(page.url()).searchParams)).toMatchObject({
+                ...shared, sort: 'price_low_high', brands: brand, condition: 'power_on', type: 'ad',
+            });
+            expect(new URL(page.url()).searchParams.get('page') ?? '1').toBe(String(number));
+            await expect.poll(() => Object.fromEntries(requests.at(-1) ?? [])).toMatchObject({
+                ...shared, page: String(number), sortBy: 'price-low', brandId: brand, deviceCondition: 'power_on', listingType: 'ad',
+            });
+            await expect(sort).toHaveAccessibleName(/Low to High/);
+        };
+        await check(1);
+        await page.route(url => url.pathname === '/api/v1/listings' && url.searchParams.get('page') === '2',
+            route => route.fulfill({ status: 400, json: { success: false } }), { times: 1 });
+        await page.getByRole('button', { name: 'Load More' }).click();
+        await page.getByRole('button', { name: 'Retry', exact: true }).click();
+        await expect(page).toHaveURL(/page=2/);
+        await check(2);
+        await expect(page.getByText('iPhone 13 128GB Midnight').first()).toBeVisible();
+        await expect(page.getByText('iPhone 13 256GB Blue').first()).toBeVisible();
+        requests.length = 0;
+        await page.reload();
+        await check(2);
+        await page.goBack();
+        await expect(page).not.toHaveURL(/page=2/);
+        await check(1);
+        await expect(page.getByText('iPhone 13 256GB Blue')).toHaveCount(0);
+        await openBudget();
+        await expect(min).toHaveValue('5000');
+        await expect(max).toHaveValue('20000');
+        await page.getByRole('button', { name: isMobile ? 'Clear All' : 'Clear', exact: true }).click();
+        await expect(page).toHaveURL(/\/search\?type=ad$/);
+        await expect.poll(() => requests.at(-1)?.has('minPrice')).toBe(false);
+        await openBudget();
+        await expect(min).toHaveValue('');
+        await expect(max).toHaveValue('');
+    });
+    test('FIND-005 — submitting a new search resets only the page and Back restores the query', async ({ page, isMobile }) => {
+        await page.addInitScript(() => localStorage.setItem('esparex_location_permission_blocked', 'true'));
+        await page.goto('/search?q=phone&type=service&minPrice=0&maxPrice=20000&sort=price_high_low&page=2');
+        await expect(page.getByText('iPhone 13 256GB Blue').first()).toBeVisible();
+        const input = page.locator(isMobile ? '#header-mobile-search' : '#header-desktop-search');
+        const edit = page.getByRole('button', { name: 'Tap to search. Current search: phone' });
+        if (isMobile) await edit.click();
+        await expect(input).toHaveValue('phone');
+        await input.fill('repair');
+        const request = page.waitForRequest(req => {
+            const url = new URL(req.url());
+            return url.pathname === '/api/v1/listings' && url.searchParams.get('q') === 'repair';
+        });
+        await input.press('Enter');
+        const api = new URL((await request).url()).searchParams;
+        expect(Object.fromEntries(api)).toMatchObject({ listingType: 'service', minPrice: '0', maxPrice: '20000', sortBy: 'price-high', page: '1' });
+        const params = new URL(page.url()).searchParams;
+        expect(Object.fromEntries(params)).toMatchObject({ type: 'service', minPrice: '0', maxPrice: '20000', sort: 'price_high_low', q: 'repair' });
+        expect(params.has('page')).toBe(false);
+        await page.goBack();
+        await expect(page).toHaveURL(/page=2/);
+        if (isMobile) await edit.click();
+        await expect(input).toHaveValue('phone');
     });
 
     test('PRIORITY 2 (FIND-004) — Header Recent Searches dropdown static behavior', async ({ page }) => {

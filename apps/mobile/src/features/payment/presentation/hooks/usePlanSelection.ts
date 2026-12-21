@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useProfile } from '../../../user/presentation/hooks/useProfile';
 import { useAuth } from '../../../../providers/AuthProvider';
 import { usePaymentPlans } from './usePaymentPlans';
 import { useWalletSummary } from './useWalletSummary';
@@ -14,11 +14,8 @@ export function usePlanSelection({ onSuccess, onBack }: PlanSelectionScreenProps
   const { status: authStatus } = useAuth();
   const { data: plans, isLoading: loadingPlans } = usePaymentPlans();
   const { data: wallet } = useWalletSummary();
-  const checkoutMutation = useCheckoutPayment();
-  const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
+  const profile = useProfile(authStatus === 'authenticated');
+  const checkoutMutation = useCheckoutPayment(authStatus === 'authenticated' ? profile.data?.id : undefined);
 
-    return {
-        onSuccess, onBack, authStatus, plans, loadingPlans, wallet, checkoutMutation, selectedPlanId,
-        setSelectedPlanId,
-    };
+  return { onSuccess, onBack, authStatus, plans, loadingPlans, wallet, checkoutMutation, profile };
 }

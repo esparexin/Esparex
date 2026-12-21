@@ -51,6 +51,7 @@ export function useBrowseAdsData<TItem, TFilters>({
       });
   }, [initialCategories, logScope]);
 
+  const lastSuccess = useRef({ buildFilters, page: initialResults && !initialResults.failed ? 1 : 0 });
   const latestRequest = useRef(0);
   const loadPageData = useCallback(
     async (requestedPage: number) => {
@@ -64,7 +65,10 @@ export function useBrowseAdsData<TItem, TFilters>({
         if (request !== latestRequest.current) return;
         if (result.failed) return setError(loadErrorMessage);
 
-        setItems((prev) => (requestedPage === 1 ? result.data : appendUniqueBrowseItems(prev, result.data)));
+        const previous = lastSuccess.current;
+        const append = previous.buildFilters === buildFilters && previous.page > 0 && requestedPage === previous.page + 1;
+        lastSuccess.current = { buildFilters, page: requestedPage };
+        setItems(prev => append ? appendUniqueBrowseItems(prev, result.data) : result.data);
         setTotal(result.pagination.total ?? result.data.length);
         setHasMore(result.pagination.hasMore ?? false);
       } catch (fetchError) {

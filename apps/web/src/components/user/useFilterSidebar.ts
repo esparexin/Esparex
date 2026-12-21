@@ -26,6 +26,18 @@ export const CONDITION_OPTIONS = [
   { id: "power_off", label: "Powers Off" },
 ] as const;
 
+export function usePriceInputs(minPrice?: number, maxPrice?: number) {
+  const [minInput, setMinInput] = useState(String(minPrice ?? ""));
+  const [maxInput, setMaxInput] = useState(String(maxPrice ?? ""));
+  const [applied, setApplied] = useState({ minPrice, maxPrice });
+  if (applied.minPrice !== minPrice || applied.maxPrice !== maxPrice) {
+    setApplied({ minPrice, maxPrice });
+    setMinInput(String(minPrice ?? ""));
+    setMaxInput(String(maxPrice ?? ""));
+  }
+  return { minInput, maxInput, setMinInput, setMaxInput };
+}
+
 export function useFilterSidebar({
   categories,
   selectedCategory,
@@ -42,15 +54,14 @@ export function useFilterSidebar({
   className,
 }: BrowseFilterSidebarProps) {
 
-  const [minInput, setMinInput] = useState<string>(minPrice ? String(minPrice) : "");
-  const [maxInput, setMaxInput] = useState<string>(maxPrice ? String(maxPrice) : "");
+  const { minInput, maxInput, setMinInput, setMaxInput } = usePriceInputs(minPrice, maxPrice);
   const [categoryExpanded, setCategoryExpanded] = useState(true);
   const [conditionExpanded, setConditionExpanded] = useState(true);
   const [priceExpanded, setPriceExpanded] = useState(true);
 
   const handleApplyPrice = () => {
-    const min = minInput ? Number.parseInt(minInput, 10) : undefined;
-    const max = maxInput ? Number.parseInt(maxInput, 10) : undefined;
+    const min = minInput ? Number(minInput) : undefined;
+    const max = maxInput ? Number(maxInput) : undefined;
     if (onPriceChange) {
       onPriceChange(min, max);
     }

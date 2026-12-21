@@ -1,6 +1,5 @@
 "use client";
 import { useCallback } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
 import { resolveListingLocationLabel } from "@/lib/listings/listingPresentation";
 import type { Category } from "@/lib/api/user/categories";
 import type { PublicBrowseType } from "@/lib/publicBrowseRoutes";
@@ -9,55 +8,23 @@ import { useBrowseResults } from './useBrowseResults';
 export function useBrowseFilters<TItem, TFilters>(browseResultsState: ReturnType<typeof useBrowseResults<TItem, TFilters>>) {
     const {
         browseType, searchAriaLabel, searchPlaceholder, inputId, getCategoryValue, inputClassName,
-        selectTriggerClassName, location, inputValue, selectedCategory, categories,
-        handleCategoryChange, handleInputChange, handleReset,
+        selectTriggerClassName, location, minPrice, maxPrice, deviceCondition: deviceConditionParam, selectedCategory, categories,
+        handleCategoryChange, handleInputChange, query, updateBrowse, handleReset,
     } = browseResultsState;
 
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const minPriceParam = searchParams.get("minPrice");
-  const maxPriceParam = searchParams.get("maxPrice");
-  const deviceConditionParam = searchParams.get("condition") || searchParams.get("deviceCondition") || "";
-
-  const minPrice = minPriceParam ? Number.parseInt(minPriceParam, 10) : undefined;
-  const maxPrice = maxPriceParam ? Number.parseInt(maxPriceParam, 10) : undefined;
-
-  const updateFiltersInUrl = useCallback(
-    (updates: Record<string, string | number | undefined | null>) => {
-      const current = new URLSearchParams(Array.from(searchParams.entries()));
-      Object.entries(updates).forEach(([key, value]) => {
-        if (value === undefined || value === null || value === "" || value === "all") {
-          current.delete(key);
-        } else {
-          current.set(key, String(value));
-        }
-      });
-      const search = current.toString();
-      const queryStr = search ? `?${search}` : "";
-      router.push(`${window.location.pathname}${queryStr}`, { scroll: false });
-    },
-    [router, searchParams]
-  );
-
   const handlePriceChange = useCallback(
-    (min?: number, max?: number) => {
-      updateFiltersInUrl({ minPrice: min, maxPrice: max });
-    },
-    [updateFiltersInUrl]
+    (min?: number, max?: number) => updateBrowse({ minPrice: min, maxPrice: max }),
+    [updateBrowse]
   );
 
   const handleConditionChange = useCallback(
-    (cond: string) => {
-      updateFiltersInUrl({ condition: cond });
-    },
-    [updateFiltersInUrl]
+    (condition: string) => updateBrowse({ condition }),
+    [updateBrowse]
   );
 
   const handleTypeChange = useCallback(
-    (type: PublicBrowseType) => {
-      updateFiltersInUrl({ type: type === "all" ? undefined : type, page: undefined });
-    },
-    [updateFiltersInUrl]
+    (type: PublicBrowseType) => updateBrowse({ type }),
+    [updateBrowse]
   );
 
   const selectedCategoryObj = categories.find((c: Category) =>
@@ -72,11 +39,11 @@ export function useBrowseFilters<TItem, TFilters>(browseResultsState: ReturnType
 
   const sharedFilterProps = {
     inputId,
-    inputValue,
     selectedCategory,
     categories,
     searchAriaLabel,
     searchPlaceholder,
+    inputValue: query,
     onInputChange: handleInputChange,
     onCategoryChange: handleCategoryChange,
     onReset: handleReset,

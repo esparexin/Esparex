@@ -105,4 +105,14 @@ describe('Payment Mutation Controller — Idempotency & Duplicate Prevention', (
             })
         );
     });
+
+    it('rejects a purchase bound to another account before contacting the gateway', async () => {
+        req.body.purchase = { reference: 'bd877120-d9cb-42ca-9f14-4357fd8ea67f',
+            userId: VALID_PLAN_OID, amount: 999, currency: 'INR' };
+        mockGetUserForPayment.mockResolvedValue({ _id: 'user_123' });
+        mockGetPlanById.mockResolvedValue({ _id: VALID_PLAN_OID, active: true, price: 999 });
+        await createPaymentOrder(req as Request, res as Response);
+        expect(res.status).toHaveBeenCalledWith(409);
+        expect(mockGetRazorpayClient).not.toHaveBeenCalled();
+    });
 });

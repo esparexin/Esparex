@@ -1,7 +1,10 @@
+import { base } from '@esparex/design-tokens';
 import RazorpayCheckout from 'react-native-razorpay';
-import { Plan, CreditWalletSummaryPayload } from '@esparex/contracts';
+import * as SecureStore from 'expo-secure-store';
+import { randomUUID } from 'expo-crypto';
+import { Plan, CreditWalletSummaryPayload, PurchaseIntent, reservedOrderSchema } from '@esparex/contracts';
 import { apiClient } from '../../../infrastructure/api/apiClient';
-import { PaymentOrder } from '../domain/PaymentOrder';
+import { PaymentOrder, PendingPurchase, pendingPurchaseSchema } from '../domain/PaymentOrder';
 import { WalletSummary } from '../domain/WalletSummary';
 import { PaymentTransaction } from '../domain/PaymentTransaction';
 import { IPaymentRepository, VerifyPaymentInput, PaymentSuccessResult } from './IPaymentRepository';
@@ -15,31 +18,39 @@ export class ApiPaymentRepository implements IPaymentRepository {
     return resData?.data || [];
   }
 
-  async createPaymentOrder(planId: string): Promise<PaymentOrder> {
-    const payload = CreatePaymentOrderMapper.toPayload(planId);
-    const response = await apiClient.post<{ data: PaymentOrder }>('/payments/orders', payload);
-    return response.data.data;
+  newReference() {
+    return randomUUID();
+  }
+
+  private purchaseKey(userId: string) {
+    return `payment.pending.${userId}`;
+  }
+
+  async loadPurchase(userId: string) {
+    const value = await SecureStore.getItemAsync(this.purchaseKey(userId));
+    return value === null ? null : pendingPurchaseSchema.parse(JSON.parse(value));
+  }
+
+  async savePurchase(userId: string, purchase: PendingPurchase) {
+    await SecureStore.setItemAsync(this.purchaseKey(userId), JSON.stringify(pendingPurchaseSchema.parse(purchase)));
+  }
+
+  async clearPurchase(userId: string) {
+    await SecureStore.deleteItemAsync(this.purchaseKey(userId));
+  }
+
+  async createPaymentOrder(planId: string, purchase: PurchaseIntent): Promise<PaymentOrder> {
+    const payload = CreatePaymentOrderMapper.toPayload(planId, purchase);
+    const response = await apiClient.post<{ data: unknown }>('/payments/orders', payload);
+    return reservedOrderSchema.parse(response.data.data);
   }
 
   async verifyPayment(input: VerifyPaymentInput): Promise<void> {
-    try {
-      await apiClient.post('/payments/verify', {
-        razorpay_payment_id: input.razorpayPaymentId,
-        razorpay_order_id: input.razorpayOrderId,
-        razorpay_signature: input.razorpaySignature,
-      });
-    } catch (error: unknown) {
-      // 🛡️ Webhook-Only Fallback: If backend verify endpoint returns 404 (e.g. server running in webhook-only mode),
-      // client payment is confirmed asynchronously via gateway webhook to prevent blocking native UI checkout.
-      const status =
-        typeof error === 'object' && error !== null && 'response' in error
-          ? (error as { response?: { status?: number } }).response?.status
-          : undefined;
-      if (status === 404) {
-        return;
-      }
-      throw error;
-    }
+    await apiClient.post('/payments/verify', {
+      razorpay_payment_id: input.razorpayPaymentId,
+      razorpay_order_id: input.razorpayOrderId,
+      razorpay_signature: input.razorpaySignature,
+    });
   }
 
   async openNativeCheckout(order: PaymentOrder): Promise<PaymentSuccessResult> {
@@ -49,8 +60,8 @@ export class ApiPaymentRepository implements IPaymentRepository {
 
     const options = {
       description: 'Ad Credits Package',
-      currency: order.currency || 'INR',
-      key: order.keyId || 'rzp_test_placeholder',
+      currency: order.currency,
+      key: order.keyId,
       amount: Math.round(order.amount * 100),
       name: 'Esparex',
       order_id: order.orderId,
@@ -59,25 +70,13 @@ export class ApiPaymentRepository implements IPaymentRepository {
         contact: order.userPhone || '',
         name: order.userName || 'Esparex User',
       },
-      theme: { color: '#2563eb' },
+      theme: { color: base.brand[500] },
     };
 
-    try {
-      const data = await RazorpayCheckout.open(options);
-      return {
-        razorpay_payment_id: data.razorpay_payment_id,
-        razorpay_order_id: data.razorpay_order_id || order.orderId,
-        razorpay_signature: data.razorpay_signature || '',
-      };
-    } catch (error: unknown) {
-      const err = error as { code?: number; description?: string } | null | undefined;
-      const code = err?.code;
-      const description = err?.description || 'Payment failed or was cancelled';
-      if (code === 0) {
-        throw new Error('Payment was cancelled by user');
-      }
-      throw new Error(description);
-    }
+    const result = await RazorpayCheckout.open(options);
+    const { razorpay_order_id, razorpay_signature } = result;
+    if (!razorpay_order_id || !razorpay_signature) throw new Error('Incomplete gateway result');
+    return { ...result, razorpay_order_id, razorpay_signature };
   }
 
   async getWalletSummary(): Promise<WalletSummary> {

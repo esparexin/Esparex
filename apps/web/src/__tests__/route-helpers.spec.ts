@@ -115,6 +115,19 @@ describe("route helpers", () => {
         ).toBe("fallback-category");
     });
 
+    it("round-trips brandId, deviceCondition and zero price without dropping model or page", () => {
+        const id = "507f1f77bcf86cd799439012";
+        const parsed = parsePublicBrowseParams({
+            brandId: id, modelId: id, deviceCondition: "power_off", minPrice: "0", page: "2",
+        });
+        const route = buildPublicBrowseRoute(parsed);
+        expect(route).toBe(`/search?modelId=${id}&minPrice=0&condition=power_off&brands=${id}&page=2`);
+        expect(parsePublicBrowseParams(new URLSearchParams(route.split("?")[1]))).toEqual(parsed);
+        expect(parsePublicBrowseParams({ page: "-1", condition: "invalid" })).toMatchObject({
+            page: undefined, condition: undefined,
+        });
+    });
+
     it("normalizes browse brand tokens through shared helpers", () => {
         const route = buildPublicBrowseRoute({
             type: "ad",
