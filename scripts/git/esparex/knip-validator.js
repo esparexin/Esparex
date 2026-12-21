@@ -14,7 +14,48 @@ const limits = {
   duplicates: 'maxDuplicateExports',
 };
 
-function parseReport(raw) {
+// Knip sees source imports, but inferred service returns also expose model interfaces.
+function recordModelReferences(refs, file, text) {
+  const ts = require('typescript');
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest);
+  function visit(node) {
+    if (ts.isImportTypeNode(node) && node.qualifier && ts.isIdentifier(node.qualifier) &&
+        ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal)) {
+      const target = path.posix.join(path.posix.dirname(file), node.argument.literal.text);
+      if (target.startsWith('models/') && file !== target + '.d.ts') {
+        refs.add('types:core/src/' + target + '.ts:' + node.qualifier.text);
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(source);
+}
+
+function coreModelReferences() {
+  const ts = require('typescript');
+  const dir = path.join(ROOT, 'core');
+  const config = ts.readConfigFile(path.join(dir, 'tsconfig.json'), ts.sys.readFile);
+  if (config.error) throw new Error('Cannot read Core compiler settings');
+  const { fileNames, options, errors } = ts.parseJsonConfigFileContent(config.config, ts.sys, dir);
+  if (errors.length || !options.outDir) throw new Error('Invalid Core compiler settings');
+  const refs = new Set();
+  // Emit in memory from current sources. Never trust a previous build's dist directory.
+  const program = ts.createProgram(fileNames, { ...options, noCheck: true, emitDeclarationOnly: true });
+  const pending = new Set(fileNames.filter(file => file.endsWith('.ts') && !file.endsWith('.d.ts')));
+  const result = program.emit(undefined, (file, text, _bom, _error, sources) => {
+    for (const source of sources ?? []) pending.delete(source.fileName);
+    if (file.endsWith('.d.ts') && text.includes('models/')) {
+      recordModelReferences(refs, path.relative(options.outDir, file).split(path.sep).join('/'), text);
+    }
+  });
+  if (pending.size || result.diagnostics.length) {
+    const errors = result.diagnostics.map(d => ts.flattenDiagnosticMessageText(d.messageText, ' '));
+    throw new Error('Core declaration emit failed: ' + [...pending, ...errors].slice(0, 3).join(', '));
+  }
+  return refs;
+}
+
+function parseReport(raw, references = new Set()) {
   const report = JSON.parse(raw);
   if (!Array.isArray(report?.issues) || 'files' in report) throw new Error('Unexpected Knip JSON report');
   const files = new Set();
@@ -26,11 +67,14 @@ function parseReport(raw) {
     for (const key of Object.keys(limits)) {
       if (!Array.isArray(row[key])) throw new Error(`Missing Knip ${key} array in ${row.file}`);
       if (key === 'files') continue;
-      counts[key] += row[key].length;
+
       for (const finding of row[key]) {
         const names = [finding].flat().map(item => item?.name).sort();
         if (!names.length || names.some(name => typeof name !== 'string' || !name)) throw new Error('Invalid Knip symbol');
-        identities.push([key, row.file, names.join(',')].join(':'));
+        const identity = [key, row.file, names.join(',')].join(':');
+        if (key === 'types' && references.has(identity)) continue;
+        counts[key]++;
+        identities.push(identity);
       }
     }
     if (row.files.length) files.add(row.file);
@@ -73,7 +117,7 @@ function scan() {
     cwd: ROOT, encoding: 'utf8', maxBuffer: 50 * 1024 * 1024, env: { ...process.env, CI: 'true' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
-  return assess(parseReport(raw), JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8')));
+  return assess(parseReport(raw, coreModelReferences()), JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8')));
 }
 
 function run(val, context = {}) {
@@ -96,4 +140,4 @@ function run(val, context = {}) {
 if (require.main === module) {
   runStandalone(META, run);
 }
-module.exports = { meta: META, run, scan, parseReport, assess };
+module.exports = { meta: META, run, scan, parseReport, assess, recordModelReferences };

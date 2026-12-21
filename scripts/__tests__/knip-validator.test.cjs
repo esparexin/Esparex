@@ -104,3 +104,18 @@ test('policy edits cannot restore a resolved identity, raise zero or duplicate a
   assert.throws(() => verifyFindings({ ...zero, identities: baseline.identities }, zero));
   assert.throws(() => verifyFindings({ ...baseline, identities: baseline.identities.concat(baseline.identities) }, baseline));
 });
+
+test('only a real cross-module declaration reference resolves a model type finding', () => {
+  const { recordModelReferences } = require('../git/esparex/knip-validator');
+  const refs = new Set();
+  recordModelReferences(refs, 'services/Reader.d.ts', [
+    'export declare function read(): Promise<import("../models/Item").Item>;',
+    '// import("../models/Item").Dead',
+    'export type Other = import("../elsewhere/Item").Other;',
+  ].join('\n'));
+  assert.deepEqual([...refs], ['types:core/src/models/Item.ts:Item']);
+  const finding = { ...row, file: 'core/src/models/Item.ts', types: [{ name: 'Item' }, { name: 'Dead' }] };
+  const result = parseReport(JSON.stringify({ issues: [finding] }), refs);
+  assert.equal(result.counts.types, 1);
+  assert.deepEqual(result.identities, ['types:core/src/models/Item.ts:Dead']);
+});
