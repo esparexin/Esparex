@@ -4,8 +4,11 @@ Understand requirement → Reuse existing implementation → Reproduce defect �
 
 ## Scope and ownership
 
-- Use one branch and one PR per task from current main. Fetch the task branch and main before editing.
-  Synchronize remote changes without overwriting local work. Reuse the relevant issue and prior evidence.
+- **One Related Task Group = One Branch = One PR.** Group related fixes, improvements and regression tests by
+  functionality, domain, canonical owner or user journey. Resolve shared causes across affected layers in one
+  focused, reviewable, independently deliverable change. Start from current main. Fetch main and the group
+  branch before editing. Synchronize without overwriting local work. Reuse the relevant issue and prior evidence.
+  Consolidate commits and pushes so final scope-aware verification covers the whole group once.
 - Trace the affected [owner](ARCHITECTURE.md), consumers and tests. Read only relevant files.
   Apply the [engineering skill](.agents/skills/esparex_engineering_stack/SKILL.md) and the [UI skill](.agents/skills/esparex-ui-ux/SKILL.md) for interface work.
 - Extend the canonical implementation. Preserve public contracts, active aliases, permissions and business rules.
