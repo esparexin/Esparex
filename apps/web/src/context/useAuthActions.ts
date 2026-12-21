@@ -9,7 +9,7 @@ import { useAuthSession } from './useAuthSession';
 export function useAuthActions(authSessionState: ReturnType<typeof useAuthSession>) {
     const {
         setUser, setError, setHasAuthHint, setStatus, authBannerShownRef, wasAuthenticatedRef,
-        staleSessionCleanupRef, networkRetryTimerRef, networkRetryCountRef,
+        staleSessionCleanupRef, cancelRefresh,
     } = authSessionState;
 
   /* ------------------------------------------------------------------------ */
@@ -19,13 +19,11 @@ export function useAuthActions(authSessionState: ReturnType<typeof useAuthSessio
   const updateUser = useCallback(
     (newUser: User) => {
       if (!isValidUser(newUser)) {
-        logger.error(
-          "[Auth] Invalid user payload:",
-          newUser
-        );
+        logger.error("[Auth] Invalid user payload");
         return;
       }
 
+      cancelRefresh();
       setUser(newUser);
       setStatus("authenticated");
       setError(null);
@@ -35,7 +33,7 @@ export function useAuthActions(authSessionState: ReturnType<typeof useAuthSessio
       }
       wasAuthenticatedRef.current = true;
     },
-    [setError, setStatus, setUser, wasAuthenticatedRef, setHasAuthHint]
+    [cancelRefresh, setError, setStatus, setUser, wasAuthenticatedRef, setHasAuthHint]
   );
 
   /* ------------------------------------------------------------------------ */
@@ -43,11 +41,7 @@ export function useAuthActions(authSessionState: ReturnType<typeof useAuthSessio
   /* ------------------------------------------------------------------------ */
 
   const logout = useCallback(async (options?: { skipServerLogout?: boolean }) => {
-    if (networkRetryTimerRef.current) {
-      clearTimeout(networkRetryTimerRef.current);
-      networkRetryTimerRef.current = null;
-    }
-    networkRetryCountRef.current = 0;
+    cancelRefresh();
     try {
       if (!options?.skipServerLogout) {
         await authApi.logout();
@@ -59,6 +53,7 @@ export function useAuthActions(authSessionState: ReturnType<typeof useAuthSessio
         logger.error("[Auth] Logout failed:", logoutError);
       }
     } finally {
+      cancelRefresh();
       if (typeof window !== "undefined") {
         localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
         localStorage.removeItem("esparex_fcm_token");
@@ -72,7 +67,7 @@ export function useAuthActions(authSessionState: ReturnType<typeof useAuthSessio
       authBannerShownRef.current = false;
       staleSessionCleanupRef.current = false;
     }
-  }, [authBannerShownRef, networkRetryCountRef, networkRetryTimerRef, setError, setStatus, setUser, staleSessionCleanupRef, wasAuthenticatedRef, setHasAuthHint]);
+  }, [authBannerShownRef, cancelRefresh, setError, setStatus, setUser, staleSessionCleanupRef, wasAuthenticatedRef, setHasAuthHint]);
 
     return { updateUser, logout };
 }
