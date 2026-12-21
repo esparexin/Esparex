@@ -13,6 +13,7 @@ interface ListingImageTileItem {
 
 interface ListingImageTileProps {
   img: ListingImageTileItem;
+  removeRef?: React.Ref<HTMLButtonElement>;
   index: number;
   totalImages: number;
   disabled?: boolean;
@@ -28,7 +29,7 @@ interface ListingImageTileProps {
 }
 
 export function ListingImageTile({
-  img,
+  img, removeRef,
   index,
   totalImages,
   disabled,
@@ -73,7 +74,7 @@ export function ListingImageTile({
         setDropTargetIndex(null);
       }}
       className={cn(
-        "relative aspect-square rounded-xl overflow-hidden border bg-muted group shadow-sm transition-all duration-200",
+        "relative w-full aspect-square min-h-28 rounded-xl overflow-hidden border bg-muted group shadow-sm transition-all duration-200",
         onReorder && !disabled && "cursor-grab active:cursor-grabbing",
         draggedIndex === index && "opacity-40 scale-90 border-primary border-dashed",
         dropTargetIndex === index && "ring-2 ring-primary ring-offset-2 scale-105",
@@ -88,34 +89,38 @@ export function ListingImageTile({
         className="object-cover pointer-events-none"
       />
 
-      {/* Mobile Always-Visible Remove Button / Desktop Hover Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30 opacity-100 sm:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity flex flex-col justify-between p-1.5 pointer-events-auto">
+      {/* Keep both actions in the same layer so taps reach the visible control. */}
+      <div className="absolute inset-0 bg-gradient-to-t from-foreground/60 via-transparent to-foreground/30 opacity-100 sm:[@media(pointer:fine)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity flex flex-col justify-between p-1.5 pointer-events-auto">
         <div className="flex justify-end">
           <button
+            disabled={disabled}
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               setConfirmOpen(true);
             }}
+            ref={removeRef}
             aria-label={getRemovePhotoAriaLabel(index, totalImages)}
-            className="p-1 bg-black/70 text-white rounded-full hover:bg-destructive-dark transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white touch-manipulation min-h-[28px] min-w-[28px] flex items-center justify-center cursor-pointer shadow-sm"
+            className="size-11 flex items-center justify-center rounded-full cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <X className="w-3 h-3" />
+            <X className="size-7 rounded-full bg-foreground/90 text-background p-1.5 shadow-sm hover:bg-destructive" />
           </button>
         </div>
-      </div>
         {onSetMain && index !== 0 && (
           <button
+            disabled={disabled}
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onSetMain(index);
             }}
+            aria-label={`Make cover photo ${index + 1}`}
             className="w-full min-h-11 py-1 text-tiny font-bold text-background bg-foreground/90 rounded backdrop-blur-xs hover:bg-primary transition-colors uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white touch-manipulation cursor-pointer"
           >
             Make Cover
           </button>
         )}
+      </div>
 
       {index === 0 && (
         <div className="absolute bottom-0 left-0 right-0 bg-primary/95 py-0.5 text-center text-tiny font-bold text-white uppercase tracking-wider pointer-events-none shadow-sm backdrop-blur-xs">

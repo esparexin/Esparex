@@ -2,7 +2,7 @@
 
 import { BusinessPostFAB } from "./BusinessPostFAB";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useBackgroundPathname } from "@/context/PostAdModalContext";
 import { BottomNavigation, PlusCircle, Skeleton } from "@esparex/ui";
 import { getMobileChromePolicy } from "@/lib/mobile/chromePolicy";
 import { usePostAdNavigation } from "@/hooks/usePostAdNavigation";
@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
  * viewport implementation.
  */
 export function BottomNavChrome() {
-    const pathname = usePathname();
+    const pathname = useBackgroundPathname();
     const { showLogin, isAuthModalOpen } = useAuthModal();
     const { status, user } = useAuth();
     const isLoggedIn = status === "authenticated";

@@ -1,6 +1,6 @@
 "use client";
+import { useBackgroundPathname } from "@/context/PostAdModalContext";
 
-import { usePathname } from "next/navigation";
 import { BottomActionsBar } from "@/components/BottomActionsBar";
 import { StatusBannerHost } from "@/components/common/StatusBannerHost";
 import { getMobileChromePolicy } from "@/lib/mobile/chromePolicy";
@@ -11,7 +11,7 @@ interface ClientChromeLoaderProps {
 }
 
 export function ClientChromeLoader({ apiUnavailable = false }: ClientChromeLoaderProps) {
-    const pathname = usePathname();
+    const pathname = useBackgroundPathname();
     const policy = getMobileChromePolicy(pathname);
 
     return (

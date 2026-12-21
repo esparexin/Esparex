@@ -77,22 +77,6 @@ export function useListingFormModel({ config, editId }: { config: ListingFormCon
         onSubmitted: () => setSubmitted(true),
     });
 
-    const handleRemoveImage = React.useCallback((idOrIndex: string | number) => {
-        if (typeof idOrIndex === 'number') {
-            removeImage(idOrIndex);
-            return;
-        }
-        const indexById = images.findIndex((img) => img.id === idOrIndex);
-        if (indexById >= 0) {
-            removeImage(indexById);
-        } else {
-            const parsedIndex = parseInt(idOrIndex, 10);
-            if (!isNaN(parsedIndex)) {
-                removeImage(parsedIndex);
-            }
-        }
-    }, [images, removeImage]);
-
     React.useEffect(() => {
         if (!categoryId) {
             clearErrors(config.catalogFieldName);
@@ -125,7 +109,7 @@ export function useListingFormModel({ config, editId }: { config: ListingFormCon
         form,
         images,
         onImageUpload: addImages,
-        onImageRemove: handleRemoveImage,
+        onImageRemove: removeImage,
         isEditMode,
         isSubmitting,
         onValidSubmit,

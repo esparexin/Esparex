@@ -14,9 +14,10 @@ export function useListingImages(...args: Parameters<typeof useImageUploads>) {
     } = imageUploadsState;
 
     const removeImage = useCallback((indexOrId: string | number) => {
-        const index = Number(indexOrId);
         setImageUploadError(null);
         setListingImages(prev => {
+            const index = typeof indexOrId === "number" ? indexOrId : prev.findIndex(img => img.id === indexOrId);
+            if (!Number.isInteger(index) || index < 0 || index >= prev.length) return prev;
             const copy = [...prev];
             const removed = copy.splice(index, 1)[0];
             if (removed && !removed.isRemote && removed.preview) {

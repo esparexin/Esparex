@@ -37,6 +37,12 @@ export function PostAdProvider(props: {
         handleCategoryChange, handleBrandChange, handleModelChange, clearCategoryDependents,
     } = draft;
 
+    const { restored } = props.formHook;
+    const restoredBrand = restored ? form.watch("brandId") : undefined;
+    useEffect(() => {
+        if (restoredBrand) void loadModelsForBrand(restoredBrand);
+    }, [restoredBrand, loadModelsForBrand]);
+
     // Catalog hydration effect:
     // When categoryId is populated (e.g. restored from localStorage draft or initial props),
     // trigger dependent catalog queries if they have not yet loaded for this category.
@@ -110,7 +116,7 @@ export function PostAdProvider(props: {
     const { submitAd, isSubmitting } = usePostAdSubmissionFlow({
         form,
         listingImages,
-        setListingImages: imagesHook.setListingImages,
+        clearDraft: props.formHook.clearDraft,
         isEditMode,
         editAdId: listingId,
         isLocationLocked,
