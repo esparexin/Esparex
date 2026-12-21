@@ -70,6 +70,7 @@ export function useHeaderNavigation({
   } = useSharedHeaderLogic({
     isLoggedIn,
     onSearch,
+    initialQuery: browseParams.q,
     disableNotificationsFetch: !shouldFetchHeaderNotifications,
   });
 

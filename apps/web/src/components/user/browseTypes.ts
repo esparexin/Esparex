@@ -1,5 +1,6 @@
 "use client";
 import { type BrowseResultsContentProps } from "@/components/user/BrowseResultsPanel";
+import type { ListingQueryParams } from "@esparex/contracts";
 import type { LocationData } from "@/context/LocationContext";
 import type { Category } from "@/lib/api/user/categories";
 import type { PublicBrowseType } from "@/lib/publicBrowseRoutes";
@@ -12,7 +13,7 @@ type BrowsePageResult<TItem> = {
   };
 };
 
-export interface BrowseBuildFiltersArgs {
+export interface BrowseBuildFiltersArgs extends Pick<ListingQueryParams, "brandId" | "modelId" | "deviceCondition" | "minPrice" | "maxPrice"> {
   page: number;
   pageSize: number;
   query: string;
@@ -23,9 +24,6 @@ export interface BrowseBuildFiltersArgs {
   urlLocationId?: string;
   urlLocationLabel?: string;
   radiusKm?: number;
-  minPrice?: number;
-  maxPrice?: number;
-  deviceCondition?: string;
 }
 
 export interface BrowseListingsViewProps<TItem, TFilters>
