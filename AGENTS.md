@@ -4,7 +4,8 @@ Understand requirement → Reuse existing implementation → Reproduce defect �
 
 ## Scope and ownership
 
-- Use one branch and one PR per task from current main. Reuse the relevant issue and prior evidence.
+- Use one branch and one PR per task from current main. Fetch the task branch and main before editing.
+  Synchronize remote changes without overwriting local work. Reuse the relevant issue and prior evidence.
 - Trace the affected [owner](ARCHITECTURE.md), consumers and tests. Read only relevant files.
   Apply the [engineering skill](.agents/skills/esparex_engineering_stack/SKILL.md) and the [UI skill](.agents/skills/esparex-ui-ux/SKILL.md) for interface work.
 - Extend the canonical implementation. Preserve public contracts, active aliases, permissions and business rules.
@@ -45,10 +46,13 @@ Understand requirement → Reuse existing implementation → Reproduce defect �
   Avoid repeating method-existence checks when the tests already call those methods.
 - Use descriptive Conventional Commits. Preserve Git hooks, worker limits, coverage, file and duplication ratchets.
   Never bypass checks, skip failing tests, add suppressions or lower baselines to pass.
-- Final verification requires `npm run repo:gate`, `npm run lint`, `npm run type-check`, `npm test`,
-  `npm run build` and applicable integration, contract, Playwright and mobile export checks.
-  Reuse results for unchanged inputs. The repository gate includes API contract parity and Knip.
-  Check failure, rollback, authorization and retry paths for sensitive changes. Use test infrastructure only.
+- Run focused regressions during development. Let the pre-push hook run the repository gate once
+  and select tests and type-checks from the outgoing changes. Synchronize a stale branch before retrying.
+  Shared code, sensitive changes and uncertain impact require full local verification.
+  Exercise failure, rollback, authorization and retry paths where applicable using isolated test data.
+- Keep lint, builds, contract and integration checks, browser tests and mobile export gates in CI.
+  Run builds locally for build-sensitive changes or when the required coverage is absent from CI.
+  Reuse passing results for unchanged inputs within the same verification run.
 - After local verification, commit with hooks enabled, push and create or update the draft PR.
   Complete the template with ownership, impact, results and remaining gaps.
   Report the commit, PR link and local results, then stop. The owner monitors CI and deployments.

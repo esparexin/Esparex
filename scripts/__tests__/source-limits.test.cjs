@@ -157,6 +157,34 @@ test('main-only checkout checks the entire PR and the full push after main advan
   fs.writeFileSync(event, JSON.stringify({ before }));
   assert.equal(files({ GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/heads/main',
     GITHUB_EVENT_PATH: event }), 'first,second');
+
+  const { pushPlan } = require(scope);
+  const ref = 'refs/heads/topic';
+  const previous = git('rev-parse', 'HEAD');
+  commit('README.md');
+  const head = git('rev-parse', 'HEAD');
+  const update = (old, tip = head) => [ref, tip, ref, old].join(' ');
+  assert.deepEqual(pushPlan(cwd, update(previous)), [['run', 'repo:gate']]);
+  assert.equal(pushPlan(cwd, update(before)).length, 3);
+  assert.deepEqual(pushPlan(cwd, update('0'.repeat(40))), [['run', 'repo:gate']]);
+  assert.throws(() => pushPlan(cwd, update(head, previous)), /HEAD/);
+  assert.throws(() => pushPlan(cwd, update('a'.repeat(40))), /sync/i);
+  assert.throws(() => pushPlan(cwd, 'bad input'));
+  assert.deepEqual(pushPlan(cwd, ''), []);
+  const ui = 'apps/web/src/components/Title.tsx';
+  fs.mkdirSync(path.dirname(path.join(cwd, ui)), { recursive: true });
+  const change = text => {
+    const base = git('rev-parse', 'HEAD');
+    fs.writeFileSync(path.join(cwd, ui), text);
+    git('add', ui);
+    git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test', 'commit', '-qm', 'ui');
+    return pushPlan(cwd, update(base, git('rev-parse', 'HEAD')));
+  };
+  const full = [['run', 'repo:gate'], ['run', 'type-check'], ['test']];
+  assert.deepEqual(change('<div className="grid" />'), full);
+  assert.deepEqual(change('<div className="flex" />').at(-1), ['test', '-w', '@esparex/apps-web']);
+  assert.deepEqual(change('<div className="flex" onClick={save} />'), full);
+  assert.throws(() => pushPlan(cwd, update(head, git('rev-parse', 'HEAD')) + '\ninvalid'));
 });
 
 test('documentation policy rejects replacements, extra reports, stale rules and broken links', () => {
@@ -178,5 +206,26 @@ test('documentation policy rejects replacements, extra reports, stale rules and 
   for (const content of [' ', 'line\n'.repeat(151), 'Mandatory empty opening commit',
     'Mandatory responsibility audit scoring', 'single authoritative engineering governance document', '[old](gone.md)']) {
     assert.ok(violations(paths, { 'AGENTS.md': content }).length, content);
+  }
+});
+
+test('push scope narrows only recognized low-risk changes and never duplicates workspace runs', () => {
+  const { verificationCommands } = require('../git/esparex/diff-scope');
+  const web = 'apps/web/src/__tests__/catalog.spec.ts';
+  const component = 'apps/web/src/components/user/ListingTitle.tsx';
+  const commands = (...files) => verificationCommands(files);
+  const gate = ['run', 'repo:gate'];
+  const full = [gate, ['run', 'type-check'], ['test']];
+  const webType = ['run', 'type-check', '-w', '@esparex/apps-web'];
+  assert.deepEqual(commands(web, 'AGENTS.md'), [
+    gate, webType, ['test', '-w', '@esparex/apps-web', '--', 'src/__tests__/catalog.spec.ts'],
+  ]);
+  assert.deepEqual(commands(component, web), [gate, webType, ['test', '-w', '@esparex/apps-web']]);
+  assert.equal(commands(web, 'core/src/__tests__/services/Catalog.spec.ts').length, 5);
+  for (const file of ['packages/contracts/src/order.ts', 'core/src/services/Listing.ts', 'shared/src/index.ts',
+    'apps/web/src/components/user/ad-card/Card.tsx', 'apps/admin/src/components/Permissions.tsx',
+    'apps/web/src/components/user/Checkout.tsx', 'apps/mobile/src/__tests__/Payment.spec.ts',
+    'backend/api/src/auth.ts', '.husky/pre-push', 'package-lock.json', 'unknown']) {
+    assert.deepEqual(commands(web, file), full, file);
   }
 });
