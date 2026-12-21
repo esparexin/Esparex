@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { AdminRouteGuard } from "@/components/auth/AdminRouteGuard";
 import { AdminSidebar } from "@/components/layout/AdminSidebar";
 import { AdminHeader } from "@/components/layout/AdminHeader";
-import { PageLayout } from "@esparex/ui";
+import { PageLayout, Sheet } from "@esparex/ui";
 
 export default function ProtectedLayout({ children }: { children: React.ReactNode }) {
   const [isMinified, setIsMinified] = useState(false);
@@ -25,24 +25,22 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
 
   return (
     <AdminRouteGuard>
-      <PageLayout
-        variant="admin"
-        header={
-          <AdminHeader 
-            onMobileMenuClick={() => setIsMobileOpen(true)}
-          />
-        }
-        sidebar={
-          <AdminSidebar
-            isMinified={isMinified}
-            setIsMinified={setIsMinified}
-            isMobileOpen={isMobileOpen}
-            setIsMobileOpen={setIsMobileOpen}
-          />
-        }
-      >
-        {children}
-      </PageLayout>
+      <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
+        <PageLayout
+          variant="admin"
+          header={<AdminHeader />}
+          sidebar={
+            <AdminSidebar
+              isMinified={isMinified}
+              setIsMinified={setIsMinified}
+              isMobileOpen={isMobileOpen}
+              setIsMobileOpen={setIsMobileOpen}
+            />
+          }
+        >
+          {children}
+        </PageLayout>
+      </Sheet>
     </AdminRouteGuard>
   );
 }

@@ -126,6 +126,7 @@ export const requireAdmin = async (req: Request, res: Response, next: NextFuncti
     }
 };
 
+import { canManageNotifications, NOTIFICATIONS_MANAGE } from '@esparex/shared';
 import { isSuperAdminRole } from '@esparex/core';
 import { adminMutationLimiter } from './rateLimiter';
 
@@ -135,6 +136,12 @@ export const requirePermission = (permission: string) => {
 
         if (!user) {
             return sendErrorResponse(req, res, 401, 'Unauthorized');
+        }
+
+        // Broadcasts require a stored admin role or an explicit grant, never a fallback role or wildcard.
+        if (permission === NOTIFICATIONS_MANAGE) {
+            if (canManageNotifications(req.admin)) return next();
+            return sendErrorResponse(req, res, 403, 'Forbidden');
         }
 
         // Super Admin has all permissions

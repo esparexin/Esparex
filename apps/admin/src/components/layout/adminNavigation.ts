@@ -1,21 +1,11 @@
 "use client";
 
+import { canManageNotifications, isSuperAdminRole } from "@esparex/shared";
+import type { AdminUser } from "@/types/admin";
 import type { LucideIcon } from "@esparex/ui";
 import {
-    BarChart3,
-    Bell,
-    LayoutDashboard,
-    Layers,
-    MapPin,
-    MessageSquare,
-    Settings,
-    ShieldCheck,
-    ShieldAlert,
-    Users,
-    Tag,
-    List,
-    Cpu,
-    Mail,
+    BarChart3, Bell, LayoutDashboard, Layers, MapPin, MessageSquare, Settings,
+    ShieldCheck, ShieldAlert, Users, Tag, List, Cpu, Mail,
 } from "@esparex/ui";
 
 export type AdminModuleKey =
@@ -205,4 +195,12 @@ export function getAdminModuleByPath(pathname: string): AdminModuleItem | undefi
             pathname === candidate || pathname.startsWith(`${candidate}/`)
         )
     );
+}
+
+export function visibleAdminModules(admin: AdminUser | null) {
+    if (!admin) return [];
+    return ADMIN_NAV_MODULES.filter(({ key, roles }) => {
+        if (key === "notifications") return canManageNotifications(admin);
+        return roles.includes("all") || isSuperAdminRole(admin.role) || roles.includes(admin.role);
+    });
 }

@@ -1,6 +1,8 @@
 "use client";
 import { AdminModuleTabs } from "@/components/layout/AdminModuleTabs";
 import { AdminPageShell } from "@/components/layout/AdminPageShell";
+import { isAdminRole } from "@esparex/shared";
+import { useAdminAuth } from "@/context/AdminAuthContext";
 import { notificationsTabs } from "@/components/layout/adminModuleTabSets";
 import { BroadcastComposer } from "./components/BroadcastComposer";
 import { NotificationHistory } from "./components/NotificationHistory";
@@ -8,6 +10,7 @@ import { NotificationFilters } from "./components/NotificationFilters";
 import { useNotifications } from "./hooks/useNotifications";
 
 export default function NotificationsPage() {
+    const { admin } = useAdminAuth();
     const {
         history, loading, error, success, pagination, page, status, historyTargetType, searchInput,
         setSearchInput, replaceQueryState, sending, title, setTitle, body, setBody, targetType,
@@ -20,7 +23,7 @@ export default function NotificationsPage() {
         <AdminPageShell
             title="Broadcast Console"
             description="Send outbound announcements, schedule delivery, and review broadcast history."
-            tabs={<AdminModuleTabs tabs={notificationsTabs} />}
+            tabs={isAdminRole(admin?.role) ? <AdminModuleTabs tabs={notificationsTabs} /> : undefined}
         >
             <div className="space-y-6">
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
