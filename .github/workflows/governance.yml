@@ -58,8 +58,5 @@ jobs:
           console.log('✅ Governance health score ' + score + '% meets minimum threshold of ' + threshold + '%');
           "
 
-      - name: Validate Governance Data (Schema, DAG, References)
-        run: npm run governance:validate
-        
-      - name: Check Generated Ledger Snapshot Parity
+      - name: Validate governance schema, references, DAG and ledger snapshot
         run: npm run governance:check

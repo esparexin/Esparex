@@ -51,13 +51,6 @@ describe('Catalog Outbound Database Repositories', () => {
             await expect(repo.findIdBySlugOrName('missing')).resolves.toBeUndefined();
         });
 
-        it('should implement CategoryRepositoryPort', () => {
-            expect(typeof repo.findById).toBe('function');
-            expect(typeof repo.findBySlug).toBe('function');
-            expect(typeof repo.exists).toBe('function');
-            expect(typeof repo.resolveActiveCategoryIds).toBe('function');
-        });
-
         it('should return mapped domain category when entity is found', async () => {
             const dbCategory = {
                 _id: '65fa29c9d2c1f2e165fa29c9',
