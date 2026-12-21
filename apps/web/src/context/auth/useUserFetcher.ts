@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { normalizeError } from "@/lib/api/normalizeError";
 import { authApi } from "@/lib/api/auth";
 import logger from "@/lib/logger";
@@ -12,6 +12,22 @@ export function useUserFetcher(...args: Parameters<typeof useUserRequestState>) 
         fetchingRef, authBannerShownRef, wasAuthenticatedRef, staleSessionCleanupRef,
         networkRetryTimerRef, networkRetryCountRef, userRef, abortControllerRef,
     } = userRequestStateState;
+
+  const cancelRefresh = useCallback(() => {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    fetchingRef.current = false;
+    if (networkRetryTimerRef.current !== null) clearTimeout(networkRetryTimerRef.current);
+    networkRetryTimerRef.current = null;
+    networkRetryCountRef.current = 0;
+  }, [abortControllerRef, fetchingRef, networkRetryCountRef, networkRetryTimerRef]);
+
+  useEffect(() => {
+    const timer = networkRetryTimerRef;
+    return () => {
+      if (timer.current !== null) clearTimeout(timer.current);
+    };
+  }, [networkRetryTimerRef]);
 
   const fetchUser = useCallback(async function doFetch(): Promise<void> {
     if (!backendReady) {
@@ -31,8 +47,9 @@ export function useUserFetcher(...args: Parameters<typeof useUserRequestState>) 
     fetchingRef.current = true;
     if (!userRef.current) setStatus("loading");
 
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
+    if (networkRetryTimerRef.current !== null) {
+      clearTimeout(networkRetryTimerRef.current);
+      networkRetryTimerRef.current = null;
     }
     const controller = new AbortController();
     abortControllerRef.current = controller;
@@ -40,6 +57,7 @@ export function useUserFetcher(...args: Parameters<typeof useUserRequestState>) 
     try {
       const response = await authApi.me({ silent: true, signal: controller.signal });
       if (controller.signal.aborted) return;
+      networkRetryCountRef.current = 0;
       const rawUser = response.user;
 
       if (isValidUser(rawUser)) {
@@ -87,7 +105,7 @@ export function useUserFetcher(...args: Parameters<typeof useUserRequestState>) 
             logger.warn(`[Auth] Network error — retrying in ${delay / 1000}s (attempt ${networkRetryCountRef.current}/${MAX_NETWORK_RETRIES})`);
           }
           networkRetryTimerRef.current = setTimeout(() => {
-            fetchingRef.current = false;
+            networkRetryTimerRef.current = null;
             void doFetch();
           }, delay);
           return;
@@ -124,5 +142,5 @@ export function useUserFetcher(...args: Parameters<typeof useUserRequestState>) 
     staleSessionCleanupRef, networkRetryTimerRef, networkRetryCountRef,
   ]);
 
-  return { fetchUser };
+  return { fetchUser, cancelRefresh };
 }
