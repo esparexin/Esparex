@@ -1,5 +1,4 @@
-import type { SmartAlertRecord as SmartAlert } from '@esparex/contracts';
-import { SmartAlertFormState } from '../domain/SmartAlertFormState';
+import type { SmartAlertRecord as SmartAlert, SmartAlertCreatePayload, SmartAlertUpdatePayload } from '@esparex/contracts';
 import { ISmartAlertRepository } from './ISmartAlertRepository';
 
 export class SmartAlertService {
@@ -9,12 +8,12 @@ export class SmartAlertService {
     return this.smartAlertRepository.getSmartAlerts();
   }
 
-  async createSmartAlert(state: SmartAlertFormState): Promise<SmartAlert> {
-    return this.smartAlertRepository.createSmartAlert(state);
+  async createSmartAlert(payload: SmartAlertCreatePayload): Promise<SmartAlert> {
+    return this.smartAlertRepository.createSmartAlert(payload);
   }
 
-  async updateSmartAlert(id: string, state: Partial<SmartAlertFormState>): Promise<SmartAlert> {
-    return this.smartAlertRepository.updateSmartAlert(id, state);
+  async updateSmartAlert(id: string, payload: SmartAlertUpdatePayload): Promise<SmartAlert> {
+    return this.smartAlertRepository.updateSmartAlert(id, payload);
   }
 
   async deleteSmartAlert(id: string): Promise<void> {

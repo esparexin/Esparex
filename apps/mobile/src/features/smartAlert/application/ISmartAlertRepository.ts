@@ -1,9 +1,8 @@
-import type { SmartAlertRecord as SmartAlert } from '@esparex/contracts';
-import { SmartAlertFormState } from '../domain/SmartAlertFormState';
+import type { SmartAlertRecord as SmartAlert, SmartAlertCreatePayload, SmartAlertUpdatePayload } from '@esparex/contracts';
 
 export interface ISmartAlertRepository {
   getSmartAlerts(): Promise<SmartAlert[]>;
-  createSmartAlert(state: SmartAlertFormState): Promise<SmartAlert>;
-  updateSmartAlert(id: string, state: Partial<SmartAlertFormState>): Promise<SmartAlert>;
+  createSmartAlert(payload: SmartAlertCreatePayload): Promise<SmartAlert>;
+  updateSmartAlert(id: string, payload: SmartAlertUpdatePayload): Promise<SmartAlert>;
   deleteSmartAlert(id: string): Promise<void>;
 }
