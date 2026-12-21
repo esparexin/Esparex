@@ -8,16 +8,21 @@ test('all maintained categories have a limit, including pages and unknown owners
   for (const [file, limit] of Object.entries({
     'app/page.tsx': 100, 'app/layout.jsx': 100, 'ui/Button.tsx': 150, 'useWallet.ts': 150,
     'backend/api/src/controllers/invoice.ts': 200, 'app/route.ts': 200,
+    'app/page.js': 100, 'hooks/layout.ts': 100, 'hooks/state.ts': 150,
+    'backend/api/src/handlers/Widget.tsx': 150, 'backend/api/src/handlers/helpers/id.ts': 150,
+    'app/route.js': 200, 'apps/web/src/components/Button.js': 150, 'other.mts': 250,
     'tests/user.spec.tsx': 250, 'other.css': 250, 'tools/unknown.cjs': 250,
   })) {
     assert.ok(maintained(file));
     assert.equal(classify(file)[1], limit);
     assert.equal(allowedLines(file, 0), limit);
   }
+  assert.ok(!excluded('src/generated/manual.ts'));
   assert.ok(excluded('types.d.ts'));
   assert.ok(!maintained('dist/index.js'));
   assert.equal(physicalLines('hello\n\n'), 2);
   assert.equal(physicalLines('hello'), 1);
+  assert.equal(physicalLines('one\r\ntwo\rthree\n'), 3);
 });
 
 test('no extra lines on existing debt or increased debt on rename', () => {
@@ -157,6 +162,34 @@ test('main-only checkout checks the entire PR and the full push after main advan
   fs.writeFileSync(event, JSON.stringify({ before }));
   assert.equal(files({ GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/heads/main',
     GITHUB_EVENT_PATH: event }), 'first,second');
+
+  const { pushPlan } = require(scope);
+  const ref = 'refs/heads/topic';
+  const previous = git('rev-parse', 'HEAD');
+  commit('README.md');
+  const head = git('rev-parse', 'HEAD');
+  const update = (old, tip = head) => [ref, tip, ref, old].join(' ');
+  assert.deepEqual(pushPlan(cwd, update(previous)), [['run', 'repo:gate']]);
+  assert.equal(pushPlan(cwd, update(before)).length, 3);
+  assert.deepEqual(pushPlan(cwd, update('0'.repeat(40))), [['run', 'repo:gate']]);
+  assert.throws(() => pushPlan(cwd, update(head, previous)), /HEAD/);
+  assert.throws(() => pushPlan(cwd, update('a'.repeat(40))), /sync/i);
+  assert.throws(() => pushPlan(cwd, 'bad input'));
+  assert.deepEqual(pushPlan(cwd, ''), []);
+  const ui = 'apps/web/src/components/Title.tsx';
+  fs.mkdirSync(path.dirname(path.join(cwd, ui)), { recursive: true });
+  const change = text => {
+    const base = git('rev-parse', 'HEAD');
+    fs.writeFileSync(path.join(cwd, ui), text);
+    git('add', ui);
+    git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test', 'commit', '-qm', 'ui');
+    return pushPlan(cwd, update(base, git('rev-parse', 'HEAD')));
+  };
+  const full = [['run', 'repo:gate'], ['run', 'type-check'], ['test']];
+  assert.deepEqual(change('<div className="grid" />'), full);
+  assert.deepEqual(change('<div className="flex" />').at(-1), ['test', '-w', '@esparex/apps-web']);
+  assert.deepEqual(change('<div className="flex" onClick={save} />'), full);
+  assert.throws(() => pushPlan(cwd, update(head, git('rev-parse', 'HEAD')) + '\ninvalid'));
 });
 
 test('documentation policy rejects replacements, extra reports, stale rules and broken links', () => {
@@ -166,13 +199,38 @@ test('documentation policy rejects replacements, extra reports, stale rules and 
   const read = file => fs.readFileSync(file, 'utf8');
   const violations = (files, override) => checkDocuments(files, file => override?.[file] ?? read(file));
   assert.deepEqual(violations(paths), []);
-  for (const extra of ['docs/audit.MD', '.agents/other/SKILL.md', 'architecture.markdown', 'PLAN.mdx']) {
+  for (const extra of [
+    'docs/audit.MD', '.agents/other/SKILL.md', 'architecture.markdown', 'PLAN.mdx',
+    'docs/audits/PHASE_AUDIT_REPORT.md', 'docs/architecture/adr/PDR-001-action-color.md',
+  ]) {
     assert.ok(violations([...paths, extra]).some(error => error.includes(extra)));
   }
+  assert.ok(violations(paths, { 'README.md': read('AGENTS.md') }).some(error => error.includes('duplicate')));
   const replaced = paths.map(file => file === 'AGENTS.md' ? 'docs/rules.md' : file);
   assert.ok(violations(replaced).some(error => error.includes('AGENTS.md')));
   for (const content of [' ', 'line\n'.repeat(151), 'Mandatory empty opening commit',
-    'single authoritative engineering governance document', '[old](gone.md)']) {
+    'Mandatory responsibility audit scoring', 'single authoritative engineering governance document', '[old](gone.md)']) {
     assert.ok(violations(paths, { 'AGENTS.md': content }).length, content);
+  }
+});
+
+test('push scope narrows only recognized low-risk changes and never duplicates workspace runs', () => {
+  const { verificationCommands } = require('../git/esparex/diff-scope');
+  const web = 'apps/web/src/__tests__/catalog.spec.ts';
+  const component = 'apps/web/src/components/user/ListingTitle.tsx';
+  const commands = (...files) => verificationCommands(files);
+  const gate = ['run', 'repo:gate'];
+  const full = [gate, ['run', 'type-check'], ['test']];
+  const webType = ['run', 'type-check', '-w', '@esparex/apps-web'];
+  assert.deepEqual(commands(web, 'AGENTS.md'), [
+    gate, webType, ['test', '-w', '@esparex/apps-web', '--', 'src/__tests__/catalog.spec.ts'],
+  ]);
+  assert.deepEqual(commands(component, web), [gate, webType, ['test', '-w', '@esparex/apps-web']]);
+  assert.equal(commands(web, 'core/src/__tests__/services/Catalog.spec.ts').length, 5);
+  for (const file of ['packages/contracts/src/order.ts', 'core/src/services/Listing.ts', 'shared/src/index.ts',
+    'apps/web/src/components/user/ad-card/Card.tsx', 'apps/admin/src/components/Permissions.tsx',
+    'apps/web/src/components/user/Checkout.tsx', 'apps/mobile/src/__tests__/Payment.spec.ts',
+    'backend/api/src/auth.ts', '.husky/pre-push', 'package-lock.json', 'unknown']) {
+    assert.deepEqual(commands(web, file), full, file);
   }
 });

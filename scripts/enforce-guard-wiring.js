@@ -120,6 +120,23 @@ const validatorPaths = [...gateSrc.matchAll(/require\(['"]([^'"]+)['"]\)/g)]
   .filter((r) => r.startsWith('./'))
   .map((r) => path.resolve(ROOT, 'scripts', 'git', `${r.slice(2)}.js`));
 
+// Check the two jobs that share the repository gate and ledger validation.
+const knip = 'scripts/git/esparex/knip-validator.js';
+if (!validatorPaths.includes(path.join(ROOT, knip))) fail('repo:gate must run the Knip validator');
+for (const [workflow, job] of [['ci', 'ci'], ['governance', 'validate']]) {
+  const yaml = fs.readFileSync(path.join(ROOT, '.github/workflows', workflow + '.yml'), 'utf8').replace(/\r\n/g, '\n');
+  const steps = yaml.split('\n  ' + job + ':\n')[1]?.split(/\n {2}[\w-]+:/)[0] || '';
+  const runs = [...steps.matchAll(/^\s*(?:run:\s*)?npm run ([\w:-]+)\s*$/gm)].map(match => match[1]);
+  for (const owner of ['repo:gate', 'governance:check']) {
+    if (runs.filter(name => name === owner).length !== 1) fail(workflow + ': expected one ' + owner);
+  }
+  for (const name of runs) {
+    if (name === 'governance:validate' || scripts[name] === 'node ' + knip) {
+      fail(workflow + ': redundant verification step ' + name);
+    }
+  }
+}
+
 let closedCount = 0;
 const callPattern = /(?:val|v|validation)\s*\.\s*(error|info|warning)\s*\(/g;
 for (const vPath of validatorPaths) {

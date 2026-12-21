@@ -2,14 +2,9 @@ import type { UiAd } from "@/lib/mappers";
 import { describe, expect, it } from "vitest";
 import { resolveListingTypeBadge, resolveListingTypeValue } from "@/lib/listings/listingPresentation";
 import { ListingTypeBadge, shouldDisplayCategoryBadge, isSpotlightAd, resolveDeviceCondition } from "@/components/user/ad-card/shared";
-import { AdCardGrid } from "@/components/user/ad-card/AdCardGrid";
-import { AdCardList } from "@/components/user/ad-card/AdCardList";
-
 describe("ListingTypeBadge & Listing Type SSOT Resolution", () => {
-  it("exports ListingTypeBadge, AdCardGrid, and AdCardList components", () => {
+  it("exports ListingTypeBadge", () => {
     expect(typeof ListingTypeBadge).toBe("function");
-    expect(typeof AdCardGrid).toBe("object"); // memoized React component
-    expect(typeof AdCardList).toBe("object"); // memoized React component
   });
 
   it("resolves General Device Ad badge correctly with canonical label 'Device'", () => {

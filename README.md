@@ -5,7 +5,7 @@ A marketplace for electronics, spare parts and repair services with web, admin a
 ## Local setup
 
 1. Use the Node version in `.nvmrc` and run `npm ci` from the repository root.
-2. Configure local environment files from the [environment reference](ENVIRONMENT_VARIABLES.md).
+2. Keep install scripts enabled for workspace compatibility. Configure local environment files from the [environment reference](ENVIRONMENT_VARIABLES.md).
    Use isolated development databases, Redis and sandbox services. Keep credentials outside Git.
 3. Run `npm run build` for workspace dependencies. Use `npm run dev` for web or `npm run dev:all` for web, admin and API.
 4. Use `npm run` to list root scripts or `npm run -w <workspace>` for workspace scripts.
@@ -41,6 +41,41 @@ Verify signed builds on both physical platforms before release.
   and obtain approval before cutover. Recheck probes and critical journeys before restoring traffic.
 - Maintain daily backups and continuous point-in-time recovery. Exercise isolated restores quarterly.
   Target at most one hour of data loss and four hours to recover.
+
+## Release checks requiring environment evidence
+
+Follow [the launch tracker](https://github.com/esparexin/Esparex/issues/758) for outstanding work.
+**Block hosted test writes and rollout until isolation is verified.** The former test service shared
+[MongoDB and Redis](https://github.com/esparexin/Esparex/blob/3d3bd2cbaec7aac4afb43e075f1cff91c917e408/docs/tracking/engineering-action-register.md#L3065-L3067)
+and [S3](https://github.com/esparexin/Esparex/blob/3d3bd2cbaec7aac4afb43e075f1cff91c917e408/docs/tracking/engineering-action-register.md#L3204)
+with production. Its [reported removal](https://github.com/esparexin/Esparex/blob/3d3bd2cbaec7aac4afb43e075f1cff91c917e408/docs/tracking/engineering-action-register.md#L3228-L3229)
+does not establish a safe staging target. Never purge those resources as test data.
+Confirm independent credentials, both databases, queues, bucket permissions and effective client API origins
+before testing. Treat preview builds as production-connected until proven otherwise.
+
+- Before traffic shifts, verify a dedicated `PROCESS_ROLE=worker` with the intended Redis queue and databases.
+  Check one active payment consumer, heartbeat, backlog, retries and graceful shutdown. API and scheduler
+  roles must not duplicate consumption. Verify staging reconciliation against authorized records.
+- Exercise gateway timeouts, duplicate callbacks and rollback in a sandbox. Verify exact applied credits
+  after restart. Test wallet variants in staging. Roll out the API before web and roll back web first.
+- Verify guest, owner, other-user and restricted admin access. Check rate-limit envelopes, session expiry,
+  storage permissions, secret rotation and least-privilege database roles. Disable production Swagger.
+- Validate actual indexes and query plans, business-to-listing deletion behavior, orphan handling and
+  backup restoration. Review duplicates, missing fields, soft deletes and index use quarterly.
+- Stage with isolated accounts and seeded data. Record release evidence, rollback target, sign-off,
+  enabled flags and monitoring in the release PR. Require owner acceptance before rollout.
+  For general availability check refund readiness, API documentation coverage, service objectives,
+  error budgets, disaster recovery and device certification.
+- Verify message receipts, notification retries and logout token cleanup. Exercise free publishing
+  and moderation with monetization off. Keep unverified financial operations disabled.
+- Verify search and navigation state, admin navigation, listing edits and low-end feed performance
+  on the target devices. Confirm Android release signing and production APNs before distribution.
+
+For prior findings and rollback history use the [audit evidence](https://github.com/esparexin/Esparex/tree/3d3bd2cbaec7aac4afb43e075f1cff91c917e408/docs/audits),
+[engineering register](https://github.com/esparexin/Esparex/blob/3d3bd2cbaec7aac4afb43e075f1cff91c917e408/docs/tracking/engineering-action-register.md)
+and [decision log](https://github.com/esparexin/Esparex/blob/3d3bd2cbaec7aac4afb43e075f1cff91c917e408/.agents/logs/DECISION_LOG.md).
+Keep local signing changes out of entitlements and restore production capabilities before packaging.
+After Redis reconnect verify queued jobs resume without replaying committed operations.
 
 ## Brand
 

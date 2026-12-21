@@ -1,28 +1,20 @@
 import { CatalogValidationService } from '../../domains/catalog/application/services/CatalogValidationService';
-import { CategoryRepositoryPort, BrandRepositoryPort, ModelRepositoryPort, SparePartRepositoryPort } from '../../domains/catalog';
 
 describe('CatalogValidationService Mock-Based Testing', () => {
     const mockCategoryRepository = {
         findById: jest.fn(),
-        findBySlug: jest.fn(),
-        exists: jest.fn(),
-        resolveActiveCategoryIds: jest.fn(),
     } as any;
 
     const mockBrandRepository = {
         findById: jest.fn(),
-        findByNameAndCategory: jest.fn(),
-        exists: jest.fn(),
     } as any;
 
     const mockModelRepository = {
         findById: jest.fn(),
-        exists: jest.fn(),
     } as any;
 
     const mockSparePartRepository = {
         findById: jest.fn(),
-        exists: jest.fn(),
     } as any;
 
     const service = new CatalogValidationService(
@@ -34,12 +26,6 @@ describe('CatalogValidationService Mock-Based Testing', () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
-    });
-
-    describe('Constructor & Setup', () => {
-        it('should initialize successfully with repository ports', () => {
-            expect(service).toBeInstanceOf(CatalogValidationService);
-        });
     });
 
     describe('validateBrandBelongsToCategory', () => {

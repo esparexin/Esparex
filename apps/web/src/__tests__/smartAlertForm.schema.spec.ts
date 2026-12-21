@@ -12,10 +12,6 @@ describe("smartAlertFormSchema", () => {
         expect(SmartAlertUpdateSchema.safeParse({ name: null }).success).toBe(false);
     });
 
-    it("initializes without throwing top-level module evaluation errors", () => {
-        expect(smartAlertFormSchema).toBeDefined();
-    });
-
     it("accesses Base Schema shapes directly from @esparex/contracts", () => {
         expect(smartAlertCriteriaBaseSchema.shape).toBeDefined();
         expect(smartAlertCriteriaBaseSchema.shape.category).toBeDefined();

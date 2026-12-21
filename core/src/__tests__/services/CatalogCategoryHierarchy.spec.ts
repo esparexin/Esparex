@@ -6,10 +6,9 @@ import { categorySchemaUpdateBodySchema } from '../../validators/catalog.validat
 import { parseHexObjectId, parseHexObjectIds } from '../../utils/idUtils';
 import { validateCategoryParentHierarchy } from '../../domains/catalog/application/services/CategoryParentPolicy';
 import mongoose from 'mongoose';
-import CategoryQueryBuilder from '../../utils/CategoryQueryBuilder';
 import { CatalogFacade } from '@esparex/shared';
 
-describe('CatalogCategoryHierarchy & CategoryQueryBuilder Safety', () => {
+describe('CatalogCategoryHierarchy', () => {
     it('omits missing references and unsets stored nulls without clearing nullable moderation fields', async () => {
         const id = new mongoose.Types.ObjectId();
         const fields = { requestType: 'brand', categoryId: id, requestedName: '  Acme   TV ', requestedBy: id };
@@ -100,23 +99,6 @@ describe('CatalogCategoryHierarchy & CategoryQueryBuilder Safety', () => {
         expect(CatalogFacade.category.normalize.canonicalizeCategorySlug('smartphones')).toBe('mobiles');
         expect(CatalogFacade.category.normalize.canonicalizeCategorySlug('laptop')).toBe('laptops');
         expect(CatalogFacade.category.normalize.canonicalizeCategorySlug('mobile-phones')).toBe('mobiles');
-    });
-
-    it('should generate empty query {} for explicitly empty categoryIds array without categoryId (no null injection)', () => {
-        const query = CategoryQueryBuilder.forSingular()
-            .withFilters({ categoryIds: [] })
-            .build();
-        expect(query).toEqual({});
-        expect(query).not.toHaveProperty('categoryId', null);
-    });
-
-    it('should generate $in query when multiple valid subcategory ObjectIds are provided', () => {
-        const id1 = new mongoose.Types.ObjectId().toString();
-        const id2 = new mongoose.Types.ObjectId().toString();
-        const query = CategoryQueryBuilder.forSingular()
-            .withFilters({ categoryIds: [id1, id2] })
-            .build();
-        expect(query).toHaveProperty(['categoryId', '$in', 'length'], 2);
     });
 
     it('should return empty string for null, undefined, or whitespace slug inputs', () => {

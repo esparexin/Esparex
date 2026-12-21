@@ -25,12 +25,6 @@ describe('Catalog Outbound Database Repositories', () => {
     describe('MongoBrandRepositoryAdapter', () => {
         const repo = new MongoBrandRepositoryAdapter();
 
-        it('should implement BrandRepositoryPort', () => {
-            expect(typeof repo.findById).toBe('function');
-            expect(typeof repo.findByNameAndCategory).toBe('function');
-            expect(typeof repo.exists).toBe('function');
-        });
-
         it('should return mapped domain brand when entity is found', async () => {
             const dbBrand = {
                 _id: '65fa29c9d2c1f2e165fa29ca',

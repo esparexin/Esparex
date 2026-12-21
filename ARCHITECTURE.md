@@ -84,3 +84,29 @@ A temporary cache lock cannot establish durable idempotency.
 
 The [ownership registry](.agents/governance/CANONICAL_OWNERSHIP_REGISTRY.json) maps paths to owners.
 The [policy engine](.agents/policy_engine/POLICY_ENGINE.json) maps affected surfaces to regression checks.
+
+## Domain boundaries
+
+- Use domain public exports. Contracts never import domain implementations. Cross-domain calls use
+  public services, ports or events. Never access another domain's collections directly.
+- Keep external providers, queues and SDKs behind adapters. Propagate transaction sessions through
+  every participating repository. Send external notifications only after durable state changes.
+- Preserve root workspace locations. The proposed kernel and package moves are outside the current design.
+- On mobile, ListingMapper projects the shared ad DTO into the native Listing presentation model.
+  Keep transport schemas in contracts. Use native splash configuration and shared theme assets.
+- Catalog deletes tolerate replay. Invalidate list and count caches on mutations and refresh affected queries.
+  Category depth remains subject to catalog rules. A proposed three-level cap needs live hierarchy evidence
+  and product approval before any change.
+- Wallet readers and writers share the dashboard v1 schema. Keep nullable subscription dates, optional
+  pack names, ledger posting dates, zero amounts and stable promotion enums. Treat malformed snapshots as
+  cache misses. Surface generic server errors and retryable client failures for invalid live data.
+  Invoice arithmetic and PDF creation stay in payments. Retain atomic missing-PDF checks.
+
+## Seller journey
+
+- Check available posting slots and verification before entry. Show the purchase option when allowed.
+  Preserve service business-profile gates, model linkage for parts, seller moderation and duplicate checks.
+- Use catalog IDs, resolved city, state and coordinates. Enforce shared content, image and price constraints,
+  including explicit free-listing semantics. Keep AI suggestions opt-in and preserve user-scoped draft recovery.
+- Use one responsive wizard. Keep photo selection and review reachable with the keyboard. Keep list
+  projections small and load detail-only content on demand. Avoid public exposure of seller contact data.

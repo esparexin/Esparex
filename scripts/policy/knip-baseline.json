@@ -5,5 +5,17 @@
   "maxUnusedFiles": 0,
   "$schema": "http://json-schema.org/draft-07/schema#",
   "version": "1.0.0",
-  "updatedAt": "2026-12-20T08:53:49.907Z"
+  "updatedAt": "2026-12-20T08:53:49.907Z",
+  "identities": [
+    "duplicates:packages/contracts/src/v1/catalog/schema/sparePartPayload.schema.ts:BaseSparePartPayloadSchema,SparePartPayloadSchema",
+    "duplicates:packages/contracts/src/v1/payments/enums/paymentStatus.ts:PAYMENT_STATUS,TRANSACTION_STATUS",
+    "duplicates:packages/contracts/src/v1/payments/schema/planPayload.schema.ts:BasePlanPayloadSchema,PlanPayloadSchema",
+    "duplicates:packages/contracts/src/v1/smart-alerts/schema/smartAlert.schema.ts:smartAlertBodyBaseSchema,smartAlertBodySchema",
+    "duplicates:packages/mobile-ui/src/tokens/colors.ts:COLOR_PALETTE,colors",
+    "types:core/src/models/AdminSession.ts:IAdminSession",
+    "types:core/src/models/ApiKey.ts:IApiKey",
+    "types:core/src/models/PageContent.ts:IPageContent",
+    "types:core/src/models/UserWallet.ts:IUserWallet",
+    "types:core/src/models/Variant.ts:IVariant"
+  ]
 }

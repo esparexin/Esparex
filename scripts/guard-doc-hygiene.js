@@ -4,15 +4,13 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path').posix;
 const { physicalLines } = require('./policy/source-limits.cjs');
-const { pillars, retainedDocuments } = require('../governance/tier-a-enforcement.json');
+const { pillars } = require('../governance/tier-a-enforcement.json');
 
 const required = new Set([
   ...Object.keys(pillars),
-  ...retainedDocuments,
   'SECURITY.md',
   'ENVIRONMENT_VARIABLES.md',
   '.github/PULL_REQUEST_TEMPLATE.md',
-  'governance/IMPLEMENTATION_PROGRESS.md',
 ]);
 
 const AUDIT_REPORTS_ALLOWLIST = new Set([
@@ -23,6 +21,7 @@ const AUDIT_REPORTS_ALLOWLIST = new Set([
 ]);
 
 const obsolete = [
+  /mandatory responsibility audit scoring|must complete a scored responsibility audit/i,
   /single authoritative engineering governance document/i,
   /^1\.\s+\*\*UI Foundation Blueprint \(SSOT\)\*\*/m,
   /serves as the Single Source of Truth \(SSOT\) for UI tokens/i,
@@ -33,6 +32,7 @@ const obsolete = [
 function checkDocuments(files, read) {
   const tracked = new Set(files);
   const errors = [];
+  const owners = new Map();
   for (const file of tracked) {
     if (/\.(?:md(?:x|own)?|markdown|mkdn?)$/i.test(file) && !required.has(file)) {
       errors.push(file + ': unauthorized document');
@@ -48,10 +48,16 @@ function checkDocuments(files, read) {
     if (pillars[file] && physicalLines(text) > pillars[file]) {
       errors.push(file + ': exceeds ' + pillars[file] + ' lines');
     }
-    // The append-only log quotes retired workflow paths as historical evidence.
-    const content = file === '.agents/logs/DECISION_LOG.md' ? text.replaceAll('AI_WORKFLOW.md', '') : text;
+    if (pillars[file]) {
+      for (const line of text.replace(/\r?\n {2}(?=\S)/g, ' ').split(/\r?\n/)) {
+        if (!line.startsWith('- ')) continue;
+        const rule = line.trim().replace(/\s+/g, ' ');
+        if (owners.has(rule)) errors.push(file + ': duplicate instruction from ' + owners.get(rule));
+        owners.set(rule, file);
+      }
+    }
     for (const pattern of obsolete) {
-      if (pattern.test(content)) errors.push(file + ': obsolete instruction ' + pattern);
+      if (pattern.test(text)) errors.push(file + ': obsolete instruction ' + pattern);
     }
     for (const [, target] of text.replace(/`[^`\n]+`/g, '').matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)) {
       if (/^[a-z]+:/i.test(target)) continue;
