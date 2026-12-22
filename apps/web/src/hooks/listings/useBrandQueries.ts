@@ -15,7 +15,7 @@ const SCREEN_SIZES_STALE_TIME = 10 * 60 * 1000;
 
 export function useBrandQueries(catalogLoadersState: ReturnType<typeof useCatalogLoaders>) {
     const {
-        categoryMap, onError, includeScreenSizes, activeCategoryId, setBrandsError, selectedBrandId,
+        categoryMap, onError, includeScreenSizes, activeCategoryId, selectedBrandId,
         modelSearch,
     } = catalogLoadersState;
 
@@ -54,7 +54,6 @@ export function useBrandQueries(catalogLoadersState: ReturnType<typeof useCatalo
                     error
                 );
 
-                setBrandsError(message);
                 onError?.(message);
                 throw error;
             }

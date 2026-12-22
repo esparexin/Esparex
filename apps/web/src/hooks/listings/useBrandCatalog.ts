@@ -32,7 +32,7 @@ export function useBrandCatalog(...args: Parameters<typeof useCatalogLoaders>) {
     const catalogLoadersState = useCatalogLoaders(...args);
     const brandQueriesState = useBrandQueries(catalogLoadersState);
     const {
-        queryClient, activeCategoryId, brandsError, modelSearch, loadBrandsForCategory,
+        queryClient, activeCategoryId, modelSearch, loadBrandsForCategory,
         loadModelsForBrand,
     } = catalogLoadersState;
     const { brandsQuery, modelsQuery, brandMap, availableBrands, availableModels, availableSizes } = brandQueriesState;
@@ -122,7 +122,7 @@ export function useBrandCatalog(...args: Parameters<typeof useCatalogLoaders>) {
         availableModels,
         availableSizes,
         activeCategoryId,
-        brandsError,
+        brandsError: brandsQuery.error?.message ?? null,
         isLoadingBrands,
         isLoadingModels,
         loadBrandsForCategory,

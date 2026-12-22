@@ -62,7 +62,7 @@ export function LocationSelectorDropdown(...args: Parameters<typeof useLocationS
                 <div className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 flex items-center gap-1.5">
                     {(isSearching || isDetecting) && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
                     {hasSelection && !disabled ? (
-                        <button type="button" onClick={handleClear} className="flex items-center justify-center h-8 px-2.5 rounded-lg bg-muted/60 hover:bg-muted text-caption font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer" title="Change location">
+                        <button type="button" onClick={handleClear} className="flex items-center justify-center h-11 px-2.5 rounded-lg hover:bg-muted text-caption font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer" title="Change location">
                             Change
                         </button>
                     ) : !disabled ? (
@@ -73,7 +73,7 @@ export function LocationSelectorDropdown(...args: Parameters<typeof useLocationS
                                 e.stopPropagation();
                                 onDetect();
                             }}
-                            className="flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-caption font-semibold transition-colors cursor-pointer"
+                            className="flex items-center justify-center gap-1.5 h-11 min-w-11 px-2.5 rounded-lg hover:bg-primary/20 text-primary text-caption font-semibold transition-colors cursor-pointer"
                             title="Use Current Location"
                             aria-label="Use Current Location"
                         >

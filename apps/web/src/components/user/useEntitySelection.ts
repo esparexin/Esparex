@@ -28,7 +28,11 @@ export function useEntitySelection<T>({
     renderItem,
 }: EntitySearchComboboxProps<T>) {
 
-    const [search, setSearch] = useState("");
+    const [search, setSearchText] = useState("");
+    const setSearch = useCallback((next: string) => {
+        setSearchText(next);
+        onSearchChange?.(next);
+    }, [onSearchChange]);
     const [isEditing, setIsEditing] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
     // responsive-exception: dynamic sheet-vs-dropdown routing (layout itself is single-instance CSS).
@@ -52,14 +56,18 @@ export function useEntitySelection<T>({
     // F-Z7: portalled dropdown position (fixed, viewport-relative).
     const dropdownRect = useDropdownPosition(containerRef, isListOpen && !isMobile);
 
-    const handleItemSelect = (item: T) => { onSelect(item); setSearch(""); setIsEditing(false); };
+    const handleClose = useCallback(() => {
+        setIsEditing(false);
+        setSearch("");
+    }, [setSearch]);
+    const handleItemSelect = (item: T) => { onSelect(item); handleClose(); };
     const handleProposeCustom = (customName: string) => {
         if (!onProposeCustom || !customName.trim()) return;
         onProposeCustom(customName.trim());
-        setSearch("");
-        setIsEditing(false);
+        handleClose();
     };
-    const handleClose = useCallback(() => { setIsEditing(false); setSearch(""); }, []);
+    const canPropose = Boolean(onProposeCustom && !loading && search.trim() &&
+        !filteredItems.some(item => getLabel(item).trim().toLowerCase() === search.trim().toLowerCase()));
 
     const { activeIndex, setActiveIndex, handleKeyDown } = useListKeyboardNavigation({
         items: filteredItems,
@@ -72,7 +80,7 @@ export function useEntitySelection<T>({
 
     return {
         loading, value, placeholder, title, emptyMessage, disabled, isCustom, className, id, autoFocus,
-        onClear, onSearchChange, onProposeCustom, proposeType, getLabel, getId, renderItem, search,
+        onClear, canPropose, proposeType, getLabel, getId, renderItem, search,
         setSearch, isEditing, setIsEditing, containerRef, isMobile, selectedName,
         sanitizedTitle, listboxId, filteredItems, isListOpen, dropdownRect, handleItemSelect,
         handleProposeCustom, handleClose, activeIndex, setActiveIndex, handleKeyDown, activeOptionId,

@@ -43,7 +43,7 @@ export function useListingFormModel({ config, editId }: { config: ListingFormCon
     const descVal = useWatch({ control, name: "description" }) || "";
 
     const { dynamicCategories, categoryMap, categoriesLoading, retryCategories } = useListingCategories({ listingType: config.listingType });
-    const { availableBrands, brandMap, isLoadingBrands, loadBrandsForCategory } = useBrandCatalog({
+    const { availableBrands, brandMap, isLoadingBrands, brandsError, refreshBrands, loadBrandsForCategory } = useBrandCatalog({
         categoryMap,
         includeScreenSizes: false,
     });
@@ -119,6 +119,6 @@ export function useListingFormModel({ config, editId }: { config: ListingFormCon
     return {
         config, isEditMode, router, submitted, register, setValue, errors, categoryId, brandId,
         categoriesLoading, retryCategories, isLoadingBrands, isLoadingItems, catalogValue, titleVal, descVal, dynamicCategories, availableBrands,
-        brandMap, availableItems, isFetchingData, handleCategorySelect, sharedProps,
+        brandMap, brandsError, refreshBrands, availableItems, isFetchingData, handleCategorySelect, sharedProps,
     };
 }
