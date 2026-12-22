@@ -1,3 +1,4 @@
+import { ModerationDecisionPolicy } from '../../../domains/moderation/policy/ModerationDecisionPolicy';
 import {
     ModerationModelRegistry,
     LocalVisionModerationProvider,
@@ -67,6 +68,7 @@ class MockObjectDetectionAdapter implements ModelAdapter<ImageModerationRequest,
 }
 
 describe('LocalVisionModerationProvider (PR 2)', () => {
+    const policy = new ModerationDecisionPolicy();
     let registry: ModerationModelRegistry;
 
     beforeEach(() => {
@@ -77,12 +79,44 @@ describe('LocalVisionModerationProvider (PR 2)', () => {
         await registry.disposeAll();
     });
 
+    it('holds missing labels and invalid safety predictions for review', async () => {
+        const safety = new MockSafetyAdapter();
+        const objects = new MockObjectDetectionAdapter();
+        registry.registerAdapter(safety);
+        await safety.initialize();
+        const provider = new LocalVisionModerationProvider(registry);
+        expect(policy.evaluate(await provider.moderateImage({})).action).toBe('FLAG');
+        registry.registerAdapter(objects);
+        await objects.initialize();
+        jest.spyOn(objects, 'predict').mockResolvedValueOnce({ labels: ['  '] });
+        expect(policy.evaluate(await provider.moderateImage({})).action).toBe('FLAG');
+        jest.spyOn(safety, 'predict').mockResolvedValueOnce({
+            adultScore: NaN, violenceScore: 0, racyScore: 0, goreScore: 0,
+        });
+        expect(policy.evaluate(await provider.moderateImage({})).action).toBe('FLAG');
+    });
+
+    it('holds incomplete predictions and preserves rejection even if object detection fails', async () => {
+        const safety = new MockSafetyAdapter();
+        const objects = new MockObjectDetectionAdapter();
+        registry.registerAdapter(safety);
+        registry.registerAdapter(objects);
+        await safety.initialize();
+        await objects.initialize();
+        const provider = new LocalVisionModerationProvider(registry);
+        jest.spyOn(objects, 'predict').mockRejectedValue(new Error('offline'));
+        const result = await provider.moderateImage({});
+        expect(policy.evaluate(result).action).toBe('FLAG');
+        expect(policy.evaluate({ ...result, adultScore: 1 }).action).toBe('REJECT');
+    });
+
     it('returns default baseline response when registry is empty', async () => {
         const provider = new LocalVisionModerationProvider(registry);
         const response = await provider.moderateImage({ imageUrl: 'https://example.com/item.jpg' });
 
         expect(provider.providerName).toBe('LocalVisionModerationProvider');
         expect(response.provider).toBe('LocalVisionModerationProvider');
+        expect(policy.evaluate(response).action).toBe('FLAG');
         expect(response.adultScore).toBe(0);
         expect(response.violenceScore).toBe(0);
         expect(response.labels).toEqual([]);
@@ -102,6 +136,7 @@ describe('LocalVisionModerationProvider (PR 2)', () => {
         const provider = new LocalVisionModerationProvider(registry);
         const response = await provider.moderateImage({ imageUrl: 'https://example.com/phone.jpg' });
 
+        expect(policy.evaluate(response).action).toBe('APPROVE');
         expect(response.adultScore).toBe(0.1);
         expect(response.racyScore).toBe(0.2);
         expect(response.labels).toEqual(['Mobile Phone', 'Electronics']);
@@ -117,6 +152,7 @@ describe('LocalVisionModerationProvider (PR 2)', () => {
         const provider = new LocalVisionModerationProvider(registry);
         const response = await provider.moderateImage({ imageUrl: 'https://example.com/unloaded.jpg' });
 
+        expect(policy.evaluate(response).action).toBe('FLAG');
         expect(response.adultScore).toBe(0);
         expect(response.signals[0].details?.registeredModelsCount).toBe(1);
     });
