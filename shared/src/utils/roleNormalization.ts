@@ -67,3 +67,10 @@ export const isLegacyRole = (role: string): boolean => {
     const canonicalValues = Object.values(Role) as string[];
     return !canonicalValues.includes(role);
 };
+
+export const NOTIFICATIONS_MANAGE = 'notifications:manage';
+
+export function canManageNotifications(admin?: { role?: string; permissions?: readonly string[] } | null): boolean {
+    return isAdminRole(admin?.role) ||
+        (Array.isArray(admin?.permissions) && admin.permissions.includes(NOTIFICATIONS_MANAGE));
+}

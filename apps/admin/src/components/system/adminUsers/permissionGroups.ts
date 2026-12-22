@@ -1,3 +1,5 @@
+import { NOTIFICATIONS_MANAGE } from "@esparex/shared";
+
 interface PermissionScope {
     key: string;
     label: string;
@@ -66,6 +68,7 @@ export const CANONICAL_PERMISSION_GROUPS: PermissionGroup[] = [
         scopes: [
             { key: "finance:read", label: "View Financials" },
             { key: "finance:manage", label: "Manage Plans & Invoices" },
+            { key: NOTIFICATIONS_MANAGE, label: "Manage Notifications" },
             { key: "system:logs", label: "View Audit Logs" },
             { key: "system:config", label: "System Configuration" },
         ],
