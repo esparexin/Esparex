@@ -18,6 +18,14 @@ describe('SmartAlerts API Tests', () => {
         vi.clearAllMocks();
     });
 
+    it('does not accept failed envelopes with otherwise valid records', async () => {
+        const alert = { id: 'old', isActive: false };
+        vi.mocked(apiClient.get).mockResolvedValueOnce({ success: false, data: [alert] });
+        vi.mocked(apiClient.post).mockResolvedValueOnce({ success: false, data: alert });
+        await expect(fetchSmartAlerts()).rejects.toThrow();
+        await expect(createSmartAlert({ name: 'Phones', criteria: {}, frequency: 'daily' })).resolves.toBeNull();
+    });
+
     // ── createSmartAlert ───────────────────────────────────────────────────────
 
     describe('createSmartAlert', () => {
