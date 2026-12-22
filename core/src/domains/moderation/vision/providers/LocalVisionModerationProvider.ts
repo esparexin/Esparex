@@ -32,53 +32,64 @@ export class LocalVisionModerationProvider implements ImageModerationProvider {
         _options?: ModerationProviderOptions
     ): Promise<ImageModerationResponse> {
         const startTime = Date.now();
-        let adultScore = 0;
-        let violenceScore = 0;
-        let racyScore = 0;
-        let goreScore = 0;
+        const scores = { adultScore: 0, violenceScore: 0, racyScore: 0, goreScore: 0 };
         const labels: string[] = [];
+        let ranSafety = false;
+        let incomplete = false;
 
         try {
             // Resolve registered safety model adapters
             const safetyAdapters = this.registry.getAdaptersByType<ImageModerationRequest, SafetyPredictionResult>('safety');
             for (const adapter of safetyAdapters) {
-                if (adapter.isLoaded()) {
-                    const result = await adapter.predict(request);
-                    if (typeof result?.adultScore === 'number') adultScore = Math.max(adultScore, result.adultScore);
-                    if (typeof result?.violenceScore === 'number') violenceScore = Math.max(violenceScore, result.violenceScore);
-                    if (typeof result?.racyScore === 'number') racyScore = Math.max(racyScore, result.racyScore);
-                    if (typeof result?.goreScore === 'number') goreScore = Math.max(goreScore, result.goreScore);
+                if (!adapter.isLoaded()) {
+                    incomplete = true;
+                    continue;
+                }
+                const result = await adapter.predict(request);
+                ranSafety = true;
+                for (const key of Object.keys(scores) as (keyof typeof scores)[]) {
+                    const score = result?.[key];
+                    if (typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > 1) {
+                        incomplete = true;
+                        continue;
+                    }
+                    scores[key] = Math.max(scores[key], score);
                 }
             }
 
             // Resolve registered object detection model adapters
             const objectAdapters = this.registry.getAdaptersByType<ImageModerationRequest, ObjectDetectionPredictionResult>('object_detection');
             for (const adapter of objectAdapters) {
-                if (adapter.isLoaded()) {
-                    const result = await adapter.predict(request);
-                    if (Array.isArray(result?.labels)) {
-                        labels.push(...result.labels);
-                    }
+                if (!adapter.isLoaded()) {
+                    incomplete = true;
+                    continue;
+                }
+                const result = await adapter.predict(request);
+                if (Array.isArray(result?.labels)) {
+                    const detected = result.labels.filter(label => typeof label === 'string' && label.trim());
+                    if (!detected.length || detected.length !== result.labels.length) incomplete = true;
+                    labels.push(...detected);
+                } else {
+                    incomplete = true;
                 }
             }
-        } catch (error) {
-            logger.warn(`[LocalVisionModerationProvider] Inference warning during moderation execution`, { error });
+        } catch {
+            incomplete = true;
+            logger.warn('[LocalVisionModerationProvider] Inference failed. Manual review required.');
         }
 
         const latencyMs = Date.now() - startTime;
 
         return {
             provider: this.providerName,
+            requiresReview: incomplete || !ranSafety || labels.length === 0,
             latencyMs,
-            adultScore,
-            violenceScore,
-            racyScore,
-            goreScore,
+            ...scores,
             labels: Array.from(new Set(labels)),
             signals: [
                 {
                     classifier: this.providerName,
-                    score: Math.max(adultScore, violenceScore, racyScore, goreScore),
+                    score: Math.max(...Object.values(scores)),
                     details: {
                         registeredModelsCount: this.registry.listRegisteredModels().length,
                     },
