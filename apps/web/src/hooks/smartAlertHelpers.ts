@@ -6,6 +6,7 @@ export type { SmartAlertRecord as SmartAlert } from "@esparex/contracts";
 
 export const mapAlertToListItem = (alert: SmartAlertRecord): SmartAlertListItem => ({
     id: alert.id,
+    criteria: alert.criteria,
     name: alert.name ?? "Smart Alert",
     keywords: alert.criteria?.keywords ?? "",
     category: alert.criteria?.category ?? "",

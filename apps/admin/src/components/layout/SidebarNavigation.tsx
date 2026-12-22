@@ -49,6 +49,7 @@ export function SidebarNavigation({ items, counts, isMinified = false }: Sidebar
                                 <Link
                                     key={item.key}
                                     href={item.href}
+                                    aria-label={item.label}
                                     className={cn(
                                         "group relative flex items-center gap-3 rounded-xl px-3 py-2 transition-all duration-200",
                                         isMinified ? "justify-center" : "justify-between",

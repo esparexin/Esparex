@@ -1,3 +1,4 @@
+import { NOTIFICATIONS_MANAGE } from '@esparex/shared';
 import express from 'express';
 import { requireAdmin, requirePermission } from '../middleware/adminAuth';
 import { setCsrfToken, getCsrfToken } from '../middleware/csrfProtection';
@@ -131,9 +132,9 @@ router.get('/invoices/:id', adminInvoices.getInvoiceById);
 router.get('/invoices/:id/print', adminInvoices.getPrintableInvoice);
 
 // Notifications, AI, API keys
-router.post('/notifications/send', adminNotifications.sendNotification);
-router.get('/notifications/history', adminNotifications.getHistory);
-router.get('/notifications/recipients', adminNotifications.getRecipients);
+router.post('/notifications/send', requirePermission(NOTIFICATIONS_MANAGE), adminNotifications.sendNotification);
+router.get('/notifications/history', requirePermission(NOTIFICATIONS_MANAGE), adminNotifications.getHistory);
+router.get('/notifications/recipients', requirePermission(NOTIFICATIONS_MANAGE), adminNotifications.getRecipients);
 
 // Email Templates
 router.get('/notifications/email-templates', adminEmailTemplates.listEmailTemplates);

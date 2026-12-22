@@ -2,10 +2,11 @@
 
 import { useEffect } from "react";
 import type { ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import { Role } from "@esparex/contracts";
-import { isSuperAdminRole } from "@esparex/shared";
+import { getAdminModuleByPath } from "./adminNavigation";
+import { canManageNotifications, isSuperAdminRole } from "@esparex/shared";
 
 interface AdminRoleGuardProps {
     children: ReactNode;
@@ -21,7 +22,10 @@ export function AdminRoleGuard({
     const { admin, loading } = useAdminAuth();
     const router = useRouter();
 
-    const isAllowed = Boolean(
+    const path = usePathname();
+    const item = getAdminModuleByPath(path);
+    const isBroadcast = item?.key === "notifications" && path === item.href;
+    const isAllowed = isBroadcast ? canManageNotifications(admin) : Boolean(
         admin && (
             isSuperAdminRole(admin.role) ||
             allowedRoles.includes(admin.role as Role) ||

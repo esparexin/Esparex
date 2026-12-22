@@ -82,6 +82,7 @@ export function AdminGlobalSearch({ autoFocus, onClose }: { autoFocus?: boolean;
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-foreground-subtle" size={18} />
             <input
                 type="text"
+                aria-label="Search admin records"
                 autoFocus={autoFocus}
                 value={query}
                 onChange={(event) => {
@@ -93,7 +94,7 @@ export function AdminGlobalSearch({ autoFocus, onClose }: { autoFocus?: boolean;
                 }}
                 onFocus={() => setIsOpen(true)}
                 placeholder="Search users, listings, businesses, reports, and transactions"
-                className="w-full rounded-xl border border-input bg-background py-2.5 pl-10 pr-4 text-body text-foreground-secondary placeholder:text-muted-foreground shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                className="w-full rounded-xl border border-input bg-background py-2.5 pl-10 pr-4 text-body-lg md:text-body text-foreground-secondary placeholder:text-muted-foreground shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             />
 
             {isOpen && query.trim().length >= 2 && (
@@ -112,7 +113,7 @@ export function AdminGlobalSearch({ autoFocus, onClose }: { autoFocus?: boolean;
                                             <Link
                                                 key={`${bucket}-${item.id}`}
                                                 href={item.href}
-                                                onClick={() => setIsOpen(false)}
+                                                onClick={() => { setIsOpen(false); onClose?.(); }}
                                                 className="block rounded-xl px-3 py-2 hover:bg-muted/50 transition-colors"
                                             >
                                                 <p className="text-body font-medium text-foreground">{item.label}</p>

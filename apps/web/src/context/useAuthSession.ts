@@ -38,7 +38,7 @@ export function useAuthSession({
   const networkRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const networkRetryCountRef = useRef(0);
 
-  const { fetchUser } = useUserFetcher({
+  const { fetchUser, cancelRefresh } = useUserFetcher({
     backendReady,
     setBackendReady,
     setHasAuthHint,
@@ -66,7 +66,6 @@ export function useAuthSession({
 
     return {
         children, user, setUser, error, setError, backendReady, setHasAuthHint, status, setStatus,
-        authBannerShownRef, wasAuthenticatedRef, staleSessionCleanupRef, networkRetryTimerRef,
-        networkRetryCountRef, fetchUser,
+        authBannerShownRef, wasAuthenticatedRef, staleSessionCleanupRef, cancelRefresh, fetchUser,
     };
 }
