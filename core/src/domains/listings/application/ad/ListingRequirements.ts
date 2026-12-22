@@ -22,9 +22,10 @@ export async function applyListingRequirements(input: {
     context: AdContext;
     listingType: ListingTypeValue;
     partial: boolean;
-    fallbackCategoryId?: string;
+    existing?: Pick<PreparedPayload, 'categoryId' | 'brandId' | 'modelId' | 'sparePartId'>;
 }) {
-    const { payload, source, context, listingType, partial, fallbackCategoryId } = input;
+    const { payload, source, context, listingType, partial, existing } = input;
+    const fallbackCategoryId = existing?.categoryId;
     // 🛡️ GOVERNANCE: Locked fields check for service updates
     if (listingType === LISTING_TYPE.SERVICE && partial) {
         const { collectImmutableFieldErrors } = await import('../../../../utils/immutableFieldErrors');
@@ -70,37 +71,20 @@ export async function applyListingRequirements(input: {
     }
 
     // 🛡️ GOVERNANCE: Business account & location validation and locking
-    if (listingType === LISTING_TYPE.SERVICE) {
-        const business = (source.business ?? context.business) as Record<string, unknown> | undefined;
-        if (!partial && (!business || !isBusinessPublishedStatus(String(business.status ?? '')))) {
+    if (!partial && (listingType === LISTING_TYPE.SERVICE || listingType === LISTING_TYPE.SPARE_PART)) {
+        const business = context.business;
+        if (!business || !isBusinessPublishedStatus(business.status)) {
             throw new AppError('Approved Business Account Required', 403, 'BUSINESS_APPROVAL_REQUIRED');
         }
-
-        if (business) {
-            const locId = extractBusinessLocationId(business);
-            if (!locId) {
-                throw new AppError(
-                    'Complete your business profile location before posting a service.',
-                    400,
-                    'BUSINESS_LOCATION_REQUIRED',
-                    [{ field: 'location', message: 'Complete your business profile location before posting a service.' }]
-                );
-            }
-            payload.locationId = locId;
-            if (business.location && typeof business.location === 'object') {
-                payload.location = {
-                    ...(business.location as Record<string, unknown>),
-                    locationId: locId.toString(),
-                };
-            }
-        } else if (!partial) {
-            throw new AppError(
-                'Complete your business profile location before posting a service.',
-                400,
-                'BUSINESS_LOCATION_REQUIRED',
-                [{ field: 'location', message: 'Complete your business profile location before posting a service.' }]
-            );
+        const locId = extractBusinessLocationId(business);
+        if (!locId || !business.location || typeof business.location !== 'object') {
+            const message = 'Complete your business profile location before posting a listing.';
+            throw new AppError(message, 400, 'BUSINESS_LOCATION_REQUIRED', [{ field: 'location', message }]);
         }
+        payload.sellerType = 'business';
+        payload.businessId = business._id;
+        payload.locationId = locId;
+        payload.location = { ...business.location, locationId: locId.toString() };
     }
 
     // 🛡️ GOVERNANCE: Service type resolution & Selection Mode checks
@@ -141,25 +125,34 @@ export async function applyListingRequirements(input: {
         }
     }
 
-    if (listingType === LISTING_TYPE.SPARE_PART && !payload.sparePartId) {
+    if (listingType === LISTING_TYPE.SPARE_PART && !(payload.sparePartId ?? existing?.sparePartId)) {
         throw new AppError('A valid spare part from the catalog is required for spare part listings.', 400);
     }
 
-    if (payload.categoryId && payload.brandId) {
-        const brandValidation = await validateBrandBelongsToCategory(payload.brandId, payload.categoryId);
-        if (!brandValidation.ok) {
-            const message = brandValidation.reason || 'Brand does not belong to the selected category';
-            if (listingType === LISTING_TYPE.SERVICE) {
-                throw new AppError(message, 400, 'INVALID_BRAND_CATEGORY_COMBO', [{ field: 'brandId', message }]);
-            }
-            throw new AppError(brandValidation.reason || 'Invalid brand for category.', 400);
-        }
+    if (listingType === LISTING_TYPE.SPARE_PART && !partial && payload.categoryId && typeof payload.sparePartId === 'string') {
+        await validateSparePartsForCategory([payload.sparePartId], payload.categoryId);
     }
 
-    if (payload.brandId && payload.modelId) {
-        const modelValidation = await validateModelBelongsToBrand(payload.modelId, payload.brandId);
-        if (!modelValidation.ok) {
-            throw new AppError(modelValidation.reason || 'Invalid model for brand.', 400);
+    // Validate the resulting tuple on edits without rewriting omitted fields.
+    if (payload.categoryId !== undefined || payload.brandId !== undefined || payload.modelId !== undefined) {
+        const categoryId = payload.categoryId ?? fallbackCategoryId;
+        const brandId = payload.brandId ?? existing?.brandId;
+        const modelId = payload.modelId ?? existing?.modelId;
+        if (!categoryId) throw new AppError('A category is required.', 400);
+        if (brandId) {
+            const result = await validateBrandBelongsToCategory(brandId, categoryId);
+            if (!result.ok) {
+                const message = result.reason || 'Brand does not belong to the selected category';
+                throw new AppError(message, 400, 'INVALID_BRAND_CATEGORY_COMBO', [{ field: 'brandId', message }]);
+            }
+        }
+        if (modelId) {
+            if (!brandId) throw new AppError('A brand is required for the selected model.', 400);
+            const result = await validateModelBelongsToBrand(modelId, brandId, categoryId);
+            if (!result.ok) {
+                const message = result.reason || 'Invalid model for brand.';
+                throw new AppError(message, 400, 'INVALID_MODEL_CATEGORY_COMBO', [{ field: 'modelId', message }]);
+            }
         }
     }
 

@@ -1,3 +1,4 @@
+import { request } from 'express';
 import  {
     mockAdmin,
     createMockRes,
@@ -5,6 +6,28 @@ import  {
     USER_STATUS
 } from './adminAuthController.lifecycle.fixtures';
 export function registerLoginRejections() {
+    it('rejects a roleless login before issuing a cookie or updating the login time', async () => {
+        const req = Object.assign(Object.create(request), {
+            body: { email: 'ops@example.com', password: 'fixture-password' },
+            headers: {},
+            socket: { remoteAddress: '127.0.0.1' },
+            originalUrl: '/api/v1/admin/auth/login',
+            url: "/api/v1/admin/auth/login",
+        });
+        const res = createMockRes(req);
+        mockAdmin.findOne.mockReturnValue({
+            select: jest.fn().mockResolvedValue({
+                status: USER_STATUS.LIVE,
+                password: 'hashed-password',
+                toObject: () => ({ _id: 'operator' }),
+            }),
+        });
+        await adminLogin(req, res);
+        expect(res.status).toHaveBeenCalledWith(401);
+        expect(res.cookie).not.toHaveBeenCalled();
+        expect(mockAdmin.updateOne).not.toHaveBeenCalled();
+    });
+
     it("returns generic 'Invalid email or password' on non-existent account (anti-user enumeration)", async () => {
         mockAdmin.findOne.mockReturnValue({
             select: jest.fn().mockResolvedValue(null),

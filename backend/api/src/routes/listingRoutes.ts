@@ -12,7 +12,7 @@ import { validateIdOrSlug } from "../middleware/validateIdOrSlug";
 import { searchLimiter, mutationLimiter, phoneRevealLimiter } from "../middleware/rateLimiter";
 import { validateRequest } from "../middleware/validateRequest";
 import { updateAdSchema, createAdSchema } from "@esparex/core";
-import { idempotencyMiddleware } from "../middleware/idempotency";
+import { enforceCreateListingIdempotency, idempotencyMiddleware } from "../middleware/idempotency";
 import { requireListingOwner } from "../middleware/ownershipGuard";
 import { requireVerifiedBusinessForServiceParts } from "../middleware/businessMiddleware";
 import { publicCacheControl } from "../middleware/publicCacheControl";
@@ -53,7 +53,7 @@ router.get("/", searchLimiter, publicCacheControl(300, 3600), extractUser, getLi
 
 // POST /api/v1/listings
 // Unified creation entry point
-router.post("/", mutationLimiter, protect, idempotencyMiddleware, requireVerifiedBusinessForServiceParts, validateRequest(createAdSchema as ZodTypeAny), createListingController.createListing);
+router.post("/", mutationLimiter, protect, idempotencyMiddleware, requireVerifiedBusinessForServiceParts, validateRequest(createAdSchema as ZodTypeAny), enforceCreateListingIdempotency, createListingController.createListing);
 
 // POST /api/v1/listings/upload-presign
 // Generate presigned S3 upload URL for listing media

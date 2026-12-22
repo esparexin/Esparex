@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { Document, Model } from 'mongoose';
 import { Request } from 'express';
 import { logger } from '@esparex/core';
@@ -5,6 +6,27 @@ import { getAdminConnection, getUserConnection } from '@esparex/core';
 import { castCatalogQueryIds, summarizeCatalogReadDiff, recordCatalogReadDiff } from '@esparex/core';
 
 export const CATALOG_MODELS = ['Category', 'Brand', 'Model', 'ServiceType', 'ScreenSize', 'SparePart'];
+
+export const catalogDigest = (value: unknown) =>
+    createHash('sha256').update(JSON.stringify(value)).digest('hex');
+
+// Controllers consume scope parameters before pagination. Include the resolved Mongo
+// filter as well as request options so slug resolution and admin filters survive.
+export function catalogListKey(req: Request, model: string, scope: {
+    admin: boolean;
+    adminReads: boolean;
+    atlas: boolean;
+    filter: Record<string, unknown>;
+    params: Record<string, unknown>;
+}) {
+    const { admin, adminReads, atlas, filter, params } = scope;
+    const identity = catalogDigest({
+        path: req.path, atlas, filter,
+        params: Object.keys(params).sort().map(key => [key, params[key]]),
+        page: req.query.page, limit: req.query.limit, includeDeleted: req.query.includeDeleted,
+    });
+    return `catalog:list:${model.toLowerCase()}:v2:${admin ? 'admin' : 'public'}:${adminReads ? 'admin-read' : 'user-read'}:${identity}`;
+}
 
 const ensureAdminCatalogModel = <T>(model: Model<T>): Model<T> => {
     const adminConn = getAdminConnection();

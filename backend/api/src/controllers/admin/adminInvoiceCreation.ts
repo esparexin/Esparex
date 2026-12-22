@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { randomInt } from 'crypto';
 import { logAdminAction } from '../../utils/adminLogger';
 import { PAYMENT_STATUS } from "@esparex/contracts";
-import { generateInvoiceNumber } from '@esparex/core';
+import { generateInvoiceNumber, requireFinancialWrites } from '@esparex/core';
 import { getPrimaryPlanCreditCount } from "@esparex/shared";
 import * as invoiceService from '@esparex/core/domains/payments';
 import { splitGstFromInclusive } from '@esparex/core/domains/payments';
@@ -19,6 +19,7 @@ import { sendSuccessResponse, sendAdminError } from '../../utils/adminBaseContro
  */
 export const createInvoice = async (req: Request, res: Response) => {
     try {
+        requireFinancialWrites();
         const { customerEmail, planId, amount, currency = 'INR', items, isGstInvoice } = req.body as {
             customerEmail?: string;
             planId?: string;

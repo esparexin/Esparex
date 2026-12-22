@@ -8,7 +8,7 @@ import { FeatureFlag, isEnabled } from '@esparex/core';
 import { buildRegexSearchClauses, rankCatalogSearchResults, recordCatalogSearchTelemetry, shouldSuppressAutocomplete, tryAtlasCatalogSearch } from '@esparex/core';
 import { runCatalogShadowRead } from '@esparex/core';
 import type { ContentOptions } from './types';
-import { CATALOG_MODELS, parseSortQuery, tryAdminCatalogReadSwitch } from './helpers';
+import { catalogDigest, catalogListKey, CATALOG_MODELS, parseSortQuery, tryAdminCatalogReadSwitch } from './helpers';
 
 const AF = new Set(['status','isActive','categoryId','categoryIds','brandId','modelId','parentModelId','variantOfModelId','variantModelId','type','needsReview','suggestedBy','createdBy','listingType']);
 const IG = new Set(['page','limit','q','search','includeDeleted','sort','order','tab','view']);
@@ -27,14 +27,16 @@ export async function handlePaginatedContent<T extends Document>(req: Request, r
         let ck: string | null = null;
 
         if (isCM) {
-            const sq = Object.keys(eq).sort().map(k => `${k}=${encodeURIComponent(String(eq[k]))}`).join('&');
-            ck = `catalog:list:${model.modelName.toLowerCase()}:${isUrlAdmin ? 'admin' : 'public'}:${uACR ? 'admin-read' : 'user-read'}:${req.path}?${sq}`;
+            const admin = isAdmin && isUrlAdmin;
+            ck = catalogListKey(req, model.modelName, {
+                admin, adminReads: uACR, atlas: uACS, filter: admin ? adminQuery : publicQuery, params: eq,
+            });
             const cp = await getCache<Record<string, unknown>>(ck);
             if (cp) {
-                const etag = `W/"${Buffer.from(JSON.stringify(cp)).toString('base64').substring(0, 24)}"`;
+                const etag = `W/"${catalogDigest(cp)}"`;
                 res.setHeader('ETag', etag);
                 if (req.headers['if-none-match'] === etag) return res.status(304).end();
-                if (isUrlAdmin && Array.isArray(cp.items) && typeof cp.total === 'number' && typeof cp.page === 'number' && typeof cp.limit === 'number') return sendPaginatedResponse(res, { items: cp.items, total: cp.total, page: cp.page, limit: cp.limit });
+                if (admin && Array.isArray(cp.items) && typeof cp.total === 'number' && typeof cp.page === 'number' && typeof cp.limit === 'number') return sendPaginatedResponse(res, { items: cp.items, total: cp.total, page: cp.page, limit: cp.limit });
                 return sendSuccessResponse(res, cp);
             }
         }

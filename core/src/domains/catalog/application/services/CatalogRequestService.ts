@@ -1,3 +1,5 @@
+import { escapeRegExp } from '../../../../utils/stringUtils';
+import { CATALOG_PUBLIC_VISIBILITY_QUERY } from './CatalogValidationService';
 import CatalogRequest from '../../../../models/CatalogRequest';
 import Brand from '../../../../models/Brand';
 import Model from '../../../../models/Model';
@@ -132,6 +134,16 @@ export const getCatalogRequestStats = async (match: Record<string, unknown>) => 
     return stats;
 };
 
+// Older rows can lack canonicalName. Match whole names only, preserving variant punctuation.
+const submissionIdentity = (categoryId: string, canonicalName: string) => ({
+    ...CATALOG_PUBLIC_VISIBILITY_QUERY,
+    categoryIds: categoryId,
+    $or: [
+        { canonicalName },
+        { canonicalName: { $in: [null, ''] }, name: new RegExp(`^${escapeRegExp(canonicalName).replaceAll(' ', '\\s+')}$`, 'i') },
+    ],
+});
+
 export const resolveCatalogRequestsForSubmission = async (params: {
     categoryId: string;
     brandId?: string;
@@ -156,11 +168,7 @@ export const resolveCatalogRequestsForSubmission = async (params: {
         const canonicalBrand = normalizeCatalogCanonicalName(trimmedBrand);
 
         // 1. Canonical DB Pre-Check: If brand already exists in category, re-bind and skip request creation
-        const existingBrand = await Brand.findOne({
-            canonicalName: canonicalBrand,
-            categoryIds: params.categoryId,
-            isDeleted: { $ne: true },
-        });
+        const existingBrand = await Brand.findOne(submissionIdentity(params.categoryId, canonicalBrand));
 
         if (existingBrand) {
             resolvedBrandId = String(existingBrand._id);
@@ -187,8 +195,7 @@ export const resolveCatalogRequestsForSubmission = async (params: {
         if (resolvedBrandId) {
             existingModel = await Model.findOne({
                 brandId: resolvedBrandId,
-                canonicalName: canonicalModel,
-                isDeleted: { $ne: true },
+                ...submissionIdentity(params.categoryId, canonicalModel),
             });
         }
 

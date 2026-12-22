@@ -24,9 +24,7 @@ export const createServiceListing = (
 export const updateServiceListing = (
     id: string,
     payload: Record<string, unknown>
-) => updateListing(id, payload as Partial<UserListing>, {
-    endpoint: API_ROUTES.USER.LISTING_DETAIL(id),
-});
+) => updateListing(id, payload as Partial<UserListing>);
 
 export const createSparePartListing = (
     payload: Record<string, unknown>,
@@ -40,6 +38,4 @@ export const createSparePartListing = (
 export const updateSparePartListing = (
     id: string,
     payload: Record<string, unknown>
-) => updateListing(id, payload as Partial<UserListing>, {
-    endpoint: API_ROUTES.USER.LISTING_DETAIL(id),
-});
+) => updateListing(id, payload as Partial<UserListing>);

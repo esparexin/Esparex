@@ -15,7 +15,42 @@ import  {
     LISTING_TYPE
 } from './AdCreationService.fixtures';
 
+import { validateModelBelongsToBrand } from '../../domains/catalog/application/services/CatalogValidationService';
+import { AdPayloadSchema } from '@esparex/contracts';
+
 describe('AdCreationService.preparePayload', () => {
+    it('shares the model parent requirement with web and accepts custom pairs', () => {
+        const input = makeData({
+            screenSize: '', brandId: '',
+            location: { locationId: BRAND_ID, city: 'Guntur', state: 'Andhra Pradesh',
+                coordinates: { type: 'Point', coordinates: [80.4, 16.3] } },
+        });
+        const result = AdPayloadSchema.safeParse(input);
+        expect(result.error?.issues.map(issue => issue.path)).toEqual([['brandId']]);
+        expect(AdPayloadSchema.safeParse({ ...input, modelId: '', customBrandName: 'Apple', customModelName: 'iPhone 15' }).success).toBe(true);
+    });
+
+    it('validates a category-only edit against the stored brand and model', async () => {
+        const previous = makeData();
+        const categoryId = new mongoose.Types.ObjectId().toString();
+        jest.mocked(validateModelBelongsToBrand).mockResolvedValueOnce({ ok: false, reason: 'Wrong category' });
+        await expect(AdCreationService.preparePayload({ categoryId }, makeContext(), true, previous))
+            .rejects.toThrow('Wrong category');
+        expect(validateModelBelongsToBrand).toHaveBeenCalledWith(previous.modelId, previous.brandId, categoryId);
+    });
+
+    it('retains pending request links when the listing has no canonical IDs', async () => {
+        const links = { pendingBrandRequestId: new mongoose.Types.ObjectId().toString(),
+            pendingModelRequestId: new mongoose.Types.ObjectId().toString() };
+        const data = makeData({ ...links, brandId: undefined, modelId: undefined });
+        expect(await AdCreationService.preparePayload(data, makeContext())).toMatchObject(links);
+    });
+
+    it('rejects a model without a brand before insertion', async () => {
+        await expect(AdCreationService.preparePayload(makeData({ brandId: undefined }), makeContext()))
+            .rejects.toThrow(/brand/i);
+    });
+
     beforeEach(() => {
         jest.clearAllMocks();
 
@@ -148,6 +183,8 @@ describe('AdCreationService.preparePayload', () => {
         const data = makeData({
             listingType: LISTING_TYPE.SERVICE,
             images: ['service-img.jpg'],
+        });
+        const context = makeContext({
             business: {
                 status: 'live',
                 locationId: new mongoose.Types.ObjectId().toString(),
@@ -157,7 +194,6 @@ describe('AdCreationService.preparePayload', () => {
                 }
             }
         });
-        const context = makeContext();
 
         await AdCreationService.preparePayload(data, context);
 
@@ -174,6 +210,8 @@ describe('AdCreationService.preparePayload', () => {
     it('should use calculateServiceQuality for service listings', async () => {
         const data = makeData({
             listingType: LISTING_TYPE.SERVICE,
+        });
+        const context = makeContext({
             business: {
                 status: 'live',
                 locationId: new mongoose.Types.ObjectId().toString(),
@@ -183,7 +221,6 @@ describe('AdCreationService.preparePayload', () => {
                 }
             }
         });
-        const context = makeContext();
 
         const payload = await AdCreationService.preparePayload(data, context);
 

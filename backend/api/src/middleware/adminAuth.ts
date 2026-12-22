@@ -15,7 +15,6 @@ import { getAdminCookieOptions } from '@esparex/core';
 import { verifyAdminToken } from '@esparex/core';
 import type { IAuthUser } from '@esparex/core';
 import { sendErrorResponse } from '../utils/errorResponse';
-import { Role } from "@esparex/contracts";
 import { getAdminSessionTtlMs, validateAdminSession, getAdminByIdForAdmin } from '@esparex/core/domains/identity';
 import { USER_STATUS } from "@esparex/contracts";
 import { normalizeAdminPermission, roleGrantsPermission } from '@esparex/core';
@@ -88,7 +87,7 @@ export const requireAdmin = async (req: Request, res: Response, next: NextFuncti
         // Phase 3b: admin read via the identity domain service (was Admin.findById direct).
         const admin: IAdmin | null = await getAdminByIdForAdmin(decoded.id);
 
-        if (!admin || admin.status !== USER_STATUS.LIVE) {
+        if (!admin || !admin.role || admin.status !== USER_STATUS.LIVE) {
             if (shouldClearCookie) {
                 res.clearCookie('admin_token', getAdminCookieOptions(0));
             }
@@ -100,7 +99,7 @@ export const requireAdmin = async (req: Request, res: Response, next: NextFuncti
         const adminUser: IAuthUser = {
             _id: admin._id,
             id: admin._id?.toString() || '',
-            role: admin.role || Role.ADMIN,
+            role: admin.role,
             isAdmin: true,
             permissions: admin.permissions || [],
             firstName: admin.firstName || '',

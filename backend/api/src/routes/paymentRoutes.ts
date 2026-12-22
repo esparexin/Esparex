@@ -6,7 +6,7 @@ import { validateRequest } from '../middleware/validateRequest';
 import * as Validators from '@esparex/core';
 
 import { verifyPaymentWebhook } from '../middleware/verifyPaymentWebhook';
-import { env } from '@esparex/core';
+import { env, requireFinancialWrites } from '@esparex/core';
 import { logger } from '@esparex/core';
 
 if (env.NODE_ENV === 'production') {
@@ -22,6 +22,10 @@ if (env.NODE_ENV === 'production') {
 }
 
 const router = express.Router();
+const requireAvailability: express.RequestHandler = (_req, _res, next) => {
+    requireFinancialWrites();
+    next();
+};
 
 
 // Plans & Wallet Aggregated Dashboard Snapshot
@@ -36,13 +40,13 @@ router.get('/invoice/:id', protect, paymentController.getInvoice);
 import { idempotencyMiddleware } from '../middleware/idempotency';
 
 // Create Payment Order
-router.post('/orders', protect, paymentRateLimiter, idempotencyMiddleware, validateRequest(Validators.createPaymentOrderSchema), paymentController.createPaymentOrder);
+router.post('/orders', protect, paymentRateLimiter, requireAvailability, idempotencyMiddleware, validateRequest(Validators.createPaymentOrderSchema), paymentController.createPaymentOrder);
 
 // Verify Client Payment (Mobile Native Checkout Signature)
 // Phase 1 audit P0 (F25): idempotency enabled (passthrough without
 // `x-request-id`; 409 on duplicate). Fail-closed unification deferred to
 // Phase 5 with ADR; middleware stays fail-open for non-payment routes.
-router.post('/verify', protect, paymentRateLimiter, idempotencyMiddleware, validateRequest(Validators.verifyPaymentSchema), paymentController.verifyPayment);
+router.post('/verify', protect, paymentRateLimiter, requireAvailability, idempotencyMiddleware, validateRequest(Validators.verifyPaymentSchema), paymentController.verifyPayment);
 
 import * as creditController from '../controllers/payment/creditController';
 
@@ -50,7 +54,7 @@ import * as creditController from '../controllers/payment/creditController';
 router.post('/credits/evaluate', protect, creditController.evaluateCredits);
 router.get('/credits/wallet', protect, creditController.getCreditWalletSummary);
 router.get('/credits/history', protect, creditController.getCreditLedgerHistory);
-router.post('/credits/renew-business', protect, creditController.renewBusinessPlanController);
+router.post('/credits/renew-business', protect, requireAvailability, creditController.renewBusinessPlanController);
 
 
 // Get Available Plans

@@ -1,3 +1,4 @@
+import { requireFinancialWrites } from '../../../config/financialAvailability';
 import type { ClientSession } from 'mongoose';
 import { UnifiedMutationEngine } from '../../../db/mutations/UnifiedMutationEngine';
 import { parseHexObjectId } from '../../../utils/idUtils';
@@ -29,6 +30,7 @@ export class PromotionService {
      * Applies a Boost promotion to a listing using 1 credit from Entitlement ledger or UserWallet.
      */
     static async applyBoost(params: ApplyBoostParams): Promise<IBoost> {
+        requireFinancialWrites();
         const { userId, listingId, entityType = 'ad', durationDays = DEFAULT_PROMOTION_DAYS } = params;
 
         const { userObjId, listingObjId, idFilter } = promotionIdentity(params);
@@ -130,6 +132,7 @@ export class PromotionService {
      * Applies a Spotlight promotion to a listing using 1 spotlightCredit from Entitlement ledger or UserWallet.
      */
     static async applySpotlight(params: ApplySpotlightParams): Promise<IBoost> {
+        requireFinancialWrites();
         const { userId, listingId, entityType = 'ad', spotlightType = 'spotlight_hp', durationDays = DEFAULT_PROMOTION_DAYS } = params;
 
         const { userObjId, listingObjId, idFilter } = promotionIdentity(params);

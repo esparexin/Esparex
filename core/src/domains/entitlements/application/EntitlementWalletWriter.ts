@@ -1,32 +1,10 @@
+import { financialWritesHeld, requireFinancialWrites } from '../../../config/financialAvailability';
+import { BusinessErrorCode } from '@esparex/contracts';
 import type { ClientSession } from 'mongoose';
 /**
- * ESPAREX — EntitlementWalletWriter.ts
- *
- * THE single write API for `UserWallet` (P0-6 consolidation, DECISION-GATE §1/§3).
- * `UserWallet` is a read projection of the `Entitlement` ledger (see the architectural
- * notice in core/src/models/UserWallet.ts); every mutation of the projection MUST go
- * through this module. Direct `UserWallet.updateOne/updateMany/findOneAndUpdate`
- * calls anywhere else are a violation (enforced by the source-scan contract test
- * `core/src/__tests__/domains/entitlements/walletWriteApi.contract.spec.ts`).
- *
- * Owns:
- *  - `getMonthlyCycleStart` (moved from boosts' AdSlotService — the payments domain
- *    importing a date helper from boosts was flagged as the wrong direction, D-02)
- *  - `resetMonthlyCycleForUser` — lazy per-user cycle reset (replaces
- *    boosts' `AdSlotService.syncWalletCycle`)
- *  - `resetMonthlyCycleBulk` — bulk cycle reset for the monthly cron (replaces
- *    payments' `PlanService.resetWalletsForNewCycle`)
- *  - `bootstrapWallet` — wallet creation on registration (replaces identity's inline write)
- *  - `adjustWalletCredits` — generic credit $inc (replaces boosts' addAdCredits/consumeSlot
- *    increments and payments' WalletService credit/debit projection writes)
- *  - `incrementMonthlyUsage` — monthly usage counter $inc, always transactional
- *    (fixes the no-session write that lived in notifications' SmartAlertMutationService)
- *  - `withWalletTransaction` — session helper shared by payments' WalletService
- *
- * Monthly-reset field-set reconciliation (D-02 — the differing field sets were the bug):
- * the bulk reset zeroed only `monthlyFreeAdsUsed` while the lazy reset zeroed both
- * counters. The unified reset below covers the UNION, derived from the schema so it
- * cannot drift: every `monthly*` schema path plus `lastMonthlyReset`.
+ * All UserWallet projection writes belong here (P0-6). Entitlements own the ledger.
+ * The walletWriteApi contract enforces this boundary. Monthly resets derive the full
+ * set of counters from the schema so scheduled and lazy resets stay consistent.
  */
 import UserWallet from '../../../models/UserWallet';
 import { getUserConnection } from '../../../config/db';
@@ -120,6 +98,19 @@ const buildMonthlyResetSet = (cycleStart: Date): Record<string, number | Date> =
     return set;
 };
 
+// Registration owns first creation. During reconciliation a missing or
+// competing projection cannot establish a safe remaining allowance.
+export async function readUniqueWallet(userId: string, session?: ClientSession) {
+    const rows = await UserWallet.find({ userId }).limit(2).session(session ?? null);
+    const [wallet] = rows;
+    if (rows.length !== 1 || !wallet || !Number.isSafeInteger(wallet.monthlyFreeAdsUsed) ||
+        wallet.monthlyFreeAdsUsed < 0 || !wallet.lastMonthlyReset ||
+        !Number.isFinite(wallet.lastMonthlyReset.getTime())) {
+        throw new AppError('Wallet availability cannot be confirmed.', 503, 'SERVICE_UNAVAILABLE');
+    }
+    return wallet;
+}
+
 /**
  * Lazy per-user monthly cycle reset. Ensures the wallet exists and zeroes the full
  * monthly field set when the stored reset marker predates the current cycle.
@@ -132,9 +123,9 @@ export async function resetMonthlyCycleForUser(params: {
 }): Promise<void> {
     const { userId, session, now = new Date() } = params;
     const cycleStart = getMonthlyCycleStart(now);
-    const existingWallet = await UserWallet.findOne({ userId })
-        .session(session ?? null)
-        .lean();
+    const existingWallet = financialWritesHeld()
+        ? await readUniqueWallet(userId, session)
+        : await UserWallet.findOne({ userId }).session(session ?? null).lean();
 
     const marker = existingWallet?.lastMonthlyReset;
     if (marker && !(new Date(marker).getTime() < cycleStart.getTime())) return;
@@ -213,6 +204,7 @@ export async function adjustWalletCredits(params: {
     session?: ClientSession;
     upsert?: boolean;
 }) {
+    requireFinancialWrites();
     const { userId, delta, session, upsert = false } = params;
     return withWalletTransaction(session, async (activeSession) => {
         return UserWallet.findOneAndUpdate(
@@ -231,15 +223,20 @@ export async function adjustWalletCredits(params: {
 export async function incrementMonthlyUsage(params: {
     userId: string;
     field: WalletMonthlyUsageField;
+    limit?: number;
     amount?: number;
     session?: ClientSession;
 }): Promise<void> {
     const { userId, field, amount = 1, session } = params;
     await withWalletTransaction(session, async (activeSession) => {
-        await UserWallet.updateOne(
-            { userId },
+        const bounded = params.limit !== undefined;
+        const result = await UserWallet.updateOne(
+            params.limit === undefined ? { userId } : { userId, [field]: { $lte: params.limit - amount } },
             { $inc: { [field]: amount } },
-            { upsert: true, session: activeSession }
+            { upsert: !bounded, session: activeSession }
         );
+        if (bounded && result.modifiedCount !== 1) {
+            throw new AppError('Free allowance changed. Refresh and try again.', 409, BusinessErrorCode.QUOTA_EXHAUSTED);
+        }
     });
 }

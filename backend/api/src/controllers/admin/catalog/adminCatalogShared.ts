@@ -1,33 +1,10 @@
 import mongoose from 'mongoose';
-import { Request, Response } from 'express';
+import { Request } from 'express';
 import { logger } from '@esparex/core';
 import { toOptionalString } from './inputCoercion';
-import { setCache } from '@esparex/core';
 import { getVariantsAndModelsForParentModels, getBrandModelsForDuplicateCheck } from '@esparex/core';
 import { validateModelHierarchyMutation } from '@esparex/core';
 import { detectDuplicateCandidates } from '@esparex/core';
-
-export const CATALOG_CACHE_TTL = 300;
-
-const normalizeCacheValue = (value: unknown): string => {
-    if (Array.isArray(value)) return value.map(normalizeCacheValue).join(',');
-    if (value === undefined || value === null || value === '') return 'all';
-    return encodeURIComponent(String(value));
-};
-
-export const catalogCacheKey = {
-    brands: (categoryId: string) => `catalog:brands:${normalizeCacheValue(categoryId)}`,
-    models: (params: {
-        categoryId?: unknown; brandId?: unknown; parentModelId?: unknown; variantModelId?: unknown;
-        includeVariants?: unknown; treeView?: unknown; search?: unknown; q?: unknown;
-        page?: unknown; limit?: unknown; sort?: unknown;
-    }) => ['catalog:models', `category=${normalizeCacheValue(params.categoryId)}`, `brand=${normalizeCacheValue(params.brandId)}`,
-        `parent=${normalizeCacheValue(params.parentModelId)}`, `variant=${normalizeCacheValue(params.variantModelId)}`,
-        `includeVariants=${normalizeCacheValue(params.includeVariants)}`, `treeView=${normalizeCacheValue(params.treeView)}`,
-        `search=${normalizeCacheValue(params.search ?? params.q)}`, `page=${normalizeCacheValue(params.page ?? 1)}`,
-        `limit=${normalizeCacheValue(params.limit ?? 100)}`, `sort=${normalizeCacheValue(params.sort ?? 'name')}`,
-    ].join(':'),
-};
 
 export const normalizeOptionalObjectIdQuery = (value: unknown): string | undefined => {
     const raw = Array.isArray(value) ? value[0] : value;
@@ -75,12 +52,4 @@ export const logModelDuplicateCandidates = async (req: Request, payload: Record<
     const rawCandidates: unknown = candidates;
     const dupes = detectDuplicateCandidates(name, rawCandidates as Record<string, unknown>[]);
     if (dupes.length > 0) logger.warn('[CatalogSearch] Potential model duplicate candidates detected', { requestPath: req.originalUrl || req.path, candidateCount: dupes.length, input: name, candidates: dupes });
-};
-
-export const applyCacheWriteThrough = (res: Response, cacheKey: string) => {
-    const originalJson = res.json.bind(res);
-    res.json = (body: unknown) => {
-        if (res.statusCode >= 200 && res.statusCode < 300) setCache(cacheKey, body, CATALOG_CACHE_TTL).catch(() => {});
-        return originalJson(body);
-    };
 };
