@@ -1,18 +1,37 @@
+import { useState } from 'react';
+import { LocationSelectorModal } from '../../../listings/presentation/components/LocationSelectorModal';
+import { LocationField } from '../../../postAd/presentation/components/LocationField';
 import { View, ScrollView } from 'react-native';
 import { AppButton, AppInput, AppModalSheet } from '@esparex/mobile-ui';
 import { useCreateSmartAlertModalModel } from './useCreateSmartAlertModalModel';
 
 export function CreateSmartAlertModal(...args: Parameters<typeof useCreateSmartAlertModalModel>) {
-    const createSmartAlertModalModelState = useCreateSmartAlertModalModel(...args);
-    const { visible, onClose, initialAlert, formState, setFormState, createMutation, handleSubmit } = createSmartAlertModalModelState;
+  const { visible, onClose, initialAlert, formState, setFormState, saveMutation, handleSubmit } = useCreateSmartAlertModalModel(...args);
 
+  const [selecting, setSelecting] = useState(false);
+  if (selecting) {
+    return (
+      <LocationSelectorModal
+        visible={visible}
+        requirePoint
+        selectedLocationId={formState.selectedLocation?.locationId}
+        onClose={() => setSelecting(false)}
+        onSelectLocation={location => {
+          if (location) setFormState(prev => ({
+            ...prev, selectedLocation: location,
+            location: location.display || location.city || location.name || '',
+          }));
+        }}
+      />
+    );
+  }
   return (
     <AppModalSheet
       visible={visible}
       onClose={onClose}
       title={initialAlert ? 'Edit Smart Alert' : 'Create Smart Alert'}
     >
-      <ScrollView className="my-4" showsVerticalScrollIndicator={false}>
+      <ScrollView keyboardShouldPersistTaps="handled" pointerEvents={saveMutation.isPending ? 'none' : 'auto'} className="my-4" showsVerticalScrollIndicator={false}>
         <View className="mb-3.5">
           <AppInput
             label="Alert Label *"
@@ -67,23 +86,19 @@ export function CreateSmartAlertModal(...args: Parameters<typeof useCreateSmartA
           </View>
         </View>
 
-        <View className="mb-3.5">
-          <AppInput
-            label="Location / City"
-            placeholder="e.g. Mumbai, New Delhi"
-            value={formState.location}
-            onChangeText={(text) => setFormState((prev) => ({ ...prev, location: text }))}
-            accessibilityLabel="Location input"
-          />
-        </View>
+        <LocationField
+          location={formState.selectedLocation}
+          locationDisplay={formState.location}
+          onPressSelect={() => setSelecting(true)}
+        />
       </ScrollView>
 
       <View className="pt-2 border-t border-border">
         <AppButton
-          label={createMutation.isPending ? 'Saving...' : 'Save Smart Alert'}
+          label={saveMutation.isPending ? 'Saving...' : 'Save Smart Alert'}
           onPress={handleSubmit}
-          disabled={createMutation.isPending}
-          loading={createMutation.isPending}
+          disabled={saveMutation.isPending}
+          loading={saveMutation.isPending}
           accessibilityLabel="Save smart alert"
         />
       </View>

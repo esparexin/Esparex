@@ -1,3 +1,5 @@
+import type { LocationMeta } from '@esparex/contracts';
+
 export interface SmartAlertFormState {
   name: string;
   keywords: string;
@@ -5,6 +7,7 @@ export interface SmartAlertFormState {
   minPrice: string;
   maxPrice: string;
   location: string;
+  selectedLocation?: LocationMeta;
   radiusKm: number;
   frequency: 'instant' | 'daily';
 }

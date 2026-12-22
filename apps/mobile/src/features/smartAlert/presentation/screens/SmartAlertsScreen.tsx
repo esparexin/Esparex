@@ -13,11 +13,7 @@ export function SmartAlertsScreen(props: SmartAlertsScreenProps) {
         setModalVisible, editingAlert, setEditingAlert,
     } = alertListState;
 
-  if (authStatus === 'anonymous') {
-    return (
-      renderAlertSignIn(alertListState)
-    );
-  }
+  if (authStatus === 'anonymous') return renderAlertSignIn(alertListState);
 
   const handleDelete = (alertItem: SmartAlert) => {
     Alert.alert('Delete Smart Alert', `Are you sure you want to delete "${alertItem.name}"?`, [
@@ -33,14 +29,22 @@ export function SmartAlertsScreen(props: SmartAlertsScreenProps) {
   const renderAlertItem = ({ item }: { item: SmartAlert }) => (
     <Card className="p-4 rounded-2xl bg-card border border-border mb-3">
       <View className="flex-row justify-between items-center mb-1.5">
-        <AppText variant="body-lg" className="font-bold text-foreground">
+        <AppText variant="body-lg" className="flex-1 font-bold text-foreground">
           {item.name}
         </AppText>
         <TouchableOpacity
+          className="min-h-11 justify-center px-3"
+          accessibilityRole="button"
+          accessibilityLabel={`Edit smart alert ${item.name}`}
+          onPress={() => { setEditingAlert(item); setModalVisible(true); }}
+        >
+          <AppText variant="body" className="font-semibold text-primary">Edit</AppText>
+        </TouchableOpacity>
+        <TouchableOpacity
+          className="min-h-11 justify-center px-2"
           onPress={() => handleDelete(item)}
           accessibilityRole="button"
           accessibilityLabel={`Delete smart alert ${item.name}`}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
           <AppText variant="caption" className="font-semibold text-destructive-dark">
             Delete
