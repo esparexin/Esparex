@@ -1,10 +1,18 @@
+import { smartAlertFrequencySchema, type SmartAlertRecord } from '@esparex/contracts'
 import { Schema, Document, Types, Model } from 'mongoose'
 import { getUserConnection } from '../config/db'
 
 export interface ISmartAlert extends Document {
   userId: Types.ObjectId
   name?: string
+  frequency?: SmartAlertRecord['frequency']
   criteria: {
+    category?: string
+    brand?: string
+    model?: string
+    location?: string
+    locationId?: Types.ObjectId
+    state?: string
     keywords?: string
     categoryId?: Types.ObjectId
     brandId?: Types.ObjectId
@@ -38,7 +46,14 @@ const SmartAlertSchema = new Schema<ISmartAlert>({
   userId: { type: Schema.Types.ObjectId,
             ref: 'User', required: true },
   name: { type: String },
+  frequency: { type: String, enum: smartAlertFrequencySchema.options },
   criteria: {
+    category: { type: String },
+    brand: { type: String },
+    model: { type: String },
+    location: { type: String },
+    locationId: { type: Schema.Types.ObjectId, ref: 'Location' },
+    state: { type: String },
     keywords: { type: String },
     categoryId: { type: Schema.Types.ObjectId,
                   ref: 'Category' },

@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import mongoose from "mongoose";
-import { NOTIFICATION_TYPE } from "@esparex/contracts";
+import { AdminBroadcastEnvelopeSchema, NOTIFICATION_TYPE } from "@esparex/contracts";
 import { formatAppDateTime } from "@esparex/shared";
 import { NotificationIntent, NotificationDispatcher, createAdminNotificationTargetCursor } from "@esparex/core/domains/notifications";
 import { createNotificationLog, createScheduledNotification } from "@esparex/core/domains/notifications";
@@ -108,7 +108,10 @@ export async function sendNotification(req: Request, res: Response) {
                 sendAt: scheduledAt.toISOString(),
             }});
 
-            return sendSuccessResponse(res, scheduled, `Notification scheduled for ${formatAppDateTime(scheduledAt)}`);
+            return sendSuccessResponse(res, scheduled, {
+                schema: AdminBroadcastEnvelopeSchema,
+                message: `Notification scheduled for ${formatAppDateTime(scheduledAt)}`,
+            });
         }
 
         const audienceId = new mongoose.Types.ObjectId().toString();
@@ -149,7 +152,11 @@ export async function sendNotification(req: Request, res: Response) {
             actionUrl,
         }});
 
-        return sendSuccessResponse(res, log, status === "sent" ? "Notification sent successfully" : "Notification failed");
+        return sendSuccessResponse(res, log, {
+            schema: AdminBroadcastEnvelopeSchema,
+            message: failureCount > 0 ? "Check broadcast history for delivery failures"
+                : successCount > 0 ? "Broadcast accepted for processing" : "No notification was sent",
+        });
     } catch (error) {
         return sendAdminError(req, res, error);
     }

@@ -1,6 +1,7 @@
 "use client";
-import { ADMIN_NOTIFICATION_TARGET_TYPE } from "@esparex/contracts";
-import { adminFetch } from "@/lib/api/adminClient";
+import { useRef } from "react";
+import { AdminBroadcastEnvelopeSchema, ADMIN_NOTIFICATION_TARGET_TYPE } from "@esparex/contracts";
+import { adminFetch, AdminApiError } from "@/lib/api/adminClient";
 import { ADMIN_ROUTES } from "@/lib/api/routes";
 import { mapErrorToMessage } from "@/lib/mapErrorToMessage";
 import { useNotificationHistory, DEFAULT_TOPIC } from './useNotificationHistory';
@@ -19,18 +20,26 @@ export function useNotifications() {
     } = notificationHistoryState;
     const { addRecipient, removeRecipient } = recipientSearchState;
 
+    const inFlight = useRef(false);
+    const unconfirmed = "Broadcast unconfirmed. Check broadcast history before sending again.";
+
     const handleSend = async (event: React.FormEvent) => {
         event.preventDefault();
+        if (inFlight.current) return;
+        inFlight.current = true;
         setSending(true);
         setError("");
         setSuccess("");
 
         try {
             if (targetType === ADMIN_NOTIFICATION_TARGET_TYPE.USERS && selectedUsers.length === 0) {
-                throw new Error("Select at least one recipient");
+                setError("Select at least one recipient");
+                return;
             }
 
-            await adminFetch(ADMIN_ROUTES.NOTIFICATIONS_SEND, {
+            const response = await adminFetch(ADMIN_ROUTES.NOTIFICATIONS_SEND, {
+                retryNetworkError: false,
+                silent: true,
                 method: "POST",
                 body: {
                     title,
@@ -43,7 +52,28 @@ export function useNotifications() {
                 },
             });
 
-            setSuccess(sendAt ? "Notification scheduled successfully." : "Notification sent successfully.");
+            void fetchHistory();
+            const parsed = AdminBroadcastEnvelopeSchema.safeParse(response);
+            if (!parsed.success || Boolean(sendAt) !== (parsed.data.data.status === "pending")) {
+                setError(unconfirmed);
+                return;
+            }
+            const result = parsed.data.data;
+            if (result.status === "pending") {
+                setSuccess("Notification scheduled successfully.");
+            } else if (!result.successCount && result.failureCount) {
+                setError(unconfirmed);
+                return;
+            } else if (!result.successCount) {
+                setError(result.skippedCount
+                    ? "All recipients were skipped. No notification was sent."
+                    : "No notification was sent. Check broadcast history before retrying.");
+                return;
+            } else if (result.status === "failed" || result.failureCount || result.skippedCount) {
+                setError(`Accepted: ${result.successCount}. Skipped: ${result.skippedCount}. Failed: ${result.failureCount}. Check broadcast history.`);
+            } else {
+                setSuccess("Broadcast accepted for processing.");
+            }
             setTitle("");
             setBody("");
             setActionUrl("");
@@ -53,10 +83,15 @@ export function useNotifications() {
                 setSelectedUsers([]);
                 setRecipientQuery("");
             }
-            void fetchHistory();
         } catch (err) {
-            setError(mapErrorToMessage(err, "Failed to send notification"));
+            if (!(err instanceof AdminApiError) || err.status >= 500) {
+                setError(unconfirmed);
+                void fetchHistory();
+            } else {
+                setError(mapErrorToMessage(err, "Failed to send notification"));
+            }
         } finally {
+            inFlight.current = false;
             setSending(false);
         }
     };
