@@ -1,3 +1,4 @@
+import { financialWritesHeld } from '../config/financialAvailability';
 import redis from '../config/redis';
 import logger from './logger';
 
@@ -17,7 +18,7 @@ const knownWorkers = [
     'AdWorker',
     'NotificationDeliveryWorker',
     'NotificationMatchWorker',
-    'PaymentWorker',
+    ...(financialWritesHeld() ? [] : ['PaymentWorker']),
     'ImageOptimizationWorker',
 ] as const;
 

@@ -1,3 +1,4 @@
+import { requireFinancialWrites } from '../../../config/financialAvailability';
 import type { ClientSession } from 'mongoose';
 import { getUserConnection } from '../../../config/db';
 import { invoiceRepository } from '../adapters/outbound/database/MongoInvoiceRepositoryAdapter';
@@ -23,6 +24,7 @@ export type { ProcessPaymentParams, PaymentProcessingSource } from './PaymentVer
 export async function processSuccessfulPayment(
     params: ProcessPaymentParams
 ): Promise<ProcessPaymentResponse> {
+    requireFinancialWrites();
     const { gatewayPaymentId, gatewayOrderId, source, event } = params;
     if (!gatewayPaymentId && !gatewayOrderId) {
         logger.warn('Payment processing skipped because no gateway identifiers were provided', {
@@ -189,6 +191,7 @@ export async function processSuccessfulPayment(
  * Orchestrator for payment recovery.
  */
 export async function recoverPendingPayment(tx: ITransaction): Promise<ProcessPaymentResponse> {
+    requireFinancialWrites();
     const gatewayResult = await GatewayService.fetchRecoveryOutcome(tx);
 
     if (gatewayResult.status === 'success') {
