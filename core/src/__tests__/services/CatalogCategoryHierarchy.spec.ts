@@ -27,6 +27,7 @@ describe('CatalogCategoryHierarchy', () => {
         expect(serialized.adminNotes).toBeNull();
         await hydratedRequest.validate();
         expect(hydratedRequest.requestCount).toBe(1);
+        expect(hydratedRequest.normalizedName).toBe(hydratedRequest.canonicalName);
         expect(hydratedRequest.$getChanges().$unset).toMatchObject({ parentBrandId: 1, listingId: 1 });
 
         const model = new CatalogRequest({ ...fields, requestType: 'model', parentBrandId: id, listingId: id });
