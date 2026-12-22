@@ -12,12 +12,14 @@
 const USER_ID = 'user_balance_1';
 const CYCLE_START = new Date(Date.UTC(2026, 9, 1, 0, 0, 0, 0));
 
+const mockFind = jest.fn();
 const mockFindOne = jest.fn();
 const mockUpdateOne = jest.fn();
 
 jest.mock('../../../models/UserWallet', () => ({
   __esModule: true,
   default: {
+    find: (...args: unknown[]) => mockFind(...args),
     updateOne: (...args: unknown[]) => mockUpdateOne(...args),
     findOne: (...args: unknown[]) => mockFindOne(...args),
     schema: { paths: { monthlyFreeAdsUsed: {}, monthlyFreeAlertsUsed: {}, lastMonthlyReset: {} } },
@@ -32,20 +34,25 @@ jest.mock('../../../models/Plan', () => ({
 }));
 
 jest.mock('../../../models/Entitlement', () => ({ __esModule: true, default: {} }));
-jest.mock('../../../models/CreditTransaction', () => ({ __esModule: true, default: {} }));
+jest.mock('../../../models/CreditTransaction', () => ({ __esModule: true, default: { create: jest.fn() } }));
 jest.mock('../../../models/Ad', () => ({ __esModule: true, default: {} }));
 
 jest.mock('../../../config/redis', () => ({ __esModule: true, default: {} }));
-jest.mock('../../../config/db', () => ({ getUserConnection: jest.fn() }));
+jest.mock('../../../config/db', () => ({
+  getUserConnection: () => ({ startSession: async () => ({
+    startTransaction: jest.fn(), commitTransaction: jest.fn(), abortTransaction: jest.fn(), endSession: jest.fn(),
+  }) }),
+}));
 jest.mock('../../../domains/payments/application/WalletService', () => ({
   getWallet: jest.fn(),
   TransactionModel: { find: jest.fn(), countDocuments: jest.fn() },
 }));
 jest.mock('../../../domains/payments/application/DashboardFacade', () => ({
-  DashboardFacade: {},
+  DashboardFacade: { invalidateCache: jest.fn().mockResolvedValue(undefined) },
 }));
 
-import { getAdPostingBalance } from '../../../domains/boosts/application/services/AdSlotService';
+import CreditTransaction from '../../../models/CreditTransaction';
+import { AdSlotService, getAdPostingBalance } from '../../../domains/boosts/application/services/AdSlotService';
 import { getPostingBalanceByUserId } from '../../../domains/payments/application/WalletQueryService';
 
 function mockWalletDoc(overrides: Record<string, unknown> = {}) {
@@ -122,5 +129,47 @@ describe('ad-slot balance agreement (C-15)', () => {
       expect.objectContaining({ upsert: true }),
     );
     expect(balance).toMatchObject({ freeRemaining: 5, paidCredits: 7, totalRemaining: 12 });
+  });
+});
+
+describe('production ad posting during payment containment', () => {
+  beforeEach(() => {
+    jest.replaceProperty(process, 'env', { ...process.env, NODE_ENV: 'production' });
+  });
+  afterEach(() => { jest.restoreAllMocks(); });
+
+  function wallets(...usage: number[]) {
+    const rows = usage.map(monthlyFreeAdsUsed => {
+      const data = { monthlyFreeAdsUsed, lastMonthlyReset: CYCLE_START, adCredits: 7 };
+      return { ...data, toObject: () => data };
+    });
+    mockFind.mockReturnValue({ limit: jest.fn().mockReturnThis(), session: jest.fn().mockResolvedValue(rows) });
+  }
+
+  it('consumes the last free allowance exactly once and refuses a stale second reservation', async () => {
+    wallets(4);
+    const owner = '123456789012345678901234';
+    mockUpdateOne.mockResolvedValueOnce({ modifiedCount: 1 }).mockResolvedValueOnce({ modifiedCount: 0 });
+    await expect(AdSlotService.consumeSlot(owner)).resolves.toEqual({ source: 'free_slot' });
+    expect(mockUpdateOne).toHaveBeenCalledWith(
+      { userId: owner, monthlyFreeAdsUsed: { $lte: 4 } },
+      { $inc: { monthlyFreeAdsUsed: 1 } }, expect.objectContaining({ upsert: false }),
+    );
+    await expect(AdSlotService.consumeSlot(owner)).rejects.toMatchObject({ statusCode: 409 });
+    expect(CreditTransaction.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('includes only free allowance in spendable balance and never falls through to credits', async () => {
+    wallets(4);
+    await expect(getAdPostingBalance(USER_ID)).resolves.toMatchObject({ totalRemaining: 1, paidCredits: 7 });
+    wallets(5);
+    await expect(AdSlotService.consumeSlot(USER_ID)).rejects.toMatchObject({ statusCode: 503 });
+    expect(mockUpdateOne).not.toHaveBeenCalled();
+  });
+
+  it.each([{ usage: [] }, { usage: [1, 2] }, { usage: [-1] }])('blocks ambiguous or invalid usage before writes ($usage)', async ({ usage }) => {
+    wallets(...usage);
+    await expect(AdSlotService.consumeSlot(USER_ID)).rejects.toMatchObject({ statusCode: 503 });
+    expect(mockUpdateOne).not.toHaveBeenCalled();
   });
 });

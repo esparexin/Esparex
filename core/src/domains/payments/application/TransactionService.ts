@@ -1,3 +1,4 @@
+import { requireFinancialWrites } from '../../../config/financialAvailability';
 import { isValidObjectId } from '../../../utils/idUtils';
 import type mongoose from 'mongoose';
 import Transaction, { type ITransaction } from '../../../models/Transaction';
@@ -160,6 +161,7 @@ export async function findPendingTransaction(
 export async function createPaymentTransaction(
     payload: Record<string, unknown>
 ): Promise<ITransaction> {
+    requireFinancialWrites();
     return Transaction.create(payload);
 }
 

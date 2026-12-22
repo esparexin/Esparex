@@ -60,7 +60,8 @@ export async function enqueuePaymentProcessing(job: PaymentQueueJobData) {
 
     const reserved = await reserveQueueIdempotencySlot('payment-events', reservationKey, 24 * 60 * 60);
     if (!reserved) {
-        const existingJob = await findExisting().catch(() => null);
+        const existingJob = await findExisting();
+        if (!existingJob) throw new Error('Payment capture persistence is unconfirmed');
         logger.info("Duplicate payment webhook enqueue skipped", {
             jobId,
             gatewayPaymentId: job.gatewayPaymentId,

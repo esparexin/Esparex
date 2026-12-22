@@ -1,3 +1,4 @@
+import { financialWritesHeld } from '../config/financialAvailability';
 import crypto from "crypto";
 import logger, { logBusiness } from "../utils/logger";
 import Transaction from "../models/Transaction";
@@ -11,6 +12,7 @@ import { runWithDistributedJobLock } from '../utils/distributedJobLock';
  * 2. Recovers INITIATED transactions older than 10 minutes in case the webhook was missed.
  */
 async function reconcilePayments(): Promise<void> {
+    if (financialWritesHeld()) return;
     const reconciliationRunId = crypto.randomUUID();
     logger.info("Starting Payment Reconciliation", { reconciliationRunId });
 

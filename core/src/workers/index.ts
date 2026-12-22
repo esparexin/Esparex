@@ -1,3 +1,4 @@
+import { env } from '../config/env';
 import logger from '../utils/logger';
 import { adWorker } from './adWorker';
 import { notificationDeliveryWorker } from './notificationDeliveryWorker';
@@ -14,9 +15,8 @@ import { registerWorkerDiagnostics } from './workerDiagnostics';
 let started = false;
 
 export const startWorkers = () => {
-    if (started) return;
+    if (started || env.PROCESS_ROLE !== 'worker' || shouldDisableQueueConnection) return;
     const paymentWorker = startPaymentWorker();
-    if (!paymentWorker) return;
     started = true;
     logger.info('Starting background workers...');
 
@@ -24,7 +24,7 @@ export const startWorkers = () => {
         { name: 'AdWorker', queueName: 'ad-events', worker: adWorker as Partial<import('bullmq').Worker> as import('bullmq').Worker },
         { name: 'NotificationDeliveryWorker', queueName: 'notification.delivery.queue', worker: notificationDeliveryWorker as Partial<import('bullmq').Worker> as import('bullmq').Worker },
         { name: 'NotificationMatchWorker', queueName: 'notification.match.queue', worker: notificationMatchWorker as Partial<import('bullmq').Worker> as import('bullmq').Worker },
-        { name: 'PaymentWorker', queueName: 'payment-events', worker: paymentWorker as Partial<import('bullmq').Worker> as import('bullmq').Worker },
+        ...(paymentWorker ? [{ name: 'PaymentWorker', queueName: 'payment-events', worker: paymentWorker as Partial<import('bullmq').Worker> as import('bullmq').Worker }] : []),
         { name: 'ImageOptimizationWorker', queueName: 'image-optimization-events', worker: imageOptimizationWorker as Partial<import('bullmq').Worker> as import('bullmq').Worker },
     ];
 
@@ -41,7 +41,7 @@ export const startWorkers = () => {
         logger.info("NotificationDeliveryWorker is fully running and listening to 'notification.delivery.queue' queue.");
     });
 
-    paymentWorker.on('ready', () => {
+    paymentWorker?.on('ready', () => {
         logger.info("PaymentWorker is fully running and listening to 'payment-events' queue.");
     });
     notificationMatchWorker.on('ready', () => {
