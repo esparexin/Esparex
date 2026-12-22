@@ -80,12 +80,12 @@ export function BroadcastComposer(props: BroadcastComposerProps) {
                 </div>
 
                 {error ? (
-                    <div className="flex items-center gap-1 text-caption text-destructive">
+                    <div role="alert" className="flex items-center gap-1 text-caption text-destructive">
                         <AlertCircle size={14} /> {error}
                     </div>
                 ) : null}
                 {success ? (
-                    <div className="flex items-center gap-1 text-caption text-success">
+                    <div role="status" className="flex items-center gap-1 text-caption text-success">
                         <CheckCircle2 size={14} /> {success}
                     </div>
                 ) : null}

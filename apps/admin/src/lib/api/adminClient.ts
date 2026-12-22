@@ -91,6 +91,7 @@ export async function fetchCsrfToken(): Promise<string> {
 type RequestOptions = Omit<RequestInit, "body"> & {
   body?: unknown;
   silent?: boolean;
+  retryNetworkError?: boolean;
 };
 
 type AuthFailureListener = (error: AdminApiError) => void;
@@ -118,7 +119,7 @@ export function notifyAdminAuthFailure(error: AdminApiError): void {
 
 export async function adminFetch<T>(
   path: string,
-  options: RequestOptions = {}
+  { retryNetworkError = true, ...options }: RequestOptions = {}
 ): Promise<AdminEnvelope<T>> {
   const MAX_RETRIES = 1;
 
@@ -229,7 +230,7 @@ export async function adminFetch<T>(
         err.message.includes('NetworkError')
       );
 
-      if (isNetworkError && retryCount < MAX_RETRIES) {
+      if (retryNetworkError && isNetworkError && retryCount < MAX_RETRIES) {
         logger.warn(`[API RETRY] Attempt ${retryCount + 1} for: ${path}`);
         return makeRequest(csrfRetry, retryCount + 1);
       }
