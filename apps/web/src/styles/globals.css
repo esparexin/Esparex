@@ -148,7 +148,7 @@ select:-webkit-autofill:focus {
   display: none;
 }
 
-html[data-keyboard-open="true"] nav[aria-label="Mobile footer navigation"],
+html[data-keyboard-open="true"] [data-mobile-footer],
 html[data-keyboard-open="true"] nav[aria-label="Mobile account navigation"] {
   display: none !important;
 }

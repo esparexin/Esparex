@@ -63,7 +63,7 @@ export function Header(props: HeaderProps) {
                   </span>
                 </button>
               ) : (
-                <form className="flex-1 relative" onSubmit={(e) => {
+                <form className="flex-1 min-w-0 relative" onSubmit={(e) => {
                   mobileSearch.current?.blur();
                   handleSearchSubmit(e);
                   setIsMobileSearchEditing(false);
@@ -78,7 +78,7 @@ export function Header(props: HeaderProps) {
                       if (event.key === "Escape" && !event.nativeEvent.isComposing) event.currentTarget.blur();
                     }}
                     className="w-full pl-9 h-11 bg-muted border-transparent focus-visible:bg-background focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-all rounded-xl text-body-lg md:text-body placeholder:text-foreground-subtle"
-                    placeholder="Search for mobiles, parts, services..."
+                    placeholder="Search devices, parts, services"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onBlur={() => { if (!searchQuery.trim() && chromePolicy.showStickySearch) setIsMobileSearchEditing(false); }}
