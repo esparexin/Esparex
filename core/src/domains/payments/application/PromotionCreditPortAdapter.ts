@@ -1,3 +1,4 @@
+import { requireFinancialWrites } from '../../../config/financialAvailability';
 /**
  * Payments-owned implementation of the boosts `PromotionCreditPort` (P0-1 consolidation).
  *
@@ -36,6 +37,7 @@ export const paymentsPromotionCreditPort: PromotionCreditPort = {
         metadata,
         session,
     }: DebitPromotionCreditParams): Promise<void> {
+        requireFinancialWrites();
         const listingId = typeof metadata?.listingId === 'string' ? metadata.listingId : undefined;
         const entry = { userId, listingId, amount, reason, metadata, session };
 

@@ -1,3 +1,4 @@
+import { financialWritesHeld, requireFinancialWrites } from '../../../config/financialAvailability';
 import { generateObjectId, requireObjectId } from '../../../utils/idUtils';
 import type { ClientSession } from 'mongoose';
 import UserWallet from '../../../models/UserWallet';
@@ -11,7 +12,7 @@ import { FEFOEntitlementConsumptionEngine } from '../../entitlements/application
 import {
     withWalletTransaction,
     adjustWalletCredits,
-    bootstrapWallet,
+    bootstrapWallet, readUniqueWallet,
     type WalletCreditField,
 } from '../../entitlements/application/EntitlementWalletWriter';
 
@@ -45,7 +46,7 @@ export { withWalletTransaction };
  */
 export const getWallet = async (userId: string) => {
     // P0-6: wallet bootstrap via the entitlements-owned write API.
-    return bootstrapWallet({ userId });
+    return financialWritesHeld() ? readUniqueWallet(userId) : bootstrapWallet({ userId });
 };
 
 /**
@@ -58,6 +59,7 @@ export const credit = async ({
     metadata,
     session
 }: WalletOperationParams) => {
+    requireFinancialWrites();
     return withWalletTransaction(session, async (activeSession) => {
         const incrementPayload: Record<string, number> = {};
         const userObjId = requireObjectId(userId);
@@ -112,6 +114,7 @@ export const debit = async ({
     metadata,
     session
 }: WalletOperationParams) => {
+    requireFinancialWrites();
     return withWalletTransaction(session, async (activeSession) => {
         const query = UserWallet.findOne({ userId });
         if (activeSession) query.session(activeSession);

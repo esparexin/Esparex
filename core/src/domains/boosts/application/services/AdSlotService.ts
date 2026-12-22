@@ -1,3 +1,4 @@
+import { financialWritesHeld, requireFinancialWrites } from '../../../../config/financialAvailability';
 import { parseHexObjectId, requireObjectId } from '../../../../utils/idUtils';
 import type { ClientSession } from 'mongoose';
 /**
@@ -10,7 +11,7 @@ import Entitlement from "../../../../models/Entitlement";
 import CreditTransaction from "../../../../models/CreditTransaction";
 import { AppError } from "../../../../shared-kernel/errors/AppError";
 import { BusinessErrorCode } from "@esparex/contracts";
-import { getMonthlyCycleStart as canonicalGetMonthlyCycleStart, resetMonthlyCycleForUser, adjustWalletCredits, incrementMonthlyUsage } from "../../../entitlements/application/EntitlementWalletWriter";
+import { getMonthlyCycleStart as canonicalGetMonthlyCycleStart, readUniqueWallet, resetMonthlyCycleForUser, adjustWalletCredits, incrementMonthlyUsage } from "../../../entitlements/application/EntitlementWalletWriter";
 import Plan from "../../../../models/Plan";
 import logger from "../../../../utils/logger";
 import { DashboardFacade } from "../../../payments/application/DashboardFacade";
@@ -20,28 +21,30 @@ const DEFAULT_FREE_AD_SLOTS_FALLBACK = 5;
 
 /**
  * Resolves the monthly free ad slot limit dynamically from the active Default Free Plan.
- * Uses DEFAULT_FREE_AD_SLOTS_FALLBACK (5) as emergency safeguard if default plan lookup fails.
+ * Only use the development fallback outside the production hold.
  */
 export async function getMonthlyFreeAdSlotLimit(): Promise<number> {
     try {
         const defaultPlan = await Plan.findOne({ isDefault: true, active: true });
         if (defaultPlan) {
             const limit = defaultPlan.limits?.maxAds ?? defaultPlan.credits;
-            if (typeof limit === 'number' && limit >= 0) {
+            if (typeof limit === 'number' && Number.isSafeInteger(limit) && limit >= 0) {
                 return limit;
             }
         }
-        logger.error('[CRITICAL] Active Default Free Plan missing or invalid maxAds limit. Using fallback.', {
+        logger.error('[CRITICAL] Active Default Free Plan missing or invalid maxAds limit.', {
             fallback: DEFAULT_FREE_AD_SLOTS_FALLBACK,
         });
-        return DEFAULT_FREE_AD_SLOTS_FALLBACK;
     } catch (err) {
-        logger.error('[CRITICAL] Failed to resolve active Default Free Plan for slot limit. Using fallback.', {
+        logger.error('[CRITICAL] Failed to resolve active Default Free Plan for slot limit.', {
             error: err instanceof Error ? err.message : String(err),
             fallback: DEFAULT_FREE_AD_SLOTS_FALLBACK,
         });
-        return DEFAULT_FREE_AD_SLOTS_FALLBACK;
     }
+    if (financialWritesHeld()) {
+        throw new AppError("Free allowance cannot be confirmed.", 503, "SERVICE_UNAVAILABLE");
+    }
+    return DEFAULT_FREE_AD_SLOTS_FALLBACK;
 }
 
 export type AdPostingSlotSource =
@@ -92,14 +95,13 @@ export async function getAdPostingBalance(
     session?: ClientSession
 ): Promise<AdPostingBalance> {
     const cycleStart = canonicalGetMonthlyCycleStart();
-    let walletQuery = UserWallet.findOne({ userId });
-    if (session) walletQuery = walletQuery.session(session);
-
-    let wallet = await walletQuery.lean();
+    const held = financialWritesHeld();
+    let wallet = held ? (await readUniqueWallet(userId, session)).toObject()
+        : await UserWallet.findOne({ userId }).session(session ?? null).lean();
     const lastMonthlyReset = wallet?.lastMonthlyReset ? new Date(wallet.lastMonthlyReset) : null;
     const requiresReset = !wallet || !lastMonthlyReset || lastMonthlyReset.getTime() < cycleStart.getTime();
 
-    if (requiresReset) {
+    if (requiresReset && !held) {
         await resetMonthlyCycleForUser({ userId, session });
         let refreshedQuery = UserWallet.findOne({ userId });
         if (session) refreshedQuery = refreshedQuery.session(session);
@@ -107,7 +109,7 @@ export async function getAdPostingBalance(
     }
 
     const freeSlotLimit = await getMonthlyFreeAdSlotLimit();
-    const freeUsed = Math.max(0, Number(wallet?.monthlyFreeAdsUsed ?? 0));
+    const freeUsed = requiresReset && held ? 0 : Math.max(0, Number(wallet?.monthlyFreeAdsUsed ?? 0));
     const freeRemaining = Math.max(0, freeSlotLimit - freeUsed);
     const paidCredits = Math.max(0, Number(wallet?.adCredits ?? 0));
 
@@ -116,7 +118,7 @@ export async function getAdPostingBalance(
         freeUsed,
         freeRemaining,
         paidCredits,
-        totalRemaining: freeRemaining + paidCredits,
+        totalRemaining: freeRemaining + (held ? 0 : paidCredits),
     };
 }
 
@@ -166,6 +168,7 @@ export const AdSlotService = {
     ): Promise<{ source: AdPostingSlotSource }> {
         await resetMonthlyCycleForUser({ userId, session });
         const balance = await getAdPostingBalance(userId, session);
+        if (!balance.freeRemaining) requireFinancialWrites();
         if (balance.totalRemaining <= 0) {
             throw new AppError(
                 "No ad posting slots available this month. Buy Ad Pack credits or wait for monthly reset.",
@@ -179,7 +182,7 @@ export const AdSlotService = {
 
         if (isFreeSlot) {
             // P0-6: wallet write via the entitlements-owned API.
-            await incrementMonthlyUsage({ userId, field: 'monthlyFreeAdsUsed', amount: 1, session });
+            await incrementMonthlyUsage({ userId, field: 'monthlyFreeAdsUsed', limit: balance.freeLimit, session });
         } else {
             // P0-6: wallet write via the entitlements-owned API.
             await adjustWalletCredits({ userId, delta: { adCredits: -1 }, session });
