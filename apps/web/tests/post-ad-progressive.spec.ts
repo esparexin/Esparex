@@ -18,7 +18,7 @@ test.describe("Post Ad authenticated smoke", () => {
       const captures = await installPostAdSmokeMocks(page);
       await openPostAd(page);
       await completeIdentitySteps(page);
-      await page.getByPlaceholder(/iPhone 13 Pro/i).fill("iPhone 14 Pro Max with display issue");
+      await page.getByRole("textbox", { name: /Ad Title/i }).fill("iPhone 14 Pro Max with display issue");
       await page
         .getByPlaceholder(/Describe the condition/i)
         .fill("Smoke test listing with a working battery and a display issue. Includes charger and original box.");
