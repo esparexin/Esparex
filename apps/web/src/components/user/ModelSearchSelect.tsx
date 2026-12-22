@@ -32,7 +32,7 @@ export function ModelSearchSelect({
     onClear,
     isCustom = false,
     disabled = false,
-    placeholder = "Search model (e.g. iPhone 14 Pro)...",
+    placeholder = "Search model",
     className,
     id,
 }: ModelSearchSelectProps) {

@@ -29,7 +29,7 @@ export function DescriptionSection() {
                                     size="sm"
                                     onClick={() => generateDescription('description')}
                                     disabled={isGeneratingAI !== null}
-                                    className="h-7 sm:h-8 px-2.5 sm:px-3 text-caption bg-primary/10 text-link-dark hover:bg-primary/20 rounded-lg font-medium shrink-0"
+                                    className="h-11 px-2.5 sm:px-3 text-caption bg-primary/10 text-link-dark hover:bg-primary/20 rounded-lg font-medium shrink-0"
                                 >
                                     {isGeneratingAI === 'description' ? <Loader2 className="w-3 h-3 animate-spin" /> : "AI Description"}
                                 </Button>

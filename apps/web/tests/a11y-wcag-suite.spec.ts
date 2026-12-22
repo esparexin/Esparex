@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import {
+  expectKeyboardAccess,
   installAuthenticatedUserApiMocks,
   seedAuthenticatedUserSession,
 } from './fixtures/authenticatedUserSession';
@@ -213,6 +214,7 @@ test('Login restores header focus when pointer activation does not focus the tri
 
 for (const isNewUser of [false, true]) {
   test(`Authentication follows the dialog heading hierarchy through OTP entry (new user ${isNewUser})`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
     await page.route('**/api/v1/auth/send-otp', route => route.fulfill({
       json: { success: true, isNewUser },
     }));
@@ -236,6 +238,7 @@ for (const isNewUser of [false, true]) {
     const code = '0'.padEnd(await otp.evaluate(el => (el as HTMLInputElement).maxLength), '1');
     await page.keyboard.insertText(code);
     await expect(otp).toHaveValue(code);
+    await expectKeyboardAccess(page, [otp, dialog.getByRole('button', { name: /Resend/ }), dialog.getByRole('button', { name: 'Verify OTP' })]);
     await expect(otp).toBeFocused();
     await expectNoAxeViolations(page, { include: ['[role="dialog"]'] });
     await page.keyboard.press('Escape');
