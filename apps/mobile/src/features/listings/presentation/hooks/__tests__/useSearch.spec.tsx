@@ -6,28 +6,16 @@ import { services } from '../../../../../bootstrap';
 import { Listing } from '../../../domain/Listing';
 
 jest.mock('../../../../../bootstrap', () => ({
-  services: {
-    listingService: {
-      getMarketplaceFeed: jest.fn(),
-    },
-  },
+  services: { listingService: { getMarketplaceFeed: jest.fn() } },
 }));
 
-const mockGetMarketplaceFeed = services.listingService.getMarketplaceFeed as jest.MockedFunction<
-  typeof services.listingService.getMarketplaceFeed
->;
+const mockGetMarketplaceFeed = jest.mocked(services.listingService.getMarketplaceFeed);
 
 describe('useSearch hook', () => {
   let queryClient: QueryClient;
 
   beforeEach(() => {
-    queryClient = new QueryClient({
-      defaultOptions: {
-        queries: {
-          retry: false,
-        },
-      },
-    });
+    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     jest.useFakeTimers();
     jest.clearAllMocks();
   });
@@ -55,7 +43,6 @@ describe('useSearch hook', () => {
 
   it('does not run search query when search text and filters are empty', () => {
     const { result } = renderHook(() => useSearch(), { wrapper });
-
     expect(result.current.debouncedQuery).toBe('');
     expect(result.current.activeFilterCount).toBe(0);
     expect(result.current.hasSearchFilter).toBe(false);
@@ -67,21 +54,14 @@ describe('useSearch hook', () => {
     mockGetMarketplaceFeed.mockResolvedValueOnce([sampleListing]);
 
     const { result } = renderHook(() => useSearch(), { wrapper });
-
-    act(() => {
-      result.current.handleQueryChange('iPhone');
-    });
-
+    act(() => { result.current.handleQueryChange('iPhone'); });
     expect(result.current.query).toBe('iPhone');
     expect(mockGetMarketplaceFeed).not.toHaveBeenCalled();
 
     // Fast-forward 300ms debounce timer
-    act(() => {
-      jest.advanceTimersByTime(300);
-    });
+    act(() => { jest.advanceTimersByTime(300); });
 
     await waitFor(() => expect(result.current.debouncedQuery).toBe('iPhone'));
-
     expect(mockGetMarketplaceFeed).toHaveBeenCalledWith({
       search: 'iPhone',
       limit: 20,
@@ -93,11 +73,7 @@ describe('useSearch hook', () => {
     mockGetMarketplaceFeed.mockResolvedValueOnce([sampleListing]);
 
     const { result } = renderHook(() => useSearch(), { wrapper });
-
-    act(() => {
-      result.current.handleSelectCategory('cat-smartphones');
-    });
-
+    act(() => { result.current.handleSelectCategory('cat-smartphones'); });
     expect(result.current.activeFilterCount).toBe(1);
     expect(result.current.hasSearchFilter).toBe(true);
 
@@ -112,7 +88,6 @@ describe('useSearch hook', () => {
     mockGetMarketplaceFeed.mockResolvedValueOnce([sampleListing]);
 
     const { result } = renderHook(() => useSearch(), { wrapper });
-
     act(() => {
       result.current.handleQueryChange('MacBook');
       result.current.setFilters({
@@ -123,12 +98,8 @@ describe('useSearch hook', () => {
         maxPrice: 80000,
       });
     });
-
     expect(result.current.activeFilterCount).toBe(4);
-
-    act(() => {
-      jest.advanceTimersByTime(300);
-    });
+    act(() => { jest.advanceTimersByTime(300); });
 
     await waitFor(() => expect(mockGetMarketplaceFeed).toHaveBeenCalledWith({
       search: 'MacBook',
@@ -144,35 +115,22 @@ describe('useSearch hook', () => {
 
   it('resets query immediately on handleClear', () => {
     const { result } = renderHook(() => useSearch(), { wrapper });
-
-    act(() => {
-      result.current.handleQueryChange('Samsung');
-    });
-
-    act(() => {
-      result.current.handleClear();
-    });
-
+    act(() => { result.current.handleQueryChange('Samsung'); });
+    act(() => { result.current.handleClear(); });
     expect(result.current.query).toBe('');
     expect(result.current.debouncedQuery).toBe('');
   });
 
   it('clears all facet filters on handleClearFilters', () => {
     const { result } = renderHook(() => useSearch(), { wrapper });
-
     act(() => {
       result.current.setFilters({
         categoryId: 'cat-phones',
         sortBy: 'newest',
       });
     });
-
     expect(result.current.activeFilterCount).toBe(2);
-
-    act(() => {
-      result.current.handleClearFilters();
-    });
-
+    act(() => { result.current.handleClearFilters(); });
     expect(result.current.activeFilterCount).toBe(0);
     expect(result.current.filters).toEqual({});
   });
