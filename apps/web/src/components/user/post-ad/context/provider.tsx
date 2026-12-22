@@ -7,6 +7,7 @@ import { usePostAdAiGeneration } from "../hooks/usePostAdAiGeneration";
 import { usePostAdStepNavigation } from "../hooks/usePostAdStepNavigation";
 import { usePostAdSparePartSelection } from "../hooks/usePostAdSparePartSelection";
 import { usePostAdSubmissionFlow } from "../hooks/usePostAdSubmissionFlow";
+import { CategoryChangeDialog } from "../CategoryChangeDialog";
 import { PostAdContextShell } from "./context";
 import type { PostAdCatalogState, PostAdLocationState, PostAdImagesState, PostAdFlowState, PostAdStateContextType, PostAdActionContextType } from "./types";
 import { usePostAdFormState } from './usePostAdFormState';
@@ -114,6 +115,7 @@ export function PostAdProvider(props: {
     const { toggleAllSpareParts, toggleSparePart } = usePostAdSparePartSelection(form, availableSpareParts);
     const { nextStep, prevStep } = usePostAdStepNavigation({ form, currentStep, setCurrentStep, setStepValidationAttempts, requiresScreenSize, categoryFilters: categorySchema?.filters ?? [], trigger, availableSpareParts });
     const { submitAd, isSubmitting } = usePostAdSubmissionFlow({
+        categorySchema,
         form,
         listingImages,
         clearDraft: props.formHook.clearDraft,
@@ -135,6 +137,9 @@ export function PostAdProvider(props: {
     return (
         <PostAdContextShell catalogState={catalogState} locationState={locationState} imagesState={imagesState} flowState={flowState} actionValue={actionValue} stateValue={stateValue}>
             {children}
+            {draft.pendingChange && (
+                <CategoryChangeDialog change={draft.pendingChange} onClose={() => draft.setPendingChange(null)} />
+            )}
         </PostAdContextShell>
     );
 }

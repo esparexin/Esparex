@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 export function ModelSection() {
     const { requiresScreenSize } = usePostAdCatalog();
     const { isEditMode } = usePostAdFlow();
-    const { watch, setValue } = usePostAdAction();
+    const { watch, setValue, handleModelChange } = usePostAdAction();
 
     const categoryId = String(watch("categoryId") || watch("category") || "");
     const brandNameValue = String(watch("brand") ?? "");
@@ -19,21 +19,9 @@ export function ModelSection() {
     const modelNameValue = String(watch("model") ?? "");
     const customModelName = String(watch("customModelName") ?? "");
 
-    const onModelChange = useCallback((mId: string | null, mName: string) => {
-        const aid = mId || ""; 
-        setValue("customModelName", "", { shouldDirty: true });
-        setValue("modelId", aid, { shouldValidate: true, shouldDirty: true, shouldTouch: true }); 
-        setValue("model", mName, { shouldValidate: true, shouldDirty: true, shouldTouch: true }); 
-        setValue("deviceCondition", undefined, { shouldValidate: true, shouldDirty: true }); 
-        setValue("spareParts", [], { shouldValidate: true, shouldDirty: true });
-    }, [setValue]);
-
-    const onProposeCustomModel = useCallback((customName: string) => {
-        if (isEditMode) return;
-        setValue("customModelName", customName, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
-        setValue("model", customName, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
-        setValue("modelId", "", { shouldValidate: true, shouldDirty: true, shouldTouch: true });
-    }, [isEditMode, setValue]);
+    const onModelChange = useCallback((id: string, name: string) => {
+        if (!isEditMode) handleModelChange(id, name);
+    }, [isEditMode, handleModelChange]);
 
     if (requiresScreenSize) return null;
 
@@ -59,7 +47,7 @@ export function ModelSection() {
                                     modelDisplayName={modelNameValue}
                                     disabled={!brandNameValue || isEditMode}
                                     onChange={(mId, mName) => onModelChange(mId, mName)}
-                                    onProposeCustom={onProposeCustomModel}
+                                    onProposeCustom={name => onModelChange("", name)}
                                     onClear={() => onModelChange("", "")}
                                     isCustom={Boolean(customModelName)}
                                     onBrandResolved={(rbId, rbName) => { 
