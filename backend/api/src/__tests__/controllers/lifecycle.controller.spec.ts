@@ -1,17 +1,7 @@
-import  {
-    mockMutateStatus,
-    LISTING_ID,
-    makeReq,
-    makeRes,
-    makeNext,
-    markListingSold,
-    mockSendErrorResponse,
-    USER_ID,
-    mockSendSuccessResponse,
-    deleteListing,
-    mockCanPromote,
-    mockApplyPromotion,
-    promoteListing
+import {
+    mockMutateStatus, LISTING_ID, makeReq, makeRes, makeNext, markListingSold,
+    mockSendErrorResponse, USER_ID, mockSendSuccessResponse, deleteListing, mockCanPromote,
+    mockApplyPromotion, promoteListing
 } from './lifecycle.controller.fixtures';
 
 describe('lifecycle.controller — markListingSold', () => {
@@ -24,9 +14,7 @@ describe('lifecycle.controller — markListingSold', () => {
         const req = makeReq({ listing: null });
         const res = makeRes();
         const next = makeNext();
-
         await markListingSold(req, res, next);
-
         expect(mockMutateStatus).not.toHaveBeenCalled();
         expect(next).not.toHaveBeenCalled();
     });
@@ -35,9 +23,7 @@ describe('lifecycle.controller — markListingSold', () => {
         const req = makeReq({ listing: { id: LISTING_ID, _id: LISTING_ID, status: 'live', listingType: 'service' } });
         const res = makeRes();
         const next = makeNext();
-
         await markListingSold(req, res, next);
-
         expect(mockSendErrorResponse).toHaveBeenCalledWith(
             req, res, 400, 'Services cannot be marked as sold'
         );
@@ -48,9 +34,7 @@ describe('lifecycle.controller — markListingSold', () => {
         const req = makeReq({ listing: { _id: LISTING_ID, status: 'draft' } });
         const res = makeRes();
         const next = makeNext();
-
         await markListingSold(req, res, next);
-
         expect(mockSendErrorResponse).toHaveBeenCalledWith(
             req, res, 400, 'Only live listings can be marked as sold'
         );
@@ -61,9 +45,7 @@ describe('lifecycle.controller — markListingSold', () => {
         const req = makeReq({ body: { soldReason: 'sold_on_platform' } });
         const res = makeRes();
         const next = makeNext();
-
         await markListingSold(req, res, next);
-
         expect(mockMutateStatus).toHaveBeenCalledWith(
             expect.objectContaining({
                 domain: 'ad',
@@ -85,9 +67,7 @@ describe('lifecycle.controller — markListingSold', () => {
         const req = makeReq();
         const res = makeRes();
         const next = makeNext();
-
         await markListingSold(req, res, next);
-
         expect(next).toHaveBeenCalledWith(error);
         expect(mockSendSuccessResponse).not.toHaveBeenCalled();
     });
@@ -105,9 +85,7 @@ describe('lifecycle.controller — deleteListing', () => {
         const req = makeReq({ listing: null });
         const res = makeRes();
         const next = makeNext();
-
         await deleteListing(req, res, next);
-
         expect(mockMutateStatus).not.toHaveBeenCalled();
     });
 
@@ -115,9 +93,7 @@ describe('lifecycle.controller — deleteListing', () => {
         const req = makeReq();
         const res = makeRes();
         const next = makeNext();
-
         await deleteListing(req, res, next);
-
         expect(mockMutateStatus).toHaveBeenCalledWith(
             expect.objectContaining({
                 domain: 'ad',
@@ -136,9 +112,7 @@ describe('lifecycle.controller — deleteListing', () => {
         const req = makeReq();
         const res = makeRes();
         const next = makeNext();
-
         await deleteListing(req, res, next);
-
         expect(next).toHaveBeenCalledWith(error);
     });
 });
@@ -159,9 +133,7 @@ describe('lifecycle.controller — promoteListing', () => {
         const req = makeReq({ listing: null });
         const res = makeRes();
         const next = makeNext();
-
         await promoteListing(req, res, next);
-
         expect(mockCanPromote).not.toHaveBeenCalled();
         expect(mockSendSuccessResponse).not.toHaveBeenCalled();
     });
@@ -175,9 +147,7 @@ describe('lifecycle.controller — promoteListing', () => {
         const req = makeReq();
         const res = makeRes();
         const next = makeNext();
-
         await promoteListing(req, res, next);
-
         expect(mockSendErrorResponse).toHaveBeenCalledWith(
             req, res, 403,
             'Services cannot be promoted via spotlight',
@@ -191,7 +161,6 @@ describe('lifecycle.controller — promoteListing', () => {
         const req = makeReq({ listing: { id: LISTING_ID, _id: LISTING_ID, status: 'draft', listingType: 'ad' } });
         const res = makeRes();
         const next = makeNext();
-
         await promoteListing(req, res, next);
 
         // promoteListing proceeds to the unified applyPromotion when policy allows
@@ -204,9 +173,7 @@ describe('lifecycle.controller — promoteListing', () => {
         const req = makeReq();
         const res = makeRes();
         const next = makeNext();
-
         await promoteListing(req, res, next);
-
         expect(mockSendSuccessResponse).toHaveBeenCalledWith(
             res,
             expect.objectContaining({
@@ -225,9 +192,7 @@ describe('lifecycle.controller — promoteListing', () => {
         const req = makeReq();
         const res = makeRes();
         const next = makeNext();
-
         await promoteListing(req, res, next);
-
         expect(next).toHaveBeenCalledWith(error);
     });
 });
