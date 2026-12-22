@@ -34,6 +34,7 @@ export function EntitySearchCombobox<T>(props: EntitySearchComboboxProps<T>) {
                     id={id}
                     aria-invalid={props.errorId ? true : undefined}
                     aria-describedby={props.errorId}
+                    readOnly={isMobile}
                     autoFocus={autoFocus && !isMobile}
                     value={search || (isEditing ? "" : selectedName)}
                     onChange={(e) => {

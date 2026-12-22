@@ -69,17 +69,17 @@ export function ListingModalLayout({ title, subtitle, onClose, fullScreen, class
                 // F-V3: height uses the visual-viewport var (keyboard-aware).
                 // Was fixed h-[88dvh]: on iOS keyboard-open the dialog kept
                 // layout-viewport height and pushed its header off-screen.
-                className={cn("h-[var(--visual-viewport-height,100dvh)] sm:h-[82dvh] sm:max-h-[760px] sm:min-h-[580px]", className)}
+                className={cn("h-[var(--visual-viewport-height,100dvh)] max-h-none rounded-none max-sm:!animate-none sm:h-[82dvh] sm:max-h-[760px] sm:min-h-[580px]", className)}
                 style={zIndexStyle("listingModal")}
             >
-                <header className="shrink-0 bg-card border-b border-border flex items-center gap-3 px-4 py-3 sm:px-5 sm:py-3.5">
+                <header className="shrink-0 bg-card border-b border-border flex items-center gap-3 px-4 py-1 sm:px-5 sm:py-3.5">
                     <Button
                         type="button"
                         variant="ghost"
                         size="icon"
                         onClick={onClose}
                         aria-label="Close modal"
-                        className="h-8 w-8 sm:h-9 sm:w-9 rounded-full text-foreground-secondary hover:bg-muted hover:text-foreground shrink-0 cursor-pointer"
+                        className="h-11 w-11 rounded-full text-foreground-secondary hover:bg-muted hover:text-foreground shrink-0 cursor-pointer"
                     >
                         <X className="w-4 h-4" />
                     </Button>

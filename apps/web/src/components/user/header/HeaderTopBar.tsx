@@ -79,9 +79,7 @@ export function HeaderTopBar({
         >
           <MapPin className="h-4 w-4 text-primary shrink-0 group-hover:scale-105 transition-transform" />
           <span className="truncate block min-w-0 flex-1 text-left text-caption font-medium text-foreground">
-            <span className={`transition-opacity duration-200 ${isMounted ? "opacity-100" : "opacity-0"}`}>
-              {displayLocation}
-            </span>
+            {displayLocation}
           </span>
           <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0 ml-0.5" />
         </button>

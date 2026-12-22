@@ -15,8 +15,8 @@ export function ListingImagesField(props: ListingImagesFieldProps) {
                 <span className="text-caption sm:text-small font-medium text-foreground-secondary">
                     Photos (up to {maxImages})
                 </span>
-                <span className="text-tiny font-medium text-muted-foreground">
-                    {images.length}/{maxImages} uploaded
+                <span role="status" className="text-tiny font-medium text-muted-foreground">
+                    {images.length}/{maxImages} selected
                 </span>
             </div>
 
@@ -25,7 +25,7 @@ export function ListingImagesField(props: ListingImagesFieldProps) {
             {(error || helperText) && (
                 <div className="mt-1.5">
                     {error ? (
-                        <div className="flex items-center gap-1.5 text-destructive text-caption font-medium">
+                        <div role="alert" className="flex items-center gap-1.5 text-destructive text-caption font-medium">
                             <AlertCircle className="size-[theme(spacing[3.5])]" />
                             <span>{error}</span>
                         </div>
