@@ -1,5 +1,5 @@
 import type { HomeAdsPayload } from "@esparex/contracts";
-import type { BrowserContext, Page, Route } from "@playwright/test";
+import { expect, type Locator, type BrowserContext, type Page, type Route } from "@playwright/test";
 
 export const SMOKE_FRONTEND_BASE_URL =
   process.env.SMOKE_FRONTEND_URL || "http://localhost:3000";
@@ -220,4 +220,16 @@ export function sheetMeetsKeyboard(element: Element) {
 export async function rotateWithKeyboard(page: Page) {
   await page.setViewportSize({ width: 844, height: 390 });
   await simulateKeyboardPan(page, { height: 194, offsetTop: 0, toolbar: 0 });
+}
+
+export async function expectKeyboardAccess(page: Page, controls: Locator[]) {
+    await simulateKeyboardPan(page, { height: 345, offsetTop: 100, toolbar: 54 });
+    await expect(page.locator('html')).toHaveAttribute('data-keyboard-open', 'true');
+    for (const control of controls) {
+      await expect.poll(() => control.evaluate(el => {
+        const { top, bottom } = el.getBoundingClientRect();
+        const viewport = window.visualViewport!;
+        return top >= viewport.offsetTop && bottom <= viewport.offsetTop + viewport.height;
+      })).toBe(true);
+    }
 }

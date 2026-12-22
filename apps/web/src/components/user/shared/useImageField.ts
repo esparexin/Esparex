@@ -2,7 +2,6 @@
 import { MAX_AD_IMAGES } from "@esparex/contracts";
 import { useRef, useLayoutEffect, useState, useCallback } from "react";
 import { useAttachmentPicker, useImageDropzone } from "./useImageDropzone";
-import { useIsMobileDevice } from "@/hooks/useMobile";
 import { type ListingImagesFieldProps } from './listingImagesFieldTypes';
 
 export function useImageField({
@@ -29,12 +28,9 @@ export function useImageField({
     const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
     const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
 
-    // responsive-exception: device-capability branching for camera/gallery picker (dynamic behavior).
-    const isMobileDevice = useIsMobileDevice();
-
     const { isDraggingOver, dropzoneProps } = useImageDropzone({ onUpload, disabled });
 
-    const picker = useAttachmentPicker({ disabled, directGallery: !isMobileDevice });
+    const picker = useAttachmentPicker({ disabled, directGallery: true });
 
     const handleDrop = useCallback((e: React.DragEvent<HTMLDivElement>, targetIndex: number) => {
         e.preventDefault();

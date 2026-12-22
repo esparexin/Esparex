@@ -66,7 +66,7 @@ describe("Mobile Keyboard Audit & Viewport Governance Regression Suite", () => {
         const fileContent = fs.readFileSync(cssPath, "utf-8");
 
         // Mobile bottom nav suppression retained
-        expect(fileContent).toContain('html[data-keyboard-open="true"] nav[aria-label="Mobile footer navigation"]');
+        expect(fileContent).toContain('html[data-keyboard-open="true"] [data-mobile-footer]');
         expect(fileContent).toContain('html[data-keyboard-open="true"] nav[aria-label="Mobile account navigation"]');
         
         // Decorative element workaround removed

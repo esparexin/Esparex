@@ -30,7 +30,7 @@ export function CategoryBrowser({ categories }: CategoryBrowserProps) {
                     </h2>
                 </div>
 
-                <div className="flex items-start gap-2 overflow-x-auto snap-x scrollbar-hide p-1 sm:flex-wrap sm:gap-3">
+                <div className="flex items-start gap-1 overflow-x-auto snap-x scrollbar-hide p-1 sm:flex-wrap sm:gap-3">
                     {displayCategories.map((cat) => {
                         const slug = cat.slug?.toLowerCase();
 
@@ -45,9 +45,9 @@ export function CategoryBrowser({ categories }: CategoryBrowserProps) {
                                 aria-label={`Browse ${cat.name}`}
                                 className="
                                     group flex flex-col items-center justify-center gap-1.5
-                                    py-1.5 md:py-2 px-1.5 rounded-xl hover:bg-muted/80
+                                    py-1 md:py-2 px-0 sm:px-1.5 rounded-xl hover:bg-muted/80
                                     transition-colors focus-visible:ring-2 focus-visible:ring-ring
-                                    w-24 shrink-0 snap-start cursor-pointer
+                                    min-w-16 max-w-24 w-max sm:w-24 shrink-0 snap-start cursor-pointer
                                 "
                             >
                                 <div
@@ -58,7 +58,7 @@ export function CategoryBrowser({ categories }: CategoryBrowserProps) {
                                 >
                                     <Icon
                                         className={cn(
-                                            "size-4 md:size-5",
+                                            "size-5",
                                             config.color || "text-foreground-subtle"
                                         )}
                                         aria-hidden="true"

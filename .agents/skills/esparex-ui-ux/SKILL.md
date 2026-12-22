@@ -1,37 +1,45 @@
 ---
 name: esparex-ui-ux
-description: Use for Esparex Web, Admin and native UI implementation or review. Covers product workflows, design tokens, accessible interactions, responsiveness and browser verification.
+description: Use for Esparex Web, Admin and Expo product design, implementation, screenshot critique and usability testing. Covers marketplace journeys, imagery, hierarchy, shared components, accessibility and physical-device verification.
 ---
 
-# Esparex UI and experience review
+# Design around the marketplace decision
 
-Use [AGENTS.md](../../../AGENTS.md) for policy and the [engineering skill](../esparex_engineering_stack/SKILL.md) for data flow. Before editing, trace the user's primary task, existing components and success criteria. Audit keyboard, focus, semantics, screen reader and mobile behavior on the affected screen.
+Follow [policy](../../../AGENTS.md) and the [engineering skill](../esparex_engineering_stack/SKILL.md). Name the actor, entry point, decision, success signal and way back. Run the journey before editing. Capture the first viewport and the hardest interaction with realistic isolated data.
+- Read the screenshot at phone size. What draws attention first? Can a buyer identify the item, judge fit and price, and act? Can a seller see what remains? Record the specific interruption and its cost in taps, scrolling, lost context or uncertainty.
+- Compare with an adjacent Esparex screen. Sketch a simpler composition using existing parts. Predict a visible or behavioral improvement and a guard against loss, such as exposing more results while keeping active filters discoverable.
 
-## Component and layout checklist
+## Choose the owner before styling
 
-- Shape hierarchy around the marketplace task. Avoid generic card grids, decorative icons and repeated controls.
-- Extend `@esparex/ui` or `@esparex/mobile-ui`. Consume semantic or component tokens from the shared design system. Use primary and action tokens for actions and success tokens for verification. Avoid raw colors, local palettes, arbitrary spacing and inline overrides.
-- Use Geist through `--font-primary`, the discrete typography and line-height scale and the 4px spacing grid. Give one shell ownership of width and safe padding. Remove redundant labels, nested cards and competing primary actions.
-- Render one responsive instance. Use CSS breakpoints for layout. Reserve viewport JS for dynamic canvas sizing or backdrop dismissal. Keep hidden subtrees inert. Preserve pinch zoom and mobile input sizes of at least 16px, for example `text-base md:text-sm`.
-- Web listings use existing cards and canonical display fields, trust badges and a clear action. Preserve wizard state and visible step errors. Admin tables use shared filters, clear sorting, pagination, aligned numeric columns and compact desktop density. Keep controls reachable on touch devices.
-- In Expo respect safe areas, platform gestures, native sheets and keyboard avoidance. Use native accessibility roles, labels and state. Provide at least 44×44 touch targets in CSS pixels on web and dp on native.
+Trace exports, consumers and tests in [architecture](../../../ARCHITECTURE.md) and the [registry](../../governance/CANONICAL_OWNERSHIP_REGISTRY.json). Extend the existing owner for demonstrated gaps. Check every affected surface. Never fork a primitive or introduce a second theme.
+- `packages/design-tokens` owns foundations and semantic values. Use generated platform outputs, Geist via `--font-primary` on web, discrete type and leading, and the 4px spacing grid. Change source and regenerate for shared gaps. Avoid raw values, local palettes and one-off overrides.
+- `packages/ui` owns domain-free web and Admin primitives, shells and overlays. New components require two consuming apps. `packages/mobile-ui` owns native primitives and token bindings. Keep routing, queries, listing composition and journey state in their application owners.
+- `shared` owns reusable pure formatters and utilities. `packages/contracts` owns DTOs, schemas, constants and permissions. Consume core-computed display fields and eligibility. Preserve INR formatting, trust and sponsorship disclosures, server authorization and seller privacy.
 
-## Interaction and accessibility checklist
+## Compose from the smallest screen
 
-- Check default, hover, focus-visible, active, disabled, loading, empty, success, error, retry and permission states. Respect reduced motion. Use `hover:text-primary` for interactive text, `group-hover:text-primary transition-colors` on listing titles and `hover:bg-muted hover:text-primary` on surface controls.
-- Use native semantics and meaningful names. Associate labels, instructions and errors. Focus the first invalid field. Announce status changes and expose expanded, selected and checked states where appropriate.
-- Use shared Dialog, Sheet or Drawer primitives with DialogPortal to document.body, Z_INDEX tokens, an accessible title and modal semantics. Trap focus while open, block background interaction, support Escape and restore trigger focus. Avoid raw fixed overlays.
-- Check logical Tab and Shift+Tab order, visible unobscured focus, Enter, Space, Escape, arrows, Home and End as applicable. Test with keyboard, mouse, touch and relevant screen readers (VoiceOver, NVDA, TalkBack, JAWS). Verify WCAG 2.2 AA, including reflow, non-color cues and contrast of 4.5:1 for normal text and 3:1 for large text and essential graphics.
+- Give PageShell or PageContainer sole control of bounds and safe padding. Start with content order at 320px. Expand into columns when comparison benefits. Render one responsive instance using CSS breakpoints. Keep hidden content inert and reserve viewport JS for runtime geometry or backdrop dismissal.
+- Let photography, aligned price and model, and restrained brand color establish identity. Use spacing and type to group related facts, dividers for scanning and surfaces for independent objects. Remove nested panels, ornamental gradients, repeated headings, icon tiles and badges that add no decision information.
+- Inventory each control by outcome. Keep one dominant next action per decision, allow browsing without a CTA, and merge duplicate destinations. Make the item link obvious and save independently operable. Never nest controls. Keep labels for unfamiliar actions and accessible names for every icon button.
+- In BrowseListingsView and BrowseResultsPanel reuse AdCardGrid or AdCardList. Align comparable fields across items. Show the differentiator early, such as storage and condition, part compatibility or repair coverage. Keep location and trust legible. Test long names, missing facts and large prices together.
+- Reserve stable media geometry. Inspect portrait, landscape, square, low-resolution and failed images. Contain parts when cropping hides connectors or damage. Use cover only when the subject survives. Preserve aspect ratio, supply responsive sources, useful alt text and a quiet fallback with identical bounds.
+- Compare the thumbnail against the source. Check edges, center and save-button occlusion with representative seller photos. A placeholder tests fallback only. When location is missing, avoid spending scarce space on a clipped fallback label.
+- On detail, let buyers inspect the uncropped original, navigate images by controls and swipe, zoom and return to the same image. Keep overlays off evidence. Confirm the eligible contact action stays reachable without obscuring content.
+- Keep search, applied constraints, sort and scroll on return. Show the effect of Apply, distinguish pending edits from committed filters and provide a direct way to undo. Empty results should offer a relevant adjustment without discarding the query.
+- For example, after setting a budget, verify the range is identifiable without reopening the drawer. Wait for the URL, request and results to agree. Check that pagination resets, the query survives and clearing only the range works. Distinguish loaded results from totals and retry without losing earlier items.
+- For selling, reuse ListingModalLayout and useListingImages. Preserve drafts, previews and step errors through Back, failed upload and retry. Confirm destructive resets. For Admin, prioritize dense DataTable rows, aligned numbers, shared filters, visible sort and pagination, and reachable row actions.
 
-## Performance
+## Make interaction dependable
 
-Use stable skeletons for asynchronous catalog selection. Check reflow at 320px and avoid layout shifts.
-Target LCP below 2.5s, CLS below 0.1 and catalog suggestions under 500ms. Measure on low-end devices.
+- Test first visits with consent and navigation visible. Check one-handed reach, safe areas, sticky bars, platform gestures, native sheets and keyboard avoidance. Preserve pinch zoom, web input text of at least 16px and hit areas of at least 44×44 CSS px or native dp. Trim surrounding chrome before shrinking targets.
+- Use semantic action tokens for interactive emphasis and success for verified outcomes. Check default, hover, focus-visible, pressed, selected, disabled, pending, empty, denied, failure, retry and confirmed success. Respect reduced motion. Prevent duplicate submissions and retain input on failure.
+- Use semantic controls and native roles, labels and state. Associate instructions and errors, focus the first invalid field and announce status. Expose checked, selected and expanded states. Test Tab in both directions, visible unobscured focus, Enter, Space, Escape and applicable arrow, Home and End keys.
+- Use shared Dialog, Sheet or Drawer with DialogPortal to document.body, Z_INDEX tokens, accessible title and modal semantics. Trap focus, block background input, dismiss with Escape and restore trigger focus. Test scrolling and dismissal with the keyboard open.
 
-## Verification
+## Prove the improvement
 
-Use existing Playwright suites and browser tools. Capture comparable before and after screenshots for affected workflows. Check 320, 360, 375, 390, 430, 768, 1024, 1280, 1366, 1440 and 1920 CSS pixels and the iPhone 13 Mini profile. Distinguish emulation from physical devices. Record unavailable coverage.
-
-Check overflow, clipping, overlap, hidden actions, scroll, keyboard navigation, touch targets, virtual keyboards, drawers, dialogs, focus restoration, screen reader behavior and performance. Exercise actions through completion, including image gestures and recovery after failures. Source inspection alone cannot verify rendering.
-
-Require zero critical or serious axe findings. Report workflow, device, keyboard, focus, ARIA, screen reader and WCAG results, issues, causes, fixes, retest outcomes and gaps.
+- Repeat the baseline with identical data, viewport and scroll position. Inspect paired screenshots at actual size for scan order, image fidelity, alignment, contrast, clipping, overlap and wasted space. Count visible useful items and actions to completion. Reject gains that hide information or impair recovery.
+- Use existing Playwright journeys at 320, 360, 375, 390, 430, 768, 1024, 1280, 1366, 1440 and 1920 CSS px and the iPhone 13 Mini profile. Exercise touch, mouse and keyboard through completion, Back and failure recovery. Retain an owner test and journey regression for demonstrated defects.
+- Repeat on physical iOS and Android where affected. Record device, OS, browser or app build and observed results for touch, keyboard, rotation, gestures and relevant VoiceOver or TalkBack flows. Verify desktop screen readers such as NVDA or JAWS where applicable. Report inaccessible devices as untested. Emulation cannot close that gap.
+- Verify WCAG 2.2 AA, reflow, non-color cues, 4.5:1 normal text and 3:1 large text and essential graphics. Require zero serious or critical axe findings. Measure on low-end hardware with stable catalog skeletons, LCP below 2.5s, CLS below 0.1 and suggestions under 500ms.
+- Report route, fixture, evidence, observed cause, owner, change, retest, accessibility and remaining gaps. Separate measured results from design judgments. Source review alone cannot establish visual quality or usability.
