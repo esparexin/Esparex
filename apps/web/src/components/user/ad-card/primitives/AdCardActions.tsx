@@ -22,13 +22,15 @@ export const AdCardActions = memo(function AdCardActions({
   onToggleSave: propOnToggleSave,
   className,
 }: AdCardActionsProps) {
-  const { isSaved, toggleSave } = useFavoriteAd(adId, propIsSaved);
+  const { isSaved, toggleSave, isLoading } = useFavoriteAd(adId, propIsSaved);
+
+  const busy = pending || (!propOnToggleSave && isLoading);
 
   return (
     <Button
       type="button"
-      aria-disabled={pending || undefined}
-      aria-busy={pending || undefined}
+      aria-disabled={busy || undefined}
+      aria-busy={busy || undefined}
       size="icon"
       variant="secondary"
       className={cn(
@@ -36,7 +38,11 @@ export const AdCardActions = memo(function AdCardActions({
         className
       )}
       onClick={(e) => {
-        if (pending) return;
+        if (busy) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
         focusSheetTrigger(e);
         if (!propOnToggleSave) {
           void toggleSave(adId, e);

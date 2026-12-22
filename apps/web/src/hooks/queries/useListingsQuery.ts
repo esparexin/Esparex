@@ -1,4 +1,5 @@
-import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import { useCallback } from "react";
+import { useMutation, useQueryClient, useQuery, keepPreviousData } from '@tanstack/react-query';
 import { queryKeys } from './queryKeys';
 import { useAuthStatus } from '@/context/AuthContext';
 import { 
@@ -8,7 +9,7 @@ import {
     type HomeAdsPayload,
     type HomeAdsRequestParams
 } from "@/lib/api/user/listings";
-import { getSavedAds } from "@/lib/api/user/users";
+import { getSavedAds, saveAd, unsaveAd } from "@/lib/api/user/users";
 import type { SavedAd } from "@/lib/api/user/users";
 
 /**
@@ -70,3 +71,42 @@ export const useSavedAdsQuery = (options?: { enabled?: boolean }) => {
         enabled: (options?.enabled ?? true) && status === "authenticated",
     });
 };
+
+type FavoriteChange = { id: string | number; remove: boolean; listing?: SavedAd };
+
+export function useSavedAdMutation() {
+    const client = useQueryClient();
+    const { mutateAsync, isPending, variables } = useMutation({
+        mutationKey: queryKeys.ads.saved(),
+        mutationFn: ({ id, remove }: FavoriteChange) => remove ? unsaveAd(id) : saveAd(id),
+        onMutate: () => client.getQueryCache().find({ queryKey: queryKeys.ads.saved() }),
+        onSuccess: async (_, { id, remove, listing }, prior) => {
+            const queryKey = queryKeys.ads.saved();
+            if (!prior || client.getQueryCache().find({ queryKey }) !== prior) return;
+            await client.cancelQueries({ queryKey });
+            if (client.getQueryCache().find({ queryKey }) !== prior) return;
+            client.setQueryData<SavedAd[]>(queryKey, current => {
+                const others = current?.filter(item => String(item.id) !== String(id));
+                if (remove) return others;
+                return listing ? [listing, ...(others ?? [])] : current;
+            });
+            await client.invalidateQueries({ queryKey });
+        },
+    });
+
+    const changeSaved = useCallback(async (change: FavoriteChange) => {
+        // The mutation cache is synchronous across cards, detail and saved-list controls.
+        const pending = client.isMutating({
+            mutationKey: queryKeys.ads.saved(),
+            predicate: mutation => {
+                const input = mutation.state.variables;
+                return !!input && typeof input === 'object' && 'id' in input && String(input.id) === String(change.id);
+            },
+        });
+        if (pending) return false;
+        await mutateAsync(change);
+        return true;
+    }, [client, mutateAsync]);
+
+    return { changeSaved, isPending, variables };
+}

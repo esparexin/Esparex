@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import { listSavedSearches } from "@/lib/api/user/savedSearches";
 import { fetchSmartAlertsWithQuota, fetchSmartAlertQuota, createSmartAlert as createSmartAlertApi, updateSmartAlert as updateSmartAlertApi } from "@/lib/api/user/smartAlerts";
 import type { SavedSearch } from "@/lib/api/user/savedSearches";
-import { type SmartAlertCreatePayload, type SmartAlertQuotaDTO } from "@esparex/contracts";
+import { smartAlertBodyBaseSchema, type SmartAlertUpdatePayload, type SmartAlertCreatePayload, type SmartAlertQuotaDTO } from "@esparex/contracts";
 import type { SmartAlertFieldErrors, SmartAlertFormData, SmartAlertItem } from "@/components/user/profile/types";
 import type { Location as AppLocation } from "@/lib/api/user/locations";
 import { type SmartAlert, createInitialSmartAlertForm, emptySmartAlertFieldErrors } from "./smartAlertHelpers";
@@ -90,7 +90,7 @@ export function useSmartAlertEditor(enabled = true) {
 
     const updateSmartAlertApiCall = useCallback(async (
         id: string,
-        payload: Partial<SmartAlertCreatePayload>
+        payload: SmartAlertUpdatePayload
     ): Promise<{ success: boolean; error?: string }> => {
         try {
             const updated = await updateSmartAlertApi(id, payload);
@@ -103,15 +103,23 @@ export function useSmartAlertEditor(enabled = true) {
     }, []);
 
     const handleEditAlert = useCallback((alert: SmartAlertItem) => {
+        const criteria = alert.criteria;
+        const channels = smartAlertBodyBaseSchema.shape.notificationChannels.safeParse(alert.notificationChannels);
         setEditingAlertId(alert.id);
         setSmartAlertForm({
             name: alert.name,
             keywords: alert.keywords,
             category: alert.category,
+            brand: criteria?.brand,
+            model: criteria?.model,
+            minPrice: criteria?.minPrice,
+            maxPrice: criteria?.maxPrice,
+            condition: typeof criteria?.condition === "string" ? criteria.condition : undefined,
+            state: typeof criteria?.state === "string" ? criteria.state : undefined,
             location: alert.location,
             locationId: alert.locationId || null,
             radiusKm: alert.radiusKm ?? 25,
-            notificationChannels: (alert.notificationChannels as ("email" | "sms" | "push" | "whatsapp" | "in-app")[]) || ["push", "email"],
+            notificationChannels: channels.data ?? createInitialSmartAlertForm().notificationChannels,
         });
         setSmartAlertErrors(emptySmartAlertFieldErrors());
         setSmartAlertGlobalError(null);
