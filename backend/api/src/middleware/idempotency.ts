@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { API_V1_BASE_PATH, USER_ROUTES } from '@esparex/shared';
 import { createHash } from 'crypto';
 import mongoose from 'mongoose';
 import { idempotencyRepository } from '@esparex/core';
@@ -187,6 +188,7 @@ const buildCreateListingIdempotencyGuard = (scope: string) => async (req: Reques
     }
 };
 
+export const enforceCreateListingIdempotency = buildCreateListingIdempotencyGuard(`POST:${API_V1_BASE_PATH}/${USER_ROUTES.LISTINGS}`);
 export const enforceCreateAdIdempotency = buildCreateListingIdempotencyGuard(IDEMPOTENCY_SCOPE_CREATE_AD);
 export const enforceCreateServiceIdempotency = buildCreateListingIdempotencyGuard(IDEMPOTENCY_SCOPE_CREATE_SERVICE);
 

@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import { invalidateItemCatalogCache } from './shared';
 import { serviceTypeRepository } from './catalogPortRepositories';
-import { sendCatalogError, QueryRecord, handleCatalogCreate, handleCatalogUpdate, handleCatalogToggleStatus, handleCatalogDelete, sendSuccessResponse, handlePaginatedContent, CATALOG_PUBLIC_VISIBILITY_QUERY, deriveApprovalStatus, applyCatalogStatusFilter } from './shared';
+import { sendCatalogError, sendEmptyPublicList, QueryRecord, handleCatalogCreate, handleCatalogUpdate, handleCatalogToggleStatus, handleCatalogDelete, sendSuccessResponse, handlePaginatedContent, CATALOG_PUBLIC_VISIBILITY_QUERY, deriveApprovalStatus, applyCatalogStatusFilter } from './shared';
 import { serviceTypeCreateSchema, serviceTypeUpdateSchema } from '@esparex/core';
 import { CategoryQueryBuilder } from '@esparex/core';
 import { ServiceTypeModel, findCategoryBySlug, findServiceTypeById, checkServiceTypeDependencies } from '@esparex/core';
@@ -25,10 +25,11 @@ export const getServiceTypes = async (req: Request, res: Response) => {
     const status = req.query.status as string | undefined;
 
     let categoryObjectId: string | undefined = categoryId;
-    if (!isAdminView && categoryId) {
+    if (!isAdminView && categoryId && categoryId !== 'all') {
         if (!mongoose.Types.ObjectId.isValid(categoryId)) {
             const cat = await findCategoryBySlug(categoryId);
-            if (cat) categoryObjectId = cat._id.toString();
+            if (!cat) return sendEmptyPublicList(res);
+            categoryObjectId = cat._id.toString();
         }
     }
 

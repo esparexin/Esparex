@@ -50,6 +50,17 @@ describe('Payment worker ownership', () => {
         }
     });
 
+    it('keeps signed captures queued during the production financial hold', () => {
+        env.PROCESS_ROLE = 'worker';
+        jest.replaceProperty(process, 'env', { ...process.env, NODE_ENV: 'production' });
+        try {
+            expect(startPaymentWorker()).toBeUndefined();
+            expect(Worker).not.toHaveBeenCalled();
+        } finally {
+            jest.restoreAllMocks();
+        }
+    });
+
     it('creates exactly one consumer and preserves queue settings and failure listeners', () => {
         env.PROCESS_ROLE = 'worker';
         const first = startPaymentWorker();

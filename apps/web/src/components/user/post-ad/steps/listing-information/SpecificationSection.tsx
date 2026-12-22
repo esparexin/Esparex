@@ -7,7 +7,6 @@ import { useStepFieldError } from "../common/Utils";
 import { cn } from "@/lib/utils";
 import { getVisibleAttributeFilters, renderAttributeField } from "../common/attribute-fields";
 
-import { clearStep2GeneratedDetails } from "../../hooks/useCategoryDependents";
 
 export function SpecificationSection() {
     const { categorySchema, requiresScreenSize, availableSizes } = usePostAdCatalog();
@@ -25,14 +24,12 @@ export function SpecificationSection() {
         const current = form.getValues("screenSize");
         if (current !== val) {
             setValue("screenSize", val, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
-            clearStep2GeneratedDetails(form);
         }
     }, [form, setValue]);
 
     const updateAttribute = useCallback((id: string, value: unknown) => {
         const current = form.getValues("attributes") as Record<string, unknown> | undefined;
         setValue("attributes", { ...(current ?? {}), [id]: value } as Record<string, unknown>, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
-        clearStep2GeneratedDetails(form);
     }, [form, setValue]);
 
     const dynamicAttributeFilters = getVisibleAttributeFilters(categorySchema, attributes);

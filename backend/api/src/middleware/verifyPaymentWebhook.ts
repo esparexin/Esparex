@@ -117,15 +117,15 @@ export function verifyPaymentWebhook(secret: string) {
 
         if (eventId) {
             if (processedWebhookEvents.has(eventId)) {
-                logger.info(`[Webhook] Replayed event ${eventId} fast-rejected via replay cache.`);
+                logger.info('[Webhook] Previously accepted event replayed.');
                 return sendErrorResponse(req, res, 200, "Event already processed");
             }
-            processedWebhookEvents.add(eventId);
-
-            // Cap set size to prevent memory leaks
-            if (processedWebhookEvents.size > 10000) {
-                processedWebhookEvents.clear();
-            }
+            // Never acknowledge a retry until the original handler confirmed storage.
+            res.once('finish', () => {
+                if (res.statusCode < 200 || res.statusCode >= 300) return;
+                if (processedWebhookEvents.size >= 10000) processedWebhookEvents.clear();
+                processedWebhookEvents.add(eventId);
+            });
         }
 
         // ✅ Signature valid & fresh → continue

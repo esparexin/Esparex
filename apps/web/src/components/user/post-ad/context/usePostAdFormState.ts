@@ -62,7 +62,7 @@ export function usePostAdFormState({
     const [submittedAd, setSubmittedAd] = useState<UserListing | null>(null);
     const { listingImages, setListingImages } = imagesHook;
     const { listingLocation, setLocation, coordinates, locationDisplay } = locationHook;
-    const { requiresScreenSize, handleCategoryChange, handleBrandChange, handleModelChange, clearCategoryDependents } = useCategoryDependents({
+    const { requiresScreenSize, handleCategoryChange, handleBrandChange, handleModelChange, pendingChange, setPendingChange, clearCategoryDependents } = useCategoryDependents({
         form, categoryMap, brandMap, setFormError, setBrandIsPending, loadBrandsForCategory, loadSparePartsForCategory, loadCategorySchema, loadModelsForBrand
     });
     const { setIsDirty } = useNavigation();
@@ -107,6 +107,6 @@ export function usePostAdFormState({
         setListingId, currentStep, setCurrentStep, setOriginalAdStatus, isLocationLocked, isLoading,
         setIsLoading, brandIsPending, submittedAd, setSubmittedAd, listingImages, setListingImages,
         listingLocation, setLocation, coordinates, locationDisplay, requiresScreenSize,
-        handleCategoryChange, handleBrandChange, handleModelChange, clearCategoryDependents,
+        handleCategoryChange, handleBrandChange, handleModelChange, pendingChange, setPendingChange, clearCategoryDependents,
     };
 }
