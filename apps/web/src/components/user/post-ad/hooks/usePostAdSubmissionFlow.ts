@@ -15,7 +15,11 @@ import {
     buildPostAdIdentityPatch,
 } from "@/lib/listings/postingFormNormalization";
 
+import type { CategorySchemaType } from "@/hooks/listings/catalogShared";
+import { getVisibleAttributeFilters } from "../steps/common/attribute-fields";
+
 interface UsePostAdSubmissionFlowProps {
+    categorySchema?: CategorySchemaType | null;
     form: UseFormReturn<PostAdFormData>;
     listingImages: ListingImage[];
     clearDraft: () => void;
@@ -27,6 +31,7 @@ interface UsePostAdSubmissionFlowProps {
 }
 
 export function usePostAdSubmissionFlow({
+    categorySchema,
     form,
     listingImages,
     clearDraft,
@@ -66,13 +71,18 @@ export function usePostAdSubmissionFlow({
 
     const submitAdApiCall = useCallback((payload: PostAdFormData, options?: { idempotencyKey?: string }): Promise<UserListing> => {
         trackPostAdEvent({ event: "publish_clicked", metadata: { isEditMode } });
-        const rawPayload: unknown = payload;
+        let attributes = payload.attributes;
+        if (attributes && categorySchema && categorySchema.categoryId === payload.categoryId) {
+            const visible = new Set(getVisibleAttributeFilters(categorySchema, attributes).map(filter => filter.id));
+            attributes = Object.fromEntries(Object.entries(attributes).filter(([id]) => visible.has(id)));
+        }
+        const rawPayload: unknown = { ...payload, attributes };
         const listingData = rawPayload as Partial<UserListing>;
         const result = (isEditMode && editAdId)
             ? updateAdListing(editAdId, buildEditAdPayload(payload) as Partial<UserListing>)
             : createAdListing(listingData, options);
         return result as Promise<UserListing>;
-    }, [buildEditAdPayload, editAdId, isEditMode]);
+    }, [buildEditAdPayload, categorySchema, editAdId, isEditMode]);
 
     const handleSuccess = useCallback((ad: UserListing) => {
         trackPostAdEvent({ event: "publish_success", metadata: { adId: ad.id } });

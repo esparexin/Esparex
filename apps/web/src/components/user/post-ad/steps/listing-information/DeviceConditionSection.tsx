@@ -5,7 +5,6 @@ import type { FieldValues } from "react-hook-form";
 import { cn } from "@/lib/utils";
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
 import { Leaf, Zap } from "@esparex/ui";
-import { clearStep2GeneratedDetails } from "../../hooks/useCategoryDependents";
 import { useDeviceConditionSectionModel } from './useDeviceConditionSectionModel';
 
 export function DeviceConditionSection() {
@@ -33,7 +32,6 @@ export function DeviceConditionSection() {
                                         if (field.value !== val) {
                                             field.onChange(val);
                                             form.clearErrors("deviceCondition");
-                                            clearStep2GeneratedDetails(form);
                                         }
                                     }}
                                     value={field.value || ""}
