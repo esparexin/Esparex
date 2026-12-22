@@ -4,7 +4,7 @@ import Model from '../../models/Model';
 import Brand from '../../models/Brand';
 import { CATALOG_STATUS } from '@esparex/contracts';
 import logger from '../../utils/logger';
-import { clearCachePattern } from '../../utils/redisCache';
+import { CatalogOrchestrator } from '../../domains/catalog/application/services/CatalogOrchestrator';
 
 /**
  * 🚀 Catalog Promotion Listener
@@ -63,10 +63,7 @@ export function installCatalogPromotionListener() {
 
             // 4. Invalidate catalog cache if any promotion occurred
             if (catalogInvalidated) {
-                await Promise.all([
-                    clearCachePattern('catalog:brands:*'),
-                    clearCachePattern('catalog:models:*'),
-                ]);
+                await CatalogOrchestrator.invalidateCatalogCache({ categoryIds: [ad.categoryId] });
                 logger.info('[CatalogPromotion] Catalog cache invalidated after promotion', {
                     triggeredByAdId: listingId
                 });

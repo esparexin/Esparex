@@ -55,7 +55,7 @@ export const updateAdLogic = async (
                 },
                 context,
                 true,
-                ad.categoryId?.toString(),
+                ad,
                 adId
             );
 

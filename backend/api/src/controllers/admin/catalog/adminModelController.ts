@@ -15,8 +15,7 @@ import { modelCreateSchema, modelUpdateSchema, rejectionSchema } from '@esparex/
 import { CategoryQueryBuilder } from '@esparex/core';
 import { MAX_MODEL_TREE_DEPTH } from '@esparex/core';
 import { updateModelHierarchyTransactionally } from '@esparex/core';
-import { getCache } from '@esparex/core';
-import { catalogCacheKey, applyCacheWriteThrough, normalizeOptionalObjectIdQuery, normalizeBooleanQuery, populateModelVariants, applyModelHierarchyPayload, logModelDuplicateCandidates } from './adminCatalogShared';
+import { normalizeOptionalObjectIdQuery, normalizeBooleanQuery, populateModelVariants, applyModelHierarchyPayload, logModelDuplicateCandidates } from './adminCatalogShared';
 
 export const getModels = async (req: Request, res: Response) => {
     const isAdminView = req.originalUrl.includes('/admin');
@@ -32,12 +31,6 @@ export const getModels = async (req: Request, res: Response) => {
     if (!isAdminView && categoryId && categoryId !== 'all' && !mongoose.Types.ObjectId.isValid(categoryId)) {
         const cat = await findCategoryBySlugForCatalog(categoryId, ACTIVE_CATEGORY_QUERY);
         if (cat) categoryObjectId = cat._id.toString();
-    }
-    if (!isAdminView) {
-        const cacheKey = catalogCacheKey.models({ categoryId: categoryObjectId, brandId: brandObjectId, parentModelId, variantModelId, includeVariants: req.query.includeVariants, treeView: req.query.treeView, search: req.query.search, q: req.query.q, page: req.query.page, limit: req.query.limit, sort: req.query.sort });
-        const cached = await getCache<unknown>(cacheKey);
-        if (cached) return res.json(cached);
-        applyCacheWriteThrough(res, cacheKey);
     }
     if (!isAdminView && categoryObjectId) {
         const v = await validateActiveCategories([categoryObjectId]);

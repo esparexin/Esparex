@@ -43,6 +43,10 @@ export const createListing = async (req: Request, res: Response, next: NextFunct
 
         body.location = normalizedLocation;
 
+        // Only the resolver can associate this seller's listing with pending requests.
+        delete body.pendingBrandRequestId;
+        delete body.pendingModelRequestId;
+
         // Controller Orchestration: Resolve custom brand/model proposal requests prior to Ad creation
         if (body.customBrandName || body.customModelName) {
             
@@ -54,6 +58,8 @@ export const createListing = async (req: Request, res: Response, next: NextFunct
                 customModelName: typeof body.customModelName === 'string' ? body.customModelName : undefined,
                 userId: user._id.toString(),
             });
+            if (resolved.brandId) body.brandId = resolved.brandId;
+            if (resolved.modelId) body.modelId = resolved.modelId;
             if (resolved.pendingBrandRequestId) body.pendingBrandRequestId = resolved.pendingBrandRequestId;
             if (resolved.pendingModelRequestId) body.pendingModelRequestId = resolved.pendingModelRequestId;
             delete body.customBrandName;

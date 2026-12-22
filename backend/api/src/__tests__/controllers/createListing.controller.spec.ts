@@ -140,6 +140,19 @@ describe('createListing.controller', () => {
         expect(context.deviceFingerprint).toBe(userAgent);
     });
 
+    it('uses the resolved IDs and ignores client-supplied pending references', async () => {
+        const req = makeReq();
+        const ids = { brandId: '65f0a1b2c3d4e5f6a7b8c9d1', modelId: '65f0a1b2c3d4e5f6a7b8c9d2' };
+        Object.assign(req.body, { customBrandName: 'Apple', customModelName: 'iPhone 13', pendingModelRequestId: USER_ID });
+        mockResolveCatalogRequestsForSubmission.mockResolvedValueOnce(ids);
+        mockCreateAd.mockResolvedValueOnce({ _id: 'ad-1' });
+        await createListing(req, makeRes(), makeNext());
+        const [payload] = mockCreateAd.mock.calls[0];
+        expect(payload).toMatchObject(ids);
+        expect(payload.pendingModelRequestId).toBeUndefined();
+        expect(mockLinkListingToCatalogRequests).not.toHaveBeenCalled();
+    });
+
     // ── 8. Catalog proposal resolution for customBrandName ───────────────────
 
     it('resolves customBrandName into pendingBrandRequestId prior to Ad creation', async () => {

@@ -22,9 +22,10 @@ export async function applyListingRequirements(input: {
     context: AdContext;
     listingType: ListingTypeValue;
     partial: boolean;
-    fallbackCategoryId?: string;
+    existing?: Pick<PreparedPayload, 'categoryId' | 'brandId' | 'modelId'>;
 }) {
-    const { payload, source, context, listingType, partial, fallbackCategoryId } = input;
+    const { payload, source, context, listingType, partial, existing } = input;
+    const fallbackCategoryId = existing?.categoryId;
     // 🛡️ GOVERNANCE: Locked fields check for service updates
     if (listingType === LISTING_TYPE.SERVICE && partial) {
         const { collectImmutableFieldErrors } = await import('../../../../utils/immutableFieldErrors');
@@ -145,21 +146,26 @@ export async function applyListingRequirements(input: {
         throw new AppError('A valid spare part from the catalog is required for spare part listings.', 400);
     }
 
-    if (payload.categoryId && payload.brandId) {
-        const brandValidation = await validateBrandBelongsToCategory(payload.brandId, payload.categoryId);
-        if (!brandValidation.ok) {
-            const message = brandValidation.reason || 'Brand does not belong to the selected category';
-            if (listingType === LISTING_TYPE.SERVICE) {
+    // Validate the resulting tuple on edits without rewriting omitted fields.
+    if (payload.categoryId !== undefined || payload.brandId !== undefined || payload.modelId !== undefined) {
+        const categoryId = payload.categoryId ?? fallbackCategoryId;
+        const brandId = payload.brandId ?? existing?.brandId;
+        const modelId = payload.modelId ?? existing?.modelId;
+        if (!categoryId) throw new AppError('A category is required.', 400);
+        if (brandId) {
+            const result = await validateBrandBelongsToCategory(brandId, categoryId);
+            if (!result.ok) {
+                const message = result.reason || 'Brand does not belong to the selected category';
                 throw new AppError(message, 400, 'INVALID_BRAND_CATEGORY_COMBO', [{ field: 'brandId', message }]);
             }
-            throw new AppError(brandValidation.reason || 'Invalid brand for category.', 400);
         }
-    }
-
-    if (payload.brandId && payload.modelId) {
-        const modelValidation = await validateModelBelongsToBrand(payload.modelId, payload.brandId);
-        if (!modelValidation.ok) {
-            throw new AppError(modelValidation.reason || 'Invalid model for brand.', 400);
+        if (modelId) {
+            if (!brandId) throw new AppError('A brand is required for the selected model.', 400);
+            const result = await validateModelBelongsToBrand(modelId, brandId, categoryId);
+            if (!result.ok) {
+                const message = result.reason || 'Invalid model for brand.';
+                throw new AppError(message, 400, 'INVALID_MODEL_CATEGORY_COMBO', [{ field: 'modelId', message }]);
+            }
         }
     }
 
