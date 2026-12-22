@@ -70,6 +70,13 @@ export const createListing = async (req: Request, res: Response, next: NextFunct
             actor: 'USER',
             authUserId: user._id.toString(),
             sellerId: user._id.toString(),
+            business: req.business && {
+                _id: req.business._id,
+                status: req.business.status,
+                isVerified: req.business.isVerified,
+                location: req.business.location,
+                locationId: req.business.locationId,
+            },
             ip: req.ip,
             deviceFingerprint: req.headers['user-agent'],
             idempotencyKey: req.headers['idempotency-key'] as string

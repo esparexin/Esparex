@@ -4,7 +4,7 @@ import { PRICE_LIMITS, TEXT_LIMITS } from '../../common/constants/fieldLimits';
 import { objectIdSchema } from '../../common/schema/common.schemas';
 import { LocationMetaSchema } from '../../common/schema/location.schema';
 import { validatedTextSchema } from '../../common/schema/text.schema';
-import { LISTING_TYPE_VALUES } from '../enums/listingType';
+import { LISTING_TYPE, LISTING_TYPE_VALUES } from '../enums/listingType';
 
 
 
@@ -82,7 +82,8 @@ export const BaseAdPayloadSchema = z.object({
 /* ────────────────────────────────────────────── */
 /* FULL CREATE SCHEMA (USED FOR POST AD)         */
 /* ────────────────────────────────────────────── */
-export const AdPayloadSchema = BaseAdPayloadSchema.superRefine((data, ctx) => {
+const ListingFields = BaseAdPayloadSchema.extend({ screenSize: BaseAdPayloadSchema.shape.screenSize.optional() });
+const validateListing = (data: z.output<typeof ListingFields>, ctx: z.RefinementCtx) => {
     const hasValidLocation =
         Boolean(data.location?.locationId) &&
         Boolean(data.location?.city?.trim()) &&
@@ -138,12 +139,20 @@ export const AdPayloadSchema = BaseAdPayloadSchema.superRefine((data, ctx) => {
 
     // 🔐 GOVERNANCE RULE 7: SPARE PARTS (Decoupled from Power Status)
     // Spare parts are now informational metadata and no longer conditionally required based on power status.
+};
+
+export const AdPayloadSchema = BaseAdPayloadSchema.superRefine(validateListing);
+export const ListingCreatePayloadSchema = ListingFields.superRefine((data, ctx) => {
+    if ((data.listingType ?? LISTING_TYPE.AD) === LISTING_TYPE.AD && data.screenSize === undefined) {
+        ctx.addIssue({ code: 'custom', path: ['screenSize'], message: 'Screen size field is required for ads.' });
+    }
+    validateListing(data, ctx);
 });
 
 /* ────────────────────────────────────────────── */
 /* PARTIAL UPDATE SCHEMA (USED FOR PATCH / EDIT) */
 /* ────────────────────────────────────────────── */
-export const PartialAdPayloadSchema = BaseAdPayloadSchema.partial();
+export const PartialAdPayloadSchema = BaseAdPayloadSchema.extend({ isFree: BaseAdPayloadSchema.shape.isFree.removeDefault() }).partial();
 
 /* ────────────────────────────────────────────── */
 /* TYPES                                         */

@@ -62,6 +62,7 @@ export const createAd = async (data: Record<string, unknown>, context: AdOrchest
             // 2. Prepare Payload (Normalization & Snapshotting)
             const adContext: AdContext = {
                 actor: context.actor,
+                business: context.business,
                 authUserId: context.authUserId,
                 sellerId: context.sellerId,
                 idempotencyKey: context.idempotencyKey,

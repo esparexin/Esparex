@@ -130,9 +130,18 @@ describe('businessMiddleware — API Authorization Security Matrix', () => {
             expect(mockNext).not.toHaveBeenCalled();
         });
 
+        it('rechecks the stored business listing type and ignores stale session approval', async () => {
+            mockReq.user = { _id: 'user_123', businessStatus: 'live' } as Request['user'];
+            mockReq.listing = { listingType: LISTING_TYPE.SERVICE } as Request['listing'];
+            mockReq.body = { listingType: LISTING_TYPE.AD };
+            mockFindBusinessByUserId.mockResolvedValue({ status: 'pending' });
+            await requireVerifiedBusinessForServiceParts(mockReq as Request, mockRes as Response, mockNext);
+            expect(mockRes.status).toHaveBeenCalledWith(403);
+            expect(mockNext).not.toHaveBeenCalled();
+        });
+
         it('enforces verification when creating spare_part listings', async () => {
             mockReq.user = { _id: 'user_123', id: 'user_123' } as any;
-            mockReq.body = { listingType: LISTING_TYPE.SPARE_PART };
             mockReq.body = { listingType: LISTING_TYPE.SPARE_PART };
 
             mockFindBusinessByUserId.mockResolvedValue({ _id: 'biz_123', status: 'live' });
@@ -140,6 +149,7 @@ describe('businessMiddleware — API Authorization Security Matrix', () => {
             await requireVerifiedBusinessForServiceParts(mockReq as Request, mockRes as Response, mockNext);
 
             expect(mockNext).toHaveBeenCalled();
+            expect(mockReq.business?._id).toBe('biz_123');
         });
     });
 });

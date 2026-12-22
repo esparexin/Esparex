@@ -41,15 +41,12 @@ export function useListingFormOrchestration(...args: Parameters<typeof useListin
                     description: payload.description,
                     images: payload.images,
                     serviceTypeIds: payload.serviceTypeIds,
-                    priceMin: payload.price,
-                    location,
+                    price: payload.price,
                 });
             }
-            const { price, ...rest } = payload;
             return createServiceListing({
-                ...rest,
+                ...payload,
                 listingType: LISTING_TYPE.SERVICE,
-                priceMin: price,
                 location,
             }, { idempotencyKey: options?.idempotencyKey });
         } else {
@@ -59,7 +56,6 @@ export function useListingFormOrchestration(...args: Parameters<typeof useListin
                     description: payload.description,
                     price: payload.price,
                     images: payload.images ?? [],
-                    location,
                 });
             }
             return createSparePartListing({
