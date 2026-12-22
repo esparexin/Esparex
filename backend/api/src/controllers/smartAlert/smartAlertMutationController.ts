@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { respond } from "../../utils/respond";
-import { ApiResponse } from "@esparex/contracts";
+import { SmartAlertDeleteEnvelopeSchema, SmartAlertMutationEnvelopeSchema } from "@esparex/contracts";
 import { sendErrorResponse } from "../../utils/errorResponse";
 import { AppError } from '@esparex/core';
 import {
@@ -30,10 +30,10 @@ export const createSmartAlert = async (req: Request, res: Response) => {
             body: req.body as Record<string, unknown>,
         });
 
-        res.status(201).json(respond<ApiResponse<unknown>>({
+        res.status(201).json(respond({
             success: true,
             data: toAlertContract(alert),
-        }));
+        }, SmartAlertMutationEnvelopeSchema));
     } catch (error: unknown) {
         sendSmartAlertError(req, res, error);
     }
@@ -47,11 +47,11 @@ export const updateSmartAlert = async (req: Request, res: Response) => {
             body: req.body as Record<string, unknown>,
         });
 
-        res.json(respond<ApiResponse<unknown>>({
+        res.json(respond({
             success: true,
             message: 'Alert updated successfully',
             data: toAlertContract(alert),
-        }));
+        }, SmartAlertMutationEnvelopeSchema));
     } catch (error: unknown) {
         sendSmartAlertError(req, res, error);
     }
@@ -65,11 +65,11 @@ export const deleteSmartAlert = async (req: Request, res: Response) => {
             admin: req.admin as { id?: string; _id?: string } | undefined,
         });
 
-        res.json(respond<ApiResponse<unknown>>({
+        res.json(respond({
             success: true,
             message: 'Alert deleted successfully',
             data: result,
-        }));
+        }, SmartAlertDeleteEnvelopeSchema));
     } catch (error: unknown) {
         sendSmartAlertError(req, res, error);
     }
@@ -82,11 +82,11 @@ export const toggleSmartAlertStatus = async (req: Request, res: Response) => {
             user: req.user,
         });
 
-        res.json(respond<ApiResponse<unknown>>({
+        res.json(respond({
             success: true,
             message: `Alert ${alert.isActive ? 'activated' : 'deactivated'} successfully`,
             data: toAlertContract(alert),
-        }));
+        }, SmartAlertMutationEnvelopeSchema));
     } catch (error: unknown) {
         sendSmartAlertError(req, res, error);
     }

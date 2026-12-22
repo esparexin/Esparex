@@ -1,9 +1,13 @@
+import { deleteSmartAlert } from '../../controllers/smartAlert/smartAlertMutationController';
+import { deleteSmartAlertMutation } from '@esparex/core/domains/notifications';
 import { toAlertContract } from '../../utils/smartAlertHelpers';
 import express from 'express';
 import inject from 'light-my-request';
-import { adminImportResponseSchema, SmartAlertLogsEnvelopeSchema, catalogRequestResponses, errorEnvelopeSchema, paginatedEnvelopeSchema, successEnvelopeSchema } from '@esparex/contracts';
-import { sendPaginatedResponse, sendSuccessResponse } from '../../utils/respond';
+import { SmartAlertDeleteEnvelopeSchema, SmartAlertListEnvelopeSchema, adminImportResponseSchema, SmartAlertLogsEnvelopeSchema, catalogRequestResponses, errorEnvelopeSchema, paginatedEnvelopeSchema, successEnvelopeSchema } from '@esparex/contracts';
+import { respond, sendPaginatedResponse, sendSuccessResponse } from '../../utils/respond';
 import { sendErrorResponse } from '../../utils/errorResponse';
+
+jest.mock('@esparex/core/domains/notifications', () => ({ deleteSmartAlertMutation: jest.fn() }));
 
 describe('serialized API envelopes', () => {
     const app = express();
@@ -30,6 +34,35 @@ describe('serialized API envelopes', () => {
         expect(alert.radiusKm).toBeUndefined();
         expect(alert.criteria?.maxPrice).toBeUndefined();
         expect(() => toAlertContract({ name: 'missing ID' })).toThrow();
+    });
+
+    it('validates serialized alert envelopes before writing any success', async () => {
+        app.get('/alerts', (_req, res) => {
+            const data = [{ _id: 'alert', isActive: false, totalMatches: 0 }];
+            expect(() => respond({ success: false, data }, SmartAlertListEnvelopeSchema)).toThrow('Invalid server response');
+            expect(() => respond({ success: true, data, quota: null }, SmartAlertListEnvelopeSchema)).toThrow('Invalid server response');
+            expect(() => respond({ success: true, data: { id: 'alert', deleted: false } }, SmartAlertDeleteEnvelopeSchema))
+                .toThrow('Invalid server response');
+            expect(res.headersSent).toBe(false);
+            res.json(respond({ success: true, data }, SmartAlertListEnvelopeSchema));
+        });
+        const response = await inject(app, { method: 'GET', url: '/alerts' });
+        expect(response.json()).toEqual({ success: true, data: [{ id: 'alert', isActive: false, totalMatches: 0 }] });
+    });
+
+    it('rejects invalid deletion receipts and preserves valid messages at the endpoint', async () => {
+        app.delete('/alerts/:id', deleteSmartAlert);
+        const remove = () => inject(app, { method: 'DELETE', url: '/alerts/one' });
+        jest.mocked(deleteSmartAlertMutation)
+            .mockResolvedValueOnce({ id: 'one', deleted: false })
+            .mockResolvedValueOnce({ id: 'one', deleted: true });
+        const failure = await remove();
+        expect(failure.statusCode).toBe(500);
+        expect(errorEnvelopeSchema.parse(failure.json())).toMatchObject({ code: 'INVALID_SERVER_RESPONSE' });
+        const success = await remove();
+        expect(SmartAlertDeleteEnvelopeSchema.parse(success.json())).toEqual({
+            success: true, message: 'Alert deleted successfully', data: { id: 'one', deleted: true },
+        });
     });
 
     it('checks import totals before sending a partial success', async () => {
