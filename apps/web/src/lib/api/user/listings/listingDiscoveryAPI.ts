@@ -1,3 +1,4 @@
+import { listingFeedSchema } from "@esparex/contracts";
 import { apiClient } from "@/lib/api/client";
 import { API_ROUTES, sanitizeMongoObjectId } from '@esparex/shared';
 import {  toPaginatedApiResult, unwrapApiPayload } from '@/lib/api/result';
@@ -16,22 +17,16 @@ const withQueryParams = (url: string, params: URLSearchParams): string => {
     return url.includes('?') ? `${url}&${query}` : `${url}?${query}`;
 };
 
-interface RawListingPayload extends Pick<HomeAdsPayload, 'isFallback'> {
-    ads?: unknown[];
-    nextCursor?: string | { createdAt: string; id?: string };
-    hasMore?: boolean;
-}
-
-const fetchListingPayload = async <TPayload = unknown>(
+const fetchListingPayload = async (
     url: string,
     fetchOptions?: ServerFetchOptions,
     signal?: AbortSignal | null
-): Promise<TPayload | null> => {
+) => {
     const payload =
         typeof window === 'undefined'
             ? await fetchUserApiJson(url, fetchOptions).then(unwrapApiPayload)
-            : await apiClient.get(url, { signal: signal ?? undefined, silent: true }).then((res: unknown) => unwrapApiPayload((res as { data: { data: unknown } }).data));
-    return (payload ?? null) as TPayload | null;
+            : await apiClient.get(url, { signal: signal ?? undefined, silent: true }).then(unwrapApiPayload);
+    return listingFeedSchema.parse(payload);
 };
 
 export const getAdsPage = async (
@@ -138,19 +133,14 @@ export const getHomeAds = async (
             signal && !options?.fetchOptions?.signal
                 ? { ...options?.fetchOptions, signal }
                 : options?.fetchOptions;
-        const result = await fetchListingPayload<RawListingPayload>(url, fetchOptions, signal);
-
-        if (!result) return { ads: [], nextCursor: fallbackCursor, hasMore: false, failed: true };
+        const result = await fetchListingPayload(url, fetchOptions, signal);
 
         return {
             ...(typeof result.isFallback === 'boolean' ? { isFallback: result.isFallback } : {}),
-            ads: (result.ads || []).map((ad: unknown) => normalizeListing(ad as Record<string, unknown>)),
-            nextCursor: (result.nextCursor && typeof result.nextCursor === 'object' && typeof (result.nextCursor as Record<string, unknown>).createdAt === 'string')
-                ? {
-                    createdAt: (result.nextCursor as Record<string, unknown>).createdAt as string,
-                    id: typeof (result.nextCursor as Record<string, unknown>).id === 'string' ? (result.nextCursor as Record<string, unknown>).id as string : ''
-                }
-                : (typeof result.nextCursor === 'string' ? { createdAt: result.nextCursor, id: '' } : fallbackCursor),
+            ads: result.ads.map(normalizeListing),
+            nextCursor: typeof result.nextCursor === 'string'
+                ? { createdAt: result.nextCursor, id: '' }
+                : result.nextCursor ? { ...result.nextCursor, id: result.nextCursor.id ?? '' } : fallbackCursor,
             hasMore: result.hasMore === true
         };
     } catch (e) {
@@ -183,13 +173,11 @@ export const getTrendingAds = async (
         if (effectiveParams.categoryId) params.append('categoryId', effectiveParams.categoryId);
         if (effectiveParams.limit) params.append('limit', String(effectiveParams.limit));
         const url = withQueryParams(API_ROUTES.USER.LISTINGS_TRENDING, params);
-        const result = await fetchListingPayload<RawListingPayload>(url, options?.fetchOptions);
+        const result = await fetchListingPayload(url, options?.fetchOptions);
 
-        if (!result) return { ads: [] };
-
-        return { ads: (result.ads || []).map(normalizeListing) };
+        return { ads: result.ads.map(normalizeListing) };
     } catch (e) {
         logger.error('Failed to fetch trending ads', e);
-        return { ads: [] };
+        throw e;
     }
 };

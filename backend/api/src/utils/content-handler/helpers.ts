@@ -1,3 +1,4 @@
+import { catalogResponseSchemas } from '@esparex/contracts';
 import { createHash } from 'node:crypto';
 import type { Document, Model } from 'mongoose';
 import { Request } from 'express';
@@ -5,7 +6,7 @@ import { logger } from '@esparex/core';
 import { getAdminConnection, getUserConnection } from '@esparex/core';
 import { castCatalogQueryIds, summarizeCatalogReadDiff, recordCatalogReadDiff } from '@esparex/core';
 
-export const CATALOG_MODELS = ['Category', 'Brand', 'Model', 'ServiceType', 'ScreenSize', 'SparePart'];
+export const CATALOG_MODELS = Object.keys(catalogResponseSchemas);
 
 export const catalogDigest = (value: unknown) =>
     createHash('sha256').update(JSON.stringify(value)).digest('hex');

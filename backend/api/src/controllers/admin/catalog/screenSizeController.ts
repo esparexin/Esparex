@@ -1,8 +1,9 @@
+import { sendCatalogResource } from '../../../utils/respond';
 import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import { invalidateItemCatalogCache } from './shared';
 import { screenSizeRepository } from './catalogPortRepositories';
-import { sendCatalogError, QueryRecord, validateActiveCategories, getActiveCategoryIds, handleCatalogCreate, handleCatalogUpdate, handleCatalogToggleStatus, handleCatalogDelete, sendEmptyPublicList, sendSuccessResponse, handlePaginatedContent, CATALOG_PUBLIC_VISIBILITY_QUERY, deriveApprovalStatus, applyCatalogStatusFilter } from './shared';
+import { sendCatalogError, QueryRecord, validateActiveCategories, getActiveCategoryIds, handleCatalogCreate, handleCatalogUpdate, handleCatalogToggleStatus, handleCatalogDelete, sendEmptyPublicList, handlePaginatedContent, CATALOG_PUBLIC_VISIBILITY_QUERY, deriveApprovalStatus, applyCatalogStatusFilter } from './shared';
 import { validateScreenSizeRelations } from '@esparex/core';
 import { screenSizeCreateSchema, screenSizeUpdateSchema } from '@esparex/core';
 import { CategoryQueryBuilder } from '@esparex/core';
@@ -98,7 +99,7 @@ export const getScreenSizeById = async (req: Request, res: Response) => {
                 return sendCatalogError(req, res, 'Screen size not found', 404);
             }
         }
-        sendSuccessResponse(res, size);
+        sendCatalogResource(res, 'ScreenSize', size);
     } catch (error) {
         sendCatalogError(req, res, error);
     }

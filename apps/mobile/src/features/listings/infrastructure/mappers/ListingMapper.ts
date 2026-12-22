@@ -1,4 +1,4 @@
-import type { Ad } from '@esparex/contracts';
+import type { Ad, ListingProjection } from '@esparex/contracts';
 import { formatPrice, isListingPromotionActive } from '@esparex/shared';
 import { Listing } from '../../domain/Listing';
 import { normalizeImageUrl } from '../../../../infrastructure/image/imageUrl';
@@ -21,7 +21,7 @@ function unescapeHtml(text: string): string {
 }
 
 export class ListingMapper {
-  private static resolveCondition(rawAd: Ad): 'power_on' | 'power_off' | undefined {
+  private static resolveCondition(rawAd: Ad | ListingProjection): 'power_on' | 'power_off' | undefined {
     const adRecord = rawAd as Record<string, unknown>;
     const raw =
       (typeof adRecord.deviceCondition === 'string' ? adRecord.deviceCondition : undefined) ||
@@ -63,7 +63,7 @@ export class ListingMapper {
     return undefined;
   }
 
-  public static mapAdToListing(ad: Ad): Listing {
+  public static mapAdToListing(ad: Ad | ListingProjection): Listing {
     const cleanTitle = unescapeHtml(ad.title || 'Untitled');
 
     const sellerName = ad.sellerName || ad.businessName || 'Seller';
@@ -106,7 +106,7 @@ export class ListingMapper {
         formatted: formattedPrice,
       },
       seller: {
-        id: ad.sellerId || '',
+        id: typeof ad.sellerId === 'object' ? ad.sellerId.id : ad.sellerId ?? '',
         name: sellerName,
         type: ad.sellerType === 'business' || !!ad.businessName ? 'business' : 'user',
         isVerified: !!ad.verified || !!ad.isBusiness,
@@ -129,7 +129,7 @@ export class ListingMapper {
       createdAt: new Date(ad.createdAt || Date.now()),
       updatedAt: ad.updatedAt ? new Date(ad.updatedAt) : undefined,
       category: ad.categoryName || ad.category,
-      categoryId: ad.categoryId ? String(ad.categoryId) : undefined,
+      categoryId: typeof ad.categoryId === 'object' ? ad.categoryId.id : ad.categoryId,
       condition: ListingMapper.resolveCondition(ad),
       spareParts: mappedSpareParts,
       isFeatured: !!ad.isFeatured,

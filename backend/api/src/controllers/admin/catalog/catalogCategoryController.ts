@@ -1,3 +1,4 @@
+import { sendCatalogResource } from '../../../utils/respond';
 import { Request, Response } from 'express';
 import slugify from 'slugify';
 import { findCategoryById, validateCategoryParentHierarchy, updateCategorySchemaById, clearCategoryCanonicalCache } from '@esparex/core';
@@ -35,7 +36,7 @@ export const updateCategorySchema = async (req: Request, res: Response) => {
         clearCategoryCanonicalCache();
         await logAdminAction({ req, action: 'UPDATE_CATEGORY_SCHEMA', targetType: 'Category', targetId: category._id, metadata: { filters }});
 
-        sendSuccessResponse(res, category, 'Category schema updated successfully');
+        sendCatalogResource(res, 'Category', category, 'Category schema updated successfully');
     } catch (error) {
         sendCatalogError(req, res, error);
     }
@@ -71,7 +72,7 @@ export const createCategory = async (req: Request, res: Response) => {
         } as Partial<ICategory>);
 
         clearCategoryCanonicalCache();
-        sendSuccessResponse(res, category, 'Category created successfully');
+        sendCatalogResource(res, 'Category', category, 'Category created successfully');
     } catch (error) {
         sendCatalogError(req, res, error);
     }
@@ -134,7 +135,7 @@ export const updateCategory = async (req: Request, res: Response) => {
             after: { name: updatedCategory.name, slug: updatedCategory.slug }
         }});
 
-        sendSuccessResponse(res, updatedCategory, 'Category updated successfully');
+        sendCatalogResource(res, 'Category', updatedCategory, 'Category updated successfully');
     } catch (error) {
         sendCatalogError(req, res, error);
     }

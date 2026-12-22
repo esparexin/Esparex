@@ -42,7 +42,75 @@ function getAllWorkspacePackages() {
   return result;
 }
 
+const driverOptions = 'core/src/config/db/driver-options.json';
+
+// Trace the options argument, not just the presence of an import. Only a
+// disconnected Mongoose handle may omit it. Unknown later spreads can override it.
+function mongoViolations(file, text) {
+  const ts = require('typescript');
+  const src = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  const options = new Map();
+  const errors = [];
+  function canonical(specifier) {
+    return ts.isStringLiteral(specifier) &&
+      path.resolve(ROOT, path.dirname(file), specifier.text) === path.resolve(ROOT, driverOptions);
+  }
+  function bound(node, seen = new Set()) {
+    if (!node || seen.has(node)) return false;
+    seen.add(node);
+    if (ts.isIdentifier(node)) {
+      const value = options.get(node.text);
+      return value === true || bound(value, seen);
+    }
+    if (ts.isCallExpression(node) && node.expression.getText(src) === 'require') {
+      return !!node.arguments[0] && canonical(node.arguments[0]);
+    }
+    if (!ts.isObjectLiteralExpression(node)) return false;
+    let valid = false;
+    for (const property of node.properties) {
+      if (ts.isSpreadAssignment(property)) valid = bound(property.expression, new Set(seen));
+      else if (ts.isComputedPropertyName(property.name) || property.name.text === 'ignoreUndefined') valid = false;
+    }
+    return valid;
+  }
+  function visit(node) {
+    if (ts.isImportDeclaration(node) && node.importClause?.name && canonical(node.moduleSpecifier)) {
+      options.set(node.importClause.name.text, true);
+    }
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) {
+      options.set(node.name.text, node.initializer);
+    }
+    if (ts.isNewExpression(node) || ts.isCallExpression(node)) {
+      const target = node.expression.getText(src);
+      const args = node.arguments || [];
+      if ((target === 'MongoClient' || target === 'mongoose.connect' ||
+          (target === 'mongoose.createConnection' && args.length)) && !bound(args[1])) {
+        errors.push(`${file}:${src.getLineAndCharacterOfPosition(node.getStart(src)).line + 1} use ${driverOptions} without overrides`);
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(src);
+  return errors;
+}
+
+function checkMongoConnections(val) {
+  if (JSON.parse(fs.readFileSync(path.join(ROOT, driverOptions), 'utf8')).ignoreUndefined !== true) {
+    val.error(`${driverOptions} must enable ignoreUndefined`);
+  }
+  const files = require('node:child_process').execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
+  for (const file of files.split('\0')) {
+    if (!/\.[cm]?[jt]sx?$/.test(file) || /(__tests__|\.(test|spec)\.)/.test(file)) continue;
+    const source = path.join(ROOT, file);
+    if (!fs.existsSync(source)) continue;
+    const text = fs.readFileSync(source, 'utf8');
+    if (!/MongoClient|mongoose\s*\.\s*(connect|createConnection)/.test(text)) continue;
+    for (const error of mongoViolations(file, text)) val.error(error);
+  }
+}
+
 function run(val) {
+  checkMongoConnections(val);
   // DECISION-GATE C-4: staged diff in pre-commit, merge-base diff in CI
   // (CI checkouts have no staged index — --cached would be vacuous).
   const { getChangedFiles } = require('./diff-scope');
@@ -84,4 +152,4 @@ function run(val) {
 if (require.main === module) {
   runStandalone(META, run);
 }
-module.exports = { meta: META, run };
+module.exports = { meta: META, run, mongoViolations };

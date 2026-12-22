@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { sendErrorResponse } from "../../utils/errorResponse";
 import { sendSuccessResponse } from "../../utils/respond";
 import { logger } from '@esparex/core';
-import { LISTING_TYPE } from "@esparex/contracts";
+import { LISTING_TYPE, ownerListingsSchema, resourceEnvelope } from "@esparex/contracts";
 import { AdAggregationService } from '@esparex/core';
 import { AdMetricsService } from '@esparex/core';
 
@@ -72,7 +72,7 @@ export const getMyListings = async (req: Request, res: Response) => {
                 limit: Number(limit),
                 hasMore: total > Number(page) * Number(limit)
             }
-        });
+        }, { schema: resourceEnvelope(ownerListingsSchema) });
     } catch (error) {
         logger.error('Failed to fetch owner listings', { error });
         return sendErrorResponse(req, res, 500, 'Failed to fetch your listings');
@@ -179,7 +179,7 @@ export const getMyTabListings = async (req: Request, res: Response) => {
                 limit: Number(limit),
                 hasMore: total > Number(page) * Number(limit)
             }
-        });
+        }, { schema: resourceEnvelope(ownerListingsSchema) });
     } catch (error) {
         logger.error('Failed to fetch tab listings', { error });
         return sendErrorResponse(req, res, 500, 'Failed to retrieve listings');

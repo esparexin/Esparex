@@ -1,6 +1,24 @@
-import { toDomain, PUBLIC_LISTING_PROJECTION, DbListing } from '../../domains/listings/mappers/MongoListingMapper';
+import mongoOptions from "../../config/db/driver-options.json";
+import { listingInsert, listingUpdate, toDomain, PUBLIC_LISTING_PROJECTION, DbListing } from '../../domains/listings/mappers/MongoListingMapper';
 
 describe('MongoListingMapper', () => {
+    it('preserves nullable fields and omits missing values on insert and update', () => {
+        expect(mongoOptions.ignoreUndefined).toBe(true);
+        const values = { deletedAt: null, isFree: false, price: 0, screenSize: '', brandId: undefined };
+        const stored = { deletedAt: null, isFree: false, price: 0, screenSize: '' };
+        expect(listingInsert(values)).toStrictEqual(stored);
+        expect(listingUpdate(values)).toStrictEqual({ $set: stored });
+        expect(listingUpdate({ $set: values, $unset: { modelId: 1 } })).toStrictEqual({
+            $set: stored, $unset: { modelId: 1 },
+        });
+    });
+
+    it('rejects null for non-nullable optional fields instead of inferring a clear', () => {
+        expect(() => listingInsert({ deviceCondition: null })).toThrow(TypeError);
+        expect(() => listingUpdate({ $set: { modelId: null } })).toThrow(TypeError);
+        expect(() => listingUpdate({ $setOnInsert: { seoSlug: null } })).toThrow(TypeError);
+    });
+
     describe('PUBLIC_LISTING_PROJECTION', () => {
         it('includes required public fields and both promotion deadlines', () => {
             expect(PUBLIC_LISTING_PROJECTION).toMatchObject({
@@ -40,6 +58,14 @@ describe('MongoListingMapper', () => {
             createdAt: new Date('2026-01-01T00:00:00Z'),
             updatedAt: new Date('2026-01-02T00:00:00Z'),
         };
+
+        it('omits stored nulls for optional fields without dropping empty strings or false values', () => {
+            const doc = Object.assign({}, baseDoc, { deviceCondition: null, seoSlug: null, brandName: '', onsiteService: false, price: 0 });
+            const mapped = toDomain(doc);
+            expect(mapped.deviceCondition).toBeUndefined();
+            expect(mapped.seoSlug).toBeUndefined();
+            expect(mapped).toMatchObject({ brandName: '', onsiteService: false, price: 0 });
+        });
 
         it('maps presentation metadata and seller verification correctly', () => {
             const doc: DbListing = {
