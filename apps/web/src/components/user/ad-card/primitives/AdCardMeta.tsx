@@ -63,7 +63,7 @@ export const AdCardMeta = memo(function AdCardMeta({
       {/* Location + Date Metadata Row */}
       <div
         className={cn(
-          "min-w-0 text-foreground-tertiary",
+          "min-w-0 flex-wrap text-foreground-tertiary",
           grid ? gridCardLayout.details : "flex items-center justify-between text-caption gap-1.5",
           isDashboard && "grid grid-cols-2 gap-2 justify-start"
         )}
@@ -82,17 +82,12 @@ export const AdCardMeta = memo(function AdCardMeta({
           </>
         ) : (
           <>
-            {/* Location — clean display with flex-1 min-w-0 */}
-            <div className="flex items-center gap-1 min-w-0 flex-1 overflow-hidden">
-              {locationLabel && (
-                <>
-                  <MapPin className="h-3 w-3 sm:h-[theme(spacing[3.5])] sm:w-[theme(spacing[3.5])] shrink-0 text-foreground-subtle" aria-hidden="true" />
-                  <span className="truncate font-medium text-caption block shrink min-w-0 text-foreground-tertiary">
-                    {locationLabel}
-                  </span>
-                </>
-              )}
-            </div>
+            {locationLabel && (
+              <span className="flex min-w-0 items-start gap-1 font-medium text-caption">
+                <MapPin className="mt-0.5 hidden size-3 shrink-0 sm:block text-foreground-subtle" aria-hidden="true" />
+                <span className="min-w-0 break-words">{locationLabel}</span>
+              </span>
+            )}
 
             {/* Posted / Active Date — relative time differs across the SSR/hydration
                 boundary by design; suppress the hydration warning instead of re-rendering. */}

@@ -1,7 +1,8 @@
 "use client";
 import { type ComponentType, type ReactNode } from "react";
 import type { SortOption } from "@/components/search/SearchResultsHeader";
-import type { PublicBrowseType } from "@/lib/publicBrowseRoutes";
+import type { ActiveFilter } from "./useBrowseFilterPipeline";
+import type { PublicBrowseRouteParams, PublicBrowseType } from "@/lib/publicBrowseRoutes";
 
 type BrowseVirtualizedListProps<TItem> = {
   items: TItem[];
@@ -34,7 +35,8 @@ export interface BrowseResultsPanelProps<TItem>
   categoryName?: string | null;
   locationLabel?: string | null;
   activeFilterCount?: number;
-  activeFilterBadges?: string[];
+  activeFilterBadges: ActiveFilter[];
+  onRemoveFilter: (changes: PublicBrowseRouteParams) => void;
   onSortChange: (value: SortOption) => void;
   onViewChange: (value: "grid" | "list") => void;
   onRetry: () => void;

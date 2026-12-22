@@ -2,15 +2,13 @@
 
 import { LIST_IMAGE_SIZES } from "@/lib/imageSizes";
 import { memo } from "react";
-import { SafeImage } from "@/components/common/SafeImage";
 import { CardContent } from "@esparex/ui";
 import { resolveListingCategoryLabel } from "@/lib/listings/listingPresentation";
-import { AdCardShell, AdCardMeta, AdCardActions } from "./primitives";
+import { AdCardShell, AdCardCover, AdCardMeta, AdCardActions } from "./primitives";
 import { cn } from "@/lib/utils";
 import {
   type AdCardData,
   getAdCardBase,
-  getPlanBadge,
   getConditionBadge,
   isSpotlightAd,
   ListingTypeBadge,
@@ -42,7 +40,6 @@ export const AdCardList = memo(function AdCardList({
   const { href: resolvedHref, imageUrl, adId } = getAdCardBase(ad, href);
 
   const categoryLabel = resolveListingCategoryLabel(ad, "General");
-  const planBadge = getPlanBadge(ad);
   const conditionBadge = getConditionBadge(ad);
   const showCategoryBadge = shouldDisplayCategoryBadge(categoryLabel, ad);
 
@@ -57,34 +54,14 @@ export const AdCardList = memo(function AdCardList({
     >
       <CardContent className="p-2.5 sm:p-3.5">
         <div className="flex min-w-0 items-start gap-2.5 sm:gap-4">
-          {/* List View Image */}
-          <div className="relative h-24 w-24 sm:h-28 sm:w-32 shrink-0 overflow-hidden rounded-xl bg-muted/20">
-            {imageUrl ? (
-              <SafeImage
-                src={imageUrl}
-                alt={ad.title}
-                fill
-                priority={priority}
-                className="object-cover"
-                sizes={LIST_IMAGE_SIZES}
-              />
-            ) : (
-              <div
-                className="w-full h-full flex items-center justify-center bg-muted/20 text-foreground-subtle"
-                aria-hidden="true"
-              >
-                <span className="text-tiny text-foreground-tertiary">No Image</span>
-              </div>
-            )}
-            {planBadge && (
-              <div className="absolute top-1 left-1 z-10 flex flex-wrap items-center gap-1 pointer-events-none">
-                {planBadge}
-              </div>
-            )}
-            <div className="absolute bottom-1 left-1 z-10 flex items-center pointer-events-none">
-              <ListingTypeBadge ad={ad} />
-            </div>
-          </div>
+          <AdCardCover
+            ad={ad}
+            imageUrl={imageUrl}
+            sizes={LIST_IMAGE_SIZES}
+            priority={priority}
+            showBusinessBadge={false}
+            className="h-24 w-24 sm:h-28 sm:w-32 shrink-0 rounded-xl"
+          />
 
           {/* List View Content */}
           <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5 min-h-[5.5rem] sm:min-h-[6.5rem]">
@@ -102,16 +79,15 @@ export const AdCardList = memo(function AdCardList({
               </div>
             </div>
 
-            {(showCategoryBadge || conditionBadge) && (
-              <div className="mt-1.5 flex min-w-0 items-center gap-2">
-                {showCategoryBadge && (
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-tiny font-normal text-foreground-secondary uppercase tracking-wide">
-                    {categoryLabel}
-                  </span>
-                )}
-                {conditionBadge}
-              </div>
-            )}
+            <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-2">
+              <ListingTypeBadge ad={ad} />
+              {showCategoryBadge && (
+                <span className="rounded-full bg-muted px-2 py-0.5 text-tiny font-normal text-foreground-secondary uppercase tracking-wide">
+                  {categoryLabel}
+                </span>
+              )}
+              {conditionBadge}
+            </div>
           </div>
         </div>
       </CardContent>

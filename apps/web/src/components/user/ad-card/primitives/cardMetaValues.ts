@@ -17,7 +17,7 @@ export function resolveCardMeta(ad: AdCardData, variant: AdCardMetaProps["varian
 
   const isDashboard = variant === "dashboard";
   const isList = variant === "list";
-  const locationLabel = resolveListingLocationLabel(ad.location, "brief");
+  const locationLabel = resolveListingLocationLabel(ad.location, "brief", "");
 
   const gridType = variant === "default" ? resolveListingTypeBadge(adRecord) : null;
   const condition = variant === "default" && (!adRecord.listingType || adRecord.listingType === "ad")

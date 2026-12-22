@@ -1,0 +1,50 @@
+import { expect, test } from '@playwright/test';
+import { installForensicRoutes } from './forensicRoutes';
+
+test.beforeEach(installForensicRoutes);
+
+test('listing images and locations stay visible when switching views and removing a budget', async ({ page, isMobile }) => {
+    if (isMobile) await page.setViewportSize({ width: 320, height: 844 });
+    await page.addInitScript(() => {
+        localStorage.setItem('esparex_location_permission_blocked', 'true');
+        localStorage.setItem('esparex_cookie_consent', 'declined');
+    });
+    await page.route('**/*placeholder*', route => route.fulfill({
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="400"><rect width="200" height="400"/></svg>',
+    }));
+    await page.goto('/search?type=ad&q=phone&minPrice=5000&maxPrice=20000&sort=price_low_high');
+    const filters = page.getByRole('group', { name: 'Applied filters' });
+    const budget = filters.getByRole('button', { name: 'Remove ₹5,000–₹20,000 filter' });
+    await expect(filters.getByRole('button')).toHaveCount(2);
+    const card = page.getByRole('article', { name: 'iPhone 13 128GB Midnight' });
+    const checkCard = async () => {
+        const image = card.getByRole('img', { name: 'iPhone 13 128GB Midnight' });
+        await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.naturalHeight / node.naturalWidth)).toBeCloseTo(2, 1);
+        await expect(image).toHaveCSS('object-fit', 'contain');
+        const city = card.getByText('Thiruvananthapuram');
+        await expect(city).toBeVisible();
+        expect(await city.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    };
+    await checkCard();
+    await page.getByRole('button', { name: 'Switch to list view' }).click();
+    await expect(page.getByRole('button', { name: 'Switch to grid view' })).toBeVisible();
+    await checkCard();
+    await page.getByRole('button', { name: 'Load More' }).click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect(page.getByRole('article', { name: 'iPhone 13 256GB Blue' })).toBeVisible();
+    await expect(page.getByText('Location unavailable')).toHaveCount(0);
+    const refreshed = page.waitForRequest(request => {
+        const url = new URL(request.url());
+        return url.pathname === '/api/v1/listings' && !url.searchParams.has('minPrice') && !url.searchParams.has('maxPrice');
+    });
+    await budget.press('Enter');
+    await refreshed;
+    await expect(page).toHaveURL(/\/search\?type=ad&q=phone&sort=price_low_high$/);
+    await expect(filters.getByRole('button', { name: 'Remove Devices filter' })).toBeFocused();
+    await expect(budget).toHaveCount(0);
+    await page.goBack();
+    await expect(budget).toBeVisible();
+    await expect(page).toHaveURL(/page=2/);
+});
