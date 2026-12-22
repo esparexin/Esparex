@@ -4,9 +4,45 @@ import { expect, test } from "@playwright/test";
 import {
   installAuthenticatedUserApiMocks,
   seedAuthenticatedUserSession,
+  simulateKeyboardPan,
+  smokeUser,
+  envelope,
 } from "./fixtures/authenticatedUserSession";
 
 test.use({ video: "on", trace: "retain-on-failure", screenshot: "only-on-failure" });
+
+test.describe("Mobile posting entry points", () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true });
+
+  for (const status of ["guest", "none", "pending", "active"]) {
+    test(`business shortcuts and keyboard visibility for ${status}`, async ({ page, context }) => {
+      await installAuthenticatedUserApiMocks(page);
+      if (status !== "guest") await seedAuthenticatedUserSession(context);
+      const user = { ...smokeUser, businessStatus: status, businessId: status === "none" ? undefined : smokeUser.id };
+      await page.route("**/api/v1/users/me", route => status === "guest"
+        ? route.fulfill({ status: 401, json: { success: false } })
+        : route.fulfill({ json: envelope(user) }));
+      await page.goto("/");
+      const nav = page.getByRole("navigation", { name: "Mobile footer navigation" });
+      const more = page.getByRole("button", { name: "More actions" });
+      await expect(nav).toBeVisible();
+      if (status === "guest") {
+        await page.getByRole("button", { name: /Business registration/ }).tap();
+        await expect(page.getByRole("dialog", { name: "Authentication" })).toBeVisible();
+        return;
+      }
+      await more.tap();
+      const business = page.getByRole("menuitem", { name: /business/i });
+      await expect(page.getByRole("menuitem", { name: "Post Service" })).toHaveCount(status === "active" ? 1 : 0);
+      await expect(business).toHaveAttribute("href", status === "none" ? "/account/business/apply" : "/account/business");
+      await page.keyboard.press("Escape");
+      await page.locator("#header-mobile-search").focus();
+      await simulateKeyboardPan(page);
+      await expect(nav).toBeHidden();
+      await expect(more).toBeHidden();
+    });
+  }
+});
 
 test.describe("Post-Ad Intercepted Modal & Governance Audit", () => {
   test.beforeEach(async ({ page, context }) => {

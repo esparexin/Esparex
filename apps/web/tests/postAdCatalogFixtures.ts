@@ -151,10 +151,12 @@ export async function selectCategory(page: Page) {
   await page.getByRole("button", { name: smokeCategory.name, pressed: false }).click();
 }
 async function selectApprovedBrandAndModel(page: Page) {
-  await page.getByPlaceholder(/Search or select brand/i).fill("Apple");
+  await page.getByRole("combobox", { name: /^Brand$/i }).click();
+  await page.getByPlaceholder(/Search or select brand/i).last().fill("Apple");
   await page.getByRole("option", { name: "Apple" }).click();
   await expect(page.getByRole("combobox", { name: /^Brand$/i })).toHaveValue("Apple");
-  await page.getByPlaceholder(/Search model/i).fill("iPhone");
+  await page.getByRole("combobox", { name: /^Model$/i }).click();
+  await page.getByPlaceholder(/Search model/i).last().fill("iPhone");
   await page.getByRole("option", { name: "iPhone 14" }).click();
   await expect(page.getByRole("combobox", { name: /^Model$/i })).toHaveValue("iPhone 14");
 }

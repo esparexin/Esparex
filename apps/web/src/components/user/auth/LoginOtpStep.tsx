@@ -16,7 +16,7 @@ export function LoginOtpStep(props: LoginOtpStepProps) {
     } = otpEntryViewState;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-h-0 flex-col gap-2">
       {renderOtpForm(otpEntryViewState)}
 
       {/* Screen Reader Live Status for Timer */}
@@ -26,7 +26,7 @@ export function LoginOtpStep(props: LoginOtpStepProps) {
           : "Resend on WhatsApp is now available"}
       </span>
 
-      <div className="flex items-center gap-3 pt-6 mt-auto">
+      <div className="flex shrink-0 items-center gap-2 py-1">
         <Button
           type="button"
           variant="outline"
@@ -60,7 +60,7 @@ export function LoginOtpStep(props: LoginOtpStepProps) {
             !isOtpComplete ||
             (requiresName && !nameValue.trim())
           }
-          className="flex-1 h-12 rounded-xl font-semibold text-body bg-success-dark hover:brightness-95 text-white shadow-sm shadow-success/20 transition-colors disabled:opacity-40 disabled:bg-success-dark disabled:text-white disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
+          className="flex-1 h-12 rounded-xl font-semibold text-body bg-success-dark hover:bg-success-dark hover:brightness-95 text-white shadow-sm shadow-success/20 transition-colors disabled:opacity-40 disabled:bg-success-dark disabled:text-white disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
         >
           {isVerifying && <Loader2 className="animate-spin mr-2" size={18} />}
           Verify OTP
