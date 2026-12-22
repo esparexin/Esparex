@@ -29,7 +29,7 @@ export function TitleSection() {
                                     size="sm"
                                     onClick={() => generateDescription('title')}
                                     disabled={isGeneratingAI !== null}
-                                    className="h-7 sm:h-8 px-2.5 sm:px-3 text-caption bg-primary/10 text-link-dark hover:bg-primary/20 rounded-lg font-medium shrink-0"
+                                    className="h-11 px-2.5 sm:px-3 text-caption bg-primary/10 text-link-dark hover:bg-primary/20 rounded-lg font-medium shrink-0"
                                 >
                                     {isGeneratingAI === 'title' ? <Loader2 className="w-3 h-3 animate-spin" /> : "AI Title"}
                                 </Button>
@@ -38,7 +38,7 @@ export function TitleSection() {
                         <FieldControl animateOnError>
                             <Input
                                 {...field}
-                                placeholder="e.g. iPhone 13 Pro - Screen issue"
+                                placeholder="Brand, model and condition"
                                 maxLength={MAX_AD_TITLE_CHARS}
                                 className="h-11 text-body-lg md:text-body font-normal text-foreground placeholder:font-normal placeholder:text-foreground-subtle border-border rounded-xl shadow-sm focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary"
                             />
