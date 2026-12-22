@@ -11,6 +11,7 @@ const LOCKED_AD_EDIT_FIELD_MESSAGES: Record<string, string> = {
     categoryId: 'Category cannot be changed while editing a listing.',
     brandId: 'Brand cannot be changed while editing a listing.',
     modelId: 'Model cannot be changed while editing a listing.',
+    sparePartId: 'Spare part cannot be changed while editing a listing.',
     screenSize: 'Screen size cannot be changed while editing a listing.',
     deviceCondition: 'Device condition cannot be changed while editing a listing.',
     listingType: 'Listing type cannot be changed while editing a listing.',
@@ -26,7 +27,7 @@ const LOCKED_AD_EDIT_FIELD_MESSAGES: Record<string, string> = {
 };
 
 /**
- * PUT /api/v1/listings/:id/edit
+ * PATCH /api/v1/listings/:id/edit
  */
 export const editListing = async (req: Request, res: Response, next: NextFunction) => {
     try {

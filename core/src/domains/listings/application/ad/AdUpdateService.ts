@@ -49,10 +49,7 @@ export const updateAdLogic = async (
             }
 
             const payload = await AdCreationService.preparePayload(
-                {
-                    listingType: ad.listingType,
-                    ...(data as Record<string, unknown>),
-                },
+                data,
                 context,
                 true,
                 ad,

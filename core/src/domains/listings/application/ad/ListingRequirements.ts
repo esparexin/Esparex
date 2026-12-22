@@ -22,7 +22,7 @@ export async function applyListingRequirements(input: {
     context: AdContext;
     listingType: ListingTypeValue;
     partial: boolean;
-    existing?: Pick<PreparedPayload, 'categoryId' | 'brandId' | 'modelId'>;
+    existing?: Pick<PreparedPayload, 'categoryId' | 'brandId' | 'modelId' | 'sparePartId'>;
 }) {
     const { payload, source, context, listingType, partial, existing } = input;
     const fallbackCategoryId = existing?.categoryId;
@@ -71,37 +71,20 @@ export async function applyListingRequirements(input: {
     }
 
     // 🛡️ GOVERNANCE: Business account & location validation and locking
-    if (listingType === LISTING_TYPE.SERVICE) {
-        const business = (source.business ?? context.business) as Record<string, unknown> | undefined;
-        if (!partial && (!business || !isBusinessPublishedStatus(String(business.status ?? '')))) {
+    if (!partial && (listingType === LISTING_TYPE.SERVICE || listingType === LISTING_TYPE.SPARE_PART)) {
+        const business = context.business;
+        if (!business || !isBusinessPublishedStatus(business.status)) {
             throw new AppError('Approved Business Account Required', 403, 'BUSINESS_APPROVAL_REQUIRED');
         }
-
-        if (business) {
-            const locId = extractBusinessLocationId(business);
-            if (!locId) {
-                throw new AppError(
-                    'Complete your business profile location before posting a service.',
-                    400,
-                    'BUSINESS_LOCATION_REQUIRED',
-                    [{ field: 'location', message: 'Complete your business profile location before posting a service.' }]
-                );
-            }
-            payload.locationId = locId;
-            if (business.location && typeof business.location === 'object') {
-                payload.location = {
-                    ...(business.location as Record<string, unknown>),
-                    locationId: locId.toString(),
-                };
-            }
-        } else if (!partial) {
-            throw new AppError(
-                'Complete your business profile location before posting a service.',
-                400,
-                'BUSINESS_LOCATION_REQUIRED',
-                [{ field: 'location', message: 'Complete your business profile location before posting a service.' }]
-            );
+        const locId = extractBusinessLocationId(business);
+        if (!locId || !business.location || typeof business.location !== 'object') {
+            const message = 'Complete your business profile location before posting a listing.';
+            throw new AppError(message, 400, 'BUSINESS_LOCATION_REQUIRED', [{ field: 'location', message }]);
         }
+        payload.sellerType = 'business';
+        payload.businessId = business._id;
+        payload.locationId = locId;
+        payload.location = { ...business.location, locationId: locId.toString() };
     }
 
     // 🛡️ GOVERNANCE: Service type resolution & Selection Mode checks
@@ -142,8 +125,12 @@ export async function applyListingRequirements(input: {
         }
     }
 
-    if (listingType === LISTING_TYPE.SPARE_PART && !payload.sparePartId) {
+    if (listingType === LISTING_TYPE.SPARE_PART && !(payload.sparePartId ?? existing?.sparePartId)) {
         throw new AppError('A valid spare part from the catalog is required for spare part listings.', 400);
+    }
+
+    if (listingType === LISTING_TYPE.SPARE_PART && !partial && payload.categoryId && typeof payload.sparePartId === 'string') {
+        await validateSparePartsForCategory([payload.sparePartId], payload.categoryId);
     }
 
     // Validate the resulting tuple on edits without rewriting omitted fields.

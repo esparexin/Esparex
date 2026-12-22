@@ -1,4 +1,7 @@
+import type { ListingTypeValue } from '@esparex/contracts';
+
 export interface PreparedPayload {
+    listingType?: ListingTypeValue;
     categoryId?: string;
     brandId?: string;
     modelId?: string;
@@ -12,6 +15,7 @@ export interface PreparedPayload {
     location?: Record<string, unknown>;
     locationPath?: string[];
     sparePartIds?: string[];
+    sparePartId?: string;
     isFree?: boolean;
     deviceCondition?: string;
     imageHashes?: string[];

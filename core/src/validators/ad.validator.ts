@@ -9,7 +9,7 @@
 import { z } from 'zod';
 import { commonSchemas } from './common';
 import {
-    AdPayloadSchema as SharedAdPayloadSchema,
+    ListingCreatePayloadSchema,
     PartialAdPayloadSchema as SharedPartialAdPayloadSchema,
     coordinatesSchema
 } from "@esparex/contracts";
@@ -79,7 +79,7 @@ const validateTextFieldContent = (text: unknown, fieldName: 'title' | 'descripti
 /**
  * Create Ad Request Schema
  */
-export const createAdSchema = SharedAdPayloadSchema.superRefine((data, ctx) => {
+export const createAdSchema = ListingCreatePayloadSchema.superRefine((data, ctx) => {
     if (data.title) validateTextFieldContent(data.title, 'title', ctx);
     if (data.description) validateTextFieldContent(data.description, 'description', ctx);
 });

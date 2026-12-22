@@ -44,11 +44,12 @@ export class AdCreationService {
         data: unknown,
         context: AdContext,
         partial: boolean = false,
-        previous?: string | Pick<PreparedPayload, 'categoryId' | 'brandId' | 'modelId'>,
+        previous?: string | Pick<PreparedPayload, 'categoryId' | 'brandId' | 'modelId' | 'listingType' | 'sparePartId'>,
         adId?: string,
     ): Promise<PreparedPayload> {
         const source = (data && typeof data === 'object') ? (data as Record<string, unknown>) : {};
-        const listingType = (source.listingType as ListingTypeValue) || LISTING_TYPE.AD;
+        const existing = typeof previous === 'string' ? { categoryId: previous } : previous;
+        const listingType = existing?.listingType || (source.listingType as ListingTypeValue) || LISTING_TYPE.AD;
 
         // Reject legacy serviceTypes field immediately
         if (Object.prototype.hasOwnProperty.call(source, 'serviceTypes')) {
@@ -61,7 +62,7 @@ export class AdCreationService {
         }
 
         const payload: PreparedPayload & Record<string, unknown> = {
-            listingType,
+            ...(!partial && { listingType }),
             categoryId: typeof source.categoryId === 'string' ? source.categoryId : undefined,
             brandId: typeof source.brandId === 'string' ? source.brandId : undefined,
             modelId: typeof source.modelId === 'string' ? source.modelId : undefined,
@@ -109,7 +110,6 @@ export class AdCreationService {
             if (payload.description.length < 20) throw new AppError('Description must be at least 20 characters.', 400);
         }
 
-        const existing = typeof previous === 'string' ? { categoryId: previous } : previous;
         await applyListingRequirements({ payload, source, context, listingType, partial, existing });
 
         if (payload.location) {
@@ -196,6 +196,12 @@ export class AdCreationService {
             payload.expiresAt = (context.actor === 'ADMIN' || isLocalAutoApprove) ? await computeActiveExpiry(listingType) : undefined;
         }
 
+        if (partial) {
+            for (const key of Object.keys(payload)) {
+                if (payload[key] === undefined) delete payload[key];
+            }
+        }
+
         // --- Compute Lightweight Listing Quality Score ---
         if (listingType === LISTING_TYPE.SERVICE) {
             const { calculateServiceQuality } = await import('../../../../utils/serviceQuality');
@@ -209,7 +215,7 @@ export class AdCreationService {
                     };
                 }
             }
-            payload.listingQualityScore = calculateServiceQuality(merged, (source.business ?? context.business ?? undefined) as Record<string, unknown> | undefined);
+            payload.listingQualityScore = calculateServiceQuality(merged, context.business ?? undefined);
         } else {
             payload.listingQualityScore = computeListingQualityScore(payload);
         }

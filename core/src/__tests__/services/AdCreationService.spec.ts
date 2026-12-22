@@ -183,6 +183,8 @@ describe('AdCreationService.preparePayload', () => {
         const data = makeData({
             listingType: LISTING_TYPE.SERVICE,
             images: ['service-img.jpg'],
+        });
+        const context = makeContext({
             business: {
                 status: 'live',
                 locationId: new mongoose.Types.ObjectId().toString(),
@@ -192,7 +194,6 @@ describe('AdCreationService.preparePayload', () => {
                 }
             }
         });
-        const context = makeContext();
 
         await AdCreationService.preparePayload(data, context);
 
@@ -209,6 +210,8 @@ describe('AdCreationService.preparePayload', () => {
     it('should use calculateServiceQuality for service listings', async () => {
         const data = makeData({
             listingType: LISTING_TYPE.SERVICE,
+        });
+        const context = makeContext({
             business: {
                 status: 'live',
                 locationId: new mongoose.Types.ObjectId().toString(),
@@ -218,7 +221,6 @@ describe('AdCreationService.preparePayload', () => {
                 }
             }
         });
-        const context = makeContext();
 
         const payload = await AdCreationService.preparePayload(data, context);
 
