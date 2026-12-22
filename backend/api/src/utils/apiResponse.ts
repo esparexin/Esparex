@@ -12,7 +12,7 @@ function responseMeta(req: Request) {
     };
 }
 
-function parseResponse(schema: ZodType, payload: unknown) {
+export function parseResponse<T>(schema: ZodType<T>, payload: unknown) {
     try {
         return schema.parse(payload);
     } catch (error) {

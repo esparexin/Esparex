@@ -18,12 +18,16 @@ describe('CatalogCategoryHierarchy', () => {
         expect(request.parentBrandId).toBeUndefined();
         expect(request.listingId).toBeUndefined();
 
-        const hydratedRequest = CatalogRequest.hydrate({ ...fields, parentBrandId: null, listingId: null, adminNotes: null });
+        const hydratedRequest = CatalogRequest.hydrate({ ...fields, normalizedName: null, requestCount: null, parentBrandId: null, listingId: null, adminNotes: null });
         const serialized = serializeDoc(hydratedRequest);
         expect(serialized.parentBrandId).toBeUndefined();
         expect(serialized.listingId).toBeUndefined();
+        expect(serialized.normalizedName).toBeUndefined();
+        expect(serialized.requestCount).toBeUndefined();
         expect(serialized.adminNotes).toBeNull();
         await hydratedRequest.validate();
+        expect(hydratedRequest.requestCount).toBe(1);
+        expect(hydratedRequest.normalizedName).toBe(hydratedRequest.canonicalName);
         expect(hydratedRequest.$getChanges().$unset).toMatchObject({ parentBrandId: 1, listingId: 1 });
 
         const model = new CatalogRequest({ ...fields, requestType: 'model', parentBrandId: id, listingId: id });
