@@ -7,7 +7,6 @@ import { getSpareParts } from "../../controllers/admin/catalog/catalogSparePartC
 import { Request, Response } from "express";
 import mongoose from "mongoose";
 
-// Mock the Redis Cache
 jest.mock("@esparex/core/utils/redisCache", () => ({
     getCache: jest.fn(),
     setCache: jest.fn(),
@@ -25,31 +24,18 @@ jest.mock("@esparex/core/domains/catalog/application/services/CatalogBrandModelS
     getActiveBrandIds: jest.fn().mockResolvedValue(["active-brand"]),
 }));
 
-// Mock CatalogSparePartService functions
-jest.mock("@esparex/core/domains/catalog/application/services/CatalogSparePartService", () => {
-    const original = jest.requireActual("@esparex/core/domains/catalog/application/services/CatalogSparePartService");
-    return {
-        ...original,
-        getActiveBrandIdsForCategories: jest.fn().mockResolvedValue(["brand-1"]),
-        getActiveModelIdsForCategories: jest.fn().mockResolvedValue(["model-1"]),
-    };
-});
+jest.mock("@esparex/core/domains/catalog/application/services/CatalogSparePartService", () => ({
+    ...jest.requireActual("@esparex/core/domains/catalog/application/services/CatalogSparePartService"),
+    getActiveBrandIdsForCategories: jest.fn().mockResolvedValue(["brand-1"]),
+    getActiveModelIdsForCategories: jest.fn().mockResolvedValue(["model-1"]),
+}));
 
-// resolveEquivalentActiveCategoryIds is NOT mocked because it is no longer
-// called in getSparePartsPublic (Phase 2: strict category isolation).
-// The controller now uses [categoryObjectId] directly.
+jest.mock("../../controllers/admin/catalog/shared", () => ({
+    ...jest.requireActual("../../controllers/admin/catalog/shared"),
+    validateActiveCategories: jest.fn().mockResolvedValue({ ok: true }),
+    getActiveCategoryIds: jest.fn().mockResolvedValue([]),
+}));
 
-// Mock shared catalog controller helper functions
-jest.mock("../../controllers/admin/catalog/shared", () => {
-    const original = jest.requireActual("../../controllers/admin/catalog/shared");
-    return {
-        ...original,
-        validateActiveCategories: jest.fn().mockResolvedValue({ ok: true }),
-        getActiveCategoryIds: jest.fn().mockResolvedValue([])
-    };
-});
-
-// Mock Mongoose model queries
 const mockExec = jest.fn();
 const mockQuery = {
     skip: jest.fn().mockReturnThis(),
@@ -80,7 +66,6 @@ describe("Catalog list filtering and caching", () => {
             req: null
         } as any;
 
-        // Mock find and countDocuments
         SparePartModel.find = jest.fn().mockReturnValue(mockQuery);
         SparePartModel.countDocuments = jest.fn().mockResolvedValue(10);
     });
