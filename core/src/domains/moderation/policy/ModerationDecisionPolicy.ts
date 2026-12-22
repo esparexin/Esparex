@@ -47,6 +47,10 @@ export class ModerationDecisionPolicy {
             };
         }
 
+        if (response.requiresReview || !Number.isFinite(highestScore)) {
+            return { action: 'FLAG', reason: 'INCOMPLETE_VISION_RESULT', highestScore };
+        }
+
         if (highestScore >= this.flagThreshold) {
             return {
                 action: 'FLAG',

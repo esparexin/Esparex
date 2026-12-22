@@ -16,6 +16,7 @@ export interface ImageModerationRequest {
 
 export interface ImageModerationResponse {
     provider: string;
+    requiresReview?: boolean;
     latencyMs: number;
     adultScore: number;
     violenceScore: number;

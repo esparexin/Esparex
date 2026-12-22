@@ -107,7 +107,7 @@ test.describe("Post Ad Responsive & Hit-Testing Interaction Matrix", () => {
       if (box) {
         expect(box.x).toBeGreaterThanOrEqual(0);
         if (vp.isMobile) {
-          // On mobile bottom sheet, x should be 0 and width should equal screen width
+          expect(Math.round(box.height)).toBe(vp.height);
           expect(box.x).toBe(0);
           expect(Math.round(box.width)).toBe(vp.width);
         } else {
@@ -163,6 +163,17 @@ test.describe("Post Ad Responsive & Hit-Testing Interaction Matrix", () => {
 
       // Step 6: Confirm Step 2 opened
       await expect(page.locator('[data-testid="step-two-fields"]')).toBeVisible({ timeout: 15_000 });
+      if (vp.width === 375) {
+        const choose = page.waitForEvent("filechooser");
+        await page.getByRole("button", { name: "Add product photos" }).click();
+        const file = { name: "fixture.png", mimeType: "image/png", buffer: await page.screenshot() };
+        await (await choose).setFiles([file, file]);
+        await expect(page.getByText(/Duplicate image detected/)).toBeVisible();
+        await expect(page.getByText(/1\/\d+ selected/)).toBeVisible();
+        await page.getByRole("button", { name: /Remove photo/i }).click();
+        await page.getByRole("alertdialog").getByRole("button", { name: "Remove" }).click();
+        await expect(page.getByRole("button", { name: "Add product photos" })).toBeVisible();
+      }
       await page.screenshot({ path: testInfo.outputPath(`success-${vp.width}px.png`), fullPage: true });
     });
   }
@@ -194,6 +205,7 @@ test("brand picker restores focus on Escape and accepts keyboard selection", asy
   await page.getByRole("button", { name: /Mobiles/i }).click();
   const trigger = page.getByTestId("step-one-fields").getByPlaceholder(/Search or select brand/i);
   const search = page.getByRole("dialog").getByRole("combobox", { name: /Search or select brand/i });
+  await expect(trigger).toHaveAttribute("readonly", "");
   await trigger.focus();
   await trigger.press("Enter");
   await expect(search).toBeFocused();

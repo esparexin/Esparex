@@ -59,7 +59,7 @@ export function FeedEmptyState({ selectedType }: { selectedType?: PublicBrowseTy
             icon={PackageOpen}
             title={`No ${typeLabel} available right now.`}
             description="Try another listing type or change your location."
-            className="flex-auto py-4 sm:py-4 motion-reduce:animate-none"
+            className="py-8 sm:flex-auto sm:py-4 motion-reduce:animate-none"
         />
     );
 }

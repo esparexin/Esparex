@@ -1,7 +1,7 @@
 import { logger } from '@esparex/core';
 import { Request, Response } from 'express';
 import { respond } from "../../utils/respond";
-import { SMART_ALERT_MATCH_PAGE, type ApiResponse, SmartAlertMatchesEnvelopeSchema, SmartAlertQuotaEnvelopeSchema, SmartAlertQuotaSchema } from "@esparex/contracts";
+import { SMART_ALERT_MATCH_PAGE, SmartAlertListEnvelopeSchema, SmartAlertMatchesEnvelopeSchema, SmartAlertQuotaEnvelopeSchema } from "@esparex/contracts";
 import { sendErrorResponse } from "../../utils/errorResponse";
 import { toAlertContract } from '../../utils/smartAlertHelpers';
 import { getSmartAlertsForUser, getSmartAlertMatchesForUser, getSmartAlertQuotaForUser } from '@esparex/core/domains/notifications';
@@ -13,10 +13,10 @@ export const getSmartAlerts = async (req: Request, res: Response) => {
 
         if (admin) {
             const alerts = await getSmartAlertsForUser();
-            return res.json(respond<ApiResponse<unknown>>({
+            return res.json(respond({
                 success: true,
                 data: alerts.map(toAlertContract)
-            }));
+            }, SmartAlertListEnvelopeSchema));
         }
 
         if (user) {
@@ -28,8 +28,8 @@ export const getSmartAlerts = async (req: Request, res: Response) => {
             return res.json(respond({
                 success: true,
                 data: alerts.map(toAlertContract),
-                quota: SmartAlertQuotaSchema.parse(quota),
-            }));
+                quota,
+            }, SmartAlertListEnvelopeSchema));
         }
 
         sendErrorResponse(req, res, 401, 'Unauthorized');
@@ -49,8 +49,7 @@ export const getSmartAlertQuota = async (req: Request, res: Response) => {
         const userId = String(user.id || user._id);
         const quota = await getSmartAlertQuotaForUser(userId);
 
-        const payload = respond({ success: true, data: quota });
-        return res.json(SmartAlertQuotaEnvelopeSchema.parse(payload));
+        return res.json(respond({ success: true, data: quota }, SmartAlertQuotaEnvelopeSchema));
     } catch (error: unknown) {
         logger.error('Error fetching smart alert quota:', error);
         return sendErrorResponse(req, res, 500, 'Unable to load smart alert quota');
@@ -71,8 +70,7 @@ export const getSmartAlertMatches = async (req: Request, res: Response) => {
 
         const result = await getSmartAlertMatchesForUser(userId, { page, limit, alertId });
 
-        const payload = respond({ success: true, data: result });
-        return res.json(SmartAlertMatchesEnvelopeSchema.parse(payload));
+        return res.json(respond({ success: true, data: result }, SmartAlertMatchesEnvelopeSchema));
     } catch (error: unknown) {
         logger.error('Error fetching smart alert matches:', error);
         return sendErrorResponse(req, res, 500, 'Unable to load smart alert matches');
