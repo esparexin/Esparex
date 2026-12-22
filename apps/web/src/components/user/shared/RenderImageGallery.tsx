@@ -3,16 +3,15 @@ import { focusSheetTrigger } from "@/hooks/useVisualViewport";
 import { Upload } from "@esparex/ui";
 import { cn } from "@/lib/utils";
 import { Stack } from "@esparex/ui";
-import { UploadSourcePicker } from "./UploadSourcePicker";
 import { ListingImageTile } from "./ListingImageTile";
 import { useImageField } from './useImageField';
 
 export function renderImageGallery(imageFieldState: NonNullable<ReturnType<typeof useImageField>>) {
     const {
-        maxImages, images, onUpload, onRemove, onSetMain, onReorder, firstImageBadgeLabel, disabled, pickerOpen,
-        setPickerOpen, draggedIndex, setDraggedIndex, dropTargetIndex, setDropTargetIndex,
-        cameraInputRef, galleryInputRef, isDraggingOver, dropzoneProps, handleOpenPicker, handleCamera,
-        handleGallery, handleDrop, photoActions,
+        maxImages, images, onUpload, onRemove, onSetMain, onReorder, firstImageBadgeLabel, disabled,
+        draggedIndex, setDraggedIndex, dropTargetIndex, setDropTargetIndex,
+        galleryInputRef, isDraggingOver, dropzoneProps, handleOpenPicker,
+        handleDrop, photoActions,
     } = imageFieldState;
     return (
         <div className="w-full" {...dropzoneProps}>
@@ -87,22 +86,6 @@ export function renderImageGallery(imageFieldState: NonNullable<ReturnType<typeo
                 )}
 
                 <input
-                    ref={cameraInputRef}
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    className="hidden"
-                    tabIndex={-1}
-                    aria-label="Take photo with camera"
-                    disabled={disabled}
-                    onChange={(e) => {
-                        if (!e.target.files) return;
-                        onUpload(Array.from(e.target.files));
-                        e.target.value = "";
-                    }}
-                />
-
-                <input
                     ref={galleryInputRef}
                     type="file"
                     accept="image/*"
@@ -116,14 +99,6 @@ export function renderImageGallery(imageFieldState: NonNullable<ReturnType<typeo
                         onUpload(Array.from(e.target.files));
                         e.target.value = "";
                     }}
-                />
-
-                <UploadSourcePicker
-                    open={pickerOpen}
-                    onOpenChange={setPickerOpen}
-                    onCamera={handleCamera}
-                    onGallery={handleGallery}
-                    variant="listing"
                 />
             </Stack>
         </div>

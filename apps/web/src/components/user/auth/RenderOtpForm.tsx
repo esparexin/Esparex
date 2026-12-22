@@ -12,9 +12,9 @@ export function renderOtpForm(otpEntryViewState: NonNullable<ReturnType<typeof u
         isLocked, otpErrorMessage, otpRateLimitMessage, lockRemainingSeconds, otpInputDisabled,
     } = otpEntryViewState;
     return (
-        <div className="space-y-4">
+        <div className="min-h-0 space-y-2 overflow-y-auto overscroll-contain px-1 py-1">
           {/* Recipient Notice & Change */}
-          <div className="flex flex-col items-center justify-center gap-0.5 text-center -mt-2 sm:-mt-3 pb-1">
+          <div className="flex flex-col items-center justify-center gap-0.5 text-center pb-1">
             {existingUserName && step === "enterOtp" && (
               <p className="text-body font-semibold text-foreground">
                 Welcome back, <span className="font-bold">{existingUserName}</span>!

@@ -24,7 +24,7 @@ export function ImageUploadSection() {
                 disabled={isUploadingImages}
                 firstImageBadgeLabel="MAIN PHOTO"
                 error={combinedError}
-                helperText="Photos should be clear and product-focused"
+                helperText="Choose photos of the actual item. Remove screenshots, logos and ads before submitting for review."
             />
         </section>
     );
