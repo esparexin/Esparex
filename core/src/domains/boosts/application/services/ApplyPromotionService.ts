@@ -1,3 +1,4 @@
+import { requireFinancialWrites } from '../../../../config/financialAvailability';
 /**
  * ESPAREX — ApplyPromotionService.ts
  *
@@ -47,6 +48,7 @@ import { DEFAULT_PROMOTION_DAYS, promotionIdentity, type PromotionAdDoc, toReque
  * Applies a boost/spotlight promotion to a listing through the single canonical flow.
  */
 export async function applyPromotion(params: ApplyPromotionParams): Promise<ApplyPromotionResult> {
+    requireFinancialWrites();
     const {
         userId,
         listingId,

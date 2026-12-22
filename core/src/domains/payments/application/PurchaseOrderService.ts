@@ -1,3 +1,4 @@
+import { requireFinancialWrites } from '../../../config/financialAvailability';
 import { createHash } from 'node:crypto';
 import { PAYMENT_STATUS, type PurchaseIntent } from '@esparex/contracts';
 import Transaction, { type ITransaction } from '../../../models/Transaction';
@@ -23,6 +24,7 @@ export async function findPurchase(intent: PurchaseIntent, planId: string) {
 }
 
 export async function reservePurchase(intent: PurchaseIntent, payload: Partial<ITransaction>) {
+    requireFinancialWrites();
     const { _id, digest } = identity(intent.reference);
     const tx = new Transaction({
         ...payload, _id, metadata: { purchaseDigest: digest },
@@ -39,6 +41,7 @@ export async function reservePurchase(intent: PurchaseIntent, payload: Partial<I
 }
 
 export async function resolvePurchase(tx: ITransaction, created: boolean) {
+    requireFinancialWrites();
     if (!tx.gatewayOrderId) {
         if (tx.paymentGateway !== 'razorpay') return null;
         const { orders } = await getRazorpayClient();

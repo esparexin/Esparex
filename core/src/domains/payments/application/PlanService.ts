@@ -1,3 +1,4 @@
+import { requireFinancialWrites } from '../../../config/financialAvailability';
 import { isObjectIdInstance, parseHexObjectId } from '../../../utils/idUtils';
 import type mongoose from 'mongoose';
 import type { ClientSession } from 'mongoose';
@@ -81,6 +82,7 @@ export const renewBusinessPlan = async (
     planId: string | mongoose.Types.ObjectId,
     durationDays: number = 365
 ) => {
+    requireFinancialWrites();
     const user = isObjectIdInstance(userId) ? userId : parseHexObjectId(userId);
     const plan = isObjectIdInstance(planId) ? planId : parseHexObjectId(planId);
     if (!user || !plan) throw new AppError('Invalid renewal identifiers', 400);

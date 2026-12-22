@@ -5,18 +5,14 @@ const mockSession = {
     endSession: jest.fn(),
     inTransaction: jest.fn().mockReturnValue(true),
 };
-
 const mockStartSession = jest.fn().mockResolvedValue(mockSession);
-
 jest.mock("@esparex/core/events/LifecycleEventDispatcher", () => ({
     lifecycleEvents: { dispatch: jest.fn().mockResolvedValue(undefined) },
 }));
-
 jest.mock("@esparex/core/config/db", () => ({
     getAdminConnection: () => ({ models: {}, model: jest.fn() }),
     getUserConnection: () => ({ startSession: mockStartSession, models: {}, model: jest.fn() }),
 }));
-
 jest.mock("@esparex/core/models/Business", () => ({}));
 jest.mock("@esparex/core/models/User", () => ({}));
 jest.mock("@esparex/core/models/Transaction", () => Object.assign(
@@ -25,24 +21,19 @@ jest.mock("@esparex/core/models/Transaction", () => Object.assign(
 ));
 jest.mock("@esparex/core/models/Invoice", () => ({ findOne: jest.fn(), create: jest.fn() }));
 jest.mock("@esparex/core/models/AdminLog", () => ({ create: jest.fn().mockResolvedValue({}) }));
-
 jest.mock("@esparex/core/domains/payments/application/WalletService", () => ({
     credit: jest.fn(),
     buildWalletIncrement: jest.fn().mockReturnValue({ spotlightCredits: 1 }),
     hasWalletIncrement: jest.fn().mockReturnValue(true),
 }));
-
 jest.mock("@esparex/core/domains/payments/application/RevenueAnalytics", () => ({
     recordRevenue: jest.fn(),
 }));
-
 jest.mock("@esparex/core/domains/payments/application/InvoiceService", () => ({
     buildInvoicePayload: jest.fn().mockResolvedValue({ invoiceData: { invoiceNumber: "ESP-2026-000001" } }),
     ensureInvoicePdf: jest.fn().mockResolvedValue(undefined),
 }));
-
 jest.mock("@esparex/core/config/razorpay", () => ({ getRazorpayClient: jest.fn() }));
-
 import { lifecycleEvents } from "../../events/LifecycleEventDispatcher";
 import { ensureInvoicePdf } from "../../domains/payments/application/InvoiceService";
 import Invoice from "../../models/Invoice";
@@ -61,6 +52,18 @@ describe("PaymentProcessingService", () => {
         gatewayAmountPaise: 19900,
         gatewayCurrency: "INR",
     } as const;
+
+    it.each(['webhook', 'recovery'] as const)('holds %s before creating a session or issuing benefits', async source => {
+        const runtime = jest.replaceProperty(process, 'env', { ...process.env, NODE_ENV: 'production' });
+        try {
+            await expect(processSuccessfulPayment({ ...payment, source })).rejects.toMatchObject({ statusCode: 503 });
+            expect(mockStartSession).not.toHaveBeenCalled();
+            expect(credit).not.toHaveBeenCalled();
+            expect(Invoice.create).not.toHaveBeenCalled();
+        } finally {
+            runtime.restore();
+        }
+    });
 
     function preparePayment() {
         const tx = {

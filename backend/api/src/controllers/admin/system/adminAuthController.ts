@@ -89,14 +89,11 @@ export const adminLogin = async (req: Request, res: Response) => {
             return sendAdminError(req, res, 'Invalid email or password', 401);
         }
 
-        // Use updateOne to bypass pre-save hooks — avoids accidental bcrypt re-hash
-        // when +password / +twoFactorSecret were explicitly selected on this doc.
-        await updateAdminLastLogin(admin._id);
-
         const adminData = admin.toObject({ virtuals: true }) as Partial<IAdmin>;
-        if (adminData.role) {
-            adminData.role = normalizeRole(adminData.role);
+        if (!adminData.role) {
+            return sendAdminError(req, res, 'Invalid email or password', 401);
         }
+        adminData.role = normalizeRole(adminData.role);
         delete (adminData as Record<string, unknown>).password;
         delete (adminData as Record<string, unknown>).twoFactorSecret;
         const adminDataWithId = adminData as Partial<IAdmin> & {
@@ -132,8 +129,12 @@ export const adminLogin = async (req: Request, res: Response) => {
             return sendAdminError(req, res, 'Invalid admin payload', 500);
         }
 
+        // Use updateOne to bypass pre-save hooks — avoids accidental bcrypt re-hash
+        // when +password / +twoFactorSecret were explicitly selected on this doc.
+        await updateAdminLastLogin(admin._id);
+
         // Use standardized token generation
-        const token = generateAdminToken({ id: tokenId, role: adminData.role || 'admin' });
+        const token = generateAdminToken({ id: tokenId, role: adminData.role });
 
         // 🔒 UNIFIED SESSION COOKIE
         const cookieOptions = getAdminCookieOptions(await getAdminSessionTtlMs());
@@ -156,7 +157,7 @@ export const adminLogin = async (req: Request, res: Response) => {
             action: 'LOGIN',
             targetType: 'Admin',
             targetId: String(tokenId),
-            metadata: { email: admin.email, role: adminData.role || 'admin' },
+            metadata: { email: admin.email, role: adminData.role },
             actorIdOverride: String(tokenId)
         });
 

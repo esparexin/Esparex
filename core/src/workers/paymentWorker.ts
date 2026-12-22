@@ -1,3 +1,4 @@
+import { financialWritesHeld } from '../config/financialAvailability';
 import { Worker } from "bullmq";
 import { env } from "../config/env";
 import { redisConnection, shouldDisableQueueConnection } from "../queues/redisConnection";
@@ -14,7 +15,7 @@ let activeWorker: PaymentWorker | undefined;
 
 // The core barrel is imported by API and scheduler processes too.
 export function startPaymentWorker(): PaymentWorker | undefined {
-    if (env.PROCESS_ROLE !== 'worker' || shouldDisableQueueConnection) return undefined;
+    if (financialWritesHeld() || env.PROCESS_ROLE !== 'worker' || shouldDisableQueueConnection) return undefined;
     if (activeWorker) return activeWorker;
 
     const paymentWorker = new Worker<PaymentQueueJobData, void, "process_payment_capture">(
