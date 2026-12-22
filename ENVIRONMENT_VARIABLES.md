@@ -135,6 +135,7 @@
 | `NEXT_PUBLIC_FIREBASE_APP_ID` | No | — | all | Vercel Web | No | Firebase app ID |
 | `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID` | No | — | all | Vercel Web | No | Firebase analytics measurement ID |
 | `NEXT_PUBLIC_FIREBASE_VAPID_KEY` | No | — | all | Vercel Web | No | Firebase web push VAPID key |
+| `NEXT_PUBLIC_GTM_ID` | No | — | all | Vercel Web | No | Google Tag Manager container ID (e.g. `GTM-PHT8NBW3`) |
 | `NEXT_PUBLIC_ADMIN_API_URL` | Yes (prod) | — | all | Vercel Admin | No | Admin API base URL |
 | `NEXT_PUBLIC_ADMIN_API_TIMEOUT_MS` | No | `20000` | all | Vercel Admin | No | Admin API request timeout |
 

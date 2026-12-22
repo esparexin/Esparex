@@ -55,6 +55,10 @@ const connectSrc = [
     'https://api.razorpay.com',
     'https://lumberjack.razorpay.com',
     'https://*.razorpay.com',
+    'https://www.googletagmanager.com',
+    'https://www.google-analytics.com',
+    'https://*.google-analytics.com',
+    'https://*.analytics.google.com',
     ...dynamicApiConnectSources,
 ].join(' ');
 
@@ -68,6 +72,7 @@ const scriptSrc = [
     'https://*.vercel.live',
     'https://checkout.razorpay.com',
     'https://*.razorpay.com',
+    'https://www.googletagmanager.com',
 ].join(' ');
 
 /** @type {import('next').NextConfig} */
@@ -117,7 +122,7 @@ const nextConfig = {
                             `connect-src ${connectSrc}`,
 
                             "frame-ancestors 'self'",
-                            "frame-src 'self' https://www.openstreetmap.org https://vercel.live https://*.vercel.live https://api.razorpay.com https://checkout.razorpay.com https://*.razorpay.com",
+                            "frame-src 'self' https://www.openstreetmap.org https://vercel.live https://*.vercel.live https://api.razorpay.com https://checkout.razorpay.com https://*.razorpay.com https://www.googletagmanager.com",
                             "base-uri 'self'",
                             "form-action 'self'"
                         ].join('; ')

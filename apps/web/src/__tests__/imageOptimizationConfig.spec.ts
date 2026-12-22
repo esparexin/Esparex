@@ -59,6 +59,8 @@ describe('Web content security policy', () => {
     it('limits active content and retains the configured secure API and socket', async () => {
         const csp = await policy('https://api.example.test/api/v1');
         expect(csp).toContain('https://api.example.test wss://api.example.test');
+        expect(csp).toContain('https://www.googletagmanager.com');
+        expect(csp).toContain('https://www.google-analytics.com');
         expect(csp).toContain("object-src 'none'");
         expect(csp).toContain("script-src-attr 'none'");
         expect(csp).toContain("frame-ancestors 'self'");

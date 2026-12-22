@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { Geist } from 'next/font/google';
 import Script from 'next/script';
 import '../styles/globals.css';
+import { GoogleTagManager, GoogleTagManagerNoscript } from '@/components/analytics/GoogleTagManager';
 import { RootClientShell } from '@/components/providers/RootClientShell';
 
 export { viewport, metadata } from './rootMetadata';
@@ -20,7 +21,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     return (
         <html lang="en" className={geist.variable} suppressHydrationWarning>
             <body className="font-sans antialiased">
+                <GoogleTagManagerNoscript />
                 <RootClientShell>{children}</RootClientShell>
+                <GoogleTagManager />
                 {adSenseClientId && (
                     <Script
                         async
