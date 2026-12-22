@@ -3,34 +3,23 @@ const mockSendSuccessResponse = jest.fn();
 const mockSendErrorResponse = jest.fn();
 const mockRunSweep = jest.fn().mockResolvedValue(undefined);
 const mockGetListingStatusCounts = jest.fn();
-const mockLogger = {
-    error: jest.fn(),
-    warn: jest.fn(),
-    info: jest.fn(),
-    debug: jest.fn(),
-};
+const mockLogger = { error: jest.fn(), warn: jest.fn(), info: jest.fn(), debug: jest.fn() };
 
 // Setup Mocks
 const mockAggregate = jest.fn();
 jest.mock('@esparex/core/models/Ad', () => ({
     __esModule: true,
-    default: {
-        aggregate: (...args: any[]) => mockAggregate(...args),
-    },
+    default: { aggregate: (...args: any[]) => mockAggregate(...args) },
 }));
 
 jest.mock('@esparex/core', () => ({
     ...jest.requireActual('@esparex/core'),
-    AdAggregationService: {
-        getOwnerListings: (...args: unknown[]) => mockGetOwnerListings(...args),
-    },
+    AdAggregationService: { getOwnerListings: (...args: unknown[]) => mockGetOwnerListings(...args) },
     AdMetricsService: {
         getSellerListingStats: jest.fn().mockResolvedValue({}),
         getListingStatusCountsForSeller: (...args: unknown[]) => mockGetListingStatusCounts(...args),
     },
-    ListingExpiryService: {
-        runSweep: (...args: unknown[]) => mockRunSweep(...args),
-    },
+    ListingExpiryService: { runSweep: (...args: unknown[]) => mockRunSweep(...args) },
     logger: mockLogger,
 }));
 
@@ -61,7 +50,6 @@ describe('stats.controller getMyListingStatusCounts', () => {
         const res = {} as any;
 
         await getMyListingStatusCounts(req, res);
-
         expect(mockGetListingStatusCounts).toHaveBeenCalledWith('65f0a1b2c3d4e5f6a7b8c9d1', undefined);
         expect(mockSendSuccessResponse).toHaveBeenCalledWith(res, mockCounts);
     });
@@ -73,7 +61,6 @@ describe('stats.controller getMyListingStatusCounts', () => {
         const res = {} as any;
 
         await getMyListingStatusCounts(req, res);
-
         expect(mockSendErrorResponse).toHaveBeenCalledWith(req, res, 401, 'Unauthorized');
     });
 
@@ -88,7 +75,6 @@ describe('stats.controller getMyListingStatusCounts', () => {
         const res = {} as any;
 
         await getMyListingStatusCounts(req, res);
-
         expect(mockLogger.error).toHaveBeenCalledWith('Failed to fetch my status counts', { error });
         expect(mockSendErrorResponse).toHaveBeenCalledWith(req, res, 500, 'Failed to fetch listing status counts');
     });
@@ -107,7 +93,6 @@ describe('stats.controller getMyTabListings', () => {
         const res = {} as any;
 
         await getMyTabListings(req, res);
-
         expect(mockSendErrorResponse).toHaveBeenCalledWith(req, res, 401, 'Unauthorized');
     });
 
@@ -123,7 +108,6 @@ describe('stats.controller getMyTabListings', () => {
         await getMyTabListings(req, res);
 
         const [receivedQuery, receivedPage, receivedLimit] = mockGetOwnerListings.mock.calls[0];
-
         expect(receivedPage).toBe(1);
         expect(receivedLimit).toBe(10);
         expect(receivedQuery.sellerId).toEqual('65f0a1b2c3d4e5f6a7b8c9d1');
@@ -165,7 +149,6 @@ describe('stats.controller getMyTabListings', () => {
         const res = {} as any;
 
         await getMyTabListings(req, res);
-
         expect(mockGetOwnerListings).toHaveBeenCalledWith(
             expect.objectContaining({
                 status: 'pending',
@@ -185,7 +168,6 @@ describe('stats.controller getMyTabListings', () => {
         const res = {} as any;
 
         await getMyTabListings(req, res);
-
         expect(mockGetOwnerListings).toHaveBeenCalledWith(
             expect.objectContaining({
                 $or: expect.arrayContaining([
@@ -208,7 +190,6 @@ describe('stats.controller getMyTabListings', () => {
         const res = {} as any;
 
         await getMyTabListings(req, res);
-
         expect(mockLogger.error).toHaveBeenCalledWith('Failed to fetch tab listings', { error });
         expect(mockSendErrorResponse).toHaveBeenCalledWith(req, res, 500, 'Failed to retrieve listings');
     });
