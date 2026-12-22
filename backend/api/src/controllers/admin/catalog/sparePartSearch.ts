@@ -6,13 +6,6 @@ import { SparePartModel, findCategoryIdBySlug, getActiveBrandIdsForCategories, g
 import { QueryRecord, ACTIVE_CATEGORY_QUERY, validateActiveCategories, getActiveCategoryIds, sendEmptyPublicList, applyCatalogStatusFilter, CATALOG_PUBLIC_VISIBILITY_QUERY } from './shared';
 import { CategoryQueryBuilder } from '@esparex/core';
 import { LISTING_TYPE, ListingTypeValue } from "@esparex/contracts";
-import { getCache, setCache } from '@esparex/core';
-import { CATALOG_CACHE_TTL } from './adminCatalogShared';
-
-// ── Cache helpers ──────────────────────────────────────────────────────────
-const sparePartsCacheKey = (categoryId: string, listingType?: string) =>
-    `catalog:spare-parts:${categoryId}:${listingType ?? 'all'}`;
-
 // ── Helper: Normalize listing type from query params ──────────────────────
 const normalizeListingTypeFromQuery = (listingTypeParam?: unknown): ListingTypeValue | undefined => {
     const value = listingTypeParam;
@@ -81,15 +74,6 @@ export const getSparePartsPublic = async (req: Request, res: Response) => {
         return sendEmptyPublicList(res);
     }
 
-    // ── Redis cache (checked before expensive DB lookups) ───────────────────
-    // Cache key is strictly scoped to the exact resolved categoryId so that
-    // results from different categories can never bleed across cache entries.
-    const cacheKey = sparePartsCacheKey(categoryObjectId ?? 'all', requestedListingType);
-    const cached = await getCache<unknown>(cacheKey);
-    if (cached) {
-        return res.json(cached);
-    }
-
     // Fetch active brands and models for this exact category
     const [activeBrandIds, activeModelIds] = await Promise.all([
         getActiveBrandIdsForCategories(activeCategoryIds),
@@ -130,20 +114,8 @@ export const getSparePartsPublic = async (req: Request, res: Response) => {
         listingType: requestedListingType
     });
 
-    const originalJson = res.json.bind(res);
-    res.json = (body: unknown) => {
-        if (res.statusCode >= 200 && res.statusCode < 300) {
-            setCache(cacheKey, body, CATALOG_CACHE_TTL).catch(() => { /* silent */ });
-        }
-        return originalJson(body);
-    };
-
-    // Clean query params
-    const cleanQuery = { ...req.query };
-
     return handlePaginatedContent(req, res, SparePartModel, {
         publicQuery,
-        queryParams: cleanQuery,
         searchFields: ['name', 'canonicalName', 'aliases'],
         defaultSort: { sortOrder: 1 }
     });

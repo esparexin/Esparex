@@ -105,6 +105,11 @@ export const AdPayloadSchema = BaseAdPayloadSchema.superRefine((data, ctx) => {
         });
     }
 
+    // Models are optional, but an existing model always needs its catalog parent.
+    if ((data.modelId && !data.brandId) || (data.customModelName && !data.brandId && !data.customBrandName)) {
+        ctx.addIssue({ path: ['brandId'], message: 'Select a brand for this model', code: z.ZodIssueCode.custom });
+    }
+
     // Free item vs priced item rule: if not marked free, price must be at least ₹1
     if (!data.isFree && (data.price === undefined || data.price < 1)) {
         ctx.addIssue({

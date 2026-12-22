@@ -28,6 +28,19 @@ describe('CatalogValidationService Mock-Based Testing', () => {
         jest.clearAllMocks();
     });
 
+    it('checks model scope even when the brand belongs to both categories', async () => {
+        const brand = '65fa29c9d2c1f2e165fa29ca';
+        const model = '65fa29c9d2c1f2e165fa29cb';
+        const phone = '65fa29c9d2c1f2e165fa29cc';
+        const laptop = '65fa29c9d2c1f2e165fa29cd';
+        mockModelRepository.findById.mockResolvedValue({
+            brandId: brand, categoryIds: [phone], isActive: true, isDeleted: false, approvalStatus: 'approved',
+        });
+        expect(await service.validateModelBelongsToBrand(model, brand, laptop)).toMatchObject({ ok: false });
+        expect(await service.validateModelBelongsToBrand(model, brand, phone)).toMatchObject({ ok: true });
+        expect(await service.validateModelBelongsToBrand(model, laptop, phone)).toMatchObject({ ok: false });
+    });
+
     describe('validateBrandBelongsToCategory', () => {
         it('should fail if brand is not active', async () => {
             mockBrandRepository.findById.mockResolvedValueOnce({

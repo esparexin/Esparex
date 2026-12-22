@@ -81,8 +81,8 @@ export async function validateCategoryIsActive(categoryId: string): Promise<Vali
     return getServiceInstance().validateCategoryIsActive(categoryId);
 }
 
-export async function validateModelBelongsToBrand(modelId: string, brandId?: string): Promise<ValidationResult> {
-    return getServiceInstance().validateModelBelongsToBrand(modelId, brandId);
+export async function validateModelBelongsToBrand(modelId: string, brandId?: string, categoryId?: string): Promise<ValidationResult> {
+    return getServiceInstance().validateModelBelongsToBrand(modelId, brandId, categoryId);
 }
 
 export async function validateAdCategoryCapability(categoryId: string): Promise<ValidationResult> {

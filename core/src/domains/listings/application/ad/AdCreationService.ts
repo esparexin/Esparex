@@ -44,8 +44,8 @@ export class AdCreationService {
         data: unknown,
         context: AdContext,
         partial: boolean = false,
-        fallbackCategoryId?: string,
-        adId?: string
+        previous?: string | Pick<PreparedPayload, 'categoryId' | 'brandId' | 'modelId'>,
+        adId?: string,
     ): Promise<PreparedPayload> {
         const source = (data && typeof data === 'object') ? (data as Record<string, unknown>) : {};
         const listingType = (source.listingType as ListingTypeValue) || LISTING_TYPE.AD;
@@ -84,6 +84,11 @@ export class AdCreationService {
             attributes: source.attributes && typeof source.attributes === 'object' ? (source.attributes as Record<string, unknown>) : undefined,
         };
 
+        if (!partial) {
+            if (source.pendingBrandRequestId && !payload.brandId) payload.pendingBrandRequestId = source.pendingBrandRequestId;
+            if (source.pendingModelRequestId && !payload.modelId) payload.pendingModelRequestId = source.pendingModelRequestId;
+        }
+
         // Service specific fields normalization and extraction
         if (listingType === LISTING_TYPE.SERVICE) {
             if (typeof source.price === 'number' && source.priceMin === undefined) {
@@ -104,7 +109,8 @@ export class AdCreationService {
             if (payload.description.length < 20) throw new AppError('Description must be at least 20 characters.', 400);
         }
 
-        await applyListingRequirements({ payload, source, context, listingType, partial, fallbackCategoryId });
+        const existing = typeof previous === 'string' ? { categoryId: previous } : previous;
+        await applyListingRequirements({ payload, source, context, listingType, partial, existing });
 
         if (payload.location) {
             // Require locationId for canonical enforcement

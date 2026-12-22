@@ -1,6 +1,9 @@
+import { getBrands } from "../../controllers/admin/catalog/adminBrandController";
+import { getServiceTypes } from "../../controllers/admin/catalog/catalogReferenceController";
+import { getScreenSizes } from "../../controllers/admin/catalog/screenSizeController";
+import { getModels } from "../../controllers/admin/catalog/adminModelController";
+import { BrandModel, ServiceTypeModel, ScreenSizeModel, CatalogModel, SparePartModel, getCache, setCache } from "@esparex/core";
 import { getSpareParts } from "../../controllers/admin/catalog/catalogSparePartController";
-import { SparePartModel } from "@esparex/core";
-import { getCache, setCache } from "@esparex/core";
 import { Request, Response } from "express";
 import mongoose from "mongoose";
 
@@ -9,6 +12,17 @@ jest.mock("@esparex/core/utils/redisCache", () => ({
     getCache: jest.fn(),
     setCache: jest.fn(),
     CACHE_TTLS: { CATEGORIES: 300 }
+}));
+
+jest.mock("@esparex/core/domains/catalog/application/services/CatalogReferenceService", () => ({
+    ...jest.requireActual("@esparex/core/domains/catalog/application/services/CatalogReferenceService"),
+    findCategoryBySlug: jest.fn().mockResolvedValue(null),
+    getActiveBrandsForScreenSizes: jest.fn().mockResolvedValue([]),
+}));
+
+jest.mock("@esparex/core/domains/catalog/application/services/CatalogBrandModelService", () => ({
+    ...jest.requireActual("@esparex/core/domains/catalog/application/services/CatalogBrandModelService"),
+    getActiveBrandIds: jest.fn().mockResolvedValue(["active-brand"]),
 }));
 
 // Mock CatalogSparePartService functions
@@ -41,6 +55,7 @@ const mockQuery = {
     skip: jest.fn().mockReturnThis(),
     limit: jest.fn().mockReturnThis(),
     sort: jest.fn().mockReturnThis(),
+    populate: jest.fn().mockReturnThis(),
     lean: jest.fn().mockReturnThis(),
     exec: mockExec,
     then: jest.fn().mockImplementation(function (onFulfilled) {
@@ -48,12 +63,13 @@ const mockQuery = {
     })
 };
 
-describe("catalogSparePartController Category Filtering & Caching", () => {
+describe("Catalog list filtering and caching", () => {
     let mockRes: Response;
     let mockJson: jest.Mock;
 
     beforeEach(() => {
         jest.clearAllMocks();
+        mockExec.mockReset();
         mockJson = jest.fn();
         mockRes = {
             json: mockJson,
@@ -87,133 +103,109 @@ describe("catalogSparePartController Category Filtering & Caching", () => {
             (setCache as jest.Mock).mockResolvedValue(true);
         });
 
-        it("queries MongoDB with the correct category ID for Mobiles", async () => {
-            const req = createMockRequest("69c24a14a58d20c75c6b09d8"); // Mobiles
-            (mockRes as any).req = req;
-
-            mockExec.mockResolvedValueOnce([
-                { _id: "part-1", name: "Mobile Battery" }
-            ]);
-
-            await getSpareParts(req, mockRes);
-
-            // Assert DB is queried with categoryIds matching Mobiles (Mongoose ObjectId)
+        it.each([
+            ["69c24a14a58d20c75c6b09d8", "Mobile Battery"],
+            ["69c24a14a58d20c75c6b09d9", "TV Panel"],
+        ])("queries MongoDB for the exact category %s", async (categoryId, name) => {
+            const req = createMockRequest(categoryId);
+            mockExec.mockResolvedValueOnce([{ _id: "part-1", name }]);
+            await getSpareParts(req, { ...mockRes, req });
             expect(SparePartModel.find).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    categoryIds: new mongoose.Types.ObjectId("69c24a14a58d20c75c6b09d8")
-                })
+                expect.objectContaining({ categoryIds: new mongoose.Types.ObjectId(categoryId) })
             );
-            expect(mockJson).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    data: expect.objectContaining({
-                        items: expect.arrayContaining([
-                            expect.objectContaining({ name: "Mobile Battery" })
-                        ])
-                    })
-                })
-            );
-        });
-
-        it("queries MongoDB with the correct category ID for LED TVs", async () => {
-            const req = createMockRequest("69c24a14a58d20c75c6b09d9"); // LED TVs
-            (mockRes as any).req = req;
-
-            mockExec.mockResolvedValueOnce([
-                { _id: "part-2", name: "TV Panel" }
-            ]);
-
-            await getSpareParts(req, mockRes);
-
-            // Assert DB is queried with categoryIds matching LED TVs (Mongoose ObjectId)
-            expect(SparePartModel.find).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    categoryIds: new mongoose.Types.ObjectId("69c24a14a58d20c75c6b09d9")
-                })
-            );
-            expect(mockJson).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    data: expect.objectContaining({
-                        items: expect.arrayContaining([
-                            expect.objectContaining({ name: "TV Panel" })
-                        ])
-                    })
-                })
-            );
+            expect(mockJson.mock.lastCall?.[0].data.items).toEqual([{ id: "part-1", name }]);
         });
     });
 
     describe("With Redis Caching Enabled (Cache Key Partitioning Verification)", () => {
-        let localCacheStore: Record<string, any> = {};
+        const localCacheStore = new Map<string, unknown>();
 
         beforeEach(() => {
-            localCacheStore = {};
+            localCacheStore.clear();
             (getCache as jest.Mock).mockImplementation(async (key: string) => {
-                return localCacheStore[key] || null;
+                return localCacheStore.get(key) ?? null;
             });
-            (setCache as jest.Mock).mockImplementation(async (key: string, value: any) => {
-                localCacheStore[key] = value;
+            (setCache as jest.Mock).mockImplementation(async (key: string, value: unknown) => {
+                localCacheStore.set(key, value);
                 return true;
             });
         });
 
-        it("verifies that cache keys are correctly partitioned and no collision occurs", async () => {
-            // 1. Request Mobiles (Category A)
-            const reqMobile = createMockRequest("69c24a14a58d20c75c6b09d8");
-            (mockRes as any).req = reqMobile;
+        it.each([
+            ["brands", getBrands, BrandModel],
+            ["models", getModels, CatalogModel],
+            ["spare-parts", getSpareParts, SparePartModel],
+            ["screen-sizes", getScreenSizes, ScreenSizeModel],
+            ["service-types", getServiceTypes, ServiceTypeModel],
+        ] as const)("isolates cold and warm %s reads across category switches and pages", async (path, handler, model) => {
+            const find = jest.fn().mockReturnValue(mockQuery);
+            model.find = find;
+            model.countDocuments = jest.fn().mockResolvedValue(2);
+            const [tv, laptop, mobile] = Array.from({ length: 3 }, () => new mongoose.Types.ObjectId().toString());
+            const read = async (categoryId: string, page = "1") => {
+                const req = createMockRequest(categoryId);
+                Object.assign(req, { path: "/" + path, originalUrl: "/api/v1/catalog/" + path });
+                req.query.page = page;
+                const res = { ...mockRes, req };
+                await handler(req, res);
+                return mockJson.mock.lastCall?.[0].data.items;
+            };
+            for (const categoryId of [tv, laptop, mobile]) {
+                mockExec.mockResolvedValueOnce([{ categoryId }]);
+                expect(await read(categoryId)).toEqual([{ categoryId }]);
+                expect(find).toHaveBeenLastCalledWith(expect.objectContaining({
+                    [path === "screen-sizes" ? "categoryId" : "categoryIds"]: new mongoose.Types.ObjectId(categoryId),
+                }));
+            }
+            mockExec.mockResolvedValueOnce([{ categoryId: tv, page: 2 }]);
+            expect(await read(tv, "2")).toEqual([{ categoryId: tv, page: 2 }]);
+            for (const categoryId of [tv, mobile, laptop]) {
+                expect(await read(categoryId)).toEqual([{ categoryId }]);
+            }
+            expect(find).toHaveBeenCalledTimes(4);
+        });
 
-            mockExec.mockResolvedValueOnce([
-                { _id: "part-1", name: "Mobile Battery" }
-            ]);
+        it("never broadens an unknown service category into the unfiltered list", async () => {
+            const req = createMockRequest("missing-category");
+            await getServiceTypes(req, { ...mockRes, req });
+            expect(mockJson.mock.lastCall?.[0].data.items).toEqual([]);
+            expect(getCache).not.toHaveBeenCalled();
+        });
 
-            await getSpareParts(reqMobile, mockRes);
+        it("partitions admin visibility after status is consumed by the controller", async () => {
+            const read = async (status: string) => {
+                const req = createMockRequest();
+                Object.assign(req, { path: "/brands", originalUrl: "/api/v1/admin/catalog/brands", admin: {} });
+                req.query.status = status;
+                await getBrands(req, { ...mockRes, req });
+                return mockJson.mock.lastCall?.[0].data.items;
+            };
+            BrandModel.find = jest.fn().mockReturnValue(mockQuery);
+            BrandModel.countDocuments = jest.fn().mockResolvedValue(1);
+            mockExec.mockResolvedValueOnce([{ isActive: true }]).mockResolvedValueOnce([{ isActive: false }]);
+            expect(await read("active")).toEqual([{ isActive: true }]);
+            expect(await read("inactive")).toEqual([{ isActive: false }]);
+            expect(await read("active")).toEqual([{ isActive: true }]);
+            expect(BrandModel.find).toHaveBeenCalledTimes(2);
+        });
 
-            // Verify Mobile query executed and cached
-            expect(SparePartModel.find).toHaveBeenCalledTimes(1);
-            expect(mockJson).toHaveBeenLastCalledWith(
-                expect.objectContaining({
-                    data: expect.objectContaining({
-                        items: expect.arrayContaining([
-                            expect.objectContaining({ name: "Mobile Battery" })
-                        ])
-                    })
-                })
-            );
-
-            // 2. Request LED TVs (Category B)
-            const reqTv = createMockRequest("69c24a14a58d20c75c6b09d9");
-            (mockRes as any).req = reqTv;
-
-            mockExec.mockResolvedValueOnce([
-                { _id: "part-2", name: "TV Panel" }
-            ]);
-
-            // Clear find mock history to track if it is called again
-            (SparePartModel.find as jest.Mock).mockClear();
-
-            await getSpareParts(reqTv, mockRes);
-
-            // VERIFY FIX:
-            // - SparePartModel.find IS called again (because it does NOT hit Mobiles cache!)
-            expect(SparePartModel.find).toHaveBeenCalledTimes(1);
-
-            // - The returned items are TV Panel instead of Mobile Battery!
-            expect(mockJson).toHaveBeenLastCalledWith(
-                expect.objectContaining({
-                    data: expect.objectContaining({
-                        items: expect.arrayContaining([
-                            expect.objectContaining({ name: "TV Panel" })
-                        ])
-                    })
-                })
-            );
-
-            // - Let's inspect the exact cache keys generated
-            const cachedKeys = Object.keys(localCacheStore);
-            // Verify that the generated key DOES contain the categoryId string
-            const mobileKey = cachedKeys.find(k => k.includes("69c24a14a58d20c75c6b09d8"));
-            const tvKey = cachedKeys.find(k => k.includes("69c24a14a58d20c75c6b09d9"));
-            expect(mobileKey).toBeDefined();
-            expect(tvKey).toBeDefined();
+        it("does not reuse a validator across distinct warm results", async () => {
+            const read = async (categoryId: string) => {
+                const req = createMockRequest(categoryId);
+                const res = { ...mockRes, req, setHeader: jest.fn() };
+                await getSpareParts(req, res);
+                return res.setHeader.mock.calls.find(([key]) => key === "ETag")?.[1];
+            };
+            const first = new mongoose.Types.ObjectId().toString();
+            const second = new mongoose.Types.ObjectId().toString();
+            mockExec.mockResolvedValueOnce([{ name: "Battery" }]).mockResolvedValueOnce([{ name: "Panel" }]);
+            await read(first);
+            await read(second);
+            const tag = await read(first);
+            expect(tag).toBeDefined();
+            expect(await read(second)).not.toBe(tag);
+            expect(SparePartModel.find).toHaveBeenCalledTimes(2);
+            expect(mockJson.mock.lastCall?.[0].data.items).toEqual([{ name: "Panel" }]);
         });
     });
 });
