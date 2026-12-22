@@ -46,7 +46,7 @@ describe("Web business listing lifecycle", () => {
         const created = { ...form, id, listingType, sparePartId: service ? undefined : id };
         post.mockResolvedValue({ data: { success: true, data: created } });
         await submit()(form);
-        const [path, sent] = post.mock.calls.at(-1)!;
+        const [path, sent] = post.mock.lastCall ?? [];
         expect(path).toBe(API_ROUTES.USER.LISTINGS);
         const stored = ListingCreatePayloadSchema.parse(sent);
         expect(stored.price).toBe(form.price);
@@ -55,7 +55,7 @@ describe("Web business listing lifecycle", () => {
 
         patch.mockResolvedValue({ data: { success: true, data: { ...created, price: 500 } } });
         await submit(id)({ ...values, price: 500, images: form.images });
-        const [editPath, changed] = patch.mock.calls.at(-1)!;
+        const [editPath, changed] = patch.mock.lastCall ?? [];
         expect(editPath).toBe(API_ROUTES.USER.LISTING_EDIT(id));
         expect(changed).not.toHaveProperty("location");
         expect(changed).not.toHaveProperty("listingType");
