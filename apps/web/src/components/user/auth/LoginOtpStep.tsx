@@ -60,7 +60,7 @@ export function LoginOtpStep(props: LoginOtpStepProps) {
             !isOtpComplete ||
             (requiresName && !nameValue.trim())
           }
-          className="flex-1 h-12 rounded-xl font-semibold text-body bg-success-dark hover:brightness-95 text-white shadow-sm shadow-success/20 transition-colors disabled:opacity-40 disabled:bg-success-dark disabled:text-white disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
+          className="flex-1 h-12 rounded-xl font-semibold text-body bg-success-dark hover:bg-success-dark hover:brightness-95 text-white shadow-sm shadow-success/20 transition-colors disabled:opacity-40 disabled:bg-success-dark disabled:text-white disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
         >
           {isVerifying && <Loader2 className="animate-spin mr-2" size={18} />}
           Verify OTP
