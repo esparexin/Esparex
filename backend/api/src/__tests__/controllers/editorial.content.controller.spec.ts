@@ -7,9 +7,7 @@ jest.mock('@esparex/core/domains/admin/application/PageContentService', () => ({
 
 import type { Request, Response } from 'express';
 import {
-  findContentBySlug,
-  upsertContentBySlug,
-  getAllContent as fetchAllContent,
+  findContentBySlug, upsertContentBySlug, getAllContent as fetchAllContent,
 } from '@esparex/core';
 import * as editorialController from '../../controllers/content/editorial.content.controller';
 
@@ -49,58 +47,42 @@ describe('EditorialContentController', () => {
       };
       mockFindContentBySlug.mockResolvedValue(mockDoc);
 
-      const req: Partial<Request> = {
-        params: { slug: 'terms' },
-      };
+      const req: Partial<Request> = { params: { slug: 'terms' } };
       const res = createMockResponse();
-
       await editorialController.getContentBySlug(req as Request, res);
-
       expect(mockFindContentBySlug).toHaveBeenCalledWith('terms');
       expect(res.status).toHaveBeenCalledWith(200);
-      expect(res.responseData).toEqual(
-        expect.objectContaining({
-          success: true,
-          data: mockDoc,
-        })
-      );
+      expect(res.responseData).toEqual(expect.objectContaining({
+        success: true,
+        data: mockDoc,
+      }));
     });
 
     it('returns standardized default fallback when slug is not found', async () => {
       mockFindContentBySlug.mockResolvedValue(null);
 
-      const req: Partial<Request> = {
-        params: { slug: 'privacy' },
-      };
+      const req: Partial<Request> = { params: { slug: 'privacy' } };
       const res = createMockResponse();
-
       await editorialController.getContentBySlug(req as Request, res);
-
       expect(mockFindContentBySlug).toHaveBeenCalledWith('privacy');
       expect(res.status).toHaveBeenCalledWith(200);
-      expect(res.responseData).toEqual(
-        expect.objectContaining({
-          success: true,
-          data: {
-            slug: 'privacy',
-            title: 'Privacy',
-            content: '',
-            items: [],
-          },
-        })
-      );
+      expect(res.responseData).toEqual(expect.objectContaining({
+        success: true,
+        data: {
+          slug: 'privacy',
+          title: 'Privacy',
+          content: '',
+          items: [],
+        },
+      }));
     });
 
     it('handles service errors gracefully with 500 response', async () => {
       mockFindContentBySlug.mockRejectedValue(new Error('Database unavailable'));
 
-      const req: Partial<Request> = {
-        params: { slug: 'terms' },
-      };
+      const req: Partial<Request> = { params: { slug: 'terms' } };
       const res = createMockResponse();
-
       await editorialController.getContentBySlug(req as Request, res);
-
       expect(res.status).toHaveBeenCalledWith(500);
     });
   });
@@ -126,9 +108,7 @@ describe('EditorialContentController', () => {
         admin: { id: 'admin-42' },
       };
       const res = createMockResponse();
-
       await editorialController.updateContentBySlug(req as Request, res);
-
       expect(mockUpsertContentBySlug).toHaveBeenCalledWith('terms', {
         title: 'Updated Terms',
         content: 'Revised marketplace policy',
@@ -137,13 +117,11 @@ describe('EditorialContentController', () => {
         updatedBy: 'admin-42',
       });
       expect(res.status).toHaveBeenCalledWith(200);
-      expect(res.responseData).toEqual(
-        expect.objectContaining({
-          success: true,
-          message: 'Content for terms updated successfully',
-          data: updatedDoc,
-        })
-      );
+      expect(res.responseData).toEqual(expect.objectContaining({
+        success: true,
+        message: 'Content for terms updated successfully',
+        data: updatedDoc,
+      }));
     });
 
     it('extracts admin ID from _id if id is not present', async () => {
@@ -162,9 +140,7 @@ describe('EditorialContentController', () => {
         admin: { _id: { toString: () => 'admin-mongo-id' } },
       };
       const res = createMockResponse();
-
       await editorialController.updateContentBySlug(req as Request, res);
-
       expect(mockUpsertContentBySlug).toHaveBeenCalledWith(
         'terms',
         expect.objectContaining({
@@ -182,9 +158,7 @@ describe('EditorialContentController', () => {
         body: { title: 'Terms' },
       };
       const res = createMockResponse();
-
       await editorialController.updateContentBySlug(req as Request, res);
-
       expect(res.status).toHaveBeenCalledWith(500);
     });
   });
@@ -199,17 +173,13 @@ describe('EditorialContentController', () => {
 
       const req: Partial<Request> = {};
       const res = createMockResponse();
-
       await editorialController.getAllContent(req as Request, res);
-
       expect(mockGetAllContent).toHaveBeenCalledTimes(1);
       expect(res.status).toHaveBeenCalledWith(200);
-      expect(res.responseData).toEqual(
-        expect.objectContaining({
-          success: true,
-          data: allDocs,
-        })
-      );
+      expect(res.responseData).toEqual(expect.objectContaining({
+        success: true,
+        data: allDocs,
+      }));
     });
 
     it('handles fetch all service errors with 500 response', async () => {
@@ -217,9 +187,7 @@ describe('EditorialContentController', () => {
 
       const req: Partial<Request> = {};
       const res = createMockResponse();
-
       await editorialController.getAllContent(req as Request, res);
-
       expect(res.status).toHaveBeenCalledWith(500);
     });
   });

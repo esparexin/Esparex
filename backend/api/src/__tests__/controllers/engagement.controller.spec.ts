@@ -1,16 +1,7 @@
-import  {
-    mockGetSingleParam,
-    VALID_OBJECT_ID,
-    mockIncrementAdViewByFilter,
-    makeViewReq,
-    makeRes,
-    makeNext,
-    incrementListingView,
-    mockSendSuccessResponse,
-    mockGetSellerPhone,
-    makePhoneReq,
-    getListingPhone,
-    mockSendErrorResponse
+import {
+    mockGetSingleParam, VALID_OBJECT_ID, mockIncrementAdViewByFilter, makeViewReq, makeRes,
+    makeNext, incrementListingView, mockSendSuccessResponse, mockGetSellerPhone, makePhoneReq,
+    getListingPhone, mockSendErrorResponse
 } from './engagement.controller.fixtures';
 
 describe('engagement.controller — incrementListingView', () => {
@@ -24,9 +15,7 @@ describe('engagement.controller — incrementListingView', () => {
         const req = makeViewReq(VALID_OBJECT_ID);
         const res = makeRes();
         const next = makeNext();
-
         await incrementListingView(req, res, next);
-
         expect(mockIncrementAdViewByFilter).toHaveBeenCalledWith({ _id: VALID_OBJECT_ID });
     });
 
@@ -37,9 +26,7 @@ describe('engagement.controller — incrementListingView', () => {
         const req = makeViewReq(slug);
         const res = makeRes();
         const next = makeNext();
-
         await incrementListingView(req, res, next);
-
         expect(mockIncrementAdViewByFilter).toHaveBeenCalledWith({ seoSlug: slug });
     });
 
@@ -49,9 +36,7 @@ describe('engagement.controller — incrementListingView', () => {
         const req = makeViewReq('');
         const res = makeRes();
         const next = makeNext();
-
         await incrementListingView(req, res, next);
-
         expect(mockIncrementAdViewByFilter).not.toHaveBeenCalled();
         expect(next).not.toHaveBeenCalled();
     });
@@ -63,9 +48,7 @@ describe('engagement.controller — incrementListingView', () => {
         const req = makeViewReq(VALID_OBJECT_ID);
         const res = makeRes();
         const next = makeNext();
-
         await incrementListingView(req, res, next);
-
         expect(mockSendSuccessResponse).toHaveBeenCalledWith(res, result);
         expect(next).not.toHaveBeenCalled();
     });
@@ -77,9 +60,7 @@ describe('engagement.controller — incrementListingView', () => {
         const req = makeViewReq(VALID_OBJECT_ID);
         const res = makeRes();
         const next = makeNext();
-
         await incrementListingView(req, res, next);
-
         expect(next).toHaveBeenCalledWith(error);
         expect(mockSendSuccessResponse).not.toHaveBeenCalled();
     });
@@ -101,9 +82,7 @@ describe('engagement.controller — getListingPhone', () => {
         const req = makePhoneReq();
         const res = makeRes();
         const next = makeNext();
-
         await getListingPhone(req, res, next);
-
         expect(mockSendSuccessResponse).toHaveBeenCalledWith(res, result);
         expect(next).not.toHaveBeenCalled();
     });
@@ -114,9 +93,7 @@ describe('engagement.controller — getListingPhone', () => {
         const req = makePhoneReq();
         const res = makeRes();
         const next = makeNext();
-
         await getListingPhone(req, res, next);
-
         expect(mockSendErrorResponse).toHaveBeenCalledWith(
             req, res, 403,
             expect.stringContaining('not to share'),
@@ -131,9 +108,7 @@ describe('engagement.controller — getListingPhone', () => {
         const req = makePhoneReq();
         const res = makeRes();
         const next = makeNext();
-
         await getListingPhone(req, res, next);
-
         expect(mockSendErrorResponse).toHaveBeenCalledWith(
             req, res, 403,
             expect.stringContaining('request only'),
@@ -147,9 +122,7 @@ describe('engagement.controller — getListingPhone', () => {
         const req = makePhoneReq();
         const res = makeRes();
         const next = makeNext();
-
         await getListingPhone(req, res, next);
-
         expect(mockSendErrorResponse).toHaveBeenCalledWith(req, res, 404, 'Listing not found');
     });
 
@@ -159,9 +132,7 @@ describe('engagement.controller — getListingPhone', () => {
         const req = makePhoneReq();
         const res = makeRes();
         const next = makeNext();
-
         await getListingPhone(req, res, next);
-
         expect(mockSendErrorResponse).toHaveBeenCalledWith(req, res, 404, 'Seller account suspended');
     });
 
@@ -171,9 +142,7 @@ describe('engagement.controller — getListingPhone', () => {
         const req = makePhoneReq();
         const res = makeRes();
         const next = makeNext();
-
         await getListingPhone(req, res, next);
-
         expect(mockSendErrorResponse).toHaveBeenCalledWith(req, res, 404, 'Phone number not found');
     });
 
@@ -181,9 +150,7 @@ describe('engagement.controller — getListingPhone', () => {
         const req = makePhoneReq({ user: { _id: 'requester-99' } });
         const res = makeRes();
         const next = makeNext();
-
         await getListingPhone(req, res, next);
-
         expect(mockGetSellerPhone).toHaveBeenCalledWith(
             VALID_OBJECT_ID,
             'ad',
@@ -199,7 +166,6 @@ describe('engagement.controller — getListingPhone', () => {
         });
         const res = makeRes();
         const next = makeNext();
-
         await getListingPhone(req, res, next);
 
         const [, , , metadata] = mockGetSellerPhone.mock.calls[0] as [unknown, unknown, unknown, { ip: string; device: string }];
@@ -214,9 +180,7 @@ describe('engagement.controller — getListingPhone', () => {
         const req = makePhoneReq();
         const res = makeRes();
         const next = makeNext();
-
         await getListingPhone(req, res, next);
-
         expect(next).toHaveBeenCalledWith(error);
         expect(mockSendSuccessResponse).not.toHaveBeenCalled();
     });
@@ -227,9 +191,7 @@ describe('engagement.controller — getListingPhone', () => {
         const req = makePhoneReq();
         const res = makeRes();
         const next = makeNext();
-
         await getListingPhone(req, res, next);
-
         expect(mockGetSellerPhone).not.toHaveBeenCalled();
         expect(next).not.toHaveBeenCalled();
     });

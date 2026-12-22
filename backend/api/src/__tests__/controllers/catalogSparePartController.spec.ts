@@ -90,19 +90,13 @@ describe("catalogSparePartController Category Filtering & Caching", () => {
         it("queries MongoDB with the correct category ID for Mobiles", async () => {
             const req = createMockRequest("69c24a14a58d20c75c6b09d8"); // Mobiles
             (mockRes as any).req = req;
-
-            mockExec.mockResolvedValueOnce([
-                { _id: "part-1", name: "Mobile Battery" }
-            ]);
-
+            mockExec.mockResolvedValueOnce([{ _id: "part-1", name: "Mobile Battery" }]);
             await getSpareParts(req, mockRes);
 
             // Assert DB is queried with categoryIds matching Mobiles (Mongoose ObjectId)
-            expect(SparePartModel.find).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    categoryIds: new mongoose.Types.ObjectId("69c24a14a58d20c75c6b09d8")
-                })
-            );
+            expect(SparePartModel.find).toHaveBeenCalledWith(expect.objectContaining({
+                categoryIds: new mongoose.Types.ObjectId("69c24a14a58d20c75c6b09d8")
+            }));
             expect(mockJson).toHaveBeenCalledWith(
                 expect.objectContaining({
                     data: expect.objectContaining({
@@ -117,19 +111,13 @@ describe("catalogSparePartController Category Filtering & Caching", () => {
         it("queries MongoDB with the correct category ID for LED TVs", async () => {
             const req = createMockRequest("69c24a14a58d20c75c6b09d9"); // LED TVs
             (mockRes as any).req = req;
-
-            mockExec.mockResolvedValueOnce([
-                { _id: "part-2", name: "TV Panel" }
-            ]);
-
+            mockExec.mockResolvedValueOnce([{ _id: "part-2", name: "TV Panel" }]);
             await getSpareParts(req, mockRes);
 
             // Assert DB is queried with categoryIds matching LED TVs (Mongoose ObjectId)
-            expect(SparePartModel.find).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    categoryIds: new mongoose.Types.ObjectId("69c24a14a58d20c75c6b09d9")
-                })
-            );
+            expect(SparePartModel.find).toHaveBeenCalledWith(expect.objectContaining({
+                categoryIds: new mongoose.Types.ObjectId("69c24a14a58d20c75c6b09d9")
+            }));
             expect(mockJson).toHaveBeenCalledWith(
                 expect.objectContaining({
                     data: expect.objectContaining({
@@ -160,11 +148,7 @@ describe("catalogSparePartController Category Filtering & Caching", () => {
             // 1. Request Mobiles (Category A)
             const reqMobile = createMockRequest("69c24a14a58d20c75c6b09d8");
             (mockRes as any).req = reqMobile;
-
-            mockExec.mockResolvedValueOnce([
-                { _id: "part-1", name: "Mobile Battery" }
-            ]);
-
+            mockExec.mockResolvedValueOnce([{ _id: "part-1", name: "Mobile Battery" }]);
             await getSpareParts(reqMobile, mockRes);
 
             // Verify Mobile query executed and cached
@@ -182,14 +166,10 @@ describe("catalogSparePartController Category Filtering & Caching", () => {
             // 2. Request LED TVs (Category B)
             const reqTv = createMockRequest("69c24a14a58d20c75c6b09d9");
             (mockRes as any).req = reqTv;
-
-            mockExec.mockResolvedValueOnce([
-                { _id: "part-2", name: "TV Panel" }
-            ]);
+            mockExec.mockResolvedValueOnce([{ _id: "part-2", name: "TV Panel" }]);
 
             // Clear find mock history to track if it is called again
             (SparePartModel.find as jest.Mock).mockClear();
-
             await getSpareParts(reqTv, mockRes);
 
             // VERIFY FIX:
