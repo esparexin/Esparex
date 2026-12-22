@@ -16,7 +16,8 @@ jest.mock("@esparex/core/utils/cookieHelper", () => ({
     getAuthCookieOptions: jest.fn(() => ({ path: "/" })),
 }));
 
-import { Request, Response } from "express";
+import { NOTIFICATIONS_MANAGE } from "@esparex/shared";
+import { request, Request, Response } from "express";
 import { verifyAdminToken } from "@esparex/core";
 import { validateAdminSession, getAdminByIdForAdmin } from "@esparex/core/domains/identity";
 import { requireAdmin, requirePermission } from "../../middleware/adminAuth";
@@ -173,5 +174,27 @@ describe("adminAuth middleware", () => {
 
         expect(res.status).toHaveBeenCalledWith(403);
         expect(next).not.toHaveBeenCalled();
+    });
+});
+
+describe("notification management authorization", () => {
+    it.each([
+        ["admin", [], true],
+        ["super_admin", [], true],
+        ["moderator", [NOTIFICATIONS_MANAGE], true],
+        ["moderator", ["all", "*"], false],
+        ["moderator", [], false],
+        [undefined, [], false],
+    ] as const)("checks stored role %s and grants %j", (role, permissions, allowed) => {
+        const req: Request = Object.assign(Object.create(request), {
+            originalUrl: "/api/v1/admin/notifications/history",
+            admin: { role, permissions },
+            user: { role: role ?? "admin", permissions },
+        });
+        const res = createMockRes();
+        const next = jest.fn();
+        requirePermission(NOTIFICATIONS_MANAGE)(req, res, next);
+        expect(next).toHaveBeenCalledTimes(allowed ? 1 : 0);
+        if (!allowed) expect(res.status).toHaveBeenCalledWith(403);
     });
 });

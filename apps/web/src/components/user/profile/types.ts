@@ -1,4 +1,4 @@
-import type { User, UserNotificationSettings } from "@esparex/contracts";
+import type { SmartAlertRecord, User, UserNotificationSettings } from "@esparex/contracts";
 import { MobileVisibilityValue } from "@esparex/contracts";
 type MobileVisibility = MobileVisibilityValue;
 
@@ -19,6 +19,7 @@ export type ProfileUser = User & {
 };
 
 export type SmartAlertListItem = {
+  criteria?: SmartAlertRecord["criteria"];
   id: string;
   name: string;
   keywords: string;

@@ -5,8 +5,8 @@ import { base } from '@esparex/design-tokens';
 import { PopularMetrosChips } from './PopularMetrosChips';
 import { type LocationSelectorModalProps, useLocationSelector } from './useLocationSelector';
 
-export const LocationSelectorModal: React.FC<LocationSelectorModalProps> = (...args: Parameters<typeof useLocationSelector>) => {
-    const locationSelectorState = useLocationSelector(...args);
+export const LocationSelectorModal: React.FC<LocationSelectorModalProps & { requirePoint?: boolean }> = ({ requirePoint, ...props }) => {
+    const locationSelectorState = useLocationSelector(props);
     const {
         visible, onClose, selectedLocationId, searchQuery, searchResults, isSearching, isDetecting,
         errorMessage, handleSearchChange, handleDetectLocation, handleSelectAllIndia,
@@ -26,7 +26,7 @@ export const LocationSelectorModal: React.FC<LocationSelectorModalProps> = (...a
           )}
 
           <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-            <TouchableOpacity
+            {!requirePoint && <TouchableOpacity
               onPress={handleSelectAllIndia}
               className={`flex-row items-center p-3.5 rounded-xl mb-2 border ${!selectedLocationId ? 'bg-brand-50 dark:bg-brand-950/40 border-brand-300 dark:border-brand-700' : 'bg-muted border-border'}`}
               accessibilityRole="button"
@@ -40,7 +40,7 @@ export const LocationSelectorModal: React.FC<LocationSelectorModalProps> = (...a
                 <AppText variant="caption" className="text-foreground-secondary">Show listings from everywhere across India</AppText>
               </View>
               {!selectedLocationId && <AppIcon name="CheckCircle2" size={18} color={base.brand[600]} />}
-            </TouchableOpacity>
+            </TouchableOpacity>}
 
             <TouchableOpacity
               onPress={handleDetectLocation}
@@ -58,7 +58,7 @@ export const LocationSelectorModal: React.FC<LocationSelectorModalProps> = (...a
               </View>
             </TouchableOpacity>
 
-            {searchQuery.trim().length === 0 && (
+            {!requirePoint && searchQuery.trim().length === 0 && (
               <PopularMetrosChips selectedLocationId={selectedLocationId} onSelect={handleSelectResult} />
             )}
 
@@ -79,7 +79,7 @@ export const LocationSelectorModal: React.FC<LocationSelectorModalProps> = (...a
 
                   return (
                     <TouchableOpacity
-                      key={itemId}
+                      key={itemId || label}
                       onPress={() => handleSelectResult(item)}
                       className={`flex-row items-center p-3 rounded-xl mb-1.5 border ${isSelected ? 'bg-brand-50 dark:bg-brand-950/40 border-brand-300 dark:border-brand-700' : 'bg-muted border-border'}`}
                       accessibilityRole="button"

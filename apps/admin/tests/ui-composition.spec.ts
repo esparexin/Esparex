@@ -1,3 +1,4 @@
+import { catalogManagementTabs } from '../src/components/layout/adminModuleTabSets';
 import { createRequire } from 'node:module';
 import { buildAdminPayload } from './catalogRequestFixtures';
 import { test, expect } from '@playwright/test';
@@ -5,7 +6,7 @@ import { test, expect } from '@playwright/test';
 const ADMIN_BASE_URL = process.env.ADMIN_FRONTEND_BASE_URL || 'http://127.0.0.1:3001';
 
 const { SmartAlertLogsEnvelopeSchema, AdminSmartAlertsEnvelopeSchema }: typeof import('@esparex/contracts') = createRequire(import.meta.url)('@esparex/contracts');
-const { ADMIN_ROUTES }: typeof import('@esparex/shared') = createRequire(import.meta.url)('@esparex/shared');
+const { ADMIN_ROUTES, NOTIFICATIONS_MANAGE }: typeof import('@esparex/shared') = createRequire(import.meta.url)('@esparex/shared');
 
 test.describe('UI Composition Standards', () => {
   test.beforeEach(async ({ page }) => {
@@ -94,9 +95,75 @@ test.describe('UI Composition Standards', () => {
     await expect(next).toHaveCount(0);
   });
 
+  test('notification entry points follow the explicit broadcast grant', async ({ page }) => {
+    const payload = buildAdminPayload();
+    payload.data.admin.role = 'moderator';
+    await page.route('**/api/v1/admin/**', async route => {
+        if (new URL(route.request().url()).pathname.endsWith('/me')) {
+            await route.fulfill({ json: payload });
+        } else await route.fallback();
+    });
+    await page.goto('/notifications');
+    await expect(page).toHaveURL(/\/dashboard$/);
+    const shortcut = page.getByRole('link', { name: 'Manage notifications' });
+    await expect(page.getByRole('button', { name: 'Logout' })).toBeVisible();
+    await expect(shortcut).toHaveCount(0);
+    payload.data.admin.permissions = [NOTIFICATIONS_MANAGE];
+    await page.reload();
+    await shortcut.click();
+    await expect(page.getByRole('heading', { name: 'Broadcast Console' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Smart Alerts' })).toHaveCount(0);
+    await page.goto('/smart-alerts');
+    await expect(page).toHaveURL(/\/dashboard$/);
+  });
+
   test.describe('Device Catalog', () => {
     test.beforeEach(async ({ page }) => {
       await page.goto('/categories?tab=categories');
+    });
+
+    test('sidebar follows breakpoints and returns keyboard focus after dismissal', async ({ page }) => {
+      const trigger = page.getByRole('button', { name: 'Open navigation menu' });
+      const panel = page.locator('aside nav');
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await expect(panel.first()).toBeVisible();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expect(trigger).toBeVisible();
+      await expect(panel).toBeHidden();
+      await trigger.press('Enter');
+      const menu = page.getByRole('dialog', { name: 'Admin navigation' });
+      await expect(menu).toBeVisible();
+      await page.keyboard.press('Shift+Tab');
+      await expect.poll(() => menu.evaluate(node => node.contains(document.activeElement))).toBe(true);
+      await page.keyboard.press('Escape');
+      await expect(trigger).toBeFocused();
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await expect(page.locator('aside nav a').first()).toBeVisible();
+      await page.locator('aside nav a').first().focus();
+      await expect(page.locator('aside nav a').first()).toBeFocused();
+    });
+
+    test('catalog tabs share one mobile search and restore focus', async ({ page }) => {
+      const search = page.getByRole('button', { name: 'Open global search' });
+      for (const width of [320, 375, 390]) {
+        await page.setViewportSize({ width, height: 812 });
+        await expect(page.getByRole('button', { name: 'Open navigation menu' })).toBeVisible();
+        await expect(page.getByRole('link', { name: 'Manage notifications' })).toHaveAttribute('href', '/notifications');
+        await expect.poll(() => page.locator('header').first().evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+      }
+      for (const tab of catalogManagementTabs) {
+        await page.getByRole('tablist').getByText(tab.label, { exact: true }).click();
+        await expect(page).toHaveURL(new URL(tab.href, ADMIN_BASE_URL).href);
+        await expect(search).toHaveCount(1);
+        await search.press('Enter');
+        const dialog = page.getByRole('dialog', { name: 'Global search' });
+        const input = dialog.getByRole('textbox', { name: 'Search admin records' });
+        await expect(input).toBeFocused();
+        await input.fill('unmatched');
+        await expect(dialog.getByText('No matching admin records found.')).toBeVisible();
+        await input.press('Escape');
+        await expect(search).toBeFocused();
+      }
     });
 
     test('Device Catalog page renders tab navigation exactly once', async ({ page }) => {

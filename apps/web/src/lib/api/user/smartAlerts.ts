@@ -4,7 +4,7 @@ import {
   SmartAlertRecordSchema, type SmartAlertRecord as SmartAlert, SMART_ALERT_MATCH_PAGE, SmartAlertMatchesEnvelopeSchema, SmartAlertMatchesResponseSchema,
   SmartAlertQuotaEnvelopeSchema, SmartAlertQuotaSchema,
   type FetchSmartAlertMatchesParams, type FetchSmartAlertMatchesResponse,
-  type SmartAlertCreatePayload, type SmartAlertQuotaDTO,
+  type SmartAlertCreatePayload, type SmartAlertUpdatePayload, type SmartAlertQuotaDTO,
 } from "@esparex/contracts";
 
 const normalizeSmartAlert = (raw: unknown): SmartAlert | null => {
@@ -60,7 +60,7 @@ export const createSmartAlert = async (
 
 export const updateSmartAlert = async (
   id: string,
-  payload: Partial<SmartAlertCreatePayload>
+  payload: SmartAlertUpdatePayload
 ): Promise<SmartAlert | null> => {
   const response = await apiClient.patch<unknown>(API_ROUTES.USER.SMART_ALERT_DETAIL(id), payload);
   const data = (response as Record<string, unknown>)?.data ?? response;

@@ -1,9 +1,7 @@
 import { apiClient } from '../../../infrastructure/api/apiClient';
 import { API_ROUTES } from '@esparex/shared';
-import { SmartAlertRecordSchema, type SmartAlertRecord as SmartAlert } from '@esparex/contracts';
-import { SmartAlertFormState } from '../domain/SmartAlertFormState';
+import { SmartAlertRecordSchema, type SmartAlertRecord as SmartAlert, type SmartAlertCreatePayload, type SmartAlertUpdatePayload } from '@esparex/contracts';
 import { ISmartAlertRepository } from './ISmartAlertRepository';
-import { CreateSmartAlertMapper } from './mappers/CreateSmartAlertMapper';
 
 export class ApiSmartAlertRepository implements ISmartAlertRepository {
   async getSmartAlerts(): Promise<SmartAlert[]> {
@@ -12,14 +10,15 @@ export class ApiSmartAlertRepository implements ISmartAlertRepository {
     return SmartAlertRecordSchema.array().parse(Array.isArray(resData) ? resData : resData?.data ?? []);
   }
 
-  async createSmartAlert(state: SmartAlertFormState): Promise<SmartAlert> {
-    const payload = CreateSmartAlertMapper.toPayload(state);
-    const response = await apiClient.post<{ data: unknown }>(API_ROUTES.USER.SMART_ALERTS, payload);
+  async createSmartAlert(payload: SmartAlertCreatePayload): Promise<SmartAlert> {
+    const response = await apiClient.post<{ data: unknown }>(API_ROUTES.USER.SMART_ALERTS, payload, { 'axios-retry': { retries: 0 } });
     return SmartAlertRecordSchema.parse(response.data.data);
   }
 
-  async updateSmartAlert(id: string, state: Partial<SmartAlertFormState>): Promise<SmartAlert> {
-    const response = await apiClient.patch<{ data: unknown }>(API_ROUTES.USER.SMART_ALERT_DETAIL(id), state);
+  async updateSmartAlert(id: string, payload: SmartAlertUpdatePayload): Promise<SmartAlert> {
+    const response = await apiClient.patch<{ data: unknown }>(API_ROUTES.USER.SMART_ALERT_DETAIL(id), payload, {
+      'axios-retry': { retries: 0 },
+    });
     return SmartAlertRecordSchema.parse(response.data.data);
   }
 

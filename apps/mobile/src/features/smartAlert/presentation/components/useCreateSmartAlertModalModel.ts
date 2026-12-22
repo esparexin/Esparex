@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { ZodError } from 'zod';
+import { CreateSmartAlertMapper } from '../../application/mappers/CreateSmartAlertMapper';
 import { Alert } from 'react-native';
 import { SmartAlertFormState, INITIAL_SMART_ALERT_FORM_STATE } from '../../domain/SmartAlertFormState';
 import { useCreateSmartAlert } from '../hooks/useCreateSmartAlert';
@@ -19,7 +21,8 @@ export function useCreateSmartAlertModalModel({
 }: CreateSmartAlertModalProps) {
 
   const [formState, setFormState] = useState<SmartAlertFormState>(INITIAL_SMART_ALERT_FORM_STATE);
-  const createMutation = useCreateSmartAlert();
+  const saving = useRef(false);
+  const saveMutation = useCreateSmartAlert();
 
   const [prevSyncKey, setPrevSyncKey] = useState<string | null>(null);
   const currentSyncKey = visible ? (initialAlert ? initialAlert.id : '__NEW__') : null;
@@ -42,28 +45,33 @@ export function useCreateSmartAlertModalModel({
   }
 
   const handleSubmit = () => {
+    if (saving.current) return;
     if (!formState.name.trim() && !formState.keywords.trim() && !formState.category.trim()) {
       Alert.alert('Validation Error', 'Please specify an alert name, search keyword, or category.');
       return;
     }
 
-    if (formState.minPrice && formState.maxPrice) {
-      const minP = parseFloat(formState.minPrice);
-      const maxP = parseFloat(formState.maxPrice);
-      if (maxP < minP) {
-        Alert.alert('Validation Error', 'Maximum price must be greater than or equal to minimum price.');
-        return;
-      }
+    let action;
+    try {
+      action = initialAlert
+        ? { id: initialAlert.id, payload: CreateSmartAlertMapper.toUpdate(formState, initialAlert) }
+        : { payload: CreateSmartAlertMapper.toPayload(formState) };
+    } catch (err) {
+      const reason = err instanceof ZodError ? err.issues[0].message : err instanceof Error ? err.message : 'Check your alert.';
+      Alert.alert('Validation Error', reason);
+      return;
     }
-
-    createMutation.mutate(formState, {
+    saving.current = true;
+    saveMutation.mutate(action, {
+      onSettled: () => { saving.current = false; },
       onSuccess: () => {
-        Alert.alert('Smart Alert Created', 'You will receive instant push notifications when matching ads are posted.');
+        if (initialAlert) Alert.alert('Smart Alert Updated', 'Your changes have been saved.');
+        else Alert.alert('Smart Alert Created', 'You will receive instant push notifications when matching ads are posted.');
         onClose();
       },
       onError: (err: unknown) => {
         const errorObj = err as { response?: { status?: number }; message?: string };
-        if (errorObj?.response?.status === 403 || errorObj?.message?.includes('SMART_ALERT_LIMIT_EXCEEDED')) {
+        if (!initialAlert && (errorObj?.response?.status === 403 || errorObj?.message?.includes('SMART_ALERT_LIMIT_EXCEEDED'))) {
           Alert.alert(
             'Alert Limit Reached',
             'You have reached your smart alert quota limit. Upgrade your credit plan to create more alerts.',
@@ -73,11 +81,12 @@ export function useCreateSmartAlertModalModel({
             ]
           );
         } else {
-          Alert.alert('Creation Failed', errorObj?.message || 'Unable to create smart alert. Please try again.');
+          Alert.alert(initialAlert ? 'Update Failed' : 'Creation Failed', errorObj?.message || 'Please try again.');
         }
       },
     });
   };
 
-    return { visible, onClose, initialAlert, formState, setFormState, createMutation, handleSubmit };
+  const close = () => { if (!saving.current) onClose(); };
+  return { visible, onClose: close, initialAlert, formState, setFormState, saveMutation, handleSubmit };
 }
