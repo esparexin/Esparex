@@ -1,12 +1,12 @@
 import { serializeDoc } from '@esparex/core';
-import { ApiResponse } from './apiResponse';
+import type { ZodType } from 'zod';
+import { ApiResponse, parseResponse } from './apiResponse';
 
-/**
- * Enforces explicit type checking for API response payloads 
- * and automatically normalizes Mongo _id to id.
- */
-export function respond<T>(payload: T): T {
-    return serializeDoc(payload);
+export function respond<T>(payload: T): T;
+export function respond<T>(payload: unknown, schema: ZodType<T>): T;
+export function respond(payload: unknown, schema?: ZodType) {
+    const serialized = serializeDoc(payload);
+    return schema ? parseResponse(schema, serialized) : serialized;
 }
 
 export const sendSuccessResponse = ApiResponse.sendSuccess;

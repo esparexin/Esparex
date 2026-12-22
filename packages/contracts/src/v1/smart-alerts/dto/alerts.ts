@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { responseTimestampSchema } from '../../common/dto/api';
-import { smartAlertFrequencySchema } from '../schema/smartAlert.schema';
+import { responseTimestampSchema, successEnvelopeSchema } from '../../common/dto/api';
+import { smartAlertFrequencySchema, SmartAlertQuotaSchema } from '../schema/smartAlert.schema';
 import type { SmartAlertMatchDTO, SmartAlertMatchesResponseDTO } from '../schema/smartAlert.schema';
 
 export type SmartAlertMatchRecord = SmartAlertMatchDTO;
@@ -58,3 +58,14 @@ export const SmartAlertRecordSchema = z.looseObject({
 });
 
 export type SmartAlertRecord = z.infer<typeof SmartAlertRecordSchema>;
+
+// User alerts predate the standard meta/error fields. Preserve their wire format.
+const alertEnvelope = successEnvelopeSchema.pick({ success: true, message: true });
+export const SmartAlertListEnvelopeSchema = alertEnvelope.extend({
+    data: z.array(SmartAlertRecordSchema),
+    quota: SmartAlertQuotaSchema.optional(),
+});
+export const SmartAlertMutationEnvelopeSchema = alertEnvelope.extend({ data: SmartAlertRecordSchema });
+export const SmartAlertDeleteEnvelopeSchema = alertEnvelope.extend({
+    data: z.object({ id: SmartAlertRecordSchema.shape.id, deleted: z.literal(true) }),
+});

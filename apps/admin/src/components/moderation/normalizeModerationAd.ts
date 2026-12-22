@@ -1,6 +1,5 @@
 import { MODERATION_STATUS_VALUES, type ModerationItem, type ModerationStatus } from "./moderationTypes";
-import { ListingTypeValue } from "@esparex/contracts";
-import { LISTING_TYPE_VALUES } from "@esparex/contracts";
+import { type ListingTypeValue, LISTING_TYPE_VALUES } from "@esparex/contracts";
 import { normalizeGeoPoint } from "@esparex/shared";
 
 const asString = (value: unknown): string | undefined =>
@@ -31,46 +30,25 @@ const computeDaysRemaining = (expiresAt?: string): number | undefined => {
     return Math.max(0, Math.floor((expiresAtMs - Date.now()) / DAY_IN_MS));
 };
 
-const normalizeSeller = (value: unknown): { sellerId?: string; sellerName?: string; sellerPhone?: string } => {
-    if (!value || typeof value !== "object") {
-        return { sellerId: asString(value) };
-    }
+const asRecord = (value: unknown) =>
+    value && typeof value === "object" ? (value as Record<string, unknown>) : undefined;
 
-    const record = value as Record<string, unknown>;
-    const firstName = asString(record.firstName);
-    const lastName = asString(record.lastName);
-    const fullName = [firstName, lastName].filter(Boolean).join(" ").trim();
+const normalizeSeller = (value: unknown): { sellerId?: string; sellerName?: string; sellerPhone?: string } => {
+    const record = asRecord(value);
+    if (!record) return { sellerId: asString(value) };
+    const fullName = [asString(record.firstName), asString(record.lastName)].filter(Boolean).join(" ");
+    const contact = asString(record.mobile) || asString(record.phone);
 
     return {
         sellerId: asString(record.id) || asString(record._id),
-        sellerName: asString(record.name) || fullName || asString(record.mobile) || asString(record.phone) || "Unknown",
-        sellerPhone:
-            asString(record.mobile) ||
-            asString(record.phone) ||
-            asString(record.phoneNumber) ||
-            asString(record.contactNumber)
+        sellerName: asString(record.name) || fullName || contact || "Unknown",
+        sellerPhone: contact || asString(record.phoneNumber) || asString(record.contactNumber)
     };
-};
-
-const normalizeLocationLabel = (value: unknown): string | undefined => {
-    if (!value || typeof value !== "object") return undefined;
-    const record = value as Record<string, unknown>;
-    const fromDisplay = asString(record.display);
-    if (fromDisplay) return fromDisplay;
-    return asString(record.address);
-};
-
-const normalizeLocationCoordinates = (
-    value: unknown
-): { type: "Point"; coordinates: [number, number] } | undefined => {
-    if (!value || typeof value !== "object") return undefined;
-    const record = value as Record<string, unknown>;
-    return normalizeGeoPoint(record.coordinates);
 };
 
 const normalizeStatus = (value: unknown): ModerationStatus => {
     const normalized = typeof value === "string" ? value.trim().toLowerCase() : "";
-    
+
     // System Guard: The SSOT guard requires this literal check to prevent historical 'live' mapping regressions
     if (normalized !== "live") {
         if (!VALID_MODERATION_STATUSES.has(normalized as ModerationStatus)) {
@@ -85,12 +63,10 @@ const normalizeStatus = (value: unknown): ModerationStatus => {
 
 export const normalizeModerationAd = (raw: Record<string, unknown>): ModerationItem => {
     const seller = normalizeSeller(raw.seller || raw.sellerId);
-    const category = raw.category && typeof raw.category === "object" ? (raw.category as Record<string, unknown>) : null;
-    const brand = (raw.brand && typeof raw.brand === "object" ? (raw.brand as Record<string, unknown>) : null) || 
-                  (raw.brandId && typeof raw.brandId === "object" ? (raw.brandId as Record<string, unknown>) : null);
-    const model = (raw.model && typeof raw.model === "object" ? (raw.model as Record<string, unknown>) : null) ||
-                  (raw.modelId && typeof raw.modelId === "object" ? (raw.modelId as Record<string, unknown>) : null);
-
+    const location = asRecord(raw.location);
+    const category = asRecord(raw.category);
+    const brand = asRecord(raw.brand) ?? asRecord(raw.brandId);
+    const model = asRecord(raw.model) ?? asRecord(raw.modelId);
     const status = normalizeStatus(raw.status);
     const rawListingType = typeof raw.listingType === "string" ? raw.listingType : undefined;
     const listingType: ListingTypeValue | undefined = (LISTING_TYPE_VALUES as readonly string[]).includes(rawListingType ?? "")
@@ -102,27 +78,15 @@ export const normalizeModerationAd = (raw: Record<string, unknown>): ModerationI
 
     const price = typeof raw.price === "number" ? raw.price : Number(raw.price || 0);
     const reportCount = typeof raw.reportCount === "number" ? raw.reportCount : 0;
-    const fraudScore = typeof raw.fraudScore === "number" ? raw.fraudScore : 0;
-    const riskScore =
-        typeof raw.riskScore === "number"
-            ? raw.riskScore
-            : (typeof raw.fraudScore === "number" ? raw.fraudScore : undefined);
-    const deviceCondition =
-        raw.deviceCondition === "power_on" || raw.deviceCondition === "power_off"
-            ? raw.deviceCondition
-            : undefined;
-    const partCondition =
-        raw.condition === "new" || raw.condition === "used" || raw.condition === "refurbished"
-            ? raw.condition
-            : undefined;
-    const devicePowerOn =
-        typeof raw.devicePowerOn === "boolean"
-            ? raw.devicePowerOn
-            : deviceCondition === "power_on"
-                ? true
-                : deviceCondition === "power_off"
-                    ? false
-                    : undefined;
+    const fraudScore = typeof raw.fraudScore === "number" ? raw.fraudScore : undefined;
+    const riskScore = typeof raw.riskScore === "number" ? raw.riskScore : fraudScore;
+    const deviceCondition = raw.deviceCondition === "power_on" || raw.deviceCondition === "power_off"
+        ? raw.deviceCondition : undefined;
+    const partCondition = raw.condition === "new" || raw.condition === "used" || raw.condition === "refurbished"
+        ? raw.condition : undefined;
+    const devicePowerOn = typeof raw.devicePowerOn === "boolean"
+        ? raw.devicePowerOn
+        : deviceCondition === undefined ? undefined : deviceCondition === "power_on";
     const approvedAt = normalizeIsoDate(raw.approvedAt);
     const expiresAt = normalizeIsoDate(raw.expiresAt);
     const updatedAt = normalizeIsoDate(raw.updatedAt);
@@ -152,8 +116,8 @@ export const normalizeModerationAd = (raw: Record<string, unknown>): ModerationI
         sellerId: seller.sellerId,
         sellerName: seller.sellerName,
         sellerPhone: seller.sellerPhone,
-        locationLabel: normalizeLocationLabel(raw.location),
-        locationCoordinates: normalizeLocationCoordinates(raw.location),
+        locationLabel: asString(location?.display) || asString(location?.address),
+        locationCoordinates: location ? normalizeGeoPoint(location.coordinates) : undefined,
         devicePowerOn,
         deviceCondition,
         onsiteService: typeof raw.onsiteService === "boolean" ? raw.onsiteService : undefined,
@@ -170,8 +134,7 @@ export const normalizeModerationAd = (raw: Record<string, unknown>): ModerationI
         deviceType: asString(raw.deviceType),
         listingType,
         reportCount,
-        fraudScore,
+        fraudScore: fraudScore ?? 0,
         riskScore
     };
 };
-

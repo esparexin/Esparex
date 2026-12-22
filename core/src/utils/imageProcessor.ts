@@ -16,14 +16,9 @@ const warnMissingS3BucketOncePerTestRun = (folder: string) => {
     const message = `⚠️ S3_BUCKET_NAME missing. Using placeholder images for '${folder}' to prevent DB BSON crash.`;
 
     if (env.NODE_ENV === 'test') {
-        if (hasWarnedMissingS3InTest) {
-            return;
-        }
+        if (hasWarnedMissingS3InTest) return;
         hasWarnedMissingS3InTest = true;
-        logger.warn(message);
-        return;
     }
-
     logger.warn(message);
 };
 
