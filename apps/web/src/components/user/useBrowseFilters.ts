@@ -1,7 +1,7 @@
 "use client";
 import { useCallback } from "react";
 import { resolveListingLocationLabel } from "@/lib/listings/listingPresentation";
-import type { Category } from "@/lib/api/user/categories";
+import { resolveBrowseCategorySelection } from "@/lib/browse/browseFilterNormalization";
 import type { PublicBrowseType } from "@/lib/publicBrowseRoutes";
 import { useBrowseResults } from './useBrowseResults';
 
@@ -27,15 +27,11 @@ export function useBrowseFilters<TItem, TFilters>(browseResultsState: ReturnType
     [updateBrowse]
   );
 
-  const selectedCategoryObj = categories.find((c: Category) =>
-    getCategoryValue
-      ? getCategoryValue(c) === selectedCategory
-      : c.id === selectedCategory || c.name === selectedCategory
-  );
-  const categoryName = selectedCategoryObj?.name || (selectedCategory && selectedCategory !== "all" ? selectedCategory : undefined);
+  const categoryName = selectedCategory && selectedCategory !== "all"
+    ? resolveBrowseCategorySelection(selectedCategory, categories).label
+    : undefined;
   const isCountryLevel = location?.level === "country" || (!location?.city && !location?.state);
-  const rawLocationLabel = resolveListingLocationLabel(location, "brief");
-  const locationLabel = isCountryLevel || rawLocationLabel === "Location unavailable" ? null : rawLocationLabel;
+  const locationLabel = isCountryLevel ? null : resolveListingLocationLabel(location, "brief", "");
 
   const sharedFilterProps = {
     inputId,
