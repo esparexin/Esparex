@@ -1,13 +1,9 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
 import { useAuthModal } from "@/context/AuthModalContext";
-import { useSavedAdsQuery } from "@/hooks/queries/useListingsQuery";
-import { queryKeys } from "@/hooks/queries/queryKeys";
-import { saveAd, unsaveAd, type SavedAd } from "@/lib/api/user/users";
-import { normalizeListing as normalizeAd } from "@/lib/api/user/listings";
+import { useSavedAdsQuery, useSavedAdMutation } from "@/hooks/queries/useListingsQuery";
 import { notify } from "@/lib/feedback";
 import { haptics } from "@/lib/haptics";
 
@@ -24,7 +20,7 @@ export function useFavoriteAd(
   adId: string | number,
   explicitIsSaved?: boolean
 ): UseFavoriteAdReturn {
-  const queryClient = useQueryClient();
+  const { changeSaved, isPending, variables } = useSavedAdMutation();
   const { user, status } = useAuth();
   const { showLogin } = useAuthModal();
   const isAuthenticated = status === "authenticated" && Boolean(user);
@@ -53,37 +49,21 @@ export function useFavoriteAd(
         return;
       }
 
-      const targetIdStr = String(adId);
-      const wasSaved = isSaved;
-
-      // Optimistic cache update
-      queryClient.setQueryData<SavedAd[]>(queryKeys.ads.saved(), (prev = []) => {
-        if (wasSaved) {
-          return prev.filter((item) => String(item.id) !== targetIdStr);
-        }
-        return [normalizeAd({ id: targetIdStr, title: "" }), ...prev];
-      });
-
       try {
-        if (wasSaved) {
-          await unsaveAd(adId);
-          notify.success("Removed from favorites");
-        } else {
-          await saveAd(adId);
-          notify.success("Saved to favorites");
+        if (await changeSaved({ id: adId, remove: isSaved })) {
+          notify.success(isSaved ? "Removed from favorites" : "Saved to favorites");
         }
-        void queryClient.invalidateQueries({ queryKey: queryKeys.ads.saved() });
       } catch {
-        void queryClient.invalidateQueries({ queryKey: queryKeys.ads.saved() });
         notify.error("Failed to update favorite status");
       }
     },
-    [adId, isSaved, isAuthenticated, showLogin, queryClient]
+    [adId, isSaved, isAuthenticated, showLogin, changeSaved]
   );
 
+  const saving = isPending && String(variables?.id) === String(adId);
   return {
-    isSaved,
+    isSaved: saving ? !variables?.remove : isSaved,
     toggleSave,
-    isLoading,
+    isLoading: isLoading || saving,
   };
 }

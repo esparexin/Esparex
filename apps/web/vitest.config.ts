@@ -7,7 +7,7 @@ const resolve = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const optimizer = {
     enabled: true,
     include: [
-        'react/jsx-runtime', 'react-hook-form', 'next/image', 'next/link', 'lucide-react',
+        'react/jsx-runtime', 'react-hook-form', '@tanstack/react-query', 'next/image', 'next/link', 'lucide-react',
         ...Object.keys(ui.dependencies).filter(name => name.startsWith('@radix-ui/')),
     ],
 };

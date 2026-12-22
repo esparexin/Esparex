@@ -1,6 +1,7 @@
 "use client";
+import { useRef } from "react";
 import { notify } from "@/lib/feedback";
-import { SmartAlertCreateSchema, SmartAlertUpdateSchema, type SmartAlertCreatePayload } from "@esparex/contracts";
+import { SmartAlertCreateSchema, SmartAlertUpdateSchema } from "@esparex/contracts";
 import type { SmartAlertFieldErrors } from "@/components/user/profile/types";
 import { smartAlertFormSchema } from "@/schemas/smartAlertForm.schema";
 import { toCanonicalGeoPoint, sanitizeMongoObjectId } from "@esparex/shared";
@@ -13,6 +14,7 @@ export function useAlertSave(smartAlertEditorState: ReturnType<typeof useSmartAl
         refreshQuota, resetAlertForm, createSmartAlertApiCall, updateSmartAlertApiCall,
     } = smartAlertEditorState;
 
+    const saving = useRef(false);
     const showValidationErrors = (issues: readonly { path: readonly PropertyKey[]; message: string }[]) => {
         const errors = emptySmartAlertFieldErrors();
         let globalError: string | null = null;
@@ -27,12 +29,10 @@ export function useAlertSave(smartAlertEditorState: ReturnType<typeof useSmartAl
         }
         setSmartAlertErrors(errors);
         setSmartAlertGlobalError(globalError);
-        setIsMutating(false);
         return { success: false, error: globalError || "Please correct the highlighted fields." };
     };
 
-    const handleCreateAlert = async (selectedLocation: SmartAlertLocationSelection | null = null): Promise<{ success: boolean; error?: string }> => {
-        setIsMutating(true);
+    const save = async (selectedLocation: SmartAlertLocationSelection | null = null): Promise<{ success: boolean; error?: string }> => {
         const parsedForm = smartAlertFormSchema.safeParse(smartAlertForm);
         if (!parsedForm.success) return showValidationErrors(parsedForm.error.issues);
 
@@ -45,7 +45,7 @@ export function useAlertSave(smartAlertEditorState: ReturnType<typeof useSmartAl
         setSmartAlertErrors(emptySmartAlertFieldErrors());
         setSmartAlertGlobalError(null);
 
-        const computedName = deriveSmartAlertName({
+        const computedName = smartAlertForm.name.trim() || deriveSmartAlertName({
             category,
             brand,
             model,
@@ -57,6 +57,10 @@ export function useAlertSave(smartAlertEditorState: ReturnType<typeof useSmartAl
         const basePayload = {
             name: computedName,
             criteria: {
+                minPrice: parsedForm.data.minPrice,
+                maxPrice: parsedForm.data.maxPrice,
+                condition: parsedForm.data.condition,
+                state: parsedForm.data.state,
                 keywords,
                 category: category || undefined,
                 brand: brand || undefined,
@@ -66,37 +70,42 @@ export function useAlertSave(smartAlertEditorState: ReturnType<typeof useSmartAl
             },
             ...(canonicalCoordinates ? { coordinates: canonicalCoordinates } : {}),
             radiusKm,
-            frequency: "instant" as const,
-            notificationChannels: Array.from(new Set(["push", ...(notificationChannels || [])])),
+            notificationChannels: editingAlertId ? notificationChannels : Array.from(new Set(["push", ...(notificationChannels || [])])),
         };
 
         if (!editingAlertId && (!canonicalCoordinates || !locationDisplay)) {
             const locErrMsg = "Please select a valid location from the location search.";
             setSmartAlertErrors((prev) => ({ ...prev, location: locErrMsg }));
-            setIsMutating(false);
             return { success: false, error: locErrMsg };
         }
 
-        const parsedPayload = editingAlertId ? SmartAlertUpdateSchema.safeParse(basePayload) : SmartAlertCreateSchema.safeParse(basePayload);
-
+        const schema = editingAlertId ? SmartAlertUpdateSchema : SmartAlertCreateSchema;
+        const parsedPayload = schema.safeParse(basePayload);
         if (!parsedPayload.success) return showValidationErrors(parsedPayload.error.issues);
-
-        const requestPayload = parsedPayload.data as SmartAlertCreatePayload;
         const result = editingAlertId
-            ? await updateSmartAlertApiCall(editingAlertId, requestPayload)
-            : await createSmartAlertApiCall(requestPayload);
+            ? await updateSmartAlertApiCall(editingAlertId, parsedPayload.data)
+            : await createSmartAlertApiCall(parsedPayload.data);
 
-        if (result.success) {
-            resetAlertForm();
-            void refreshQuota();
-            notify.success(editingAlertId ? "Alert updated successfully." : "Alert created successfully.");
+        if (!result.success) {
+            const error = result.error || "Unable to save smart alert. Please refresh and try again.";
+            setSmartAlertGlobalError(error);
+            return { success: false, error };
+        }
+        resetAlertForm();
+        void refreshQuota();
+        notify.success(editingAlertId ? "Alert updated successfully." : "Alert created successfully.");
+        return { success: true };
+    };
+
+    const handleCreateAlert = async (location: SmartAlertLocationSelection | null = null) => {
+        if (saving.current) return { success: false, error: "Saving alert…" };
+        saving.current = true;
+        setIsMutating(true);
+        try {
+            return await save(location);
+        } finally {
+            saving.current = false;
             setIsMutating(false);
-            return { success: true };
-        } else {
-            const resultErrMsg = result.error || "Unable to save smart alert. Please refresh and try again.";
-            setSmartAlertGlobalError(resultErrMsg);
-            setIsMutating(false);
-            return { success: false, error: resultErrMsg };
         }
     };
 

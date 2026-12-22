@@ -1,6 +1,5 @@
 "use client";
 import { useState, useCallback, useRef } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { deleteListing, markListingAsSold } from "@/lib/api/user/listings";
 import { notify } from "@/lib/feedback";
@@ -27,7 +26,6 @@ export function useListingManagementActions({
     setShowSoldDialog,
 }: UseListingDetailActionsProps) {
 
-    const queryClient = useQueryClient();
     const router = useRouter();
     const { showLogin } = useAuthModal();
 
@@ -136,7 +134,7 @@ export function useListingManagementActions({
     };
 
     return {
-        ad, user, isAuthResolved, isOwner, isFavorited, categoryLabel, setShowReportDialog, queryClient,
+        ad, user, isAuthResolved, isOwner, isFavorited, categoryLabel, setShowReportDialog,
         router, showLogin, showDeleteDialog, setShowDeleteDialog, isDeleting, listingUnavailableMessage,
         isStartingChat, setIsStartingChat, pendingChatIntentRef, handleListingUnavailable, handleEdit,
         handleMarkSoldClick, handleSoldConfirm, handlePromote, handleDeleteClick, handleDeleteConfirm,
