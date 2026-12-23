@@ -19,7 +19,6 @@ export function useCatalogLoaders({
     const queryClient = useQueryClient();
 
     const [activeCategoryId, setActiveCategoryId] = useState<string>("");
-    const [brandsError, setBrandsError] = useState<string | null>(null);
 
     const [selectedBrandId, setSelectedBrandId] = useState<string>("");
     const [modelSearch, setModelSearch] = useState<string>("");
@@ -38,14 +37,12 @@ export function useCatalogLoaders({
                 setActiveCategoryId("");
                 setSelectedBrandId("");
                 setModelSearch("");
-                setBrandsError(null);
                 return;
             }
 
             setActiveCategoryId(normalizedCategoryId);
             setSelectedBrandId("");
             setModelSearch("");
-            setBrandsError(null);
         },
         []
     );
@@ -86,7 +83,7 @@ export function useCatalogLoaders({
     );
 
     return {
-        categoryMap, onError, includeScreenSizes, queryClient, activeCategoryId, brandsError,
-        setBrandsError, selectedBrandId, modelSearch, loadBrandsForCategory, loadModelsForBrand,
+        categoryMap, onError, includeScreenSizes, queryClient, activeCategoryId,
+        selectedBrandId, modelSearch, loadBrandsForCategory, loadModelsForBrand,
     };
 }

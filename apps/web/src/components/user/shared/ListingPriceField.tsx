@@ -78,20 +78,17 @@ export function ListingPriceField<
               </FieldControl>
             </div>
             {onToggleFree && (
-              <div className="flex items-center gap-2 h-11 px-3 rounded-xl border border-border bg-card shrink-0">
+              <label htmlFor="price-is-free-switch" className="flex cursor-pointer items-center gap-2 h-11 px-3 rounded-xl border border-border bg-card shrink-0">
                 <Switch
                   id="price-is-free-switch"
                   checked={!!isFree}
                   onCheckedChange={() => onToggleFree()}
                   aria-label="Make Free"
                 />
-                <label
-                  htmlFor="price-is-free-switch"
-                  className="text-small font-medium cursor-pointer select-none text-foreground-secondary whitespace-nowrap"
-                >
+                <span className="text-small font-medium select-none text-foreground-secondary whitespace-nowrap">
                   Free
-                </label>
-              </div>
+                </span>
+              </label>
             )}
           </div>
 

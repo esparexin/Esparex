@@ -27,6 +27,8 @@ export function MultiSelectCatalogDropdown(...args: Parameters<typeof useMultiSe
                     }
                 }}
                 disabled={disabled}
+                // Keep WebKit from blurring the search and closing the list before this click toggles it.
+                onMouseDown={event => { if (open) event.preventDefault(); }}
                 onClick={() => { setSearch(""); setOpen(!open); }}
                 aria-expanded={open} aria-haspopup="listbox"
                 className={cn(
@@ -43,7 +45,6 @@ export function MultiSelectCatalogDropdown(...args: Parameters<typeof useMultiSe
                 </span>
                 <ChevronDown className={cn("h-4 w-4 shrink-0 text-foreground-subtle transition-transform duration-200", open && "rotate-180")} />
             </button>
-
             {selectedItems.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 pt-0.5">
                     {selectedItems.map((item) => {
@@ -51,14 +52,14 @@ export function MultiSelectCatalogDropdown(...args: Parameters<typeof useMultiSe
                         return (
                             <span
                                 key={itemId}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-primary/20 bg-primary/10 px-2.5 py-1 text-caption font-medium text-link-dark shadow-sm"
+                                className="inline-flex items-center rounded-lg border border-primary/20 bg-primary/10 pl-2.5 text-caption font-medium text-link-dark shadow-sm"
                             >
                                 <span>{item.name}</span>
                                 {!disabled && (
                                     <button
                                         type="button" onClick={(e) => handleRemoveChip(itemId, e)}
                                         aria-label={`Remove ${item.name}`}
-                                        className="rounded-full hover:bg-primary/20 p-1.5 text-primary relative before:absolute before:-inset-2 before:content-[''] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                                        className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-primary/20 text-primary transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                                     >
                                         <X className="h-3 w-3" />
                                     </button>
@@ -68,7 +69,6 @@ export function MultiSelectCatalogDropdown(...args: Parameters<typeof useMultiSe
                     })}
                 </div>
             )}
-
             {open && (
                 <div
                     ref={listboxRef}

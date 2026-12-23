@@ -67,6 +67,10 @@ test.describe("Post Ad authenticated smoke", () => {
     const first = page.getByAltText("Photo 1", { exact: true });
     await expect(first).toHaveAttribute("src", source!);
     await activate(remove);
+    await activate(page.getByRole("alertdialog").getByRole("button", { name: "Cancel" }));
+    await expect(second).toBeVisible();
+    await expect(first).toHaveAttribute("src", source!);
+    await activate(remove);
     await activate(page.getByRole("alertdialog").getByRole("button", { name: "Remove" }));
     await expect(second).toHaveCount(0);
     await expect(first).toHaveAttribute("src", source!);
@@ -145,7 +149,6 @@ test.describe("Listing field associations", () => {
     await expect(page.getByRole("listbox")).toBeVisible();
     await expectNoAxeViolations(page, { include: ['[data-slot="select-trigger"]'] });
   });
-
   test("listing fields focus the control named by the label", async ({ page }) => {
     await page.goto(`/edit-ad/${reviewListings[0]!.id}`);
     const dialog = page.getByRole("dialog", { name: "Edit Ad" });
@@ -240,7 +243,7 @@ test.describe("Listing field associations", () => {
     await page.goto("/business/edit");
     const name = page.getByRole("textbox", { name: /^Business name/i });
     await name.fill("");
-    await page.getByRole("button", { name: "Next" }).tap();
+    await page.getByRole("button", { name: "Next", exact: true }).tap();
     await expect(name).toBeFocused();
     await expect(name).toHaveAccessibleDescription(/business name/i);
   });

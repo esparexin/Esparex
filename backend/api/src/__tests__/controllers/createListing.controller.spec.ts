@@ -65,8 +65,11 @@ describe('createListing.controller', () => {
 
         await createListing(req, res, next);
 
+        const { schema } = mockSendSuccessResponse.mock.calls[0][2];
+        expect(schema.safeParse({ success: true, data: {}, error: null,
+            meta: { timestamp: new Date().toISOString(), path: "/listings" } }).success).toBe(false);
         expect(mockSendSuccessResponse).toHaveBeenCalledWith(
-            res, fakeAd, 'Listing created successfully', 201
+            res, fakeAd, { message: 'Listing created successfully', schema: expect.anything() }, 201
         );
         expect(next).not.toHaveBeenCalled();
     });

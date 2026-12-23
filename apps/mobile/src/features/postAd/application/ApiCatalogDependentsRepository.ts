@@ -1,4 +1,4 @@
-import type { CatalogOptionsResponse } from '@esparex/contracts';
+import { catalogResponseSchemas, catalogRows, responseData } from '@esparex/contracts';
 import { API_ROUTES } from '@esparex/shared';
 import { apiClient } from '../../../infrastructure/api/apiClient';
 import type { CategoryOption } from '../domain/CategoryOption';
@@ -9,25 +9,21 @@ export type CatalogModel = CatalogBrand;
 export type CatalogSparePart = CatalogBrand & { brand?: string };
 
 export class ApiCatalogDependentsRepository {
-  private static async fetchOptions(path: string, includeBrand = false) {
-    try {
-      const response = await apiClient.get<CatalogOptionsResponse>(`/${path}`);
-      return mapCatalogDependents(Array.isArray(response) ? response : response.data, includeBrand);
-    } catch {
-      // Dependent pickers remain empty when the catalog is unavailable.
-      return [];
-    }
+  private static async fetchOptions(path: string, model: 'Brand' | 'Model' | 'SparePart') {
+    const { data } = await apiClient.get<unknown>(`/${path}`);
+    const items = catalogRows(catalogResponseSchemas[model], responseData(data));
+    return mapCatalogDependents(items, model === 'SparePart');
   }
 
   public static getBrands(categoryId: string): Promise<CatalogBrand[]> {
-    return this.fetchOptions(`${API_ROUTES.USER.BRANDS_BASE}?categoryId=${encodeURIComponent(categoryId)}`);
+    return this.fetchOptions(`${API_ROUTES.USER.BRANDS_BASE}?categoryId=${encodeURIComponent(categoryId)}`, 'Brand');
   }
 
   public static getSpareParts(categoryId: string): Promise<CatalogSparePart[]> {
-    return this.fetchOptions(API_ROUTES.USER.SPARE_PARTS(encodeURIComponent(categoryId)), true);
+    return this.fetchOptions(API_ROUTES.USER.SPARE_PARTS(encodeURIComponent(categoryId)), 'SparePart');
   }
 
   public static getModels(brandId: string): Promise<CatalogModel[]> {
-    return this.fetchOptions(`${API_ROUTES.USER.MODELS_BASE}?brandId=${encodeURIComponent(brandId)}`);
+    return this.fetchOptions(`${API_ROUTES.USER.MODELS_BASE}?brandId=${encodeURIComponent(brandId)}`, 'Model');
   }
 }

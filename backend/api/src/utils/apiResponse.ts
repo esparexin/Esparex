@@ -22,6 +22,8 @@ export function parseResponse<T>(schema: ZodType<T>, payload: unknown) {
 }
 
 export class ApiResponse {
+    // Schema-backed callers supply a resource envelope. The generic default
+    // validates transport metadata only, including nullable acknowledgements.
     static sendSuccess(
         res: Response,
         data: unknown,

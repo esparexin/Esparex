@@ -1,3 +1,4 @@
+import { sendCatalogResource } from '../../../utils/respond';
 import { getObjectIdParam } from '../../../utils/requestParams';
 import { Request, Response } from 'express';
 import { handlePaginatedContent } from "../../../utils/content-handler";
@@ -62,7 +63,7 @@ export const getCategoryById = async (req: Request, res: Response) => {
         if (!category) {
             return sendCatalogError(req, res, 'Category not found', 404);
         }
-        sendSuccessResponse(res, category);
+        sendCatalogResource(res, 'Category', category);
     } catch (error) {
         sendCatalogError(req, res, error);
     }

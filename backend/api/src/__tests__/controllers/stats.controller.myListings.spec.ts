@@ -39,7 +39,7 @@ describe('stats.controller getMyListings', () => {
 
     it('delegates to AdAggregationService.getOwnerListings with correct query and pagination', async () => {
         const mockResult = {
-            items: [{ _id: 'listing-1' }],
+            items: [{ id: 'listing-1', title: 'Phone' }],
             total: 1
         };
         mockGetOwnerListings.mockResolvedValue(mockResult);
@@ -72,8 +72,13 @@ describe('stats.controller getMyListings', () => {
                     limit: 5,
                     hasMore: false,
                 },
-            }
+            },
+            { schema: expect.anything() }
         );
+        const [, data, { schema }] = mockSendSuccessResponse.mock.calls[0];
+        const envelope = { success: true, data, error: null, meta: { timestamp: new Date().toISOString(), path: "/my" } };
+        expect(schema.parse(envelope).data).toEqual(data);
+        expect(() => schema.parse({ ...envelope, data: { items: data.items } })).toThrow();
     });
 
     it('logs the failure before returning a 500 response', async () => {

@@ -25,10 +25,6 @@ jest.mock("@esparex/core/utils/s3", () => ({
     sanitizePersistedImageUrls: jest.fn((imgs: string[]) => imgs),
 }));
 
-jest.mock("@esparex/core/utils/serialize", () => ({
-    serializeDoc: jest.fn((doc: unknown) => ({ ...(doc as object) })),
-}));
-
 jest.mock("@esparex/core/models/AdMetrics", () => ({
     __esModule: true,
     default: {

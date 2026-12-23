@@ -1,6 +1,6 @@
+import { sendCatalogResource } from '../../../utils/respond';
 import { Request, Response } from 'express';
 import { logger } from '@esparex/core';
-import { sendSuccessResponse } from '../../../utils/respond';
 import { handlePaginatedContent } from '../../../utils/content-handler';
 import mongoose from 'mongoose';
 import { CATALOG_APPROVAL_STATUS } from "@esparex/contracts";
@@ -49,7 +49,7 @@ export const getBrandById = async (req: Request, res: Response) => {
         const isAdminView = req.originalUrl.includes('/admin');
         const brand = await findBrandByFilter({ _id: req.params.id, ...(isAdminView ? {} : { ...CATALOG_PUBLIC_VISIBILITY_QUERY }) });
         if (!brand) return sendCatalogError(req, res, 'Brand not found', 404);
-        sendSuccessResponse(res, brand);
+        sendCatalogResource(res, 'Brand', brand);
     } catch (error) { sendCatalogError(req, res, error); }
 };
 
@@ -59,7 +59,7 @@ export const getBrandBySlug = async (req: Request, res: Response) => {
         if (!slug) return sendCatalogError(req, res, 'Brand slug is required', 400);
         const brand = await findBrandByFilter({ ...CATALOG_PUBLIC_VISIBILITY_QUERY, $or: [{ slug }, { canonicalName: slug.replace(/-/g, ' ') }, { aliases: { $in: [slug.replace(/-/g, ' '), slug] } }] });
         if (!brand) return sendCatalogError(req, res, 'Brand not found', 404);
-        sendSuccessResponse(res, brand);
+        sendCatalogResource(res, 'Brand', brand);
     } catch (error) { sendCatalogError(req, res, error); }
 };
 

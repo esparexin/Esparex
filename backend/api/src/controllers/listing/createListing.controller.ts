@@ -1,3 +1,4 @@
+import { resourceEnvelope, listingProjectionSchema } from "@esparex/contracts";
 import { Request, Response, NextFunction } from 'express';
 import { AdOrchestrator, deriveLocationMetadata, generatePresignedUploadUrl, linkListingToCatalogRequests, resolveCatalogRequestsForSubmission } from '@esparex/core';
 
@@ -100,7 +101,7 @@ export const createListing = async (req: Request, res: Response, next: NextFunct
             }
         }
 
-        return sendSuccessResponse(res, ad, 'Listing created successfully', 201);
+        return sendSuccessResponse(res, ad, { schema: resourceEnvelope(listingProjectionSchema), message: 'Listing created successfully' }, 201);
     } catch (error) {
         next(error);
     }
