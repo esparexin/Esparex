@@ -27,7 +27,7 @@ export function PersonalProfileEmailSection({
                 type="email"
                 placeholder="your@email.com"
                 {...register("email")}
-                className={`h-11 rounded-xl bg-card border-border px-3.5 text-body-lg md:text-body font-normal text-foreground placeholder:text-body-lg md:placeholder:text-body placeholder:text-foreground-subtle scroll-mt-[calc(7.5rem+env(safe-area-inset-top,0px))] ${emailError ? "border-destructive" : ""}`}
+                className="h-11 rounded-xl bg-card border-border px-3.5 text-body-lg md:text-body font-normal text-foreground placeholder:text-body-lg md:placeholder:text-body placeholder:text-foreground-subtle"
                 aria-invalid={!!emailError}
                 aria-describedby={emailError ? "profile-email-error" : undefined}
                 autoComplete="email"

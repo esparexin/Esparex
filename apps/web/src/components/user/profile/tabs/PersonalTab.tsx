@@ -1,4 +1,5 @@
 "use client";
+import { scrollToFirstError } from "@/lib/formHelpers";
 import { SafeImage } from "@/components/common/SafeImage";
 import { useEffect, useRef } from "react";
 import { Button, Card, CheckCircle2, FormError, Input, Label, Lock, User } from "@esparex/ui";
@@ -13,20 +14,28 @@ export function PersonalTab(props: PersonalTabProps) {
     const personalFormState = usePersonalForm(props);
     const {
         user, isSaving, outcome, photoStatus, handlePhotoDelete, previewPhoto,
-        photoError, fileInputRef, handleTriggerUpload, form, isFormDirty, onSubmit, handlePhotoSelect,
+        photoError, fileInputRef, form, isFormDirty, submit, handlePhotoSelect,
     } = personalFormState;
 
-    const saved = outcome === "saved" && !isFormDirty;
+    const formRef = useRef<HTMLFormElement>(null);
+    const { errors, submitCount } = form.formState;
+    const invalid = Object.keys(errors).length > 0;
+    const saved = outcome === "saved" && !isFormDirty && !invalid;
+    const retry = isFormDirty && !invalid && (outcome === "failed" || outcome === "offline");
+
+    useEffect(() => {
+        if (submitCount) scrollToFirstError(formRef, "nearest");
+    }, [submitCount]);
     const actions = useRef<HTMLDivElement>(null);
     useEffect(() => {
         // Inline feedback can push Retry behind the mobile navigation.
-        if (outcome) actions.current?.scrollIntoView?.({ block: "center", behavior: "instant" });
-    }, [outcome]);
+        if (retry || saved) actions.current?.scrollIntoView?.({ block: "center", behavior: "instant" });
+    }, [retry, saved]);
 
-    const nameError = form.formState.errors.name?.message;
-    const emailError = form.formState.errors.email?.message;
-    const businessNameError = form.formState.errors.businessName?.message;
-    const gstinError = form.formState.errors.gstin?.message;
+    const nameError = errors.name && !form.getValues("name") ? "Enter your full name." : errors.name?.message;
+    const emailError = errors.email?.type === "server" ? errors.email.message : errors.email && "Enter a valid email address.";
+    const businessNameError = errors.businessName?.message;
+    const gstinError = errors.gstin?.type === "server" ? errors.gstin.message : errors.gstin && "Enter a valid GSTIN.";
     const formattedMobile = user?.mobile
         ? user.mobile.startsWith("+")
             ? user.mobile.length === 13 && user.mobile.startsWith("+91")
@@ -39,8 +48,10 @@ export function PersonalTab(props: PersonalTabProps) {
 
     return (
         <Card className="rounded-2xl border border-border bg-card shadow-sm w-full overflow-hidden">
-            <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="w-full space-y-4 p-4 sm:p-5">
-                <fieldset disabled={isSaving} className="min-w-0 space-y-4">
+            <form ref={formRef} onSubmit={submit} noValidate className="w-full space-y-4 p-4 sm:p-5">
+                <fieldset disabled={isSaving} className="min-w-0 space-y-4
+                    [&_input]:scroll-mt-[calc(9rem+env(safe-area-inset-top,0px))] [&_input]:scroll-mb-[calc(7.5rem+env(safe-area-inset-bottom,0px))]
+                    [&_input[aria-invalid=true]]:border-destructive [&_input[aria-invalid=true]]:ring-destructive">
                     {/* Profile photo */}
                     <div className="flex items-center gap-4 pb-3 border-b border-border">
                         <div className="relative shrink-0">
@@ -56,7 +67,7 @@ export function PersonalTab(props: PersonalTabProps) {
                         <div className="flex-1 min-w-0">
                             <h2 className="text-body font-semibold text-foreground">Profile photo</h2>
                             <div className="flex flex-wrap items-center gap-x-3">
-                                <Button type="button" variant="link" onClick={handleTriggerUpload} className="min-h-11 px-0 text-small">Upload new photo</Button>
+                                <Button type="button" variant="link" onClick={() => fileInputRef.current?.click()} className="min-h-11 px-0 text-small">Upload new photo</Button>
                                 {previewPhoto && (
                                     <Button type="button" variant="link" onClick={handlePhotoDelete} className="min-h-11 px-0 text-small text-destructive">Remove photo</Button>
                                 )}
@@ -72,7 +83,7 @@ export function PersonalTab(props: PersonalTabProps) {
                             <Label htmlFor="profile-name" className="text-body font-semibold text-foreground-secondary">
                                 Full name <span className="text-destructive ml-0.5">*</span>
                             </Label>
-                            <Input id="profile-name" aria-invalid={!!nameError} aria-describedby={nameError ? "profile-name-error" : undefined} type="text" placeholder="Enter your full name" className="h-11 text-body-lg md:text-body rounded-xl border-border bg-card px-3.5 font-normal text-foreground placeholder:text-body-lg md:placeholder:text-body placeholder:text-foreground-subtle focus-visible:ring-2 focus-visible:ring-primary scroll-mt-[calc(7.5rem+env(safe-area-inset-top,0px))]" {...form.register("name")} />
+                            <Input id="profile-name" aria-invalid={!!nameError} aria-describedby={nameError ? "profile-name-error" : undefined} type="text" placeholder="Enter your full name" className="h-11 text-body-lg md:text-body rounded-xl border-border bg-card px-3.5 font-normal text-foreground placeholder:text-body-lg md:placeholder:text-body placeholder:text-foreground-subtle focus-visible:ring-2 focus-visible:ring-primary" {...form.register("name")} />
                             <FormError id="profile-name-error" message={nameError} />
                         </div>
 
@@ -80,7 +91,7 @@ export function PersonalTab(props: PersonalTabProps) {
                             <Label htmlFor="profile-mobile" className="text-body font-semibold text-foreground-secondary">Mobile number</Label>
                             <div className="relative">
                                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 size-[theme(spacing[3.5])] text-foreground-subtle pointer-events-none" />
-                                <Input id="profile-mobile" type="tel" value={formattedMobile} readOnly tabIndex={-1} className="h-11 text-body-lg md:text-body pl-10 pr-3.5 rounded-xl border-border bg-muted/40 text-foreground-secondary font-normal cursor-not-allowed select-none scroll-mt-[calc(7.5rem+env(safe-area-inset-top,0px))]" />
+                                <Input id="profile-mobile" type="tel" value={formattedMobile} readOnly tabIndex={-1} className="h-11 text-body-lg md:text-body pl-10 pr-3.5 rounded-xl border-border bg-muted/40 text-foreground-secondary font-normal cursor-not-allowed select-none" />
                             </div>
                         </div>
 
@@ -97,13 +108,13 @@ export function PersonalTab(props: PersonalTabProps) {
                             <><CheckCircle2 aria-hidden="true" className="size-5" />Profile saved</>
                         )}
                     </div>
-                    {outcome === "failed" && (
+                    {retry && (
                         <FormError className="mr-auto text-body text-destructive-dark dark:text-destructive"
-                            message="Couldn’t save profile. Your edits are still here. Check your details and try again." />
+                            message={outcome === "offline" ? "Check your internet connection." : "Couldn’t save. Please try again."} />
                     )}
                     <Button type="submit" size="sm" disabled={isSaving || !isFormDirty}
                         className={`h-11 rounded-xl text-body font-semibold md:w-auto md:px-6 ${saved ? "w-auto px-3" : "w-full"}`}>
-                        {isSaving ? "Saving..." : outcome === "failed" ? "Try saving again" : "Save changes"}
+                        {isSaving ? "Saving..." : retry ? "Try again" : "Save changes"}
                     </Button>
                 </div>
             </form>

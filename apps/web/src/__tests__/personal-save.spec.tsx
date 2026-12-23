@@ -52,7 +52,7 @@ it.each([
     await submit();
     expect(update).not.toHaveBeenCalled();
     expect(dirty).toHaveBeenLastCalledWith(true);
-    expect(host.textContent).toContain("Try saving again");
+    expect(host.textContent).toContain("Try again");
     expect(host.textContent).toContain("Photo selected");
     expect(revoke).not.toHaveBeenCalled();
     await submit();

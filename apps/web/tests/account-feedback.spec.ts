@@ -28,18 +28,18 @@ test("profile retains a rejected edit and retries once without a popup", async (
   await businessName.fill("Edited name");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(businessName).toBeFocused();
-  await expect(page.getByText(/Change your business name under Business/)).toBeVisible();
+  await expect(page.getByText(/Edit your business name under Business/)).toBeVisible();
   expect(requests).toHaveLength(0);
   await businessName.fill("");
   await field.fill(name);
   const saved = page.getByText("Profile saved", { exact: true });
   const save = page.getByRole("button", { name: "Save changes" });
   await save.click();
-  await expect(page.getByRole("alert").filter({ hasText: "Your edits are still here" })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Couldn’t save" })).toBeVisible();
   await expect(field).toHaveValue(name);
   await expect(saved).toHaveCount(0);
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  const retry = page.getByRole("button", { name: "Try saving again" });
+  const retry = page.getByRole("button", { name: "Try again" });
   await expect.poll(() => retry.evaluate(button => {
     const box = button.getBoundingClientRect();
     return button.contains(document.elementFromPoint(box.left + box.width / 2, box.bottom - 1));
@@ -103,8 +103,71 @@ test("a denied photo removal stays pending without announcing success", async ({
   const pending = page.getByText("Save changes to remove your photo.");
   await expect(pending).toBeVisible();
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByRole("button", { name: "Try saving again" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Try again" })).toBeEnabled();
   await expect(pending).toBeVisible();
   await expect(page.getByText("Profile saved")).toHaveCount(0);
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("invalid profile controls use the error border and focus in page order", async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/account/profile");
+  const name = page.getByLabel("Full name");
+  const email = page.locator("#profile-email");
+  const gstin = page.locator("#profile-gstin");
+  const save = page.getByRole("button", { name: "Save changes" });
+  await name.fill("");
+  await email.fill("seller@");
+  await gstin.fill("27AB");
+  await save.click();
+  await expect(name).toBeFocused();
+  await expect(name).toHaveAccessibleDescription("Enter your full name.");
+  await expect(email).toHaveAccessibleDescription("Enter a valid email address.");
+  await expect(gstin).toHaveAccessibleDescription("Enter a valid GSTIN.");
+  const invalid = page.locator('input[aria-invalid="true"]');
+  await expect(invalid).toHaveCount(3);
+  const errorColor = await page.locator("#profile-name-error").evaluate(el => getComputedStyle(el).color);
+  for (const input of [name, email, gstin]) await expect(input).toHaveCSS("border-color", errorColor);
+  const label = page.locator('label[for="profile-name"]');
+  await expect.poll(() => label.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(rect.left + 1, rect.top + 1));
+  })).toBe(true);
+  await name.fill("Demo Seller");
+  await expect(name).not.toHaveCSS("border-color", errorColor);
+  await expect(invalid).toHaveCount(2);
+  await save.click();
+  await expect(email).toBeFocused();
+  await expect(name).toHaveValue("Demo Seller");
+  await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
+});
+
+test("field details focus the first visible control and a network failure marks none", async ({ page }) => {
+  let attempts = 0;
+  await page.route("**/api/v1/users/me", route => {
+    if (route.request().method() !== "PATCH") return route.fallback();
+    if (++attempts > 1) return route.abort("internetdisconnected");
+    return fulfillJson(route, {
+      success: false, status: 400, error: "Validation failed",
+      details: ["unrelated", "gstin", "email"].map(field => ({ field, message: "Technical detail" })),
+    }, 400);
+  });
+  await page.goto("/account/profile");
+  const email = page.locator("#profile-email");
+  const gstin = page.locator("#profile-gstin");
+  const save = page.getByRole("button", { name: "Save changes" });
+  await email.fill("seller@example.test");
+  await save.click();
+  await expect(email).toBeFocused();
+  await expect(email).toHaveAccessibleDescription("Check your email.");
+  await expect(gstin).toHaveAccessibleDescription("Check your GSTIN.");
+  await expect(page.getByText("Technical detail")).toHaveCount(0);
+  await email.fill("changed@example.test");
+  await gstin.fill("27AAAAA0000A1Z5");
+  await expect(page.locator('input[aria-invalid="true"]')).toHaveCount(0);
+  await save.click();
+  await expect(page.getByText("Check your internet connection.", { exact: true })).toBeVisible();
+  await expect(page.locator('input[aria-invalid="true"]')).toHaveCount(0);
+  await expect(email).toHaveValue("changed@example.test");
+  expect(attempts).toBe(2);
 });

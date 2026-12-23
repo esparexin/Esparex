@@ -2,42 +2,42 @@
 import { useState, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { personalProfileSchema, type PersonalProfileValues, MOBILE_VISIBILITY } from "@esparex/contracts";
-import { updateProfile } from "@/lib/api/user/users";
+import { personalProfileSchema, type PersonalProfileValues, type User, MOBILE_VISIBILITY } from "@esparex/contracts";
+import { injectApiErrors } from "@/lib/injectApiErrors";
+import { ErrorCategory } from "@/lib/errorHandler";
+import { updateProfileResult } from "@/lib/api/user/users";
 import { isValidUser } from "@/context/auth/authHelpers";
 import { toSafeImageSrc } from "@/lib/image/imageUrl";
 import { isAllowedProfilePhotoType, PROFILE_PHOTO_ALLOWED_LABEL, PROFILE_PHOTO_MAX_BYTES } from "@/lib/uploads/profilePhotoUpload";
 import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
-import type { User as UserType } from "@esparex/contracts";
 import type { ProfileUser } from "../types";
 
 export interface PersonalTabProps {
     user: ProfileUser | null;
-    onUpdateUser: (userData: UserType) => void;
+    onUpdateUser: (userData: User) => void;
     onDirtyChange?: (isDirty: boolean) => void;
 }
 
 export function usePersonalForm({ user, onUpdateUser, onDirtyChange }: PersonalTabProps) {
 
     const safeProfilePhoto = toSafeImageSrc(user?.profilePhoto, "");
-
-    const [isSaving, setIsSaving] = useState(false);
     const saving = useRef(false);
-    const [outcome, setOutcome] = useState<"saved" | "failed" | null>(null);
+    const [outcome, setOutcome] = useState<"saved" | "failed" | "offline" | null>(null);
 
     const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
     useEffect(() => () => {
         if (photo) URL.revokeObjectURL(photo.url);
     }, [photo]);
     const [isPhotoRemoved, setIsPhotoRemoved] = useState(false);
-    const [photoError, setPhotoError] = useState<string | undefined>(undefined);
+    const [photoError, setPhotoError] = useState<string>();
 
     const fileInputRef = useRef<HTMLInputElement>(null);
-
-    const handleTriggerUpload = () => fileInputRef.current?.click();
-
     const form = useForm<PersonalProfileValues>({
-        resolver: zodResolver(personalProfileSchema),
+        shouldFocusError: false,
+        resolver: zodResolver(personalProfileSchema.refine(
+            data => (data.businessName ?? "") === (user?.businessName ?? ""),
+            { path: ["businessName"], message: "Edit your business name under Business." },
+        )),
         defaultValues: {
             name: user?.name || "",
             email: user?.email || "",
@@ -49,7 +49,6 @@ export function usePersonalForm({ user, onUpdateUser, onDirtyChange }: PersonalT
     });
 
     const isFormDirty = form.formState.isDirty || photo !== null || isPhotoRemoved;
-
     useUnsavedChangesGuard({
         isDirty: isFormDirty,
         message: "You have unsaved profile changes. Are you sure you want to leave?",
@@ -61,15 +60,7 @@ export function usePersonalForm({ user, onUpdateUser, onDirtyChange }: PersonalT
 
     const onSubmit = async (data: PersonalProfileValues) => {
         if (saving.current || !isFormDirty || !user) return;
-        // Business names are managed by business registration, not PATCH users/me.
-        if ((data.businessName ?? "") !== (user.businessName ?? "")) {
-            form.setError("businessName", {
-                message: "Restore the original value to save this profile. Change your business name under Business.",
-            }, { shouldFocus: true });
-            return;
-        }
         saving.current = true;
-        setIsSaving(true);
         setOutcome(null);
 
         try {
@@ -87,7 +78,17 @@ export function usePersonalForm({ user, onUpdateUser, onDirtyChange }: PersonalT
                 formData.append("profilePhoto", "");
             }
 
-            const updated = await updateProfile(formData, { silent: true });
+            const { data: updated, error, statusCode } = await updateProfileResult(formData, { silent: true, maxRetries: 0 });
+            if (error && (statusCode === 400 || statusCode === 422)) {
+                if (injectApiErrors(form, error, {
+                    deferFocus: true,
+                    messages: { name: "Check your name.", email: "Check your email.", gstin: "Check your GSTIN.", businessName: "Check your business name." },
+                })) return;
+            }
+            if (error?.category === ErrorCategory.NETWORK) {
+                setOutcome("offline");
+                return;
+            }
             if (!isValidUser(updated) || updated.id !== user.id || typeof updated.isPhoneVerified !== "boolean"
                 || updated.name?.trim() !== data.name.trim()
                 || (photo && !updated.profilePhoto) || (isPhotoRemoved && updated.profilePhoto)) {
@@ -103,7 +104,6 @@ export function usePersonalForm({ user, onUpdateUser, onDirtyChange }: PersonalT
             setOutcome("failed");
         } finally {
             saving.current = false;
-            setIsSaving(false);
         }
     };
 
@@ -139,8 +139,12 @@ export function usePersonalForm({ user, onUpdateUser, onDirtyChange }: PersonalT
         : isPhotoRemoved ? "Save changes to remove your photo." : undefined;
 
     return {
-        user, isSaving, outcome, photoStatus, handlePhotoDelete,
+        user, isSaving: form.formState.isSubmitting, outcome, photoStatus, handlePhotoDelete,
         previewPhoto: isPhotoRemoved ? null : photo?.url ?? safeProfilePhoto,
-        photoError, fileInputRef, handleTriggerUpload, form, isFormDirty, onSubmit, handlePhotoSelect,
+        photoError, fileInputRef, form, isFormDirty, handlePhotoSelect,
+        submit: (event: React.FormEvent<HTMLFormElement>) => {
+            if (saving.current) return event.preventDefault();
+            return form.handleSubmit(onSubmit, () => setOutcome(null))(event);
+        },
     };
 }

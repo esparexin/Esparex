@@ -8,10 +8,9 @@ type BackendFieldError = { field: string; message: string };
 function isFieldError(item: unknown): item is BackendFieldError {
   return (
     typeof item === "object" &&
-    item !== undefined &&
-    typeof (item as BackendFieldError).field === "string" &&
-    (item as BackendFieldError).field.length > 0 &&
-    typeof (item as BackendFieldError).message === "string"
+    item !== null &&
+    "field" in item && typeof item.field === "string" && item.field.length > 0 &&
+    "message" in item && typeof item.message === "string"
   );
 }
 
@@ -74,22 +73,23 @@ function extractFieldErrors(payload: unknown): BackendFieldError[] {
 export function injectApiErrors<T extends Record<string, unknown>>(
   form: Pick<UseFormReturn<T>, "setError">,
   error: unknown,
+  options?: { messages: Partial<Record<FieldPath<T>, string>>; deferFocus: boolean },
 ): boolean {
   const details = extractFieldErrors(extractDetailsPayload(error));
   if (details.length === 0) return false;
 
   let firstField: string | undefined;
   for (const item of details) {
-    if (isFieldError(item)) {
-      form.setError(item.field as FieldPath<T>, {
-        type: "server",
-        message: item.message,
-      });
-      firstField ??= item.field;
-    }
+    const field = item.field as FieldPath<T>;
+    if (options && !Object.prototype.hasOwnProperty.call(options.messages, field)) continue;
+    form.setError(field, {
+      type: "server",
+      message: options ? options.messages[field] : item.message,
+    });
+    firstField ??= field;
   }
 
-  if (firstField) focusFieldError(firstField);
+  if (firstField && !options?.deferFocus) focusFieldError(firstField);
 
   return Boolean(firstField);
 }
