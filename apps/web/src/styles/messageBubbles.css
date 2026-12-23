@@ -37,7 +37,7 @@
 
 .chat-bubble__text {
   font-size: var(--text-small);
-  line-height: 1.45;
+  line-height: var(--leading-copy);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   word-break: break-word;
@@ -116,7 +116,7 @@
 .chat-bubble__file-icon {
   flex-shrink: 0;
   font-size: var(--text-h4);
-  line-height: 1.2;
+  line-height: var(--leading-icon);
 }
 
 .chat-bubble__file-meta {

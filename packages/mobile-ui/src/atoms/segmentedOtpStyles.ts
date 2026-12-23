@@ -1,3 +1,4 @@
+import { fontSizePx } from '@esparex/design-tokens';
 import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
@@ -8,6 +9,6 @@ export const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     opacity: 0,
-    fontSize: 16,
+    fontSize: fontSizePx('body-lg'),
   },
 });

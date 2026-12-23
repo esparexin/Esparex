@@ -33,7 +33,7 @@
   font-weight: var(--font-weight-bold);
   color: var(--chat-text-subtle);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--tracking-wider);
   margin-right: 0.25rem;
 }
 
@@ -112,7 +112,7 @@
   border-radius: 0.75rem;
   padding: 0.4375rem 0.75rem;
   font-size: var(--text-body-lg);
-  line-height: 1.4;
+  line-height: var(--leading-compact);
   outline: none;
   max-height: 100px;
   overflow-y: auto;

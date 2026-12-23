@@ -25,7 +25,7 @@ export function StepLocationDetails({ formState, onChange }: StepLocationDetails
             Shop / Street Address *
           </AppText>
           <TextInput
-            className="border border-border rounded-xl px-3 py-2.5 text-body-lg text-foreground bg-background"
+            className="border border-border rounded-xl px-3 py-2.5 font-normal text-body-lg text-foreground bg-background"
             placeholder="Shop No. 12, Main Market Road"
             placeholderTextColor={base.slate[500]}
             value={formState.address}
@@ -38,7 +38,7 @@ export function StepLocationDetails({ formState, onChange }: StepLocationDetails
             City *
           </AppText>
           <TextInput
-            className="border border-border rounded-xl px-3 py-2.5 text-body-lg text-foreground bg-background"
+            className="border border-border rounded-xl px-3 py-2.5 font-normal text-body-lg text-foreground bg-background"
             placeholder="e.g. Mumbai, New Delhi, Bengaluru"
             placeholderTextColor={base.slate[500]}
             value={formState.city}
@@ -51,7 +51,7 @@ export function StepLocationDetails({ formState, onChange }: StepLocationDetails
             State *
           </AppText>
           <TextInput
-            className="border border-border rounded-xl px-3 py-2.5 text-body-lg text-foreground bg-background"
+            className="border border-border rounded-xl px-3 py-2.5 font-normal text-body-lg text-foreground bg-background"
             placeholder="e.g. Maharashtra, Karnataka"
             placeholderTextColor={base.slate[500]}
             value={formState.state}
@@ -64,7 +64,7 @@ export function StepLocationDetails({ formState, onChange }: StepLocationDetails
             Pincode *
           </AppText>
           <TextInput
-            className="border border-border rounded-xl px-3 py-2.5 text-body-lg text-foreground bg-background"
+            className="border border-border rounded-xl px-3 py-2.5 font-normal text-body-lg text-foreground bg-background"
             placeholder="6-digit PIN code"
             placeholderTextColor={base.slate[500]}
             keyboardType="number-pad"
@@ -79,7 +79,7 @@ export function StepLocationDetails({ formState, onChange }: StepLocationDetails
             GSTIN / Business Reg. No. (Optional)
           </AppText>
           <TextInput
-            className="border border-border rounded-xl px-3 py-2.5 text-body-lg text-foreground bg-background"
+            className="border border-border rounded-xl px-3 py-2.5 font-normal text-body-lg text-foreground bg-background"
             placeholder="e.g. 27AAAAA0000A1Z5"
             placeholderTextColor={base.slate[500]}
             autoCapitalize="characters"

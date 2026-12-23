@@ -33,7 +33,7 @@ export function DataTableToolbar<T>({
                 {toolbar}
                 {bulkActions && selectedCount > 0 && (
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-tiny font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                        <span className="text-tiny font-semibold uppercase tracking-toolbar text-muted-foreground">
                             {selectedCount} selected
                         </span>
                         {bulkActions}

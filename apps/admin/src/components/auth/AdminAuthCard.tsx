@@ -34,13 +34,13 @@ export function AdminAuthCard({ title, subtitle, children }: AdminAuthCardProps)
             {title}
           </Heading>
           {subtitle && (
-            <p className="text-body-sm text-foreground-secondary">
+            <p className="text-small text-foreground-secondary">
               {subtitle}
             </p>
           )}
         </div>
 
-        <div className="bg-card/95 backdrop-blur-xl p-6 sm:p-8 rounded-2xl shadow-xl border border-border isolate animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div className="bg-card/95 backdrop-blur-xl py-6 px-[min(1.5rem,7vw)] sm:p-8 rounded-2xl shadow-xl border border-border isolate animate-in fade-in slide-in-from-bottom-4 duration-500">
           {children}
 
           <div className="mt-5 pt-4 border-t border-border/60 flex items-center justify-center gap-1.5 text-tiny text-foreground-subtle">

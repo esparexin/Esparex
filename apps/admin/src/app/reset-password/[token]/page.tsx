@@ -24,7 +24,7 @@ export default function ResetPasswordPage() {
                 <CheckCircle2 size={32} />
               </div>
               <div className="space-y-2">
-                <p className="text-body-sm text-foreground-secondary">
+                <p className="text-small text-foreground-secondary">
                   Your password has been changed. Any active admin sessions have been revoked for your security.
                 </p>
               </div>

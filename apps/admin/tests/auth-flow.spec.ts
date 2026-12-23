@@ -48,6 +48,11 @@ test("login labels and validation messages identify the correct inputs", async (
   await expect(email).toBeFocused();
   await expect(email).toHaveAccessibleDescription(/.+/);
   await expect(password).toHaveAccessibleDescription("Password is required.");
+
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await expect(page.getByRole("link", { name: "Forgot password?" })).toBeInViewport();
+  expect(await page.locator("form").evaluate(form => form.scrollWidth <= form.clientWidth)).toBe(true);
 });
 
 test("supports login, safe redirect handling, and logout", async ({ page }) => {

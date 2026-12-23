@@ -14,6 +14,7 @@ const optimizer = {
 
 export default defineConfig({
     test: {
+        setupFiles: [resolve("../../packages/ui/src/__tests__/nextFont.ts")],
         // Bundle browser and SSR dependencies with web React instead of picking up Expo's hoisted React.
         deps: { optimizer: { ssr: optimizer, client: optimizer } },
         globals: true,

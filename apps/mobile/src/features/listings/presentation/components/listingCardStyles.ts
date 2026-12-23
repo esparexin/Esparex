@@ -12,5 +12,6 @@ export interface ListingCardProps {
 export const listingThumbnailStyle = { width: '100%', height: 130 } as const;
 
 export const styles = StyleSheet.create({
+  price: { fontVariant: ['tabular-nums'] },
   thumbnailContainer: listingThumbnailStyle,
 });
