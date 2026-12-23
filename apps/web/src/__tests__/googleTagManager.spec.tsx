@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import Script from 'next/script';
 import {
     GoogleTagManager,
     GoogleTagManagerNoscript,
@@ -20,18 +19,14 @@ describe('GoogleTagManager', () => {
         expect(GoogleTagManagerNoscript({ containerId: 'GTM-BAD";alert(1)' })).toBeNull();
     });
 
-    it('renders the standard GTM bootstrap script and noscript iframe for a valid container ID', () => {
+    it('renders the SSR head Google tag script, init script, and noscript iframe for a valid container ID', () => {
         vi.stubEnv('NEXT_PUBLIC_GTM_ID', ' gtm-pht8nbw3 ');
 
-        const scriptElement = GoogleTagManager();
-        expect(scriptElement).not.toBeNull();
-        expect(scriptElement?.type).toBe(Script);
-        expect(scriptElement?.props.id).toBe('google-tag-manager');
-        expect(scriptElement?.props.strategy).toBe('afterInteractive');
-        expect(scriptElement?.props.children).toContain("'gtm.start'");
-        expect(scriptElement?.props.children).toContain("event:'gtm.js'");
-        expect(scriptElement?.props.children).toContain('https://www.googletagmanager.com/gtm.js?id=');
-        expect(scriptElement?.props.children).toContain("'GTM-PHT8NBW3'");
+        const headMarkup = renderToStaticMarkup(<GoogleTagManager />);
+        expect(headMarkup).toContain('<script async="" src="https://www.googletagmanager.com/gtm.js?id=GTM-PHT8NBW3"></script>');
+        expect(headMarkup).toContain("gtag('js', new Date())");
+        expect(headMarkup).toContain("'gtm.start'");
+        expect(headMarkup).toContain("event: 'gtm.js'");
 
         const noscriptMarkup = renderToStaticMarkup(<GoogleTagManagerNoscript />);
         expect(noscriptMarkup).toContain('<noscript>');

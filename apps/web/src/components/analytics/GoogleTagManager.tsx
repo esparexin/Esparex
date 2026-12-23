@@ -1,5 +1,3 @@
-import Script from 'next/script';
-
 const GTM_CONTAINER_ID_PATTERN = /^GTM-[A-Z0-9]+$/i;
 
 /**
@@ -14,7 +12,7 @@ function resolveGtmContainerId(rawId = process.env.NEXT_PUBLIC_GTM_ID): string |
 }
 
 /**
- * Loads Google Tag Manager asynchronously after hydration when NEXT_PUBLIC_GTM_ID is configured.
+ * Renders Google Tag Manager / Google Tag scripts inside <head> so crawlers and browsers detect them immediately.
  */
 export function GoogleTagManager({ containerId }: { containerId?: string } = {}) {
     const gtmId = resolveGtmContainerId(containerId ?? process.env.NEXT_PUBLIC_GTM_ID);
@@ -22,12 +20,18 @@ export function GoogleTagManager({ containerId }: { containerId?: string } = {})
         return null;
     }
 
-    const bootstrapScript = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtmId}');`;
+    const initScript = [
+        'window.dataLayer = window.dataLayer || [];',
+        'function gtag(){dataLayer.push(arguments);}',
+        "gtag('js', new Date());",
+        "window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});",
+    ].join('');
 
     return (
-        <Script id="google-tag-manager" strategy="afterInteractive">
-            {bootstrapScript}
-        </Script>
+        <>
+            <script async src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`} />
+            <script id="google-tag-manager" dangerouslySetInnerHTML={{ __html: initScript }} />
+        </>
     );
 }
 

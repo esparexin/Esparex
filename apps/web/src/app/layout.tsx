@@ -20,10 +20,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
     return (
         <html lang="en" className={geist.variable} suppressHydrationWarning>
+            <head>
+                <GoogleTagManager />
+            </head>
             <body className="font-sans antialiased">
                 <GoogleTagManagerNoscript />
                 <RootClientShell>{children}</RootClientShell>
-                <GoogleTagManager />
                 {adSenseClientId && (
                     <Script
                         async
