@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fontSizePx, nativeFontSizes, webTypography } from '@esparex/design-tokens';
 import fs from "node:fs";
 import path from "node:path";
 import { collectSourceFiles, WEB_SRC, readComponentSource } from './typographySources';
@@ -182,6 +183,13 @@ describe("Mobile Typography & Layout SSOT Governance", () => {
         }
 
         expect(violations).toEqual([]);
+    });
+
+    it('keeps native and browser input sizes aligned independently of the NativeWind rem base', () => {
+        expect(webTypography.fontSize['body-lg'][0]).toBe('1rem');
+        expect(nativeFontSizes['body-lg']).toEqual(['16px', { lineHeight: '24px', letterSpacing: '0px' }]);
+        expect(fontSizePx('caption')).toBe(12);
+        expect(webTypography.fontSize.base).toEqual(webTypography.fontSize.body);
     });
 
     registerNavigationAndTokenChecks();

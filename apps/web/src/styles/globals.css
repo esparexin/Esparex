@@ -1,8 +1,6 @@
 @import "@esparex/design-tokens/dist/css-variables.css";
-@import "./typography.css";
+@import "@esparex/ui/src/typography.css";
 :root {
-  /* Root rem reference (16px) */
-  --font-size: 1rem;
   /* Extended foreground text tokens — cool slate scale */
   --foreground-secondary: 215.3 25% 26.7%;    /* ≈ #334155 (slate-700) — crisp charcoal secondary body text, form labels */
   --foreground-tertiary: 215.4 16.3% 38%;     /* ≈ #475569 (slate-600) — captions, auxiliary labels */
@@ -83,7 +81,6 @@
 
 :root,
 html {
-  font-size: var(--font-size); /* 16px — preserves rem scale for spacing/layout */
   color-scheme: light dark;
   -webkit-text-size-adjust: 100%;
 }

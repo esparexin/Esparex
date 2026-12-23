@@ -54,7 +54,7 @@ export function AdminModuleTabs({ tabs, variant = "pills", className }: AdminMod
                     );
                 const isActive = paramsMatch && !(pathMatches && hasMoreSpecificMatch);
 
-                const baseStyles = "inline-flex items-center gap-2 font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer";
+                const baseStyles = "inline-flex items-center gap-2 font-semibold uppercase tracking-toolbar transition-colors cursor-pointer";
                 
                 const pillStyles = cn(
                     "rounded-full border px-3 py-2 text-caption",

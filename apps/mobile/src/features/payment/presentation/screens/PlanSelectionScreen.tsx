@@ -82,7 +82,7 @@ export function PlanSelectionScreen(props: PlanSelectionScreenProps) {
                   <AppText variant="h4" className="font-bold text-foreground">
                     {plan.name}
                   </AppText>
-                  <AppText variant="h3" className="font-extrabold text-brand-600 dark:text-brand-400">
+                  <AppText variant="h3" className="font-bold text-brand-600 dark:text-brand-400">
                     {plan.currency === 'INR' || !plan.currency ? '₹' : plan.currency}
                     {plan.price}
                   </AppText>
