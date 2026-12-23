@@ -31,8 +31,16 @@ const toFiniteNumber = (value: unknown): number | undefined => {
     return undefined;
 };
 
+export const SMART_ALERT_BATCH_SIZE = 100;
+
+export const isAlertDue = (expiry: Date | string | null | undefined) =>
+    expiry != null && !(new Date(expiry).getTime() > Date.now());
+
 export const buildSmartAlertQuery = (criteria: AdMatchCriteria): Record<string, unknown> => {
-    const and: Record<string, unknown>[] = [{ isActive: true }];
+    const and: Record<string, unknown>[] = [{
+        isActive: true,
+        $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date() } }],
+    }];
 
     const categoryId = toObjectId(criteria.categoryId);
     if (categoryId) {
@@ -111,10 +119,7 @@ export const buildSmartAlertQuery = (criteria: AdMatchCriteria): Record<string, 
         });
     }
 
-    if (and.length === 1) {
-        return and[0] || { isActive: true };
-    }
-    return { $and: and };
+    return and.length === 1 ? and[0] : { $and: and };
 };
 
 export const matchesAlertKeywords = (alertKeywords: unknown, adText: unknown): boolean => {
