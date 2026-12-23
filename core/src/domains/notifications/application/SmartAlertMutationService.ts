@@ -1,3 +1,4 @@
+import { isAlertDue } from './SmartAlertMatchUtils';
 import { PLAN_STATUS, PLATFORM_QUOTAS } from '@esparex/contracts';
 import { calculateUserPlan } from '../../payments';
 import { UserPlanModel, PlanModel } from '../../payments';
@@ -200,6 +201,9 @@ export const toggleSmartAlertStatusMutation = async ({
 }): Promise<SmartAlertDocument> => {
     const { alert } = await requireOwnedAlert({ alertId, user });
 
+    if (alert.status === 'expired' || isAlertDue(alert.expiresAt)) {
+        throw new AppError('This Smart Alert has expired.', 409, 'SMART_ALERT_EXPIRED');
+    }
     if (alert.isActive) {
         alert.isActive = false;
     } else {
