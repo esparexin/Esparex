@@ -1,5 +1,6 @@
 "use client";
 
+import { Button, FormError } from "@esparex/ui";
 import { useMemo } from "react";
 import { EntitySearchCombobox } from "./EntitySearchCombobox";
 
@@ -16,6 +17,8 @@ interface BrandSearchSelectProps {
     categoryId: string;
     disabled?: boolean;
     loading?: boolean;
+    loadError?: string | null;
+    onRetry?: () => Promise<void>;
     placeholder?: string;
     className?: string;
     id?: string;
@@ -32,6 +35,8 @@ export function BrandSearchSelect({
     isCustom = false,
     disabled = false,
     loading = false,
+    loadError,
+    onRetry,
     placeholder = "Search brand...",
     className,
     id,
@@ -46,28 +51,38 @@ export function BrandSearchSelect({
     }, [value, brandMap]);
 
     return (
-        <EntitySearchCombobox<string>
-            id={id}
-            errorId={errorId}
-            items={brands}
-            loading={loading}
-            value={value}
-            displayValue={selectedName}
-            placeholder={placeholder}
-            title="Select a Brand"
-            emptyMessage="No matching brands found"
-            disabled={disabled}
-            isCustom={isCustom}
-            className={className}
-            getLabel={(brand) => brand}
-            getId={(brand) => brandMap[brand]?.id ?? brandMap[brand]?._id ?? brand}
-            onSelect={(brandName) => {
-                const id = brandMap[brandName]?.id ?? brandMap[brandName]?._id ?? brandName;
-                onChange(id, brandName);
-            }}
-            onProposeCustom={onProposeCustom}
-            proposeType="brand"
-            onClear={onClear || (() => onChange("", ""))}
-        />
+        <>
+            <EntitySearchCombobox<string>
+                id={id}
+                errorId={errorId}
+                items={brands}
+                loading={loading}
+                value={value}
+                displayValue={selectedName}
+                placeholder={placeholder}
+                title="Select a Brand"
+                emptyMessage="No matching brands found"
+                disabled={disabled}
+                isCustom={isCustom}
+                className={className}
+                getLabel={(brand) => brand}
+                getId={(brand) => brandMap[brand]?.id ?? brandMap[brand]?._id ?? brand}
+                onSelect={(brandName) => {
+                    const id = brandMap[brandName]?.id ?? brandMap[brandName]?._id ?? brandName;
+                    onChange(id, brandName);
+                }}
+                onProposeCustom={onProposeCustom}
+                proposeType="brand"
+                onClear={onClear || (() => onChange("", ""))}
+            />
+            {loadError && onRetry && (
+                <div className="mt-2 space-y-2">
+                    <FormError message={loadError} />
+                    <Button type="button" variant="outline" disabled={loading} onClick={() => void onRetry()} className="w-full">
+                        Try Again
+                    </Button>
+                </div>
+            )}
+        </>
     );
 }

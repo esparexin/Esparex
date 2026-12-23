@@ -126,8 +126,7 @@ test.describe("Post Ad Responsive & Hit-Testing Interaction Matrix", () => {
       await expect(brandInput).toBeVisible({ timeout: 10_000 });
       await brandInput.click();
 
-      // Target active input (on mobile drawer, use drawer input .last(); on desktop use main input)
-      const activeBrandInput = page.locator('input[placeholder*="brand"]').last();
+      const activeBrandInput = page.getByRole("combobox", { name: /^(Search or select )?Brand$/i });
       await activeBrandInput.fill("Apple");
 
       const brandOption = page.getByRole("option", { name: "Apple" });
@@ -139,7 +138,7 @@ test.describe("Post Ad Responsive & Hit-Testing Interaction Matrix", () => {
       await expect(modelInput).toBeVisible({ timeout: 10_000 });
       await modelInput.click();
 
-      const activeModelInput = page.locator('input[placeholder*="model"]').last();
+      const activeModelInput = page.getByRole("combobox", { name: /^(Search )?Model$/i });
       await activeModelInput.fill("iPhone 14");
 
       const modelOption = page.getByRole("option", { name: "iPhone 14 Pro" });
@@ -152,6 +151,7 @@ test.describe("Post Ad Responsive & Hit-Testing Interaction Matrix", () => {
       await page.getByRole("option", { name: "Battery" }).click();
       await expect(page.getByRole("button", { name: "Remove Battery" })).toBeVisible();
       await parts.click();
+      await expect(parts).toHaveAttribute("aria-expanded", "false");
       const condition = page.getByRole("radio", { name: "Power On" });
       await condition.click();
       await expect(condition).toBeChecked();
