@@ -12,13 +12,20 @@ module.exports = {
     },
     {
       name: 'domain-cannot-import-infrastructure-or-adapters',
-      severity: 'warn',
-      comment: 'Domain logic and ports must not depend on database adapters, infrastructure, or third-party drivers. DECISION-GATE C-7: widened to all of core/src/domains/ (was: domain|ports only). Existing violations are grandfathered with a burn-down baseline in scripts/policy/domain-boundary-baseline.json (enforced by DEP-001 dependency-validator via repo:gate). Severity is warn here because the validator is the enforcing gate; depcruise reports for visibility.',
+      severity: 'error',
+      comment: 'Domain code may only reach provider SDKs through existing composition boundaries. Adapter implementations can reuse their persistence base.',
       from: { path: '^core/src/domains/' },
       to: {
-        path: '(^core/src/adapters|^core/src/infrastructure|mongoose|express|ioredis|redis|cloudinary|razorpay)',
+        path: '(^core/src/(adapters|infrastructure)/|(^|/)(mongoose|express|ioredis|redis|cloudinary|razorpay)(/|$))',
+        pathNot: '^core/src/adapters/outbound/database/MongoUnitOfWorkBase\\.ts$',
         dependencyTypesNot: ['type-only']
       }
+    },
+    {
+      name: 'only-adapters-extend-unit-of-work',
+      severity: 'error',
+      from: { path: '^core/src/domains/', pathNot: '/adapters/' },
+      to: { path: '^core/src/adapters/outbound/database/MongoUnitOfWorkBase\\.ts$' }
     },
     {
       name: 'ports-only-import-entities-and-types',
@@ -74,7 +81,7 @@ module.exports = {
     },
     {
       name: 'controllers-via-composition-facades',
-      severity: 'warn',
+      severity: 'error',
       comment: 'DECISION-GATE C-11: controllers must import core capabilities only via the @esparex/core root barrel (which carries the composition facades) or per-domain public barrels — never deep domain internals, services, or models. The single pre-existing deep import is grandfathered with a burn-down baseline in scripts/policy/domain-boundary-baseline.json (enforced by DEP-001 dependency-validator via repo:gate). Severity is warn here because the validator is the enforcing gate; depcruise reports for visibility.',
       from: { path: '^backend/[^/]+/src/controllers' },
       to: {
@@ -104,13 +111,13 @@ module.exports = {
     },
     {
       name: 'no-new-legacy-shared-imports',
-      severity: 'warn',
+      severity: 'error',
       comment: 'Shared domain utilities are permitted in @esparex/shared. All API wire contracts, DTOs, and request/response models must be imported exclusively from @esparex/contracts.',
       from: {
         pathNot: '^shared/src/'
       },
       to: {
-        path: '^shared/src/'
+        path: '^shared/src/(?!index\\.ts$)'
       }
     },
     {

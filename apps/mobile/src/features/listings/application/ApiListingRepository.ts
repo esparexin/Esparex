@@ -1,3 +1,4 @@
+import { USER_ROUTES } from '@esparex/shared';
 import { IListingRepository } from './IListingRepository';
 import { Listing } from '../domain/Listing';
 import { CreatedListing } from '../domain/CreatedListing';
@@ -37,15 +38,15 @@ export class ApiListingRepository implements IListingRepository {
   }
 
   public async getSavedListings(): Promise<readonly Listing[]> {
-    const response = await apiClient.get<unknown>('/users/saved-ads');
+    const response = await apiClient.get<unknown>(`/${USER_ROUTES.USERS_SAVED_ADS}`);
     return listingRowsSchema.parse(responseData(response.data)).map(ListingMapper.mapAdToListing);
   }
 
   public async toggleSaveListing(adId: string, isSaved: boolean): Promise<void> {
     if (isSaved) {
-      await apiClient.delete(`/users/saved-ads/${adId}`);
+      await apiClient.delete(`/${USER_ROUTES.USERS_SAVED_AD_DETAIL(adId)}`);
     } else {
-      await apiClient.post('/users/saved-ads', { adId });
+      await apiClient.post(`/${USER_ROUTES.USERS_SAVED_ADS}`, { adId });
     }
   }
 
