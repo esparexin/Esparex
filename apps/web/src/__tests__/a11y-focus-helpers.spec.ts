@@ -63,12 +63,12 @@ describe("Accessibility & Form Focus Helpers Specifications", () => {
             const hidden = { ...mockTarget, getClientRects: () => [], focus: vi.fn() };
             const group = { matches: () => false, querySelector: () => mockTarget };
             mockQuerySelector.mockReturnValue([hidden, group]);
-            const found = scrollToFirstError(containerRef);
+            const found = scrollToFirstError(containerRef, "nearest");
             expect(hidden.focus).not.toHaveBeenCalled();
             expect(mockTarget.focus).toHaveBeenCalledWith({ preventScroll: true });
             expect(found).toBe(true);
             expect(mockQuerySelector).toHaveBeenCalled();
-            expect(mockTarget.scrollIntoView).toHaveBeenCalled();
+            expect(mockTarget.scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "nearest" });
         } finally {
             g.document = originalDoc;
             g.window = originalWin;
