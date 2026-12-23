@@ -1,5 +1,5 @@
 import type { Config } from "tailwindcss";
-import { webTypography } from "@esparex/design-tokens";
+import { webTypography, motion } from "@esparex/design-tokens";
 
 const config: Config = {
     content: [
@@ -12,6 +12,7 @@ const config: Config = {
     theme: {
         extend: {
             ...webTypography,
+            ...motion,
             colors: {
                 background: "hsl(var(--background))",
                 foreground: "hsl(var(--foreground))",
@@ -68,14 +69,6 @@ const config: Config = {
                 },
 
             },
-            keyframes: {
-                shake: {
-                    '0%, 100%': { transform: 'translateX(0)' },
-                    '25%': { transform: 'translateX(-4px)' },
-                    '50%': { transform: 'translateX(4px)' },
-                    '75%': { transform: 'translateX(-4px)' },
-                }
-            }
         },
     },
     plugins: [require("tailwindcss-animate")],

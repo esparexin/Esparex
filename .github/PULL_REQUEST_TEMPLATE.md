@@ -8,6 +8,7 @@ SCOPE-CONTRACT
 High-Risk Touched:
 Ownership Evidence:
 Blast Radius:
+<!-- Separate named checks with commas. Record PASS or SKIP(reason) for each and explain failures below. -->
 Regression Rows:
 Declared Files:
 

@@ -48,30 +48,30 @@ function scanAddedLines(relPath, addedLines) {
   const text = addedLines.join('\n');
   const inWeb = relPath.startsWith('apps/web/');
   const inUi = relPath.startsWith('packages/ui/');
+  const inBrowser = inWeb || inUi || relPath.startsWith('apps/admin/');
 
   // 1. Second body scroll-lock writer (owner: Sheet/Radix RemoveScroll).
-  if ((inWeb || inUi) && /body\.style\.position/.test(text) && /fixed/.test(text)) {
+  if (inBrowser && /body\.style\.position/.test(text) && /fixed/.test(text)) {
     violations.push(`second scroll-lock writer in ${relPath} (owner: packages/ui/src/feedback/Sheet.tsx via Radix RemoveScroll)`);
   }
-  // 2. Second keyboard-height compensator (owners: Sheet.tsx + useVisualViewport.ts).
-  // Canonical hook lives in @esparex/ui (promoted from apps/web in popup remediation).
-  // AdminViewportShell is a mount point (calls the hook), not a compensator.
-  if (
+  // The app hooks consume geometry. Only the shared hook writes it.
+  const viewportWriter = relPath === 'packages/ui/src/hooks/useVisualViewport.ts';
+  const writesViewport = /(?:setProperty|removeProperty)\s*\(\s*['"`]--(?:keyboard-height|visual-viewport-(?:height|offset-top))['"`]|--(?:keyboard-height|visual-viewport-(?:height|offset-top))['"]?\s*:/.test(text);
+  const secondOffset =
     text.includes('--keyboard-height') &&
     relPath !== 'packages/ui/src/feedback/Sheet.tsx' &&
-    relPath !== 'packages/ui/src/hooks/useVisualViewport.ts' &&
-    relPath !== 'apps/web/src/hooks/useVisualViewport.ts' &&
-    relPath !== 'apps/admin/src/components/providers/AdminViewportShell.tsx'
-  ) {
+    !viewportWriter;
+  if (secondOffset || (writesViewport && !viewportWriter)) {
     violations.push(`second keyboard-height compensator in ${relPath} (owners: Sheet.tsx + useVisualViewport.ts)`);
   }
   // 3. Second auth-sheet owner (owner: AuthModalContext).
   if (/openSheet\(\s*['"]auth['"]|registerSheet\(\s*['"]auth['"]/.test(text) && relPath !== 'apps/web/src/context/AuthModalContext.tsx') {
     violations.push(`second auth-sheet owner in ${relPath} (owner: apps/web/src/context/AuthModalContext.tsx)`);
   }
-  // 4. Second OTP/retry matcher (owner: lib/api/client.ts canonical matcher).
-  if (inWeb && text.includes('auth/send-otp') && relPath !== 'apps/web/src/lib/api/client.ts') {
-    violations.push(`second OTP/retry matcher in ${relPath} (owner: apps/web/src/lib/api/client.ts)`);
+  // 4. Second OTP/retry matcher (owner: lib/api/RequestPolicy.ts canonical matcher).
+  if (inWeb && relPath !== 'apps/web/src/lib/api/RequestPolicy.ts' &&
+      (text.includes('auth/send-otp') || /\b(?:function|const)\s+(?:isSendOtpRequest|isAuthMutationRequest|normalizeRequestPath)\b/.test(text))) {
+    violations.push(`second OTP/retry matcher in ${relPath} (owner: apps/web/src/lib/api/RequestPolicy.ts)`);
   }
   // 5. Removed overlay API reintroduced.
   if (
@@ -132,11 +132,18 @@ function declaresPath(declared, relPath) {
 }
 
 function hasScopeEvidence(evidenceText) {
-  const t = String(evidenceText || '').toLowerCase();
-  const compact =
-    t.includes('scope-contract') && t.includes('high-risk') && t.includes('blast') && t.includes('regress');
-  const legacy = t.includes('phase 0 search executed') && t.includes('ssot') && t.includes('affected');
-  return compact || legacy;
+  const lines = String(evidenceText || '').replaceAll('**', '').split(/\r?\n/).map(line => line.trim().replace(/^[-*]\s+/, ''));
+  const fields = ['High-Risk Touched', 'Ownership Evidence', 'Blast Radius', 'Regression Rows'].map(label =>
+    lines.find(line => line.toLowerCase().startsWith(label.toLowerCase() + ':'))?.slice(label.length + 1).trim()
+  );
+  if (fields.some(value => !value || /^(?:n\/a|none|todo|tbd|placeholder|pass|skip)\b/i.test(value) ||
+    (value.match(/[\p{L}\d]+/gu) || []).length < 2)) return false;
+  const contract = lines.some(line => /^scope-contract\b/i.test(line));
+  const checklist = ['phase 0 search executed', 'ssot & canonical ownership verified'].every(label =>
+    lines.some(line => line.toLowerCase().startsWith('[x] ' + label)));
+  return (contract || checklist) && new Set(fields.map(value => value.toLowerCase())).size === fields.length &&
+    fields[3].split(/[,;]/).every(row =>
+      /^\s*[\p{L}\d][^,;]*?\s+(?:PASS|SKIP\((?!todo\)|tbd\)|n\/a\))[^()]*[\p{L}\d]{3,}[^()]*\))\.?\s*$/iu.test(row));
 }
 
 function hasScopeOverride(evidenceText) {
@@ -147,7 +154,7 @@ function hasScopeOverride(evidenceText) {
 /**
  * Evaluate declared-vs-actual scope. Pure function — covered by scripts/__tests__.
  */
-function evaluateScope({ newFiles, highRiskTouched, evidenceText }) {
+function evaluateScope({ changedFiles = [], newFiles, highRiskTouched, evidenceText }) {
   const errors = [];
   const warnings = [];
   if (hasScopeOverride(evidenceText)) {
@@ -163,9 +170,10 @@ function evaluateScope({ newFiles, highRiskTouched, evidenceText }) {
   }
   const declared = parseDeclaredScope(evidenceText);
   if (declared.length === 0) return { errors: ['Missing declared files for high-risk change'], warnings };
-  const undeclared = [...highRiskTouched, ...newFiles.filter((f) => /\.(ts|tsx)$/.test(f))].filter((f) => !declaresPath(declared, f));
+  const actual = new Set([...changedFiles, ...highRiskTouched, ...newFiles]);
+  const undeclared = [...actual].filter(file => !declaresPath(declared, file));
   if (undeclared.length > 0) {
-    errors.push(`Actual diff exceeds declared scope. Undeclared shared/new files: ${undeclared.join(', ')}. Update the declared scope or revert.`);
+    errors.push(`Actual diff exceeds declared scope. Undeclared files: ${undeclared.join(', ')}. Update the declared scope or revert.`);
   }
   return { errors, warnings, note: 'evaluated against declared scope' };
 }

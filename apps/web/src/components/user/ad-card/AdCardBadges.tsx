@@ -59,14 +59,7 @@ export function isSpotlightAd(ad: AdCardData): boolean {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Overlay badge (image overlay — top-right corner of card thumbnail)         */
-/*                                                                             */
-/* NOTE: This is distinct from profile/StatusBadge.tsx (listing lifecycle     */
-/* status text indicator) and CreditPackFormatters.tsx (credit pack status).  */
-/* These three serve different domains and must NOT be consolidated.           */
-/* -------------------------------------------------------------------------- */
-
-/* -------------------------------------------------------------------------- */
+/* Card condition badges are separate from listing lifecycle StatusChip.     */
 /* Compact Status Chip for Condition (Power On / Power Off)                   */
 /*                                                                             */
 /* Uses a lightweight CSS dot + label indicator to save ~30px horizontal      */

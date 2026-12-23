@@ -109,12 +109,15 @@ function runTests() {
   );
   assert(
     scanAddedLines('apps/web/src/lib/authHelpers.ts', ["if (url.includes('auth/send-otp')) retry();"]).length === 1,
-    'D: second OTP/retry matcher fails (lib/api/client owns it)'
+    'D: second OTP/retry matcher fails (lib/api/RequestPolicy owns it)'
   );
   assert(
-    scanAddedLines('apps/web/src/lib/api/client.ts', ["if (url.includes('auth/send-otp')) retry();"]).length === 0,
+    scanAddedLines('apps/web/src/lib/api/RequestPolicy.ts', ["if (url.includes('auth/send-otp')) retry();"]).length === 0,
     'D: canonical retry owner itself does not fail'
   );
+
+  assert(scanAddedLines('apps/web/src/lib/api/client.ts', ['function isSendOtpRequest(url) {']).length === 1,
+    'Client re-export cannot become a second request matcher');
 
   // E — Declared scope differs from actual diff: FAIL.
   assert(
@@ -135,6 +138,56 @@ function runTests() {
       detectOscillation({ 'packages/ui/src/feedback/Sheet.tsx': 3 }).length === 1,
     'F/oscillation: repeat-touch on same high-risk owner warns'
   );
+
+  const { highRiskPaths } = require('../../.agents/governance/CANONICAL_OWNERSHIP_REGISTRY.json');
+  for (const file of ['apps/web/src/styles/globals.css', 'apps/admin/src/styles/globals.css',
+    'apps/admin/tailwind.config.ts', 'packages/mobile-ui/src/tokens/motion.ts']) {
+    assert(matchHighRisk(file, highRiskPaths), 'Shared styling owner covered: ' + file);
+  }
+  const write = 'root.style.setProperty("--visual-viewport-height", height)';
+  assert(!scanAddedLines('packages/ui/src/hooks/useVisualViewport.ts', [write]).length, 'Shared viewport writer passes');
+  assert(scanAddedLines('apps/web/src/hooks/useVisualViewport.ts', [write]).length === 1, 'App cannot replace viewport writer');
+  assert(scanAddedLines('apps/admin/src/view.ts', ['document.body.style.position = "fixed"']).length === 1, 'Admin scroll lock fails');
+  const auth = 'apps/web/src/components/auth/AuthModal.tsx';
+  assert(evaluateScope({ changedFiles: [auth, 'apps/admin/src/view.css'], highRiskTouched: [auth],
+    newFiles: [], evidenceText: GOOD_EVIDENCE }).errors.length === 1, 'Undeclared local CSS in shared change fails');
+  const rows = 'open/close PASS, home_scrolling PASS.';
+  for (const invalid of ['PASS', 'open', 'open SKIP()', 'open SKIP(TBD)', 'open PASS, retry', 'open PASS, retry FAIL']) {
+    assert(!hasScopeEvidence(GOOD_EVIDENCE.replace(rows, invalid)), 'Reject incomplete regression result ' + invalid);
+  }
+  assert(hasScopeEvidence(GOOD_EVIDENCE.replace(rows, 'focus PASS, device SKIP(no hardware)')), 'Explicit device gap is visible');
+  assert(!hasScopeEvidence(GOOD_EVIDENCE.replace(/Ownership Evidence:.*/, 'Ownership Evidence: TBD')), 'Placeholder owner fails');
+
+  const { ownershipViolations } = require('../enforce-css-hygiene');
+  const component = 'apps/web/src/styles/card.module.css';
+  for (const css of ['.card { color: var(--primary); --local-width: 1rem }', '/* --primary: red */ .card button { opacity: 1 }']) {
+    assert(!ownershipViolations(component, css).length, 'Scoped token consumption passes');
+  }
+  for (const css of ['@keyframes spin { to { transform: rotate(1turn) } }', '@import "@esparex/design-tokens/dist/web.css";',
+    '.card { background: #123456 }', '.dark { --primary: red }', '@media (width > 1px) { .x { --duration-keyboard\n: 1s } }',
+    '@property --text-body { inherits: false }', '.card, body { overflow: hidden }', ':root { --local: 1 }']) {
+    assert(ownershipViolations(component, css).length > 0, 'Reject CSS ownership violation ' + css);
+  }
+  for (const code of ['style.setProperty("--primary", value)', '{"--font-primary": font}', '"[--radius:1rem]"']) {
+    assert(ownershipViolations('packages/ui/src/Card.tsx', code).length === 1, 'Block literal token writes in UI');
+  }
+  assert(ownershipViolations('apps/admin/src/styles/globals.css', '@import "@esparex/design-tokens/dist/web.css";')
+    .some(item => item.rule === 'MISSING_THEME'), 'Wrong app theme fails');
+
+  const load = require('tsx/cjs/api').require;
+  const { generateCss } = load('../../packages/design-tokens/scripts/generate-css.ts', __filename);
+  const web = generateCss('web');
+  const admin = generateCss('admin');
+  assert(web.includes('--primary: var(--primary-hover)') && !admin.includes('--primary: var(--primary-hover)') &&
+    admin.includes('--destructive: 0 62.8% 30.6%') && !web.includes('--destructive: 0 62.8% 30.6%'),
+  'Preserve Web and Admin dark theme distinctions');
+  assert(!generateCss().includes('--chat-') && !admin.includes('--chat-') && web.includes('--chat-action:'),
+    'Web chat colors stay out of shared and Admin themes');
+
+  const ci = require('node:fs').readFileSync(require.resolve('../../.github/workflows/ci.yml'), 'utf8');
+  const trigger = new RegExp(ci.match(/grep -qE '([^']*apps\/mobile[^']*)'/)[1]);
+  assert(trigger.test('packages/design-tokens/src/colors.ts') && trigger.test('apps/mobile/global.css') &&
+    !trigger.test('apps/web/src/styles/globals.css'), 'Native export includes shared tokens and excludes Web-only styles');
 
   // Registry + helpers sanity.
   assert(matchHighRisk('packages/ui/src/feedback/Sheet.tsx', HIGH_RISK), 'high-risk matcher covers shared primitives');

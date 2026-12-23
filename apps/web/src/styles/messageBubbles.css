@@ -22,9 +22,9 @@
 
 .chat-bubble--own {
   background: var(--chat-action);
-  color: #ffffff;
+  color: var(--chat-on-action);
   border-bottom-right-radius: 2px;
-  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 1px 2px var(--chat-bubble-shadow);
 }
 
 .chat-bubble--other {
@@ -32,7 +32,7 @@
   border: 1px solid var(--chat-border);
   color: var(--chat-text-primary);
   border-bottom-left-radius: 2px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 1px 2px var(--chat-shadow);
 }
 
 .chat-bubble__text {
@@ -101,16 +101,16 @@
   align-items: flex-start;
   gap: 0.625rem;
   padding: 0.625rem 0.75rem;
-  border: 1px solid rgba(17, 24, 39, 0.08);
+  border: 1px solid var(--chat-attachment-border);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.5);
+  background: var(--chat-attachment);
   color: inherit;
   text-decoration: none;
 }
 
 .chat-bubble__file:hover,
 .chat-bubble__file:focus-visible {
-  background: rgba(255, 255, 255, 0.72);
+  background: var(--chat-attachment-hover);
 }
 
 .chat-bubble__file-icon {
@@ -147,16 +147,16 @@
 }
 
 .chat-bubble--own .chat-bubble__time {
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--chat-timestamp);
 }
 
 .chat-bubble--own .chat-bubble__receipt {
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--chat-receipt);
   font-size: var(--text-tiny); /* 11px SSOT minimum */
 }
 
 .chat-bubble--own .chat-bubble__receipt--read {
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--chat-receipt-read);
 }
 
 /* System message */

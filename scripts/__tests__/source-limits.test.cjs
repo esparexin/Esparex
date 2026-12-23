@@ -85,7 +85,7 @@ test('mandatory PR evidence fails closed on missing bodies and incomplete declar
     env: { ...process.env, CI: 'true', GITHUB_EVENT_NAME: 'pull_request', PR_BODY: body, GITHUB_PR_BODY: '' },
   }).status;
   const body = ['[x] Phase 0 Search Executed: registry', '[x] SSOT & Canonical Ownership Verified: registry',
-    'High-Risk Touched: scripts', 'Ownership Evidence: guard', 'Blast Radius: push', 'Regression Rows: scope'].join('\n');
+    'High-Risk Touched: scripts/guard-pr-quality.js', 'Ownership Evidence: guard owns file limits', 'Blast Radius: push and CI', 'Regression Rows: scope PASS'].join('\n');
   assert.equal(run(''), 1);
   assert.equal(run(body), 1);
   assert.equal(run(body + '\nDeclared Files:\n- scripts/guard-pr-quality.js'), 0);

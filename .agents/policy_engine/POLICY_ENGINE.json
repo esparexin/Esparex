@@ -246,7 +246,7 @@
     "description": "Change-aware regression rows resolved by touched surface. Rows are required as PASS or SKIP(reason); screenshot-only is never sufficient.",
     "surfaces": {
       "overlay_auth": {
-        "when": "touches AuthModal, AuthModalContext, BottomSheetManager, Sheet/Dialog, useVisualViewport, login/OTP steps, or lib/api/client auth paths",
+        "when": "touches AuthModal, AuthModalContext, BottomSheetManager, Sheet/Dialog, useVisualViewport, login/OTP steps, or lib/api/client or RequestPolicy auth paths",
         "rows": ["open", "close", "desktop_width", "mobile_width", "keyboard_open", "keyboard_close", "focus", "escape_back", "home_scrolling", "listing_card_click", "auth_state", "otp_send", "otp_verify", "otp_resend_cooldown", "badges", "header", "navigation", "provider_ordering"]
       },
       "listing_card": {
@@ -254,7 +254,7 @@
         "rows": ["card_click_navigation", "badge_domains", "overlay_badges", "condition_badges", "home_scrolling"]
       },
       "api_retry": {
-        "when": "touches lib/api/client or auth send/verify/cancel paths",
+        "when": "touches lib/api/client, RequestPolicy or auth send/verify/cancel paths",
         "rows": ["otp_send", "otp_verify", "resend_cooldown", "transient_retry_semantics"]
       }
     }

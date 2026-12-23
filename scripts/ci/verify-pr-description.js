@@ -14,7 +14,7 @@ if (!prBody || prBody.trim().length === 0) {
   process.exit(0);
 }
 
-const { parseDeclaredScope } = require('../git/esparex/scope-evidence');
+const { parseDeclaredScope, hasScopeEvidence } = require('../git/esparex/scope-evidence');
 const errors = [];
 if (!parseDeclaredScope(prBody).length) errors.push('List the affected paths under Declared Files.');
 
@@ -26,20 +26,8 @@ for (const label of ['Phase 0 Search Executed', 'SSOT & Canonical Ownership Veri
   }
 }
 
-function evidence(label) {
-  const prefix = label.toLowerCase() + ':';
-  const row = lines.map(line => line.replace(/^[-*]\s+/, '')).find(line => line.toLowerCase().startsWith(prefix));
-  return row?.slice(prefix.length).trim() || '';
-}
-
-const risk = evidence('High-Risk Touched');
-const absent = /^(none|n\/a|-|_.*_)$/i;
-const declared = evidence('Declared Files');
-if (process.env.GITHUB_EVENT_NAME === 'pull_request' || /scope-contract/i.test(prBody) || (risk && !/^(none|n\/a|-)$/i.test(risk)) || (declared && !absent.test(declared))) {
-  for (const label of ['High-Risk Touched', 'Ownership Evidence', 'Blast Radius', 'Regression Rows']) {
-    const field = evidence(label);
-    if (!field || absent.test(field)) errors.push(`Provide "${label}" evidence in the PR.`);
-  }
+if (!hasScopeEvidence(prBody)) {
+  errors.push('Provide distinct High-Risk Touched, Ownership Evidence and Blast Radius details. List named Regression Rows as check PASS or check SKIP(reason), separated by commas.');
 }
 
 if (errors.length > 0) {

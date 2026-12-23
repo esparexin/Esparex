@@ -5,8 +5,8 @@
   max-width: min(92vw, 960px) !important;
   padding: 1rem !important;
   border: none !important;
-  background: #020617 !important;
-  color: #f8fafc !important;
+  background: var(--chat-viewer) !important;
+  color: var(--chat-viewer-text) !important;
 }
 
 .chat-image-lightbox__frame {
@@ -16,7 +16,7 @@
   min-height: min(70vh, 620px);
   border-radius: 18px;
   overflow: hidden;
-  background: #0f172a;
+  background: var(--chat-viewer-panel);
 }
 
 .chat-image-lightbox__image {
@@ -42,7 +42,7 @@
 .chat-image-lightbox__label {
   font-size: var(--text-body);
   font-weight: var(--font-weight-bold);
-  color: #f8fafc;
+  color: var(--chat-viewer-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -69,9 +69,9 @@
   min-height: 44px;
   padding: 0.5rem 0.9rem;
   border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  background: rgba(15, 23, 42, 0.75);
-  color: #f8fafc;
+  border: 1px solid var(--chat-viewer-border);
+  background: var(--chat-viewer-control);
+  color: var(--chat-viewer-text);
   font-size: var(--text-small);
   font-weight: var(--font-weight-bold);
   text-decoration: none;
@@ -82,7 +82,7 @@
 .chat-image-lightbox__nav:focus-visible,
 .chat-image-lightbox__open:hover,
 .chat-image-lightbox__open:focus-visible {
-  background: rgba(30, 41, 59, 0.92);
+  background: var(--chat-viewer-control-hover);
 }
 
 @media (max-width: 640px) {
@@ -131,11 +131,7 @@
   border: 2.5px solid var(--chat-border);
   border-top-color: var(--chat-success);
   border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
+  animation: spin var(--duration-spin) linear infinite;
 }
 
 @media (min-width: 768px) {
@@ -168,7 +164,7 @@
   font-size: var(--text-h3);
   color: var(--chat-text-muted);
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background var(--duration-fastPlus);
 }
 
 .chat-actions__trigger:hover {
@@ -183,7 +179,7 @@
   background: var(--chat-surface);
   border: 1px solid var(--chat-border);
   border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 24px var(--chat-menu-shadow);
   padding: 0.375rem;
   min-width: 180px;
   display: flex;
@@ -202,7 +198,7 @@
   font-size: var(--text-body);
   cursor: pointer;
   color: var(--chat-text-secondary);
-  transition: background 0.12s;
+  transition: background var(--duration-quick);
 }
 
 .chat-actions__item:hover {
@@ -232,7 +228,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 16px var(--chat-feedback-shadow);
 }
 
 .chat-actions__feedback button {

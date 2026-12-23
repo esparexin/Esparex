@@ -16,6 +16,58 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
+const postcss = require("postcss");
+const { generateCss } = require("tsx/cjs/api").require("../packages/design-tokens/scripts/generate-css.ts", __filename);
+const protectedNames = new Set(["--font-primary", "--font-mono"]);
+for (const app of ["web", "admin"]) {
+    postcss.parse(generateCss(app)).walkDecls(({ prop }) => { protectedNames.add(prop); });
+}
+
+function ownershipViolations(file, content) {
+    const findings = [];
+    function report(line, rule, message) {
+        findings.push({ file, line, rule, message });
+    }
+    if (!file.endsWith(".css")) {
+        const writes = /(?:\b(?:setProperty|removeProperty)\s*\(\s*["'`](--[\w-]+)["'`]|["'](--[\w-]+)["']\s*:|\[(--[\w-]+):)/g;
+        for (const match of content.matchAll(writes)) {
+            const name = match[1] || match[2] || match[3];
+            if (protectedNames.has(name)) report(content.slice(0, match.index).split("\n").length, "TOKEN_OVERRIDE", name);
+        }
+        return findings;
+    }
+    const css = postcss.parse(content, { from: file });
+    const global = /^apps\/(web|admin)\/src\/styles\/globals\.css$/.exec(file);
+    const themes = [];
+    css.walkAtRules("import", node => {
+        if (node.params.includes("@esparex/design-tokens/")) themes.push(node.params.replaceAll(/["']/g, ""));
+    });
+    if (global ? themes.length !== 1 || themes[0] !== "@esparex/design-tokens/dist/" + global[1] + ".css" : themes.length) {
+        report(1, "MISSING_THEME", "Import only the app theme in its global stylesheet.");
+    }
+    css.walkDecls(({ prop, value, source }) => {
+        if (/(?:^|[\s,(])(?:#[\da-f]{3,8}\b|rgba?\(|hsla?\(\s*[\d.])/i.test(value)) {
+            report(source.start.line, "RAW_COLOR", "Use a generated semantic color.");
+        }
+        if (protectedNames.has(prop)) report(source.start.line, "TOKEN_OVERRIDE", prop);
+    });
+    css.walkAtRules(/^(?:-webkit-)?keyframes$/i, node => {
+        report(node.source.start.line, "LOCAL_KEYFRAMES", "Use shared motion or Tailwind keyframes.");
+    });
+    css.walkAtRules("property", node => {
+        if (protectedNames.has(node.params)) report(node.source.start.line, "TOKEN_OVERRIDE", node.params);
+    });
+    if (!global && file !== "packages/ui/src/typography.css") {
+        css.walkRules(rule => {
+            if (rule.selectors.some(selector => /^(?::global\(|(?:html|body|:root|\*|header|button|input|textarea|select)(?![\w-]))/.test(selector))) {
+                report(rule.source.start.line, "UNSCOPED_SELECTOR", rule.selector);
+            }
+        });
+    }
+    return findings;
+}
+
+module.exports = { ownershipViolations };
 const violations = [];
 
 const TARGET_DIRECTORIES = [
@@ -52,11 +104,21 @@ function walkDir(dir, fileList = [], extensions = [".tsx", ".jsx", ".ts", ".js",
     return fileList;
 }
 
-const allFiles = TARGET_DIRECTORIES.flatMap((d) => walkDir(d));
+if (require.main === module) run();
 
-for (const filePath of allFiles) {
+function run() {
+    const allFiles = TARGET_DIRECTORIES.flatMap((d) => walkDir(d));
+    allFiles.push(path.join(ROOT, "apps/mobile/global.css"));
+    for (const filePath of allFiles) checkFile(filePath);
+    printResults(allFiles.length);
+}
+
+function checkFile(filePath) {
     const relPath = path.relative(ROOT, filePath);
     const content = fs.readFileSync(filePath, "utf-8");
+    if (!/(__tests__|__mocks__|\.(test|spec)\.)/.test(relPath)) {
+        violations.push(...ownershipViolations(relPath, content));
+    }
     const lines = content.split("\n");
     const isJsx = filePath.endsWith(".tsx") || filePath.endsWith(".jsx");
     const isCss = filePath.endsWith(".css");
@@ -147,14 +209,16 @@ for (const filePath of allFiles) {
     }
 }
 
-if (violations.length > 0) {
-    console.error(`\n❌ CSS Hygiene Violations Found (${violations.length}):\n`);
-    for (const v of violations) {
-        console.error(`  - [${v.rule}] ${v.file}:${v.line}`);
-        console.error(`    ${v.message}\n`);
+function printResults(count) {
+    if (violations.length > 0) {
+        console.error(`\n❌ CSS Hygiene Violations Found (${violations.length}):\n`);
+        for (const v of violations) {
+            console.error(`  - [${v.rule}] ${v.file}:${v.line}`);
+            console.error(`    ${v.message}\n`);
+        }
+        process.exit(1);
+    } else {
+        console.log(`✅ CSS Hygiene Enforcement: All checks passed (scanned ${count} files, 0 violations).`);
+        process.exit(0);
     }
-    process.exit(1);
-} else {
-    console.log(`✅ CSS Hygiene Enforcement: All checks passed (scanned ${allFiles.length} files, 0 violations).`);
-    process.exit(0);
 }

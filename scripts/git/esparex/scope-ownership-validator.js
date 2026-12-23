@@ -29,21 +29,15 @@ const { resolveMergeBase } = require('./diff-scope');
 function run(val) {
   if (!highRiskPaths?.length) throw new Error("Missing high risk ownership rules");
   const baseSha = resolveMergeBase(ROOT);
-  const statusOut = execSync(`git diff --name-status ${baseSha}...HEAD`, {
+  // Treat a move as removal plus addition so both owners are checked.
+  const statusOut = execSync(`git diff --no-renames --name-status -z ${baseSha}...HEAD`, {
     cwd: ROOT, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
-  });
-
+  }).split('\0');
   const changedFiles = [];
   const newFiles = [];
-  for (const line of statusOut.split('\n')) {
-    if (!line.trim()) continue;
-    const parts = line.trim().split(/\s+/);
-    const status = parts[0].charAt(0);
-    const filePath = parts[parts.length - 1];
-    if (status === 'D') continue;
-    const rel = filePath.replace(/\\/g, '/');
-    changedFiles.push(rel);
-    if (status === 'A') newFiles.push(rel);
+  for (let i = 0; i + 1 < statusOut.length; i += 2) {
+    changedFiles.push(statusOut[i + 1]);
+    if (statusOut[i] === 'A') newFiles.push(statusOut[i + 1]);
   }
 
   if (changedFiles.length === 0) {
@@ -59,7 +53,7 @@ function run(val) {
 
   // Second-owner scan over added lines.
   const addedDiff = execSync(
-    `git diff --unified=0 ${baseSha}...HEAD -- '*.[jt]s' '*.[jt]sx' '*.[cm][jt]s' '*.css'`,
+    `git diff --no-renames --unified=0 ${baseSha}...HEAD -- '*.[jt]s' '*.[jt]sx' '*.[cm][jt]s' '*.css'`,
     { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
   );
   const addedByFile = new Map();
@@ -87,11 +81,9 @@ function run(val) {
 
   // Declared-vs-actual scope.
   let evidenceText = process.env.PR_BODY || process.env.GITHUB_PR_BODY || '';
-  try {
+  if (!evidenceText.trim()) {
     const bodies = execSync(`git log --format=%B ${baseSha}..HEAD`, { cwd: ROOT, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
-    evidenceText = `${evidenceText}\n${bodies}`;
-  } catch {
-    // commit bodies unavailable — PR_BODY alone still counts
+    evidenceText = bodies;
   }
   const { errors, warnings } = evaluateScope({ changedFiles, newFiles, highRiskTouched, evidenceText });
   for (const e of errors) val.error(`NEW Scope Violation [scope evidence]: ${e}`);
