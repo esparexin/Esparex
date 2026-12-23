@@ -1,20 +1,10 @@
 #!/usr/bin/env node
-// PR and staged checks use the merge base. Absolute mode reports all existing debt.
-// Preserve the historical quarterly census independently of the stricter per-file rule.
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
-const { classify, maintained, excluded, physicalLines, allowedLines } = require('./policy/source-limits.cjs');
+const { maintained, excluded, violation } = require('./policy/source-limits.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
-
-const FILE_LIMITS = [
-  { type: 'Component', max: 250, test: (f) => f.endsWith('.tsx') && !f.endsWith('.spec.tsx') && !f.endsWith('.test.tsx') && !f.includes('/app/') },
-  { type: 'Hook', max: 200, test: (f) => f.includes('/hooks/') || /^use[A-Z]/.test(path.basename(f)) },
-  { type: 'Service', max: 300, test: (f) => f.includes('Service') && !f.includes('/screens/') && !f.includes('/components/') },
-  { type: 'Controller', max: 200, test: (f) => f.includes('Controller') && !f.includes('/screens/') && !f.includes('/components/') },
-  { type: 'Utility/Helper', max: 150, test: (f) => (f.includes('/utils/') || f.includes('/helpers/')) && !f.endsWith('.tsx') },
-];
 
 const ts = require('typescript');
 
@@ -76,16 +66,16 @@ function git(...args) {
   return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
 }
 
-const { resolveMergeBase, newFindings } = require('./git/esparex/diff-scope');
+const { resolveMergeBase, verifyZero, newFindings } = require('./git/esparex/diff-scope');
 
 function changes(base, staged) {
   const args = staged ? ['--cached', base] : [base];
-  const parts = git('diff', '--name-status', '-z', '-M', ...args).split('\0');
+  const parts = git('diff', '--name-status', '-z', '-M', '-C', ...args).split('\0');
   const files = [];
   for (let i = 0; i < parts.length - 1;) {
     const status = parts[i++][0];
     const oldFile = parts[i++];
-    const file = status === 'R' ? parts[i++] : oldFile;
+    const file = ['R', 'C'].includes(status) ? parts[i++] : oldFile;
     if (status !== 'D') files.push({ file, oldFile, status });
   }
   if (!staged) {
@@ -96,142 +86,111 @@ function changes(base, staged) {
   return files;
 }
 
-function currentQuarter() {
-  const now = new Date();
-  return `${now.getUTCFullYear()}-Q${1 + Math.floor(now.getUTCMonth() / 3)}`;
-}
-
-function quarterKey(q) {
-  const [y, qq] = q.split('-Q').map(Number);
-  return y * 4 + qq;
-}
-
-
-const baselinePath = 'scripts/policy/oversized-baseline.json';
-function readBaseline(text) {
-  const value = JSON.parse(text);
-  if (!/^\d{4}-Q[1-4]$/.test(value.quarter) || quarterKey(value.quarter) > quarterKey(currentQuarter())) {
-    throw new Error('Invalid census quarter');
+const { limits: knipLimits } = require('./git/esparex/knip-validator');
+function verifyPolicies(read, files) {
+  for (const file of ['scripts/policy/oversized-baseline.json', 'scripts/policy/pr-quality-waivers.json']) {
+    if (files.includes(file)) throw new Error('Retired size allowances prohibited: ' + file);
   }
-  for (const { type } of FILE_LIMITS) {
-    for (const field of ['caps', 'counts']) {
-      const count = value[field]?.[type];
-      if (!Number.isInteger(count) || count < 0) throw new Error('Invalid census entry for ' + type);
+  verifyZero(JSON.parse(read('scripts/policy/knip-baseline.json')), Object.values(knipLimits));
+  verifyZero(JSON.parse(read('.jscpd-baseline.json')), ['baselinePercentage']);
+  verifyZero({ identities: JSON.parse(read('eslint-baseline.json')) });
+  if (JSON.parse(read('.jscpd.json')).threshold !== 0) throw new Error('jscpd threshold must be zero');
+}
+
+function lintExclusions(file, source) {
+  const exclusions = [];
+  function visit(node) {
+    if (ts.isPropertyAssignment(node)) {
+      const name = node.name.text;
+      const value = node.initializer;
+      if (name === 'ignores') {
+        if (!ts.isArrayLiteralExpression(value)) throw new Error('Expected explicit ESLint ignores');
+        for (const entry of value.elements) exclusions.push(entry.getText());
+      }
+      const level = ts.isArrayLiteralExpression(value) ? value.elements[0] : value;
+      if (level?.text === 'off' || level?.text === '0') exclusions.push('off:' + name);
     }
+    ts.forEachChild(node, visit);
   }
-  return value;
+  visit(ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true));
+  return exclusions;
 }
 
-function verifyCensus(files, read, base) {
-  const baseline = readBaseline(read(baselinePath));
-  const previous = base ? readBaseline(git('show', base + ':' + baselinePath)) : baseline;
-  const counts = Object.fromEntries(FILE_LIMITS.map(({ type }) => [type, 0]));
-  for (const file of files) {
-    if (!/\.tsx?$/.test(file) || file.endsWith('.d.ts')) continue;
-    const rule = FILE_LIMITS.find(r => r.test(file));
-    // Historical caps include a terminal newline in the count.
-    if (rule && read(file).split('\n').length > rule.max) counts[rule.type]++;
+const configs = ['.jscpd.json', 'knip.json', 'eslint.config.mjs', 'eslint.frontend.mjs'];
+function checkScope(file, prior, current) {
+  if (file.endsWith('.mjs')) {
+    const added = newFindings(lintExclusions(file, current), lintExclusions(file, prior));
+    if (added.length) throw new Error('Expanded ESLint exclusions: ' + added.join(', '));
+    return;
   }
-  verifyCaps(baseline, previous, counts);
-  console.log('Read-only quarterly census', counts);
-}
-
-function verifyCaps(baseline, previous, counts) {
-  for (const type of Object.keys(counts)) {
-    const elapsed = quarterKey(currentQuarter()) - quarterKey(previous.quarter);
-    const priorCap = Math.min(previous.caps[type], previous.counts[type]);
-    const cap = Math.min(baseline.caps[type], baseline.counts[type], Math.floor(priorCap * (0.95 ** elapsed)));
-    if (baseline.caps[type] > previous.caps[type] || baseline.counts[type] > previous.counts[type] ||
-        quarterKey(baseline.quarter) < quarterKey(previous.quarter) || counts[type] > cap) {
-      throw new Error(type + ' quarterly ceiling violated or baseline relaxed. Count ' + counts[type] + ', cap ' + cap);
+  const before = JSON.parse(prior);
+  const after = JSON.parse(current);
+  if (file === '.jscpd.json') {
+    for (const key of ['minLines', 'minTokens']) {
+      if (!(after[key] > 0 && after[key] <= before[key])) throw new Error('Invalid clone sensitivity: ' + key);
     }
-  }
-}
-
-// A diverged branch may inherit a stricter census already present on main. Keep the merge base for source comparisons and reject local policy edits.
-function verifyStagedPolicy(text, baseText, headText, upstream) {
-  const current = readBaseline(text);
-  const prior = readBaseline(baseText);
-  const head = readBaseline(headText);
-  if (text === baseText && text === headText) return;
-
-  const error = 'Census changes require a separate policy review';
-  if (text !== upstream('refs/remotes/origin/main')) throw new Error(error);
-  for (const previous of [prior, head]) {
-    const expected = structuredClone(previous);
-    expected.updatedAt = current.updatedAt;
-    for (const { type } of FILE_LIMITS) {
-      for (const field of ['caps', 'counts']) {
-        if (current[field][type] > previous[field][type]) throw new Error(type + ' ceiling relaxed');
-        expected[field][type] = current[field][type];
+    for (const key of ['path', 'format']) {
+      if (before[key].some(value => !after[key].includes(value))) throw new Error('Reduced clone coverage: ' + key);
+    }
+  } else {
+    for (const [name, workspace] of Object.entries(before.workspaces)) {
+      const candidate = after.workspaces[name];
+      if (!candidate || workspace.project?.some(pattern => !candidate.project?.includes(pattern))) {
+        throw new Error('Reduced Knip project: ' + name);
       }
     }
-    if (JSON.stringify(expected) !== JSON.stringify(current)) throw new Error(error);
-  }
-  const tightened = FILE_LIMITS.some(({ type }) =>
-    current.caps[type] < prior.caps[type] || current.counts[type] < prior.counts[type]);
-  if (!tightened) throw new Error(error);
-}
-
-function verifyFindings(current, prior) {
-  if (!Array.isArray(current.identities)) throw new Error('Missing finding identities');
-  // Pre-identity policies have only aggregate ceilings during initial adoption.
-  if (prior.identities !== undefined && newFindings(current.identities, prior.identities).length) {
-    throw new Error('Cannot add or replace baseline identities');
-  }
-  for (const [key, limit] of Object.entries(prior)) {
-    if (typeof limit === 'number' && (!Number.isFinite(current[key]) || current[key] > limit)) {
-      throw new Error('Cannot raise baseline ' + key);
+    for (const [key, value] of Object.entries(before.rules)) {
+      if (value === 'error' && after.rules[key] !== value) throw new Error('Disabled Knip rule: ' + key);
     }
   }
+  function covered(key, item, previous) {
+    return previous?.[key]?.some(pattern => pattern === item ||
+      (key === 'ignoreDependencies' && pattern.endsWith('/*') &&
+       /^@[\w.-]+\/[\w.-]+$/.test(item) && item.startsWith(pattern.slice(0, -1))));
+  }
+  function visit(next, previous) {
+    for (const [key, value] of Object.entries(next)) {
+      if (/^ignore/.test(key) && (!Array.isArray(value) || value.some(item => !covered(key, item, previous)))) {
+        throw new Error(file + ' expanded exclusions: ' + key);
+      }
+      if (value && typeof value === 'object' && !Array.isArray(value)) visit(value, previous?.[key]);
+    }
+  }
+  visit(after, before);
 }
 
 function run() {
   const staged = process.argv.includes('--staged');
-  const absolute = process.argv.includes('--absolute');
-  const base = absolute ? '' : resolveMergeBase(ROOT);
-  if (!absolute && !base) throw new Error('No integration merge base');
-  const files = git('ls-files', '-co', '--exclude-standard', '-z').split('\0').filter(file => file && (staged || fs.existsSync(path.join(ROOT, file))));
+  const absolute = !staged && process.argv.includes('--absolute');
   const read = staged ? file => git('show', ':' + file) : file => fs.readFileSync(path.join(ROOT, file), 'utf8');
-  for (const file of ['scripts/policy/knip-baseline.json', '.jscpd-baseline.json']) {
-    const current = JSON.parse(read(file));
-    for (const ref of new Set([base, staged && 'HEAD'].filter(Boolean))) {
-      verifyFindings(current, JSON.parse(git('show', ref + ':' + file)));
-    }
+  const files = git('ls-files', staged ? '-c' : '-co', '--exclude-standard', '-z').split('\0')
+    .filter(file => file && (staged || fs.existsSync(path.join(ROOT, file))));
+  for (const config of configs) {
+    if (!files.includes(config)) throw new Error('Missing mandatory config: ' + config);
   }
-  // Validate the staged baseline as well. Full census runs in CI and absolute mode.
-  if (staged) {
-    const policyAt = ref => git('show', ref + ':' + baselinePath);
-    verifyStagedPolicy(read(baselinePath), policyAt(base), policyAt('HEAD'), policyAt);
-  } else {
-    verifyCensus(files, read, base);
-  }
-  const entries = absolute ? files.map(file => ({ file, oldFile: file, status: 'A' })) : changes(base, staged);
-  // A later staged commit must also respect reductions made earlier on this branch.
+  verifyPolicies(read, files);
   const sources = new Map();
-  function include(ref, change) {
-    if (!sources.has(change.file)) sources.set(change.file, []);
-    sources.get(change.file).push({ ref, ...change });
-  }
-  for (const change of entries) include(base, change);
-  if (staged && !absolute) {
-    for (const change of changes('HEAD', true)) include('HEAD', change);
+  if (!staged) for (const file of files) sources.set(file, file);
+  if (!absolute) {
+    const base = resolveMergeBase(ROOT);
+    if (!base) throw new Error('No integration merge base');
+    for (const ref of new Set(staged ? [base, 'HEAD'] : [base])) {
+      for (const { file, oldFile } of changes(ref, staged)) {
+        if (configs.includes(file)) checkScope(file, git('show', ref + ':' + file), read(file));
+        if (!sources.has(file) || file !== oldFile) sources.set(file, oldFile);
+      }
+    }
   }
   const failures = [];
   let audited = 0;
-  for (const [file, history] of sources) {
+  for (const [file, oldFile] of sources) {
     if (!maintained(file) || excluded(file)) continue;
     audited++;
     const content = read(file);
-    const lines = physicalLines(content);
-    const max = Math.min(...history.map(({ ref, oldFile, status }) => {
-      const previous = status !== 'A' && maintained(oldFile)
-        ? physicalLines(git('show', ref + ':' + oldFile)) : 0;
-      return allowedLines(file, previous, oldFile);
-    }));
-    if (lines > max) failures.push(file + ' (' + classify(file)[0] + ') ' + lines + ' > ' + max);
+    const issue = violation(file, content, oldFile);
+    if (issue) failures.push(issue);
     if (/\.tsx?$/.test(file)) {
-      for (const issue of evaluateCodeComplexity(file, content)) failures.push(file + ' ' + issue);
+      for (const problem of evaluateCodeComplexity(file, content)) failures.push(file + ' ' + problem);
     }
   }
   console.log('Reviewed ' + audited + ' source files. Violations ' + failures.length);
@@ -240,4 +199,4 @@ function run() {
 }
 
 if (require.main === module) run();
-module.exports = { verifyFindings, readBaseline, verifyCaps, verifyStagedPolicy };
+module.exports = { verifyPolicies, checkScope };

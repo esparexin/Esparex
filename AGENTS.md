@@ -48,7 +48,9 @@ Understand requirement → Reuse existing implementation → Reproduce defect �
   duplicated logic, placeholders, hardcoded policy, unused files, stale references and unintended changes.
   Test behavior at its owner. Keep consumer tests for distinct integration and failure paths.
   Avoid repeating method-existence checks when the tests already call those methods.
-- Use descriptive Conventional Commits. Preserve Git hooks, worker limits, coverage, file and duplication ratchets.
+- Use descriptive Conventional Commits. Preserve Git hooks, worker limits and coverage.
+  Apply the [absolute physical line limits](scripts/policy/source-limits.cjs) to existing, moved and new source.
+  Require zero Knip findings, jscpd clones and ESLint warnings or errors in configured scope.
   Never bypass checks, skip failing tests, add suppressions or lower baselines to pass.
 - Run focused regressions during development. Let the pre-push hook run the repository gate once
   and select tests and type-checks from the outgoing changes. Synchronize a stale branch before retrying.
