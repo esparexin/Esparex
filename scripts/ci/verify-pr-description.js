@@ -6,14 +6,17 @@ const prBody = process.env.PR_BODY || process.env.GITHUB_PR_BODY || '';
 // If running locally or without PR body context, exit cleanly
 if (!prBody || prBody.trim().length === 0) {
   if (process.env.CI && process.env.GITHUB_EVENT_NAME === 'pull_request') {
-    console.warn('⚠️ [PR-GUARD] Warning: Empty PR body detected in PR event context.');
+    console.error('Missing required pull request evidence.');
+    process.exit(1);
   } else {
     console.log('✅ PR Description Guard: Skipped (no active PR context).');
   }
   process.exit(0);
 }
 
+const { parseDeclaredScope } = require('../git/esparex/scope-evidence');
 const errors = [];
+if (!parseDeclaredScope(prBody).length) errors.push('List the affected paths under Declared Files.');
 
 const lines = prBody.replaceAll('**', '').split(/\r?\n/).map(line => line.trim());
 const checked = lines.map(line => line.match(/^(?:[-*] )?\[[xX]\]\s+([^:]+)/)?.[1]);
@@ -32,7 +35,7 @@ function evidence(label) {
 const risk = evidence('High-Risk Touched');
 const absent = /^(none|n\/a|-|_.*_)$/i;
 const declared = evidence('Declared Files');
-if (/scope-contract/i.test(prBody) || (risk && !/^(none|n\/a|-)$/i.test(risk)) || (declared && !absent.test(declared))) {
+if (process.env.GITHUB_EVENT_NAME === 'pull_request' || /scope-contract/i.test(prBody) || (risk && !/^(none|n\/a|-)$/i.test(risk)) || (declared && !absent.test(declared))) {
   for (const label of ['High-Risk Touched', 'Ownership Evidence', 'Blast Radius', 'Regression Rows']) {
     const field = evidence(label);
     if (!field || absent.test(field)) errors.push(`Provide "${label}" evidence in the PR.`);

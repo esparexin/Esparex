@@ -5,20 +5,64 @@ const { runStandalone, ROOT } = require('../shared');
 
 const META = { id: 'ARCH-001', name: 'Architecture Compliance & Ownership Governance', version: '2.0.0', category: 'Architecture' };
 
-function run(val) {
-  // Load Canonical Ownership Registry if present
-  const REGISTRY_PATH = path.join(ROOT, '.agents/governance/CANONICAL_OWNERSHIP_REGISTRY.json');
-  let ownershipRegistry = null;
-  if (fs.existsSync(REGISTRY_PATH)) {
-    try {
-      ownershipRegistry = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf-8')).ownership;
-    } catch {
-      // ignore corrupted or missing registry
+const ts = require('typescript');
+const { ownership } = require('../../../.agents/governance/CANONICAL_OWNERSHIP_REGISTRY.json');
+const { workspaces } = require('../../../.agents/policy_engine/POLICY_ENGINE.json');
+const roots = Object.entries(workspaces).map(([name, rule]) => [name, rule.path.replace(/\/\*\*$/, '')]);
+const within = (file, dir) => file === dir || file.startsWith(dir + '/');
+
+function verifyRegistry(registry) {
+  for (const [name, dir] of roots) {
+    if (require(path.join(ROOT, dir, 'package.json')).name !== name ||
+        !Object.keys(registry).some(scope => within(scope, dir))) throw new Error('Missing workspace owner: ' + dir);
+  }
+  for (const [scope, rule] of Object.entries(registry)) {
+    if (!rule.owner || !Array.isArray(rule.forbiddenImports) || !rule.forbiddenImports.length ||
+        rule.forbiddenImports.some(name => !Object.hasOwn(workspaces, name))) {
+      throw new Error('Invalid ownership rules: ' + scope);
     }
   }
+}
 
-  const SEARCH_DIRS = ['apps', 'packages', 'core', 'backend'];
-  
+function forbiddenImports(file, content) {
+  const scopes = Object.entries(ownership).filter(([scope]) => within(file, scope));
+  const errors = [];
+  function check(specifier) {
+    if (typeof specifier !== 'string') return;
+    let target = specifier;
+    if (specifier.startsWith('.')) {
+      const resolved = path.posix.join(path.posix.dirname(file), specifier);
+      const root = roots.find(([, dir]) => within(resolved, dir));
+      if (!root) return;
+      target = root[0] + resolved.slice(root[1].length);
+    }
+    if (/^@esparex\/[^/]+\/dist(?:\/|$)/.test(target) ||
+        scopes.some(([, rule]) => rule.forbiddenImports.some(name => within(target, name)))) {
+      errors.push(file + ' imports prohibited dependency ' + specifier);
+    }
+  }
+  function visit(node) {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+      if (node.moduleSpecifier) check(node.moduleSpecifier.text);
+    } else if (ts.isCallExpression(node) &&
+        (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+         (ts.isIdentifier(node.expression) && node.expression.text === 'require'))) {
+      if (node.arguments.length && ts.isStringLiteralLike(node.arguments[0])) check(node.arguments[0].text);
+    } else if (ts.isExternalModuleReference(node) && ts.isStringLiteral(node.expression)) {
+      check(node.expression.text);
+    } else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) {
+      check(node.argument.literal.text);
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(ts.createSourceFile(file, content, ts.ScriptTarget.Latest));
+  return errors;
+}
+
+function run(val) {
+  verifyRegistry(ownership);
+  const SEARCH_DIRS = roots.map(([, dir]) => dir);
+
   function getTsFiles(dir, files = []) {
     if (!fs.existsSync(dir)) return files;
     const entries = fs.readdirSync(dir);
@@ -30,7 +74,7 @@ function run(val) {
       if (stat.isSymbolicLink()) continue;
       if (stat.isDirectory()) {
         getTsFiles(full, files);
-      } else if (/\.(ts|tsx)$/.test(entry) && !entry.endsWith('.d.ts')) {
+      } else if (/\.(?:[cm]?[jt]s|[jt]sx)$/.test(entry) && !entry.endsWith('.d.ts')) {
         files.push(full);
       }
     }
@@ -39,32 +83,9 @@ function run(val) {
 
   const allSourceFiles = SEARCH_DIRS.flatMap(d => getTsFiles(path.join(ROOT, d)));
 
-  // 1. Ownership & Package Boundary Validation using Registry
-  if (ownershipRegistry) {
-    for (const file of allSourceFiles) {
-      const relPath = path.relative(ROOT, file);
-      
-      // Determine which registry section owns this file
-      for (const [scopeKey, scopeRules] of Object.entries(ownershipRegistry)) {
-        if (relPath.startsWith(scopeKey)) {
-          const content = fs.readFileSync(file, 'utf-8');
-          const importRe = /(?:from|require)\s*\(?\s*['"]([^'"]+)['"]\s*\)?/g;
-          const matches = content.matchAll(importRe);
-
-          for (const match of matches) {
-            const importPath = match[1];
-            if (!importPath.startsWith('@esparex/')) continue;
-            
-            const forbidden = scopeRules.forbiddenImports || [];
-            for (const forbiddenPkg of forbidden) {
-              if (importPath === forbiddenPkg || importPath.startsWith(forbiddenPkg + '/')) {
-                val.error(`Package Ownership Violation: "${relPath}" (${scopeRules.owner}) imports forbidden package "${importPath}". Rule defined in CANONICAL_OWNERSHIP_REGISTRY.json.`);
-              }
-            }
-          }
-        }
-      }
-    }
+  for (const file of allSourceFiles) {
+    const relative = path.relative(ROOT, file).split(path.sep).join('/');
+    for (const issue of forbiddenImports(relative, fs.readFileSync(file, 'utf8'))) val.error(issue);
   }
 
   // 2. GOV-006: API Layer Validation
@@ -118,4 +139,4 @@ function run(val) {
 if (require.main === module) {
   runStandalone(META, run);
 }
-module.exports = { meta: META, run };
+module.exports = { meta: META, run, forbiddenImports, verifyRegistry };

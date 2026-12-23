@@ -1,8 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { allowedLines, classify, physicalLines, maintained, excluded } = require('../policy/source-limits.cjs');
-const { readBaseline, verifyCaps, verifyStagedPolicy } = require('../guard-pr-quality.js');
-const baseline = require('../policy/oversized-baseline.json');
+const { violation, classify, physicalLines, maintained, excluded } = require('../policy/source-limits.cjs');
+const { verifyPolicies, checkScope } = require('../guard-pr-quality.js');
 
 test('all maintained categories have a limit, including pages and unknown owners', () => {
   for (const [file, limit] of Object.entries({
@@ -15,7 +14,9 @@ test('all maintained categories have a limit, including pages and unknown owners
   })) {
     assert.ok(maintained(file));
     assert.equal(classify(file)[1], limit);
-    assert.equal(allowedLines(file, 0), limit);
+    const exact = '// comment\r\n'.repeat(limit);
+    assert.equal(violation(file, exact), undefined);
+    assert.match(violation(file, exact + '\n'), new RegExp((limit + 1) + ' > ' + limit));
   }
   assert.ok(!excluded('src/generated/manual.ts'));
   assert.ok(excluded('types.d.ts'));
@@ -25,65 +26,69 @@ test('all maintained categories have a limit, including pages and unknown owners
   assert.equal(physicalLines('one\r\ntwo\rthree\n'), 3);
 });
 
-test('no extra lines on existing debt or increased debt on rename', () => {
-  assert.equal(allowedLines('a.ts', 300), 300);
-  assert.equal(allowedLines('a.ts', 299), 299);
-  assert.equal(allowedLines('b.ts', 300, 'a.ts'), 300);
-  assert.equal(allowedLines('page.tsx', 300, 'a.ts'), 150);
-  assert.equal(allowedLines('page.tsx', 300, 'generated/a.ts'), 100);
+test('moving a file cannot loosen the enforced category in a change', () => {
+  assert.match(violation('lib/helper.ts', '\n'.repeat(101), 'app/page.tsx'), /101 > 100/);
+  assert.match(violation('lib/utils/file.cjs', '\n'.repeat(151)), /151 > 150/);
+  assert.match(violation('app/page.tsx', '\n'.repeat(201), 'other.ts'), /201 > 100/);
 });
 
-test('missing, incomplete and corrupt baselines fail closed', () => {
-  for (const text of [undefined, '{', '{}', JSON.stringify({ ...baseline, caps: {} })]) {
-    assert.throws(() => readBaseline(text));
+test('real policy reader rejects missing, corrupt, raised or reintroduced allowances', () => {
+  const read = file => require('node:fs').readFileSync(require('node:path').join(__dirname, '../..', file), 'utf8');
+  verifyPolicies(read, []);
+  for (const file of ['scripts/policy/oversized-baseline.json', 'scripts/policy/pr-quality-waivers.json']) {
+    assert.throws(() => verifyPolicies(read, [file]), /Retired/);
+  }
+  for (const [file, change] of [
+    ['eslint-baseline.json', [{}]], ['.jscpd.json', { threshold: 0.1 }],
+    ['.jscpd-baseline.json', { baselinePercentage: 1 }], ['.jscpd-baseline.json', { identities: ['clone'] }],
+    ['scripts/policy/knip-baseline.json', { identities: ['unused'] }],
+  ]) {
+    const value = Array.isArray(change) ? change : { ...JSON.parse(read(file)), ...change };
+    for (const invalid of ['{', '{}', JSON.stringify(value)]) {
+      assert.throws(() => verifyPolicies(name => name === file ? invalid : read(name), []));
+    }
   }
 });
 
-
-test('a PR cannot raise historical ceilings or reported debt', () => {
-  const empty = Object.fromEntries(Object.keys(baseline.caps).map(key => [key, 0]));
-  assert.doesNotThrow(() => verifyCaps(baseline, baseline, empty));
-  for (const field of ['caps', 'counts']) {
-    const changed = structuredClone(baseline);
-    changed[field].Hook += 1;
-    assert.throws(() => verifyCaps(changed, baseline, empty), /ceiling/);
+test('rejects broader ignores, weaker clone detection and disabled Knip checks', () => {
+  for (const [file, change] of [
+    ['knip.json', { ignoreDependencies: ['@esparex/*'] }], ['knip.json', { rules: {} }],
+    ['knip.json', { workspaces: {} }], ['.jscpd.json', { minTokens: 1000 }],
+    ['.jscpd.json', { ignore: ['apps/**'] }], ['.jscpd.json', { path: [] }],
+  ]) {
+    const config = require('../../' + file);
+    assert.throws(() => checkScope(file, JSON.stringify(config), JSON.stringify({ ...config, ...change })));
   }
-  assert.throws(() => verifyCaps(baseline, baseline, { ...empty, Hook: baseline.caps.Hook + 1 }), /ceiling/);
+  for (const policy of ['{ ignores: ["apps/**"] }', '{ rules: { "no-console": "off" } }']) {
+    assert.throws(() => checkScope('eslint.config.mjs', 'export default {}', 'export default ' + policy), /ESLint/);
+  }
+  const { scanAddedLines } = require('../git/esparex/scope-evidence');
+  for (const directive of ['eslint-disable-next-line', 'jscpd:ignore-start', '@knipignore']) {
+    assert.equal(scanAddedLines('apps/admin/src/page.tsx', ['// ' + directive]).length, 1);
+  }
 });
 
-test('staged census accepts only a main-approved tightening and prevents rollback', () => {
-  const prior = structuredClone(baseline);
-  prior.caps.Service++;
-  prior.counts.Service++;
-  const old = JSON.stringify(prior);
-  const next = JSON.stringify(baseline);
-  const check = (candidate, head = old, main = next) =>
-    verifyStagedPolicy(candidate, old, head, ref => {
-      assert.equal(ref, 'refs/remotes/origin/main');
-      return main;
-    });
+test('registry blocks literal module bypasses and fails closed on missing owners', () => {
+  const { forbiddenImports, verifyRegistry } = require('../git/esparex/architecture-validator');
+  assert.throws(() => verifyRegistry({}), /Missing workspace/);
+  const file = 'apps/web/src/example.ts';
+  for (const statement of [
+    "import '@esparex/core'", "export * from '@esparex/core/models'", "require('@esparex/backend-api')",
+    "import('../../../core/src')", "type T = import('@esparex/core').T", "import('@esparex/ui/dist/internal')",
+  ]) assert.equal(forbiddenImports(file, statement).length, 1, statement);
+  assert.deepEqual(forbiddenImports(file, "import '@esparex/ui'; // require('@esparex/core')"), []);
+  assert.equal(forbiddenImports('shared/src/example.ts', "import '@esparex/core'").length, 1);
+});
 
-  assert.doesNotThrow(() => check(old));
-  assert.doesNotThrow(() => check(next));
-  assert.doesNotThrow(() => check(next, next));
-  assert.throws(() => check(old, next), /policy review/);
-  assert.throws(() => check(next, old, old), /policy review/);
-  assert.throws(() => check(next, old, ''), /policy review/);
-  assert.throws(() => check(next + ' '), /policy review/);
-  assert.throws(() => check('{}'));
-  for (const field of ['caps', 'counts']) {
-    const relaxed = structuredClone(baseline);
-    relaxed[field].Controller++;
-    const text = JSON.stringify(relaxed);
-    assert.throws(() => check(text, old, text), /ceiling/);
-  }
-  const stricter = structuredClone(baseline);
-  stricter.caps.Service--;
-  assert.throws(() => check(next, JSON.stringify(stricter)), /ceiling/);
-  const unexpected = JSON.stringify({ ...baseline, waiver: true });
-  assert.throws(() => check(unexpected, old, unexpected), /policy review/);
-  const metadata = JSON.stringify({ ...prior, updatedAt: 'changed' });
-  assert.throws(() => check(metadata, old, metadata), /policy review/);
+test('mandatory PR evidence fails closed on missing bodies and incomplete declarations', () => {
+  const run = body => require('node:child_process').spawnSync(process.execPath, [require.resolve('../ci/verify-pr-description')], {
+    env: { ...process.env, CI: 'true', GITHUB_EVENT_NAME: 'pull_request', PR_BODY: body, GITHUB_PR_BODY: '' },
+  }).status;
+  const body = ['[x] Phase 0 Search Executed: registry', '[x] SSOT & Canonical Ownership Verified: registry',
+    'High-Risk Touched: scripts', 'Ownership Evidence: guard', 'Blast Radius: push', 'Regression Rows: scope'].join('\n');
+  assert.equal(run(''), 1);
+  assert.equal(run(body), 1);
+  assert.equal(run(body + '\nDeclared Files:\n- scripts/guard-pr-quality.js'), 0);
 });
 
 test('an unresolved integration base blocks the check', () => {

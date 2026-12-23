@@ -37,7 +37,7 @@ function groupFiles(files) {
 
 function lintWorkspaceFiles(workspace, files) {
   if (!files.length) return 0;
-  const result = spawnSync("npx", ["eslint", ...files], {
+  const result = spawnSync("npx", ["eslint", "--max-warnings=0", "--no-warn-ignored", ...files], {
     cwd: workspace,
     stdio: "inherit",
     shell: false,

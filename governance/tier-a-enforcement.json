@@ -69,13 +69,13 @@
       "guards": [
         "scripts/guard-pr-quality.js"
       ],
-      "rule": "file-size ratchet"
+      "rule": "absolute physical line budgets"
     },
     {
       "guards": [
         "scripts/git/esparex/duplicate-validator.js"
       ],
-      "rule": "jscpd ratchet"
+      "rule": "zero clone identities"
     },
     {
       "guards": [

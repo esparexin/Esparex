@@ -11,7 +11,7 @@ const path = require('path');
 
 const BASELINE_PATH = path.join(__dirname, '../eslint-baseline.json');
 if (!fs.existsSync(BASELINE_PATH)) {
-    console.error('❌ Error: eslint-baseline.json not found. Run generate-eslint-baseline.js first.');
+    console.error('❌ Error: eslint-baseline.json not found. Restore the tracked empty baseline.');
     process.exit(1);
 }
 
