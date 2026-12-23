@@ -6,7 +6,7 @@ import logger from '../../../utils/logger';
 import { buildGeoNearStage } from '../../../utils/mongoGeoUtils';
 import { getCache, setCache } from '../../../utils/redisCache';
 import crypto from 'crypto';
-import { buildSmartAlertQuery, matchesAlertKeywords } from './SmartAlertMatchUtils';
+import { SMART_ALERT_BATCH_SIZE, isAlertDue, buildSmartAlertQuery, matchesAlertKeywords } from './SmartAlertMatchUtils';
 
 interface MatchableAlert {
     _id: Types.ObjectId;
@@ -14,6 +14,7 @@ interface MatchableAlert {
     name: string;
     notificationChannels?: string[];
     distanceFromAd?: number;
+    expiresAt?: Date | string;
     criteria?: Record<string, unknown>;
 }
 
@@ -46,12 +47,12 @@ export const findMatchingGeoAlerts = async (
         .update(JSON.stringify(criteria))
         .digest('hex')
         .substring(0, 12);
-    const cacheKey = `smartAlerts:${adLat.toFixed(4)}:${adLng.toFixed(4)}:${criteriaHash}`;
+    const cacheKey = `smartAlerts:dated:${adLat.toFixed(4)}:${adLng.toFixed(4)}:${criteriaHash}`;
 
     const cached = await getCache<MatchableAlert[]>(cacheKey);
     if (cached) {
         logger.debug('Smart alert cache hit', { cacheKey });
-        return cached;
+        return cached.filter(alert => !isAlertDue(alert.expiresAt));
     }
 
     // SSOT: SmartAlert has its own schema keys under `criteria.*`.
@@ -81,13 +82,14 @@ export const findMatchingGeoAlerts = async (
                 name: 1,
                 notificationChannels: 1,
                 distanceFromAd: 1,
+                expiresAt: 1,
                 criteria: 1
             }
         }
     ]);
 
     const filteredByKeywords = matchingAlerts.filter((alert) =>
-        matchesAlertKeywords(alert.criteria?.keywords, criteria?.keywords)
+        !isAlertDue(alert.expiresAt) && matchesAlertKeywords(alert.criteria?.keywords, criteria?.keywords)
     );
 
     await setCache(cacheKey, filteredByKeywords, 60);
@@ -144,9 +146,10 @@ export const processAdForAlerts = async (adId: string | Types.ObjectId) => {
             const filteredMatches = matches.filter(m => !alreadyDelivered.some(id => id.toString() === m._id.toString()));
             if (filteredMatches.length === 0) return;
 
-            const BATCH_SIZE = 100;
-            for (let i = 0; i < filteredMatches.length; i += BATCH_SIZE) {
-                const batch = filteredMatches.slice(i, i + BATCH_SIZE);
+            for (let i = 0; i < filteredMatches.length; i += SMART_ALERT_BATCH_SIZE) {
+                const batch = filteredMatches.slice(i, i + SMART_ALERT_BATCH_SIZE)
+                    .filter(alert => !isAlertDue(alert.expiresAt));
+                if (!batch.length) continue;
                 const { NotificationIntent } = await import('../domain/NotificationIntent');
                 const { NotificationDispatcher } = await import('./NotificationDispatcher');
 
