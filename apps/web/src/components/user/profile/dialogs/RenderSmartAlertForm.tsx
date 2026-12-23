@@ -34,11 +34,11 @@ export function renderSmartAlertForm(alertLocationState: NonNullable<ReturnType<
 
             <Field id="alert-keywords" label="Search Keywords" required={!formData.model} error={errors?.keywords}
                 labelClassName="text-body font-semibold text-foreground-secondary"
-                headerExtra={
+                headerExtra={!formData.model && (
                     <span className="text-tiny font-normal tabular-nums text-foreground-subtle">
                         {(formData.keywords || "").length}/{TEXT_LIMITS.SMART_ALERT_KEYWORDS.MAX}
                     </span>
-                }
+                )}
             >
                 <Input
                     disabled={Boolean(formData.model)}

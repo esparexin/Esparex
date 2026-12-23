@@ -4,6 +4,8 @@ import { createRoot } from "react-dom/client";
 import { FormProvider, useForm, type UseFormReturn } from "react-hook-form";
 import { afterEach, expect, it, vi } from "vitest";
 import { ControlledInput, ControlledSelect, Field, Input, Textarea } from "@esparex/ui";
+import { MultiSelectCatalogDropdown } from "@/components/user/shared/MultiSelectCatalogDropdown";
+import { ListingLocationField } from "@/components/user/shared/ListingFormFields";
 import { PersonalProfileEmailSection } from "@/components/user/profile/tabs/PersonalProfileEmailSection";
 import type { PersonalProfileValues } from "@esparex/contracts";
 
@@ -84,5 +86,37 @@ it("keeps a saved profile email and removes stale feedback", async () => {
     await render(<Profile />);
     expect(input.value).toBe("owner@example.test");
     expect(descriptions(input)).toEqual([]);
+    close();
+});
+
+it("shows each service once and exposes removal only for editable selections", async () => {
+    const { host, render, close } = mount();
+    const items = [{ id: "battery", name: "Battery" }, { id: "screen", name: "Display" }];
+    const onChange = vi.fn();
+    const field = (disabled: boolean) => <MultiSelectCatalogDropdown id="services" items={items}
+        value={items.map(item => item.id)} placeholder="Service types" disabled={disabled} onChange={onChange} />;
+    await render(field(false));
+    expect(host.textContent?.match(/Battery/g)).toHaveLength(1);
+    const remove = host.querySelector<HTMLButtonElement>('[aria-label="Remove Battery"]');
+    act(() => remove?.click());
+    expect(onChange).toHaveBeenCalledWith(["screen"]);
+    await render(field(true));
+    expect(host.querySelectorAll("button")).toHaveLength(1);
+    expect(host.querySelector("button")?.disabled).toBe(true);
+    expect(host.textContent).toBe("Battery, Display");
+    close();
+});
+
+it("keeps missing-location guidance, validation and the saved location mutually distinct", async () => {
+    const { host, render, close } = mount();
+    await render(<ListingLocationField />);
+    expect(host.textContent).toContain("Business Hub");
+    await render(<ListingLocationField error="Location required" />);
+    expect(host.textContent).toContain("Location required");
+    expect(host.textContent).not.toContain("Business Hub");
+    await render(<ListingLocationField display="Vijayawada" />);
+    expect(host.querySelector("input")?.readOnly).toBe(true);
+    expect(host.querySelector("input")?.value).toBe("Vijayawada");
+    expect(host.textContent).not.toMatch(/Fixed|Location required/);
     close();
 });

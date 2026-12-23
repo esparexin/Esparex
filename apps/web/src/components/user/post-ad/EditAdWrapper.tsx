@@ -17,7 +17,7 @@ export function EditAdWrapper({ children, editId }: { children: React.ReactNode;
     return (
         <div className="edit-ad-wrapper relative">
             <div className="bg-warning/10 border-b border-warning/30 p-4 text-foreground text-body text-center">
-                <strong>Editing Listing:</strong> Changes to title, description, price, or images may require re-approval.
+                Changes to title, description, price, or images may require re-approval.
             </div>
             {children}
         </div>

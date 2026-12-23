@@ -47,12 +47,6 @@ export function ListingForm(...args: Parameters<typeof useListingFormModel>) {
             formId={config.formId}
             priceSlot={categoryId ? <ListingPriceField name="price" /> : null}
         >
-            {isEditMode && (
-                <div className="rounded border border-warning/30 bg-warning/10 p-3 text-body text-foreground">
-                    Category, brand, and type are locked for active listings. Update title, description, price, or photos below.
-                </div>
-            )}
-
             <Field label="Category" labelClassName="text-caption sm:text-small font-medium text-foreground-secondary" error={getFirstFormErrorMessage(errors.categoryId)}>
                 {!dynamicCategories.length && !isEditMode && (
                     categoriesLoading ? <p role="status">Loading categories…</p> : (
@@ -128,7 +122,6 @@ export function ListingForm(...args: Parameters<typeof useListingFormModel>) {
                     error={getFirstFormErrorMessage(errors.description)}
                     registerProps={register("description")}
                     placeholder={config.descriptionProps.placeholder}
-                    helperText={config.descriptionProps.helperText}
                     valueLength={descVal.length}
                     maxLength={config.descriptionProps.maxLength}
                 />

@@ -1,10 +1,6 @@
 "use client";
 import { SafeImage } from "@/components/common/SafeImage";
-import { Button, Card, CardContent } from "@esparex/ui";
-import { FormError } from "@esparex/ui";
-import { Field, Label } from "@esparex/ui";
-import { Input } from "@esparex/ui";
-import { User, Lock } from "@esparex/ui";
+import { Button, Card, CardContent, Field, FormError, Input, User } from "@esparex/ui";
 import { notify } from "@/lib/feedback";
 import { PROFILE_PHOTO_ACCEPT } from "@/lib/uploads/profilePhotoUpload";
 import { PersonalProfileEmailSection } from "./PersonalProfileEmailSection";
@@ -79,13 +75,9 @@ export function PersonalTab(props: PersonalTabProps) {
                             <Input autoComplete="name" type="text" placeholder="Enter your full name" className="h-11 text-body-lg md:text-body rounded-xl border-border bg-card px-3.5 font-normal text-foreground placeholder:text-body-lg md:placeholder:text-body placeholder:text-foreground-subtle focus-visible:ring-2 focus-visible:ring-primary scroll-mt-[calc(7.5rem+env(safe-area-inset-top,0px))]" {...form.register("name")} />
                         </Field>
 
-                        <div className="flex flex-col gap-1.5 scroll-mt-[calc(6rem+env(safe-area-inset-top,0px))]">
-                            <Label htmlFor="profile-mobile" className="text-body font-semibold text-foreground-secondary">Mobile number</Label>
-                            <div className="relative">
-                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 size-[theme(spacing[3.5])] text-foreground-subtle pointer-events-none" />
-                                <Input id="profile-mobile" type="tel" value={formattedMobile} readOnly tabIndex={-1} className="h-11 text-body-lg md:text-body pl-10 pr-3.5 rounded-xl border-border bg-muted/40 text-foreground-secondary font-normal cursor-not-allowed select-none scroll-mt-[calc(7.5rem+env(safe-area-inset-top,0px))]" />
-                            </div>
-                        </div>
+                        <Field id="profile-mobile" label="Mobile number" labelClassName="text-body font-semibold text-foreground-secondary">
+                            <Input type="tel" value={formattedMobile} readOnly tabIndex={-1} className="h-11 text-body-lg md:text-body rounded-xl border-border bg-muted/40 text-foreground-secondary font-normal cursor-not-allowed select-none scroll-mt-[calc(7.5rem+env(safe-area-inset-top,0px))]" />
+                        </Field>
 
                         <PersonalProfileMobileVisibilitySection control={form.control} />
 

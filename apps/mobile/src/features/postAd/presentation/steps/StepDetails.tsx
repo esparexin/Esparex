@@ -31,11 +31,8 @@ export const StepDetails = () => {
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
-      <AppText variant="h3" className="text-foreground font-bold mb-1">
+      <AppText variant="h3" className="text-foreground font-bold mb-4">
         Listing Details
-      </AppText>
-      <AppText variant="caption" className="text-foreground-secondary mb-5">
-        Provide pricing, title, description, and location for your ad.
       </AppText>
 
       <View>

@@ -52,6 +52,15 @@ for (const listing of reviewListings) {
             })).toBe(image);
         }
         if (type !== "ad") {
+            await expect(page.getByText(/category locked|locked for active listings|^fixed$/i)).toHaveCount(0);
+            await expect(page.getByRole("button", { name: smokeCategory.name, pressed: true })).toBeDisabled();
+            await expect(page.getByRole("combobox", { name: /compatible brand/i })).toBeDisabled();
+            const typeControl = page.getByRole(service ? "button" : "combobox", { name: service ? /service types/i : /spare part type/i });
+            await expect(typeControl).toBeDisabled();
+            await expect(typeControl).toHaveText(item.name);
+            const location = page.getByLabel("Listing Location");
+            await expect(location).not.toBeEditable();
+            await expect(location).toHaveValue(/\S/);
             const limit = service ? TEXT_LIMITS.TITLE_EXTENDED.MAX : SPARE_PART_LIMITS.TITLE.MAX;
             await expect(title).toHaveAttribute("maxlength", String(limit));
             await expect(page.locator('textarea[name="description"]')).toHaveAttribute(

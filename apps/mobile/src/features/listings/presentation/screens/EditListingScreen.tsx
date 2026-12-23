@@ -68,14 +68,9 @@ function EditListingForm({ id, listing }: EditListingFormProps) {
             >
               <AppIcon name="ArrowLeft" size={20} color={base.brand[500]} />
             </TouchableOpacity>
-            <View className="flex-1">
-              <AppText variant="h2" className="text-foreground font-bold mb-1">
-                Edit Listing
-              </AppText>
-              <AppText variant="body" className="text-foreground-subtle">
-                Update your ad title, price, or description.
-              </AppText>
-            </View>
+            <AppText variant="h2" className="flex-1 text-foreground font-bold">
+              Edit Listing
+            </AppText>
           </View>
         </Container>
 

@@ -6,6 +6,7 @@ const resolve = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 export default defineConfig({
     test: {
         globals: true,
+        server: { deps: { inline: ["react-hook-form", "@radix-ui/react-label", "@radix-ui/react-primitive"] } },
         environment: "node",
         include: ["src/__tests__/**/*.{test,spec}.{ts,tsx}"],
         exclude: ["tests/**", "playwright-report/**", "test-results/**"],

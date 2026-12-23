@@ -25,7 +25,6 @@ const sparePartFormConfig: ListingFormConfig = {
     descriptionProps: {
         label: "Description & Supported Models",
         placeholder: "List compatible device models (e.g. MacBook Pro A2338, iPhone 14 Pro), part condition, warranty, or specifications...",
-        helperText: "Specify all compatible models, part numbers, and condition to help buyers find your part.",
         maxLength: TEXT_LIMITS.DESCRIPTION_EXTENDED.MAX,
     },
     defaultValues: {

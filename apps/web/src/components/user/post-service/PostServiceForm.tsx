@@ -26,7 +26,6 @@ const serviceFormConfig: ListingFormConfig = {
     descriptionProps: {
         label: "Description & Supported Devices",
         placeholder: "Describe supported device models, turnaround time, warranty terms, and service scope...",
-        helperText: "List supported device models and what is included in your repair or servicing.",
         maxLength: TEXT_LIMITS.DESCRIPTION_EXTENDED.MAX,
     },
     defaultValues: {
