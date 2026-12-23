@@ -114,8 +114,8 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Test Knip report handling and baseline enforcement
-        run: node --test scripts/__tests__/knip-validator.test.cjs
+      - name: Test Knip and MongoDB contract enforcement
+        run: node --test scripts/__tests__/knip-validator.test.cjs scripts/__tests__/contract-validator.test.cjs
 
       - name: Run Repository Gate
         run: npm run repo:gate

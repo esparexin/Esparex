@@ -1,7 +1,7 @@
+import { sendCatalogResource } from '../../../utils/respond';
 import { getObjectIdParam } from '../../../utils/requestParams';
 import { Request, Response } from 'express';
 import slugify from 'slugify';
-import { sendSuccessResponse } from "../../../utils/respond";
 import { findSparePartById, checkSparePartDependencies } from '@esparex/core';
 import { sendCatalogError, handleCatalogCreate, handleCatalogUpdate, handleCatalogToggleStatus, handleCatalogDelete, getAdminActorId, deriveApprovalStatus } from './shared';
 import { sparePartRepository } from './catalogPortRepositories';
@@ -133,7 +133,7 @@ export const getSparePartById = async (req: Request, res: Response) => {
                 return sendCatalogError(req, res, 'Spare part not found', 404);
             }
         }
-        sendSuccessResponse(res, sparePart);
+        sendCatalogResource(res, 'SparePart', sparePart);
     } catch (error) {
         sendCatalogError(req, res, error);
     }

@@ -1,8 +1,9 @@
+import type { z } from "zod";
 import { apiClient } from "@/lib/api/client";
 import { API_ROUTES } from "../routes";
 import logger from "@/lib/logger";
 import { unwrapApiPayload } from "@/lib/api/result";
-import { ListingTypeValue } from "@esparex/contracts";
+import { catalogRows, catalogResponseSchemas, ListingTypeValue } from "@esparex/contracts";
 import type { Brand as ContractBrand, ScreenSize as ContractScreenSize, DeviceModel as ContractDeviceModel } from "@esparex/contracts";
 // P7: single ObjectId pattern owner (was local duplicate).
 import { OBJECT_ID_PATTERN } from "./listings/listingIdNormalizer";
@@ -47,51 +48,29 @@ export interface ServiceType {
 /* INTERNAL HELPER                                                            */
 /* -------------------------------------------------------------------------- */
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-    typeof value === "object" && value !== undefined;
+const referenceId = (ref: string | { id: string }) => typeof ref === "string" ? ref : ref.id;
 
-const normalizeEntityId = (value: unknown): string | undefined => {
-    if (!value || typeof value !== "object") return undefined;
-    const record = value as Record<string, unknown>;
-    const idCandidate = record.id ?? record._id;
-    if (typeof idCandidate === "string" || typeof idCandidate === "number") {
-        const normalized = String(idCandidate).trim();
-        return normalized.length > 0 ? normalized : undefined;
-    }
-    return undefined;
-};
-
-function unwrapArrayPayload<T>(response: unknown): T[] {
-    const payload = unwrapApiPayload<unknown>(response);
-    if (Array.isArray(payload)) {
-        return payload as T[];
-    }
-
-    if (isRecord(payload)) {
-        if (Array.isArray(payload.items)) {
-            return payload.items as T[];
-        }
-        if (Array.isArray(payload.data)) {
-            return payload.data as T[];
-        }
-    }
-
-    return [];
+function readCatalog<T extends z.ZodType<{
+    id: string;
+    categoryId?: string | { id: string };
+    brandId?: string | { id: string };
+    categoryIds?: (string | { id: string })[];
+}>>(response: unknown, schema: T) {
+    const items = catalogRows(schema, unwrapApiPayload(response));
+    return items.map(item => ({
+        ...item,
+        categoryId: item.categoryId && referenceId(item.categoryId),
+        brandId: item.brandId && referenceId(item.brandId),
+        categoryIds: item.categoryIds?.map(referenceId),
+    }));
 }
-
-/* -------------------------------------------------------------------------- */
-/* API FUNCTIONS                                                              */
-/* -------------------------------------------------------------------------- */
 
 export async function getBrands(categoryId: string): Promise<Brand[]> {
     try {
         const response = await apiClient.get(API_ROUTES.USER.BRANDS_BASE, {
             params: { categoryId },
         });
-        return unwrapArrayPayload<Brand>(response).map((brand) => ({
-            ...brand,
-            id: normalizeEntityId(brand) ?? brand.id,
-        }));
+        return readCatalog(response, catalogResponseSchemas.Brand);
     } catch (error) {
         logger.error("[MasterData] getBrands failed:", error);
         throw (error instanceof Error ? error : new Error("Failed to load brands"));
@@ -107,10 +86,7 @@ export async function getModels(brandId: string, categoryId?: string, search?: s
                 ...(search && { search })
             },
         });
-        return unwrapArrayPayload<DeviceModel>(response).map((model) => ({
-            ...model,
-            id: normalizeEntityId(model) ?? model.id,
-        }));
+        return readCatalog(response, catalogResponseSchemas.Model);
     } catch (error) {
         logger.error("[MasterData] getModels failed:", error);
         throw (error instanceof Error ? error : new Error("Failed to load models"));
@@ -122,10 +98,7 @@ export async function getScreenSizes(categoryId?: string): Promise<ScreenSize[]>
         const response = await apiClient.get(API_ROUTES.USER.SCREEN_SIZES, {
             params: categoryId ? { categoryId } : undefined,
         });
-        return unwrapArrayPayload<ScreenSize>(response).map((screenSize) => ({
-            ...screenSize,
-            id: normalizeEntityId(screenSize) ?? screenSize.id,
-        }));
+        return readCatalog(response, catalogResponseSchemas.ScreenSize);
     } catch (error) {
         logger.error("[MasterData] getScreenSizes failed:", error);
         throw (error instanceof Error ? error : new Error("Failed to load screen sizes"));
@@ -137,10 +110,7 @@ export async function getServiceTypes(categoryId?: string): Promise<ServiceType[
         const response = await apiClient.get(API_ROUTES.USER.SERVICE_TYPES, {
             params: categoryId ? { categoryId } : undefined,
         });
-        return unwrapArrayPayload<ServiceType>(response).map((serviceType) => ({
-            ...serviceType,
-            id: normalizeEntityId(serviceType) ?? serviceType.id,
-        }));
+        return readCatalog(response, catalogResponseSchemas.ServiceType);
     } catch (error) {
         logger.error("[MasterData] getServiceTypes failed:", error);
         throw (error instanceof Error ? error : new Error("Failed to load service types"));
@@ -158,10 +128,7 @@ export async function getSpareParts(
                 ...(listingType && { listingType })
             },
         });
-        return unwrapArrayPayload<SparePart>(response).map((part) => ({
-            ...part,
-            id: normalizeEntityId(part) ?? part.id,
-        }));
+        return readCatalog(response, catalogResponseSchemas.SparePart);
     } catch (error) {
         logger.error("[MasterData] getSpareParts failed:", error);
         throw (error instanceof Error ? error : new Error("Failed to load spare parts"));
@@ -208,5 +175,7 @@ export async function fetchCatalogRecordServer(
         { returnNullOnHttpError: true }
     );
 
-    return unwrapApiPayload<CatalogBrandPayload | CatalogModelPayload>(response);
+    if (response == null) return null;
+    const schema = entity === "brand" ? catalogResponseSchemas.Brand : catalogResponseSchemas.Model;
+    return schema.parse(unwrapApiPayload(response));
 }

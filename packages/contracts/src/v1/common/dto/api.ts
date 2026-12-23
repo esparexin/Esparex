@@ -88,3 +88,63 @@ export interface HomeFeedResponse {
 export interface ContactResponse {
     mobile: string;
 }
+
+// Projected reads may omit totals (cursor pagination), never the page bounds.
+export const responsePageSchema = paginatedEnvelopeSchema.shape.meta.shape.pagination
+    .partial({ total: true, pages: true, totalPages: true, hasMore: true })
+    .extend({ cursor: z.string().nullable().optional(), nextCursor: z.string().optional() })
+    .passthrough();
+
+export const resourceEnvelope = <T extends z.ZodType>(schema: T) =>
+    successEnvelopeSchema.extend({ data: schema });
+
+export const resourcePage = <T extends z.ZodType>(schema: T) =>
+    paginatedEnvelopeSchema.extend({ data: z.object({ items: z.array(schema) }) });
+
+// Older v1 transports omit error/meta or carry pagination at the top level.
+export const compatibleSuccessSchema = successEnvelopeSchema
+    .partial({ error: true, meta: true })
+    .extend({
+        meta: responseMetaSchema.partial().extend({ pagination: responsePageSchema.optional() }).optional(),
+        pagination: responsePageSchema.optional(),
+    });
+
+export const responseKey = z.union([z.string().trim().min(1), z.number().int()]).transform(String);
+const responseIdentity = z.looseObject({ id: responseKey.optional(), _id: responseKey.optional() })
+    .transform((row, ctx) => {
+        const id = row.id ?? row._id;
+        if (!id || (row._id && row._id !== id)) {
+            ctx.addIssue({ code: "custom", message: "Missing or inconsistent resource identity" });
+            return z.NEVER;
+        }
+        return { ...row, id };
+    });
+
+export const responseReference = z.union([responseKey, responseIdentity]);
+
+export function identifiedResource<T extends z.ZodObject>(schema: T) {
+    return z.preprocess((input, ctx) => {
+        const result = responseIdentity.safeParse(input);
+        if (result.success) {
+            // Old records may contain null for an omitted optional. Do not
+            // touch nullable fields, required fields or unknown extensions.
+            const fields: Record<string, z.ZodType> = schema.shape;
+            for (const [name, value] of Object.entries(result.data)) {
+                const field = fields[name];
+                if (value === null && field instanceof z.ZodOptional && !field.safeParse(null).success) {
+                    Reflect.deleteProperty(result.data, name);
+                }
+            }
+            return result.data;
+        }
+        ctx.addIssue({ code: "custom", message: "Invalid resource identity" });
+        return z.NEVER;
+    }, schema);
+}
+
+// v1 clients can receive a decoded payload, a data wrapper or a full envelope.
+export function responseData(value: unknown): unknown {
+    if (!value || typeof value !== "object") return value;
+    if ("success" in value) return compatibleSuccessSchema.parse(value).data;
+    return "data" in value ? value.data : value;
+}

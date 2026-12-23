@@ -95,6 +95,23 @@ describe("server browse queries", () => {
         }, { endpoint: API_ROUTES.USER.LISTINGS, fetchOptions: { next: { revalidate: 60 } } });
     });
 
+    it.each([
+        { route: "search", category: undefined, expected: { type: "ad" } },
+        { route: "search", category: CATEGORY_ID, expected: { type: "ad", categoryId: CATEGORY_ID } },
+        { route: "search", category: "phones", expected: { type: "ad", category: "phones" } },
+        { route: "services", category: "phones", expected: { type: "service", category: "phones" } },
+    ] as const)("keeps $route results and $category filters when the category request fails", async ({ route, category, expected }) => {
+        api.getCategories.mockRejectedValueOnce(new Error("Catalog unavailable"));
+        const results = { data: [{ id: "listing" }], pagination: { page: 1 } };
+        api.getAdsPage.mockResolvedValueOnce(results);
+        const page = await loadPublicBrowsePage({ type: "ad", category, q: "screen" }, route);
+        expect(page.initialCategories).toBeUndefined();
+        expect(page.initialResults).toBe(results);
+        expect(api.getAdsPage).toHaveBeenLastCalledWith(
+            { ...expected, search: "screen", page: 1, limit: 20, status: "live" }, expect.anything()
+        );
+    });
+
     it("omits radius without a location and leaves unresolved slugs out of the ID filter", async () => {
         api.getCategories.mockResolvedValue([]);
         await loadPublicBrowsePage({ type: "all", category: "unknown", radiusKm: 20 }, "search");

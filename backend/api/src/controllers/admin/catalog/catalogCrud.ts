@@ -1,9 +1,9 @@
+import { sendCatalogResource } from '../../../utils/respond';
 import { getObjectIdParam } from '../../../utils/requestParams';
 import { Request, Response } from 'express';
 import { z } from 'zod';
 import slugify from 'slugify';
 import { nanoid } from 'nanoid';
-import { sendSuccessResponse } from "../../../utils/respond";
 import { sendErrorResponse as sendContractErrorResponse, sendCatalogError } from "../../../utils/errorResponse";
 import { isDuplicateKeyError } from '@esparex/core';
 import type { CatalogAdminEntity, CatalogAdminRepository } from './catalogPortRepositories';
@@ -57,7 +57,7 @@ export async function handleCatalogCreate(
             void logAdminAction({ req, action: options.auditAction, targetType: repository.entityName as LogAdminActionParams['targetType'], targetId: getEntityId(item), metadata: { data }});
         }
 
-        return sendSuccessResponse(res, item, `${repository.entityName} created successfully`);
+        return sendCatalogResource(res, repository.entityName, item, `${repository.entityName} created successfully`);
     } catch (error) {
         if (isDuplicateKeyError(error)) {
             return sendContractErrorResponse(req, res, 400, `${repository.entityName} already exists`);
@@ -120,7 +120,7 @@ export async function handleCatalogUpdate(
             void logAdminAction({ req, action: options.auditAction, targetType: repository.entityName as LogAdminActionParams['targetType'], targetId: getEntityId(auditItem), metadata: { updates: data }});
         }
 
-        return sendSuccessResponse(res, item, `${repository.entityName} updated successfully`);
+        return sendCatalogResource(res, repository.entityName, item, `${repository.entityName} updated successfully`);
     } catch (error) {
         if (isDuplicateKeyError(error)) {
             return sendContractErrorResponse(req, res, 400, `${repository.entityName} already exists`);

@@ -61,6 +61,17 @@ describe('ApiListingRepository - Saved Ads', () => {
     expect(apiClient.post).toHaveBeenCalledWith('/users/saved-ads', { adId: 'ad-101' });
   });
 
+  it('rejects failed envelopes, malformed items and invalid pagination', async () => {
+    for (const data of [
+      { success: false, data: [] },
+      { success: true, data: [{ id: 'listing' }] },
+      { success: true, data: [], pagination: { page: 0, limit: 10 } },
+    ]) {
+      jest.mocked(apiClient.get).mockResolvedValueOnce({ data });
+      await expect(repository.getListings()).rejects.toThrow();
+    }
+  });
+
   describe('getListings', () => {
     const mockAds = [
       {

@@ -1,5 +1,5 @@
 import logger from "@/lib/logger";
-import type { Category } from "@esparex/contracts";
+import type { Category } from "@/lib/api/user/categories";
 import { getCategories } from "@/lib/api/user/categories";
 
 const shouldLogHomeServerFallback = () => process.env.NODE_ENV === "development";

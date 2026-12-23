@@ -28,7 +28,11 @@ The npm workspace graph is defined by root package.json. Node 22 is the declared
 
 UI → typed API client → Express validation and authorization → core service → repository port → adapter.
 The return path goes through the owning mapper, response schema, serialization and typed consumer.
-A transport envelope or TypeScript generic alone does not validate runtime data.
+Use the resource schemas in `packages/contracts` on serialized output, cached reads and clients.
+Validate collections before caching or returning a conditional response. Keep compatibility projections
+explicit. A transport envelope or TypeScript generic alone does not validate runtime data.
+MongoDB clients inherit `core/src/config/db/driver-options.json` (CONTRACT-001). Listing mappers omit
+absent fields, retain intentional nulls and distinguish an explicit `$unset` from an omitted update.
 
 - Applications own rendering, navigation and view state. Pass typed objects across boundaries.
 - Application mappers project domain objects to requests. Infrastructure mappers turn responses into domain values.

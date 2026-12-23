@@ -5,7 +5,7 @@ import { getCanonicalCategorySlug } from '@/lib/seo/canonicalSlugs';
 import { toCanonicalUrl } from '@/lib/seo/canonicalHost';
 import { resolveBrowseCategorySelection } from '@/lib/browse/browseFilterNormalization';
 import { getAdsPage } from "@/lib/api/user/listings";
-import { getCategories } from "@/lib/api/user/categories";
+import { loadBrowseCategories } from '@/lib/browse/loadPublicBrowsePage';
 import { ClientCategoryWrapper } from './ClientCategoryWrapper';
 
 type Props = {
@@ -50,7 +50,7 @@ export default async function CategoryRoute({ params }: Props) {
         permanentRedirect(`/category/${canonical}`);
     }
 
-    const initialCategories = await getCategories({ fetchOptions: { next: { revalidate: 3600 } } });
+    const initialCategories = await loadBrowseCategories();
     const resolvedCategory = resolveBrowseCategorySelection(canonical, initialCategories);
     const initialResults = await getAdsPage(
         {

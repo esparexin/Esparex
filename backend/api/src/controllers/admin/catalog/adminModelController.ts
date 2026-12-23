@@ -1,6 +1,6 @@
+import { sendCatalogResource } from '../../../utils/respond';
 import { Request, Response } from 'express';
 import { logger } from '@esparex/core';
-import { sendSuccessResponse } from '../../../utils/respond';
 import { handlePaginatedContent } from '../../../utils/content-handler';
 import mongoose from 'mongoose';
 import { CATALOG_APPROVAL_STATUS } from "@esparex/contracts";
@@ -67,7 +67,7 @@ export const getModelById = async (req: Request, res: Response) => {
         const isAdminView = req.originalUrl.includes('/admin');
         const model = await findModelByFilter({ _id: req.params.id, ...(isAdminView ? {} : { ...CATALOG_PUBLIC_VISIBILITY_QUERY }) });
         if (!model) return sendCatalogError(req, res, 'Model not found', 404);
-        sendSuccessResponse(res, model);
+        sendCatalogResource(res, 'Model', model);
     } catch (error) { sendCatalogError(req, res, error); }
 };
 
@@ -78,7 +78,7 @@ export const getModelBySlug = async (req: Request, res: Response) => {
         const slugAlias = slug.replace(/-/g, ' ');
         const model = await findModelBySlug(slug, { ...CATALOG_PUBLIC_VISIBILITY_QUERY }) || await findModelByFilter({ ...CATALOG_PUBLIC_VISIBILITY_QUERY, $or: [{ canonicalName: slugAlias }, { aliases: { $in: [slugAlias, slug] } }] });
         if (!model) return sendCatalogError(req, res, 'Model not found', 404);
-        sendSuccessResponse(res, model);
+        sendCatalogResource(res, 'Model', model);
     } catch (error) { sendCatalogError(req, res, error); }
 };
 

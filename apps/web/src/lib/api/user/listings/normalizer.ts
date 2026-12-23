@@ -1,5 +1,6 @@
+import { unwrapApiPayload } from "@/lib/api/result";
 import { isListingPromotionActive } from '@esparex/shared';
-import { AdSchema, type ListingContactNumberResponse } from "@esparex/contracts";
+import { listingProjectionSchema, type ListingContactNumberResponse } from "@esparex/contracts";
 import { normalizeAdStatus } from '@/lib/status/statusNormalization';
 import { toSafeImageArray, toSafeImageSrc } from '@/lib/image/imageUrl';
 import { normalizeToAppLocation as normalizeLocation } from '@/lib/location/locationService';
@@ -7,7 +8,7 @@ import { formatAppDate, decodeHtmlEntities } from '@/lib/formatters';
 import { stripEmptyObjectIdFields as stripSharedObjectIdFields } from '../listingsShared';
 import { OBJECT_ID_PATTERN, extractId } from './listingIdNormalizer';
 import { type UserListing } from './listingViews';
-import { toListingSchemaCompatible, coerceListingFallback, normalizeImageUrl } from './listingSchemaInput';
+import { toListingSchemaCompatible, normalizeImageUrl } from './listingSchemaInput';
 
 export { type UserListing, type ListingFilters, type ListingPageResult, type ListingAnalytics } from './listingViews';
 interface RawListingContactNumberResponse {
@@ -50,6 +51,7 @@ export function normalizeListingContactNumberResponse(data: unknown): ListingCon
 function unwrapListingPayload(data: unknown, depth = 0): unknown {
     if (depth > 3 || !data || typeof data !== 'object') return data;
     const record = data as Record<string, unknown>;
+    if ("success" in record) return unwrapListingPayload(unwrapApiPayload(record), depth + 1);
     if (record.ad && typeof record.ad === 'object') return record.ad;
     if (record.listing && typeof record.listing === 'object') return record.listing;
     if (record.data && typeof record.data === 'object') return unwrapListingPayload(record.data, depth + 1);
@@ -58,8 +60,7 @@ function unwrapListingPayload(data: unknown, depth = 0): unknown {
 
 export function normalizeListing(data: unknown): UserListing {
     const compatible = toListingSchemaCompatible(unwrapListingPayload(data));
-    const parsed = AdSchema.safeParse(compatible);
-    const validated = parsed.success ? parsed.data : coerceListingFallback(compatible);
+    const validated = listingProjectionSchema.parse(compatible);
     const location = normalizeLocation(validated.location);
     const views = validated.views;
 
@@ -82,12 +83,6 @@ export function normalizeListing(data: unknown): UserListing {
 
     const verified = validated.verified === true;
 
-    // Pre-coerce createdAt to string — AdSchema types it as string, so this
-    // is always the first branch. The fallback guards against pre-schema raw data.
-    const rawCreatedAt = validated.createdAt;
-    const createdAtStr: string =
-        typeof rawCreatedAt === 'string' ? rawCreatedAt : new Date(0).toISOString();
-
     const decodedTitle = decodeHtmlEntities(validated.title || "");
     const decodedDescription = decodeHtmlEntities(validated.description || "");
     const decodedSellerName = decodeHtmlEntities(sellerName);
@@ -96,24 +91,25 @@ export function normalizeListing(data: unknown): UserListing {
     const decodedBrandName = validated.brandName ? decodeHtmlEntities(validated.brandName) : undefined;
     const decodedModelName = validated.modelName ? decodeHtmlEntities(validated.modelName) : undefined;
 
-    const rawRecord = compatible as Record<string, unknown>;
-    const spotlightExpiresAt = rawRecord?.spotlightExpiresAt ?? (validated as Record<string, unknown>)?.spotlightExpiresAt;
+    const rawRecord = validated;
+    const spotlightExpiresAt = validated.spotlightExpiresAt;
     const nowMs = Date.now();
     const isSpotlight = isListingPromotionActive({
         expiresAt: spotlightExpiresAt,
-        enabled: rawRecord.isSpotlight === true || rawRecord.spotlight === true || validated.isSpotlight === true,
+        enabled: rawRecord.spotlight === true || validated.isSpotlight === true,
         now: nowMs,
     });
 
-    const boostExpiresAt = rawRecord?.boostExpiresAt ?? (validated as Record<string, unknown>)?.boostExpiresAt;
+    const boostExpiresAt = validated.boostExpiresAt;
     const isBoosted = isListingPromotionActive({
         expiresAt: boostExpiresAt,
-        enabled: rawRecord.isBoosted === true || rawRecord.boosted === true || validated.isBoosted === true,
+        enabled: rawRecord.boosted === true || validated.isBoosted === true,
         now: nowMs,
     });
 
     return {
         ...validated,
+        sparePartsSnapshot: validated.sparePartsSnapshot?.map(part => ({ ...part, _id: part.id })),
         title: decodedTitle,
         description: decodedDescription,
         categoryName: decodedCategoryName,
@@ -124,12 +120,11 @@ export function normalizeListing(data: unknown): UserListing {
         id: String(validated.id || ''),
         images: toSafeImageArray(Array.isArray(validated.images) ? validated.images.map((image) => normalizeImageUrl(String(image))) : validated.images),
         image: toSafeImageSrc(Array.isArray(validated.images) && validated.images.length > 0 ? normalizeImageUrl(String(validated.images[0])) : (typeof validated.image === 'string' ? normalizeImageUrl(validated.image) : validated.image)),
-        time: formatAppDate(createdAtStr),
-        createdAt: createdAtStr,
+        time: validated.createdAt ? formatAppDate(validated.createdAt) : undefined,
         isBusiness,
         verified,
         sellerName: decodedSellerName,
-        sellerId: extractId(validated.sellerId) || '',
+        sellerId: extractId(validated.sellerId) ?? '',
         views,
         location: (location || { city: "" }) as UserListing['location'],
         isSpotlight,
