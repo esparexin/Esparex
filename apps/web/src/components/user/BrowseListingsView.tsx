@@ -62,6 +62,7 @@ export function BrowseListingsView<TItem, TFilters>(props: BrowseListingsViewPro
         }
         activeFilterCount={activeFilterCount}
         activeFilterBadges={activeFilterBadges}
+        onRemoveFilter={browseResultsState.updateBrowse}
         onSortChange={handleSortChange}
         onViewChange={setView}
         onRetry={handleRetry}

@@ -1,23 +1,33 @@
 import { API_ROUTES } from "@esparex/shared";
 import { apiClient } from "@/lib/api/client";
 import {
-  SmartAlertRecordSchema, type SmartAlertRecord as SmartAlert, SMART_ALERT_MATCH_PAGE, SmartAlertMatchesEnvelopeSchema, SmartAlertMatchesResponseSchema,
+  SmartAlertListEnvelopeSchema, SmartAlertMutationEnvelopeSchema, SmartAlertDeleteEnvelopeSchema,
+  type SmartAlertRecord as SmartAlert, SMART_ALERT_MATCH_PAGE, SmartAlertMatchesEnvelopeSchema, SmartAlertMatchesResponseSchema,
   SmartAlertQuotaEnvelopeSchema, SmartAlertQuotaSchema,
   type FetchSmartAlertMatchesParams, type FetchSmartAlertMatchesResponse,
   type SmartAlertCreatePayload, type SmartAlertUpdatePayload, type SmartAlertQuotaDTO,
 } from "@esparex/contracts";
 
-const normalizeSmartAlert = (raw: unknown): SmartAlert | null => {
-  if (!raw || typeof raw !== "object") return null;
-  const id = 'id' in raw ? raw.id : undefined;
-  const result = SmartAlertRecordSchema.safeParse({ ...raw, id: id ?? ('_id' in raw ? raw._id : undefined) });
-  return result.success ? result.data : null;
-};
+function withAlertId(raw: unknown) {
+  if (!raw || typeof raw !== "object" || !("_id" in raw)) return raw;
+  return { ...raw, id: ("id" in raw ? raw.id : undefined) ?? raw._id };
+}
 
-const normalizeSmartAlertList = (raw: unknown): SmartAlert[] => {
-  const rows = raw && typeof raw === 'object' && 'data' in raw ? raw.data : raw;
-  return Array.isArray(rows) ? rows.map(normalizeSmartAlert).filter(alert => alert !== null) : [];
-};
+function normalizeSmartAlert(response: unknown): SmartAlert | null {
+  const envelope = response && typeof response === "object" && ("data" in response || "success" in response)
+    ? response : { success: true, data: response };
+  if (!("data" in envelope)) return null;
+  const result = SmartAlertMutationEnvelopeSchema.safeParse({ ...envelope, data: withAlertId(envelope.data) });
+  return result.data?.data ?? null;
+}
+
+function normalizeSmartAlertList(raw: unknown) {
+  const envelope = Array.isArray(raw) || raw == null ? { success: true, data: raw ?? [] } : raw;
+  if (envelope && typeof envelope === "object" && "data" in envelope && Array.isArray(envelope.data)) {
+    return SmartAlertListEnvelopeSchema.parse({ ...envelope, data: envelope.data.map(withAlertId) });
+  }
+  return SmartAlertListEnvelopeSchema.parse(envelope);
+}
 
 export interface SmartAlertsResponse {
   alerts: SmartAlert[];
@@ -26,15 +36,12 @@ export interface SmartAlertsResponse {
 
 export const fetchSmartAlerts = async (): Promise<SmartAlert[]> => {
   const response = await apiClient.get<unknown>(API_ROUTES.USER.SMART_ALERTS);
-  return normalizeSmartAlertList(response);
+  return normalizeSmartAlertList(response).data;
 };
 
 export const fetchSmartAlertsWithQuota = async (): Promise<SmartAlertsResponse> => {
   const response = await apiClient.get<unknown>(API_ROUTES.USER.SMART_ALERTS);
-  const alerts = normalizeSmartAlertList(response);
-  const quota = response && typeof response === "object" && "quota" in response
-    ? SmartAlertQuotaSchema.safeParse(response.quota).data
-    : undefined;
+  const { data: alerts, quota } = normalizeSmartAlertList(response);
   return { alerts, quota: quota ?? null };
 };
 
@@ -54,8 +61,7 @@ export const createSmartAlert = async (
   payload: SmartAlertCreatePayload
 ): Promise<SmartAlert | null> => {
   const response = await apiClient.post<unknown>(API_ROUTES.USER.SMART_ALERTS, payload);
-  const data = (response as Record<string, unknown>)?.data ?? response;
-  return normalizeSmartAlert(data);
+  return normalizeSmartAlert(response);
 };
 
 export const updateSmartAlert = async (
@@ -63,12 +69,13 @@ export const updateSmartAlert = async (
   payload: SmartAlertUpdatePayload
 ): Promise<SmartAlert | null> => {
   const response = await apiClient.patch<unknown>(API_ROUTES.USER.SMART_ALERT_DETAIL(id), payload);
-  const data = (response as Record<string, unknown>)?.data ?? response;
-  return normalizeSmartAlert(data);
+  return normalizeSmartAlert(response);
 };
 
 export const deleteSmartAlert = async (id: string): Promise<void> => {
-  await apiClient.delete(API_ROUTES.USER.SMART_ALERT_DETAIL(id));
+  const response = await apiClient.delete(API_ROUTES.USER.SMART_ALERT_DETAIL(id));
+  // Older successful deletions returned an explicit null receipt.
+  SmartAlertDeleteEnvelopeSchema.extend({ data: SmartAlertDeleteEnvelopeSchema.shape.data.nullable() }).parse(response);
 };
 
 export const toggleSmartAlertStatus = async (
@@ -77,8 +84,7 @@ export const toggleSmartAlertStatus = async (
   const response = await apiClient.patch<unknown>(
     API_ROUTES.USER.SMART_ALERT_TOGGLE_STATUS(smartAlertId)
   );
-  const data = (response as Record<string, unknown>)?.data ?? response;
-  return normalizeSmartAlert(data);
+  return normalizeSmartAlert(response);
 };
 
 export type { FetchSmartAlertMatchesParams, FetchSmartAlertMatchesResponse };

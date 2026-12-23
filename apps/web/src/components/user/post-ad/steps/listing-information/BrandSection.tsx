@@ -4,30 +4,19 @@ import { useCallback } from "react";
 import { usePostAdCatalog, usePostAdFlow, usePostAdAction } from "../../context";
 import { FormItem, FieldRoot, FieldLabel, FieldControl, FieldMessage } from "@esparex/ui";
 import { BrandSearchSelect } from "@/components/user/BrandSearchSelect";
-import { Button } from "@esparex/ui";
 
 export function BrandSection() {
     const { availableBrands, brandMap, isLoadingBrands, brandsError } = usePostAdCatalog();
-    const { watch, handleBrandChange, loadBrandsForCategory } = usePostAdAction();
-    const { form, isEditMode } = usePostAdFlow();
+    const { watch, handleBrandChange, refreshBrands } = usePostAdAction();
+    const { isEditMode } = usePostAdFlow();
 
     const categoryId = String(watch("categoryId") || watch("category") || "");
     const brandNameValue = String(watch("brand") ?? "");
     const customBrandName = String(watch("customBrandName") ?? "");
 
-    const onBrandChange = useCallback((name: string, rId?: string) => {
-        if (isEditMode) return;
-        form.setValue("customBrandName", "", { shouldDirty: true });
-        handleBrandChange(name, rId);
-    }, [isEditMode, handleBrandChange, form]);
-
-    const onProposeCustomBrand = useCallback((customName: string) => {
-        if (isEditMode) return;
-        form.setValue("customBrandName", customName, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
-        form.setValue("brand", customName, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
-        form.setValue("brandId", "", { shouldValidate: true, shouldDirty: true, shouldTouch: true });
-        handleBrandChange(customName, "");
-    }, [isEditMode, form, handleBrandChange]);
+    const onBrandChange = useCallback((name: string, id?: string) => {
+        if (!isEditMode) void handleBrandChange(name, id);
+    }, [isEditMode, handleBrandChange]);
 
     return (
         <section className="flex flex-col gap-2" aria-labelledby="brand-heading">
@@ -44,11 +33,13 @@ export function BrandSection() {
                                 categoryId={categoryId} 
                                 value={brandNameValue} 
                                 onChange={(_id, name) => onBrandChange(name, _id)}
-                                onProposeCustom={onProposeCustomBrand}
+                                onProposeCustom={name => onBrandChange(name, "")}
                                 onClear={() => onBrandChange("", "")}
                                 isCustom={Boolean(customBrandName)}
                                 disabled={isEditMode} 
                                 loading={isLoadingBrands}
+                                loadError={brandsError}
+                                onRetry={refreshBrands}
                                 placeholder={isLoadingBrands ? "Loading brands…" : "Search or select brand"} 
                             />
                         </FieldControl>
@@ -56,20 +47,6 @@ export function BrandSection() {
                     </FormItem>
                 )}
             />
-            {brandsError && (
-                <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-xl mt-2">
-                    <p className="text-caption text-destructive text-center mb-2">{brandsError}</p>
-                    <Button 
-                        type="button" 
-                        variant="outline" 
-                        size="sm" 
-                        onClick={() => loadBrandsForCategory(categoryId)} 
-                        className="w-full text-caption font-semibold text-destructive border-destructive/30 hover:bg-destructive/10"
-                    >
-                        Try Again
-                    </Button>
-                </div>
-            )}
         </section>
     );
 }

@@ -56,11 +56,10 @@ export function useBrowseSync<TItem, TFilters>(browseQueryState: ReturnType<type
   }, [page, skippedInitialFetchRef, loadPageData, isLoaded, setLoading, shouldUseInitialResults]);
 
   const { activeFilterBadges, activeFilterCount } = useBrowseFilterPipeline({
-    query,
+    browseType,
     selectedCategory,
     categories,
-    location: stableLocation,
-    sort,
+    modelId,
     urlLocationId,
     urlLocationLabel,
     urlRadiusKm,

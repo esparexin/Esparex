@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect } from "react";
 import { usePostAdCatalog, usePostAdAction, usePostAdFlow } from "../../context";
-import { clearStep2GeneratedDetails } from "../../hooks/useCategoryDependents";
 
 export function useDeviceConditionSectionModel() {
 
@@ -23,7 +22,6 @@ export function useDeviceConditionSectionModel() {
         if (ids.length > 0) {
             form.clearErrors("spareParts");
         }
-        clearStep2GeneratedDetails(form);
     }, [form]);
 
     // Ensure spare parts catalog is loaded for the active category (e.g. on restored draft)

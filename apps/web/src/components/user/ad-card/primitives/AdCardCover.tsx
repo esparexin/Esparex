@@ -50,14 +50,14 @@ export const AdCardCover = memo(function AdCardCover({
           priority={priority}
           sizes={sizes}
           className={cn(
-            "object-cover object-top",
+            "object-contain object-center",
             isSold ? "opacity-60" : ""
           )}
         />
       ) : (
         /* Empty / error state */
         <div
-          className="w-full h-full flex items-center justify-center bg-gradient-to-br from-muted to-border"
+          className="w-full h-full flex items-center justify-center bg-muted"
           aria-hidden="true"
         >
           <div className="flex flex-col items-center gap-1.5 text-foreground-subtle/40">

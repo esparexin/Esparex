@@ -1,8 +1,22 @@
 import express, { Request, Response } from 'express';
 import inject from 'light-my-request';
 import mongoose from 'mongoose';
-import { enforceCreateAdIdempotency } from '../../middleware/idempotency';
-import { mutationLimiter } from '../../middleware/rateLimiter';
+import listingRoutes from '../../routes/listingRoutes';
+import { createListing } from '../../controllers/listing/createListing.controller';
+import { userRepository } from '@esparex/core/domains/identity';
+import { LISTING_TYPE } from '@esparex/contracts';
+
+jest.mock('../../middleware/authMiddleware', () => ({
+    protect: (_req: Request, _res: Response, next: express.NextFunction) => next(),
+    extractUser: jest.fn(),
+}));
+jest.mock('../../controllers/listing/createListing.controller', () => ({
+    createListing: jest.fn((req: Request, res: Response) => res.status(201).json({
+        success: true, data: { id: 'ad-123', title: req.body.title },
+    })),
+    getPresignedUploadUrl: jest.fn(),
+}));
+jest.mock('@esparex/core/domains/identity', () => ({ userRepository: { findBusinessByUserId: jest.fn() } }));
 import { IdempotencyRequest } from '@esparex/core';
 
 jest.mock('@esparex/core/models/IdempotencyRequest', () => ({
@@ -30,7 +44,7 @@ type StoredIdempotency = {
 
 const mockedIdempotencyModel = IdempotencyRequest as any;
 
-describe('POST /api/v1/ads idempotency integration', () => {
+describe('POST /api/v1/listings idempotency integration', () => {
     const userId = new mongoose.Types.ObjectId();
     const store = new Map<string, StoredIdempotency>();
 
@@ -101,20 +115,26 @@ describe('POST /api/v1/ads idempotency integration', () => {
             req.user = { _id: userId } as Request['user'];
             next();
         });
-        app.post('/api/v1/ads', mutationLimiter, enforceCreateAdIdempotency, (req: Request, res: Response) => {
-            return res.status(201).json({
-                success: true,
-                data: { id: 'ad-123', title: req.body.title },
-            });
-        });
+        app.use('/api/v1/listings', listingRoutes);
+        const location = { locationId: String(userId), city: 'Guntur', state: 'Andhra Pradesh',
+            coordinates: { type: 'Point', coordinates: [80.4, 16.3] } };
+        const payload = {
+            title: 'MacBook Pro 16', price: 450, categoryId: String(userId), location,
+            description: 'Laptop repairs and onsite battery replacement service.',
+            images: ['https://example.org/image.jpg'],
+            listingType: LISTING_TYPE.SERVICE, serviceTypeIds: [String(userId)],
+        };
+        jest.mocked(userRepository.findBusinessByUserId).mockResolvedValue({
+            status: 'live', location,
+        } as Awaited<ReturnType<typeof userRepository.findBusinessByUserId>>);
 
         const key = '8ba69444-0188-49df-b4b7-3af2e82eb296';
 
         const firstResponse = await inject(app, {
             method: 'POST',
-            url: '/api/v1/ads',
+            url: '/api/v1/listings',
             headers: { 'Idempotency-Key': key },
-            payload: { title: 'MacBook Pro 16' },
+            payload,
         });
         expect(firstResponse.statusCode).toBe(201);
         expect(firstResponse.json()).toMatchObject({
@@ -126,19 +146,20 @@ describe('POST /api/v1/ads idempotency integration', () => {
 
         const secondResponse = await inject(app, {
             method: 'POST',
-            url: '/api/v1/ads',
+            url: '/api/v1/listings',
             headers: { 'Idempotency-Key': key },
-            payload: { title: 'MacBook Pro 16' },
+            payload,
         });
         expect(secondResponse.statusCode).toBe(201);
         expect(secondResponse.json()).toEqual(firstResponse.json());
 
         const conflictResponse = await inject(app, {
             method: 'POST',
-            url: '/api/v1/ads',
+            url: '/api/v1/listings',
             headers: { 'Idempotency-Key': key },
-            payload: { title: 'Different payload' },
+            payload: { ...payload, title: 'Different payload' },
         });
+        expect(createListing).toHaveBeenCalledTimes(1);
         expect(conflictResponse.statusCode).toBe(409);
         expect(conflictResponse.json()).toMatchObject({
             success: false,

@@ -1,3 +1,4 @@
+import { requireFinancialWrites } from '../../../../config/financialAvailability';
 import type { ClientSession } from 'mongoose';
 import { AppError } from '../../../../shared-kernel/errors/AppError';
 import logger from '../../../../utils/logger';
@@ -25,6 +26,7 @@ export interface PromoteAdParams {
  * Do not call from new code. Deletion in Phase 4.
  */
 export const promoteAdLogic = async (params: PromoteAdParams) => {
+    requireFinancialWrites();
     const {
         id,
         days = 7,

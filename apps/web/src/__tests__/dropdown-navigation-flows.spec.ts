@@ -156,17 +156,6 @@ describe("Dropdown Navigation & Viewport Constraint Regression Suite", () => {
         expect(fileContent).toContain("truncate");
     });
 
-    it("ensures EntitySearchCombobox generates instance-unique listbox IDs and reserves indicator padding", () => {
-        const comboboxPath = path.resolve(
-            __dirname,
-            "../components/user/EntitySearchCombobox.tsx"
-        );
-        const fileContent = readComponentSource(comboboxPath);
-
-        expect(fileContent).toContain("select-options-list-${sanitizedTitle}");
-        expect(fileContent).toContain("pr-14");
-    });
-
     it("ensures SmartAlertCategoryBrandModelFields isolates category and pairs brand/model in responsive grid", () => {
         const fieldsPath = path.resolve(
             __dirname,

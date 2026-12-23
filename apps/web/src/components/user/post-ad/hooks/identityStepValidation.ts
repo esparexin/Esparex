@@ -3,6 +3,8 @@ import { AdPayload as PostAdFormData } from "@/schemas/adPayload.schema";
 import type { CategoryFilter } from "@esparex/contracts";
 import type { SparePart } from "@/lib/api/user/masterData";
 
+import { getVisibleAttributeFilters } from "../steps/common/attribute-fields";
+
 export function validateIdentityStep({
     form, requiresScreenSize, categoryFilters, availableSpareParts,
 }: {
@@ -48,7 +50,8 @@ export function validateIdentityStep({
     }
 
     const attributes = form.getValues("attributes") as Record<string, unknown> | undefined;
-    categoryFilters.forEach((filter) => {
+    form.clearErrors("attributes");
+    getVisibleAttributeFilters({ filters: categoryFilters }, attributes).forEach((filter) => {
         if (!filter.isRequired) return;
         const value = attributes?.[filter.id];
         const isMissing = Array.isArray(value)

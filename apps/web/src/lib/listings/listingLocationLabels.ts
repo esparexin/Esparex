@@ -8,15 +8,16 @@ type ListingLocationLike = {
 
 export function resolveListingLocationLabel(
     location: unknown,
-    mode: "brief" | "full" = "brief"
+    mode: "brief" | "full" = "brief",
+    fallback = "Location unavailable"
 ): string {
     if (!location) {
-        return "Location unavailable";
+        return fallback;
     }
 
     if (typeof location === "string") {
         const sanitized = sanitizeLocationLabel(location);
-        return sanitized || "Location unavailable";
+        return sanitized || fallback;
     }
 
     const record = location as Record<string, unknown>;
@@ -63,7 +64,7 @@ export function resolveListingLocationLabel(
         return formattedAddress;
     }
 
-    return "Location unavailable";
+    return fallback;
 }
 
 export function resolveBusinessLocationLabel(

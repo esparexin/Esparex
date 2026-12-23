@@ -1,20 +1,17 @@
 "use client";
 
-import { useMemo } from "react";
-import type { LocationData } from "@/context/LocationContext";
-import { getDisplayLocationLabel } from "@esparex/shared";
-import { isUserSelectedLocation } from "@/lib/location/queryMode";
-import { resolveBrowseCategorySelection } from "@/lib/browse/browseFilterNormalization";
-import { PUBLIC_BROWSE_SORT_MAP } from "@/lib/publicBrowseSort";
+import { formatPrice } from "@/lib/formatters";
+import { OBJECT_ID_PATTERN } from "@/lib/api/user/listings/listingIdNormalizer";
+import { parseBrowseTokenList, resolveBrowseCategorySelection } from "@/lib/browse/browseFilterNormalization";
+import type { PublicBrowseRouteParams, PublicBrowseType } from "@/lib/publicBrowseRoutes";
 import type { Category } from "@/lib/api/user/categories";
-import type { SortOption } from "@/components/search/SearchResultsHeader";
+import { LISTING_TYPE_TABS } from "./useListingTypeTabsModel";
+import { CONDITION_OPTIONS } from "./useFilterSidebar";
 
-export interface FilterPipelineInput {
-  query: string;
+interface FilterPipelineInput {
+  browseType: PublicBrowseType;
   selectedCategory: string;
   categories: Category[];
-  location: LocationData;
-  sort: SortOption;
   urlLocationId?: string;
   urlLocationLabel?: string;
   urlRadiusKm?: number;
@@ -22,101 +19,65 @@ export interface FilterPipelineInput {
   maxPrice?: number;
   deviceCondition?: string;
   brandId?: string;
+  modelId?: string;
 }
 
+export interface ActiveFilter {
+  key: keyof PublicBrowseRouteParams;
+  label: string;
+  clear: PublicBrowseRouteParams;
+}
+
+// The query and global location already have their own controls. Only count
+// constraints that can be independently removed from the browse route.
 export function computeActiveFilterBadges({
-  query = "",
-  resolvedCategoryLabel = null,
-  activeLocationLabel = null,
-  urlRadiusKm,
-  minPrice,
-  maxPrice,
-  deviceCondition,
-  brandId,
-}: {
-  query?: string;
-  resolvedCategoryLabel?: string | null;
-  activeLocationLabel?: string | null;
-  urlRadiusKm?: number;
-  minPrice?: number;
-  maxPrice?: number;
-  deviceCondition?: string;
-  brandId?: string;
-}): string[] {
-  const badges: string[] = [];
-  const trimmedQuery = query.trim();
-
-  if (trimmedQuery) badges.push(`Search: "${trimmedQuery}"`);
-  if (resolvedCategoryLabel) badges.push(`Category: ${resolvedCategoryLabel}`);
-  if (activeLocationLabel) badges.push(`Location: ${activeLocationLabel}`);
-  if (typeof urlRadiusKm === "number" && Number.isFinite(urlRadiusKm)) {
-    badges.push(`Within ${urlRadiusKm} km`);
+  browseType, selectedCategory, categories, urlLocationId, urlLocationLabel,
+  urlRadiusKm, minPrice, maxPrice, deviceCondition, brandId, modelId,
+}: FilterPipelineInput): ActiveFilter[] {
+  const badges: ActiveFilter[] = [];
+  const type = LISTING_TYPE_TABS.find(tab => tab.id === browseType);
+  if (type && type.id !== "all") {
+    badges.push({ key: "type", label: type.label, clear: { type: "all" } });
   }
-  if (typeof minPrice === "number" && typeof maxPrice === "number") {
-    badges.push(`Price: ₹${minPrice} - ₹${maxPrice}`);
-  } else if (typeof minPrice === "number") {
-    badges.push(`Min Price: ₹${minPrice}`);
-  } else if (typeof maxPrice === "number") {
-    badges.push(`Max Price: ₹${maxPrice}`);
+  const category = resolveBrowseCategorySelection(selectedCategory, categories);
+  if (category.categoryId) {
+    badges.push({ key: "category", label: category.label || "Selected category", clear: { category: undefined } });
   }
-  if (deviceCondition === "power_on") {
-    badges.push("Working (Powers On)");
-  } else if (deviceCondition === "power_off") {
-    badges.push("For Parts (Powers Off)");
+  if (urlLocationId) {
+    badges.push({
+      key: "locationId",
+      label: urlLocationLabel || "Selected location",
+      clear: { locationId: undefined, location: undefined, radiusKm: undefined },
+    });
+    if (urlRadiusKm) {
+      badges.push({ key: "radiusKm", label: `Within ${urlRadiusKm} km`, clear: { radiusKm: undefined } });
+    }
   }
-  if (brandId) {
-    badges.push(`Brand: ${brandId}`);
+  const min = minPrice !== undefined && minPrice >= 0 ? formatPrice(minPrice) : undefined;
+  const max = maxPrice !== undefined && maxPrice >= 0 ? formatPrice(maxPrice) : undefined;
+  if (min || max) {
+    const label = min && max ? `${min}–${max}` : min ? `From ${min}` : `Up to ${max}`;
+    badges.push({ key: "minPrice", label, clear: { minPrice: undefined, maxPrice: undefined } });
   }
-
+  const condition = CONDITION_OPTIONS.find(option => option.id === deviceCondition);
+  if (condition) {
+    badges.push({ key: "condition", label: condition.label, clear: { condition: undefined } });
+  }
+  const brands = parseBrowseTokenList(brandId);
+  if (brands.length) {
+    const label = brands.some(token => OBJECT_ID_PATTERN.test(token))
+      ? brands.length === 1 ? "Selected brand" : `${brands.length} brands`
+      : brands.join(", ");
+    badges.push({ key: "brands", label, clear: { brands: undefined } });
+  }
+  if (modelId) {
+    const label = OBJECT_ID_PATTERN.test(modelId) ? "Selected model" : modelId;
+    badges.push({ key: "modelId", label, clear: { modelId: undefined } });
+  }
   return badges;
 }
 
-export function useBrowseFilterPipeline({
-  query,
-  selectedCategory,
-  categories,
-  location,
-  sort,
-  urlLocationId,
-  urlLocationLabel,
-  urlRadiusKm,
-  minPrice,
-  maxPrice,
-  deviceCondition,
-  brandId,
-}: FilterPipelineInput) {
-  const resolvedCategoryLabel = useMemo(() => {
-    return resolveBrowseCategorySelection(selectedCategory, categories).label ?? null;
-  }, [categories, selectedCategory]);
-
-  const activeLocationLabel = useMemo(() => {
-    if (urlLocationId && urlLocationLabel) return urlLocationLabel;
-    if (!isUserSelectedLocation(location)) return null;
-    return getDisplayLocationLabel(location) || null;
-  }, [location, urlLocationId, urlLocationLabel]);
-
-  const activeFilterBadges = useMemo(() => {
-    return computeActiveFilterBadges({
-      query,
-      resolvedCategoryLabel,
-      activeLocationLabel,
-      urlRadiusKm,
-      minPrice,
-      maxPrice,
-      deviceCondition,
-      brandId,
-    });
-  }, [activeLocationLabel, brandId, deviceCondition, maxPrice, minPrice, query, resolvedCategoryLabel, urlRadiusKm]);
-
-  const mappedSortValue = useMemo(() => {
-    return PUBLIC_BROWSE_SORT_MAP[sort];
-  }, [sort]);
-
-  return {
-    resolvedCategoryLabel,
-    activeLocationLabel,
-    activeFilterBadges,
-    activeFilterCount: activeFilterBadges.length,
-    mappedSortValue,
-  };
+export function useBrowseFilterPipeline(input: FilterPipelineInput) {
+  const activeFilterBadges = computeActiveFilterBadges(input);
+  return { activeFilterBadges, activeFilterCount: activeFilterBadges.length };
 }

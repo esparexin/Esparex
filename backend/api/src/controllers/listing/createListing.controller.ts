@@ -43,6 +43,10 @@ export const createListing = async (req: Request, res: Response, next: NextFunct
 
         body.location = normalizedLocation;
 
+        // Only the resolver can associate this seller's listing with pending requests.
+        delete body.pendingBrandRequestId;
+        delete body.pendingModelRequestId;
+
         // Controller Orchestration: Resolve custom brand/model proposal requests prior to Ad creation
         if (body.customBrandName || body.customModelName) {
             
@@ -54,6 +58,8 @@ export const createListing = async (req: Request, res: Response, next: NextFunct
                 customModelName: typeof body.customModelName === 'string' ? body.customModelName : undefined,
                 userId: user._id.toString(),
             });
+            if (resolved.brandId) body.brandId = resolved.brandId;
+            if (resolved.modelId) body.modelId = resolved.modelId;
             if (resolved.pendingBrandRequestId) body.pendingBrandRequestId = resolved.pendingBrandRequestId;
             if (resolved.pendingModelRequestId) body.pendingModelRequestId = resolved.pendingModelRequestId;
             delete body.customBrandName;
@@ -64,6 +70,13 @@ export const createListing = async (req: Request, res: Response, next: NextFunct
             actor: 'USER',
             authUserId: user._id.toString(),
             sellerId: user._id.toString(),
+            business: req.business && {
+                _id: req.business._id,
+                status: req.business.status,
+                isVerified: req.business.isVerified,
+                location: req.business.location,
+                locationId: req.business.locationId,
+            },
             ip: req.ip,
             deviceFingerprint: req.headers['user-agent'],
             idempotencyKey: req.headers['idempotency-key'] as string

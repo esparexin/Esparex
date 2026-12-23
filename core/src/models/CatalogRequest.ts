@@ -64,6 +64,7 @@ export interface ICatalogRequest extends Document {
     updatedAt: Date;
 }
 
+const initialRequestCount = 1;
 const CatalogRequestSchema = new Schema<ICatalogRequest>(
     {
         requestType: {
@@ -80,13 +81,13 @@ const CatalogRequestSchema = new Schema<ICatalogRequest>(
 
         requestedName: { type: String, required: true, trim: true, maxlength: 120 },
         canonicalName: { type: String, required: true, trim: true, lowercase: true, maxlength: 160 },
-        normalizedName: { type: String, required: true, trim: true, lowercase: true, maxlength: 160 },
+        normalizedName: { type: String, transform: optionalDocumentField, required: true, trim: true, lowercase: true, maxlength: 160 },
         slug: { type: String, required: true, trim: true, lowercase: true, maxlength: 180 },
 
         requestedBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
         requestedByUsers: { type: [{ type: Schema.Types.ObjectId, ref: 'User' }], default: [] },
         subscriberUsers: { type: [{ type: Schema.Types.ObjectId, ref: 'User' }], default: [] },
-        requestCount: { type: Number, default: 1, min: 1 },
+        requestCount: { type: Number, default: initialRequestCount, min: 1, transform: optionalDocumentField },
 
         status: {
             type: String,
@@ -132,6 +133,7 @@ CatalogRequestSchema.pre('validate', function () {
     this.requestedName = trimmedName;
     this.canonicalName = normalizedName;
     this.normalizedName = normalizedName;
+    if (this.requestCount === null) this.requestCount = initialRequestCount;
 
     if (!this.slug) {
         const computedSlug = slugify(trimmedName, {

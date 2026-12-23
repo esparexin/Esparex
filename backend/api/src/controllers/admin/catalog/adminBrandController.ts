@@ -12,8 +12,6 @@ import { sendCatalogError, QueryRecord, ACTIVE_CATEGORY_QUERY, validateActiveCat
 import { logAdminAction } from '../../../utils/adminLogger';
 import { brandCreateSchema, brandUpdateSchema, rejectionSchema } from '@esparex/core';
 import { CategoryQueryBuilder } from '@esparex/core';
-import { getCache } from '@esparex/core';
-import { catalogCacheKey, applyCacheWriteThrough } from './adminCatalogShared';
 import { AppError } from '@esparex/core';
 
 export const getBrands = async (req: Request, res: Response) => {
@@ -28,12 +26,6 @@ export const getBrands = async (req: Request, res: Response) => {
         }
     }
     if (!isAdminView && !categoryObjectId) return sendCatalogError(req, res, 'categoryId is required', 400);
-    if (!isAdminView) {
-        const cacheKey = catalogCacheKey.brands(categoryObjectId ?? 'all');
-        const cached = await getCache<unknown>(cacheKey);
-        if (cached) return res.json(cached);
-        applyCacheWriteThrough(res, cacheKey);
-    }
     if (!isAdminView && categoryObjectId) {
         const v = await validateActiveCategories([categoryObjectId]);
         if (!v.ok) { logger.debug('[Catalog] Category not active (getBrands)', { categoryId: categoryObjectId }); return sendEmptyPublicList(res); }
@@ -41,7 +33,7 @@ export const getBrands = async (req: Request, res: Response) => {
     const queryParams: QueryRecord = { ...(req.query as QueryRecord) };
     delete queryParams.categoryId; delete queryParams.categoryIds; delete queryParams.status;
     const categoryFilter = CategoryQueryBuilder.forEntity('Brand').withFilters({ categoryIds: categoryObjectId ? [categoryObjectId] : [] }).build();
-    const adminCategoryFilter = CategoryQueryBuilder.forEntity('Brand').withFilters({ categoryIds: categoryObjectId ? [categoryObjectId] : [] }).build();
+    const adminCategoryFilter = { ...categoryFilter };
     const rawStatus = Array.isArray(req.query.status) ? req.query.status[0] : req.query.status;
     applyCatalogStatusFilter(adminCategoryFilter, rawStatus);
     return handlePaginatedContent(req, res, BrandModel, {

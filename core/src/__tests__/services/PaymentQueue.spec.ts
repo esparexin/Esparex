@@ -49,3 +49,9 @@ it('releases the original slot when adding the job rejects asynchronously', asyn
     await expect(enqueuePaymentProcessing(capture)).rejects.toThrow('offline');
     expect(releaseQueueIdempotencySlot).toHaveBeenCalledWith('payment-events', 'payment:pay_test');
 });
+
+it('does not acknowledge a reservation without a durable capture job', async () => {
+    jest.mocked(reserveQueueIdempotencySlot).mockResolvedValue(false);
+    await expect(enqueuePaymentProcessing(capture)).rejects.toThrow('unconfirmed');
+    expect(addJobWithTrace).not.toHaveBeenCalled();
+});

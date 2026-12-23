@@ -1,19 +1,10 @@
-import { useCallback, useMemo } from "react";
-import { UseFormReturn } from "react-hook-form";
-import { AdPayload as PostAdFormData } from "@/schemas/adPayload.schema";
+import { useCallback, useMemo, useState } from "react";
 import { resolveCatalogEntityId } from "@/lib/listings/postingFormNormalization";
 import type { PostAdContextType } from "../context/types";
 import { sanitizeMongoObjectId } from "@esparex/shared";
 import { trackPostAdEvent } from "@/lib/analytics/trackPostAd";
 
-/**
- * Centralized reset of AI-generated/dependent Step 2 details (title & description).
- * Preserves Step 2 user entries when Step 1 is untouched, but resets them when Step 1 inputs change.
- */
-export function clearStep2GeneratedDetails(form: UseFormReturn<PostAdFormData>) {
-    form.setValue("title", "", { shouldDirty: true });
-    form.setValue("description", "", { shouldDirty: true });
-}
+export type PendingChange = { field: "category" | "brand"; apply: () => Promise<void> };
 
 type CategoryDependencies = Pick<PostAdContextType,
     "form" | "categoryMap" | "brandMap" | "setFormError" | "loadBrandsForCategory" |
@@ -24,6 +15,7 @@ export function useCategoryDependents({
     form, categoryMap, brandMap, setFormError, setBrandIsPending, loadBrandsForCategory,
     loadSparePartsForCategory, loadCategorySchema, loadModelsForBrand,
 }: CategoryDependencies) {
+    const [pendingChange, setPendingChange] = useState<PendingChange | null>(null);
     const selectedCategoryId = resolveCatalogEntityId(
         form.watch("categoryId"),
         form.watch("category")
@@ -43,7 +35,6 @@ export function useCategoryDependents({
         form.setValue("model", "", { shouldDirty: true });
         form.setValue("modelId", "", { shouldDirty: true });
         form.setValue("customModelName", "", { shouldDirty: true });
-        clearStep2GeneratedDetails(form);
     }, [form]);
 
     /**
@@ -54,81 +45,74 @@ export function useCategoryDependents({
         form.setValue("brandId", "", { shouldDirty: true });
         form.setValue("customBrandName", "", { shouldDirty: true });
         clearBrandDependents();
+        form.setValue("attributes", {}, { shouldDirty: true });
+        form.clearErrors(["attributes", "brand", "model", "screenSize", "spareParts", "deviceCondition"]);
         form.setValue("screenSize", "", { shouldValidate: true, shouldDirty: true });
         form.setValue("spareParts", [], { shouldValidate: true, shouldDirty: true });
         form.setValue("deviceCondition", undefined, { shouldValidate: true, shouldDirty: true });
-        clearStep2GeneratedDetails(form);
     }, [form, clearBrandDependents]);
 
-    /**
-     * Explicit selection action for Category. Sets canonical form values, clears dependents, and triggers catalog queries.
-     */
     const selectCategory = useCallback(async (id: string) => {
-        setFormError(null);
-        form.setValue("category", id, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
-        form.setValue("categoryId", id, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
-
-        clearCategoryDependents();
-        setBrandIsPending(false);
-
-        const categoryName = categoryMap[id]?.name;
-        trackPostAdEvent({ event: "category_selected", metadata: { categoryId: id, categoryName } });
-
-        await Promise.all([
-            loadBrandsForCategory(id),
-            loadSparePartsForCategory(id),
-            loadCategorySchema(id)
-        ]);
+        const values = form.getValues();
+        if (id === resolveCatalogEntityId(values.categoryId, values.category)) return;
+        const apply = async () => {
+            setFormError(null);
+            const options = { shouldValidate: true, shouldDirty: true, shouldTouch: true };
+            form.setValue("category", id, options);
+            form.setValue("categoryId", id, options);
+            clearCategoryDependents();
+            setBrandIsPending(false);
+            trackPostAdEvent({ event: "category_selected", metadata: { categoryId: id, categoryName: categoryMap[id]?.name } });
+            await Promise.all([loadBrandsForCategory(id), loadSparePartsForCategory(id), loadCategorySchema(id)]);
+        };
+        if (values.brand || values.brandId || values.model || values.modelId || values.deviceCondition ||
+            values.screenSize || values.spareParts?.length || Object.keys(values.attributes ?? {}).length) {
+            setPendingChange({ field: "category", apply });
+            return;
+        }
+        await apply();
     }, [form, setFormError, clearCategoryDependents, setBrandIsPending, loadBrandsForCategory, loadSparePartsForCategory, loadCategorySchema, categoryMap]);
 
-    /**
-     * Explicit selection action for Brand. Sets canonical form values, clears child dependents when changed, and triggers models query.
-     */
     const selectBrand = useCallback(async (id: string, name: string) => {
-        const currentBrandId = form.getValues("brandId");
-        const currentBrandName = form.getValues("brand");
-        const brandChanged = currentBrandId !== id && currentBrandName !== name;
-
-        setFormError(null);
-        form.setValue("brand", name, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
-        form.setValue("brandId", id, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
-
-        trackPostAdEvent({ event: "brand_selected", metadata: { brandId: id, brandName: name } });
-
-        if (brandChanged) {
+        const values = form.getValues();
+        if (id ? id === values.brandId : !values.brandId && values.brand === name) return;
+        const apply = async () => {
+            setFormError(null);
+            const options = { shouldValidate: true, shouldDirty: true, shouldTouch: true };
+            form.setValue("brand", name, options);
+            form.setValue("brandId", id, options);
+            form.setValue("customBrandName", id ? "" : name, options);
             clearBrandDependents();
+            setBrandIsPending(false);
+            trackPostAdEvent({ event: "brand_selected", metadata: { brandId: id, brandName: name } });
+            await loadModelsForBrand(id, selectedCategoryId);
+        };
+        if (values.model || values.modelId || values.customModelName) {
+            setPendingChange({ field: "brand", apply });
+            return;
         }
-
-        await loadModelsForBrand(id || "", selectedCategoryId);
-        setBrandIsPending(false);
+        await apply();
     }, [form, setFormError, clearBrandDependents, loadModelsForBrand, selectedCategoryId, setBrandIsPending]);
 
-    /**
-     * Explicit selection action for Model. Sets canonical form values cleanly without HTTP queries or cache changes.
-     */
     const selectModel = useCallback((id: string, name: string) => {
-        const currentModelId = form.getValues("modelId");
-        const currentModelName = form.getValues("model");
-        const modelChanged = currentModelId !== id || currentModelName !== name;
-
+        const values = form.getValues();
+        if (id ? id === values.modelId : !values.modelId && values.model === name) return;
         setFormError(null);
-        form.setValue("model", name, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
-        form.setValue("modelId", id, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
+        const options = { shouldValidate: true, shouldDirty: true, shouldTouch: true };
+        form.setValue("model", name, options);
+        form.setValue("modelId", id, options);
+        form.setValue("customModelName", id ? "" : name, options);
         trackPostAdEvent({ event: "model_selected", metadata: { modelId: id, modelName: name } });
-
-        if (modelChanged) {
-            clearStep2GeneratedDetails(form);
-        }
     }, [form, setFormError]);
 
     const handleBrandChange = useCallback(async (name: string, requestId?: string) => {
         const brandObj = brandMap[name];
-        const brandId = sanitizeMongoObjectId(brandObj?.id || brandObj?._id) || requestId || "";
+        const brandId = requestId ?? (sanitizeMongoObjectId(brandObj?.id || brandObj?._id) || "");
         return selectBrand(brandId, name);
     }, [brandMap, selectBrand]);
 
     return {
-        requiresScreenSize,
+        pendingChange, setPendingChange, requiresScreenSize,
         handleCategoryChange: selectCategory,
         handleBrandChange,
         handleModelChange: selectModel,

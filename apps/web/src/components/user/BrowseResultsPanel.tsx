@@ -1,8 +1,7 @@
 "use client";
 import { Fragment } from "react";
-import { RefreshCw } from "@esparex/ui";
+import { RefreshCw, Button } from "@esparex/ui";
 import { SearchResultsHeader } from "@/components/search/SearchResultsHeader";
-import { Button } from "@esparex/ui";
 import { BrowseGridSkeleton, browseResultsLayout } from "./BrowseGridSkeleton";
 import { BrowseEmptyState } from "./BrowseEmptyState";
 import { BrowseBreadcrumb } from "./BrowseBreadcrumb";
@@ -24,6 +23,8 @@ export function BrowseResultsPanel<TItem>({
   categoryName,
   locationLabel,
   activeFilterCount = 0,
+  activeFilterBadges,
+  onRemoveFilter,
   onSortChange,
   onViewChange,
   onRetry,
@@ -59,6 +60,8 @@ export function BrowseResultsPanel<TItem>({
         {/* Right Column: Results Grid & Controls */}
         <div className="flex-1 min-w-0 w-full space-y-3 md:space-y-4">
           <SearchResultsHeader
+            activeFilterBadges={activeFilterBadges}
+            onRemoveFilter={onRemoveFilter}
             sort={sort}
             view={view}
             filterNode={filterNode}

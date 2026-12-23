@@ -1,4 +1,22 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+import { listAdminCatalogRequests, deleteAdminCatalogRequest, bulkRejectAdminCatalogRequests } from "@/lib/api/catalogRequests";
+
+const adminFetch = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/api/adminClient", () => ({ adminFetch }));
+
+it("rejects missing pagination, invalid bulk outcomes and false catalog confirmations", async () => {
+    const meta = { path: "/requests", timestamp: new Date().toISOString() };
+    const envelope = { success: true, error: null, meta };
+    adminFetch
+        .mockResolvedValueOnce({ ...envelope, data: { items: [] } })
+        .mockResolvedValueOnce({ ...envelope, data: { results: [{ id: "one", status: "unknown" }] } })
+        .mockResolvedValueOnce({ ...envelope, success: false, data: { id: "one" } })
+        .mockResolvedValueOnce({ ...envelope, data: { id: "one" } });
+    await expect(listAdminCatalogRequests({})).rejects.toThrow();
+    await expect(bulkRejectAdminCatalogRequests({ requestIds: ["one"], reason: "Duplicate" })).rejects.toThrow();
+    await expect(deleteAdminCatalogRequest("one")).rejects.toThrow();
+    await expect(deleteAdminCatalogRequest("one")).resolves.toMatchObject({ data: { id: "one" }, meta });
+});
 
 describe("Admin Device Catalog & Locations Management SSOT", () => {
     it("should correctly normalize location status query parameters", () => {

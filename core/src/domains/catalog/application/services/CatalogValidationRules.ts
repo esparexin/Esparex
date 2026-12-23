@@ -87,6 +87,7 @@ export class CatalogValidationService {
     async validateModelBelongsToBrand(
         modelId: string,
         brandId?: string,
+        categoryId?: string,
     ): Promise<ValidationResult> {
         validateObjectIdOrThrow('modelId', modelId);
         if (brandId) validateObjectIdOrThrow('brandId', brandId);
@@ -98,6 +99,10 @@ export class CatalogValidationService {
 
         if (!isModelActive) {
             return { ok: false, reason: 'modelId refers to an invalid or inactive model.' };
+        }
+
+        if (categoryId && !model.categoryIds.includes(categoryId)) {
+            return { ok: false, reason: 'Model does not belong to the selected category.' };
         }
 
         if (brandId && model.brandId !== brandId) {

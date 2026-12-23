@@ -17,13 +17,15 @@ import { LISTING_TYPE } from "@esparex/contracts";
 async function resolveBusinessStatus(req: Request): Promise<string | undefined> {
     const userWithStatus = req.user as IAuthUser & { businessStatus?: string };
     const fromSession: string | undefined = userWithStatus.businessStatus;
-    if (fromSession) return fromSession;
+    // Listing mutations need the current business and its server-owned location.
+    if (fromSession && !requiresBusinessProfile(req)) return fromSession;
 
     const userId = (req.user as IAuthUser)?._id || (req.user as IAuthUser)?.id;
     if (!userId) return undefined;
 
     // Phase 3b: business read via the identity repository port (was Business.findOne direct).
     const business = await userRepository.findBusinessByUserId(String(userId));
+    if (business) req.business = business;
     return business?.status;
 }
 
@@ -108,18 +110,21 @@ export const requireVerifiedBusiness = async (
 /**
  * Conditional variant: only enforces the business-verified check when the
  * listingType in the request body (creation) or req.listing (edit) is 'service' or 'spare_part'.
- * Apply this on the unified POST /listings and PUT /listings/:id/edit routes to preserve normal ad posting for all users.
+ * Apply this on the unified POST /listings and PATCH /listings/:id/edit routes to preserve normal ad posting for all users.
  */
 export const requireVerifiedBusinessForServiceParts = async (
     req: Request,
     res: Response,
     next: NextFunction
 ): Promise<void> => {
-    const listingType = (req.body as { listingType?: string })?.listingType || req.listing?.listingType;
-
-    if (listingType === LISTING_TYPE.SERVICE || listingType === LISTING_TYPE.SPARE_PART) {
+    if (requiresBusinessProfile(req)) {
         return requireVerifiedBusiness(req, res, next);
     }
 
     next();
 };
+
+function requiresBusinessProfile(req: Request): boolean {
+    const listingType = req.listing?.listingType ?? (req.body as { listingType?: string })?.listingType;
+    return listingType === LISTING_TYPE.SERVICE || listingType === LISTING_TYPE.SPARE_PART;
+}

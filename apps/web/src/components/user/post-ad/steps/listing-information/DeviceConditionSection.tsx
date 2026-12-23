@@ -5,7 +5,6 @@ import type { FieldValues } from "react-hook-form";
 import { cn } from "@/lib/utils";
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
 import { Leaf, Zap } from "@esparex/ui";
-import { clearStep2GeneratedDetails } from "../../hooks/useCategoryDependents";
 import { useDeviceConditionSectionModel } from './useDeviceConditionSectionModel';
 
 export function DeviceConditionSection() {
@@ -33,7 +32,6 @@ export function DeviceConditionSection() {
                                         if (field.value !== val) {
                                             field.onChange(val);
                                             form.clearErrors("deviceCondition");
-                                            clearStep2GeneratedDetails(form);
                                         }
                                     }}
                                     value={field.value || ""}
@@ -46,7 +44,7 @@ export function DeviceConditionSection() {
                                             title="Power Off"
                                             aria-label="Power Off"
                                             className={cn(
-                                                "group flex items-center justify-center gap-1.5 px-3.5 h-8 sm:h-9 rounded-lg border transition-all duration-200 cursor-pointer select-none",
+                                                "group flex items-center justify-center gap-1.5 px-3.5 min-h-11 min-w-11 rounded-lg border transition-all duration-200 cursor-pointer select-none",
                                                 "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:ring-offset-1",
                                                 "border-transparent bg-transparent text-foreground-secondary hover:text-foreground hover:bg-card/60",
                                                 "data-[state=checked]:bg-card data-[state=checked]:border-border data-[state=checked]:text-foreground data-[state=checked]:shadow-sm"
@@ -69,7 +67,7 @@ export function DeviceConditionSection() {
                                             title="Power On"
                                             aria-label="Power On"
                                             className={cn(
-                                                "group flex items-center justify-center gap-1.5 px-3.5 h-8 sm:h-9 rounded-lg border transition-all duration-200 cursor-pointer select-none",
+                                                "group flex items-center justify-center gap-1.5 px-3.5 min-h-11 min-w-11 rounded-lg border transition-all duration-200 cursor-pointer select-none",
                                                 "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:ring-offset-1",
                                                 "border-transparent bg-transparent text-foreground-secondary hover:text-foreground hover:bg-card/60",
                                                 "data-[state=checked]:bg-card data-[state=checked]:border-border data-[state=checked]:text-destructive data-[state=checked]:shadow-sm"
