@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { runStandalone, ROOT } = require('../shared');
 
-const { newFindings } = require('./diff-scope');
+const { verifyZero } = require('./diff-scope');
 const { createHash } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 
@@ -166,20 +166,10 @@ function run(val) {
       execFileSync('npm', ['run', 'guard:duplicate-code'], { cwd: ROOT, stdio: 'pipe' });
     }
     const baseline = JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
-    if (baseline.baselinePercentage !== 0) throw new Error('Expected zero unapproved duplication');
+    verifyZero(baseline, ['baselinePercentage']);
     const identities = cloneIdentities(JSON.parse(fs.readFileSync(reportPath, 'utf8')));
-    const added = newFindings(identities, baseline.identities);
-    if (added.length) {
-      for (const id of added) val.error('New duplicate: ' + id);
-    } else if (identities.length < baseline.identities.length) {
-      if (process.argv.includes('--write-baseline')) {
-        const next = { ...baseline, identities, lastUpdated: new Date().toISOString() };
-        fs.writeFileSync(baselinePath, JSON.stringify(next, null, 2) + '\n');
-      }
-      val.error('Run duplicate-validator.js --write-baseline and commit the reduced identities.');
-    } else {
-      val.info('No new clones. Known clones: ' + identities.length);
-    }
+    for (const id of identities) val.error('Duplicate: ' + id);
+    if (!identities.length) val.info('Zero clones in configured scope');
   } catch (error) {
     val.error('JSCPD validation failed: ' + error.message);
   }

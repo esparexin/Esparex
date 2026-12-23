@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { bulkResendAlertWarnings, deleteSmartAlert, fetchSmartAlerts } from "@/lib/api/smartAlerts";
 import { mapErrorToMessage } from "@/lib/mapErrorToMessage";
 import { showAdminPopup } from "@/lib/popup/popupEvents";
@@ -7,28 +7,28 @@ type AlertPage = Awaited<ReturnType<typeof fetchSmartAlerts>>;
 
 export function useAdminSmartAlerts({ view, page, q }: { view: AlertPage['view']; page: number; q?: string }) {
     const [data, setData] = useState<AlertPage>();
-    const [isLoading, setLoading] = useState(true);
-    const [error, setError] = useState("");
     const [revision, setRevision] = useState(0);
     const refresh = useCallback(() => setRevision(value => value + 1), []);
+
+    const request = useMemo(() => ({ view, page, q, revision }), [view, page, q, revision]);
+    const [settled, setSettled] = useState<{ request: typeof request; error: string }>();
+    const isLoading = settled?.request !== request;
+    const error = isLoading ? "" : settled.error;
 
     useEffect(() => {
         const controller = new AbortController();
         const { signal } = controller;
-        setLoading(true);
-        setError("");
-        fetchSmartAlerts(view, { page, limit: 50, q }, signal)
+        fetchSmartAlerts(request.view, { page: request.page, limit: 50, q: request.q }, signal)
             .then(result => {
-                if (!signal.aborted) setData(result);
+                if (signal.aborted) return;
+                setData(result);
+                setSettled({ request, error: "" });
             })
             .catch(err => {
-                if (!signal.aborted) setError(mapErrorToMessage(err, "Failed to load smart alerts"));
-            })
-            .finally(() => {
-                if (!signal.aborted) setLoading(false);
+                if (!signal.aborted) setSettled({ request, error: mapErrorToMessage(err, "Failed to load smart alerts") });
             });
         return () => controller.abort();
-    }, [view, page, q, revision]);
+    }, [request]);
 
     const handleDeleteAlert = async (id: string) => {
         try {

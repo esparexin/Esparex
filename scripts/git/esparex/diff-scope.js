@@ -143,6 +143,7 @@ if (require.main === module) {
   if (commands.length && git(cwd, 'status', '--porcelain')) {
     throw new Error('Local changes would invalidate verification. Commit or set them aside before pushing.');
   }
+  if (commands.length) commands.unshift(['run', 'guard:pr-quality']);
   for (const args of commands) {
     console.log('[pre-push] npm', ...args);
     execFileSync('npm', args, { cwd, stdio: 'inherit' });
@@ -161,4 +162,10 @@ function newFindings(current, approved) {
   });
 }
 
-module.exports = { newFindings, getChangedFiles, resolveMergeBase, verificationCommands, pushPlan };
+function verifyZero(policy, fields = []) {
+  if (!Array.isArray(policy.identities) || policy.identities.length || fields.some(key => policy[key] !== 0)) {
+    throw new Error('Expected zero findings and no approved identities: ' + fields.join(', '));
+  }
+}
+
+module.exports = { verifyZero, newFindings, getChangedFiles, resolveMergeBase, verificationCommands, pushPlan };
