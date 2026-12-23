@@ -74,7 +74,7 @@ export function TransactionHistoryScreen({ onBack }: TransactionHistoryScreenPro
           <AppText variant="body" className="font-bold text-foreground">
             {item.planName || 'Credit Purchase'}
           </AppText>
-          <AppText variant="body" className="font-extrabold text-brand-600 dark:text-brand-400">
+          <AppText variant="body" className="font-bold text-brand-600 dark:text-brand-400">
             ₹{item.amount}
           </AppText>
         </View>

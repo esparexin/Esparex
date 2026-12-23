@@ -13,7 +13,7 @@ const TARGET_DIRECTORIES = [
     path.join(repoRoot, "packages", "mobile-ui", "src"),
 ];
 
-const SSOT_TOKEN_FILE = path.join(repoRoot, "packages", "ui", "src", "tokens", "typography.ts");
+const SSOT_TOKEN_FILE = path.join(repoRoot, "packages", "design-tokens", "src", "typography.ts");
 
 // Verify SSOT token file exists
 if (!fs.existsSync(SSOT_TOKEN_FILE)) {
@@ -66,7 +66,7 @@ if (sizeViolations.length > 0) {
     hasErrors = true;
     console.error("\n❌ Typography SSOT Governance Gate Violation: Arbitrary Font Size Utilities Detected!");
     console.error("Arbitrary pixel/rem font size utilities (e.g. `text-[10px]`, `text-[1.2rem]`) are strictly prohibited.");
-    console.error("Use approved SSOT tokens from `packages/ui/src/tokens/typography.ts` instead:");
+    console.error("Use approved SSOT tokens from `packages/design-tokens/src/typography.ts` instead:");
     console.error("  - 11px -> `text-tiny`");
     console.error("  - 12px -> `text-caption`");
     console.error("  - 13px -> `text-small`");
@@ -101,7 +101,7 @@ if (inputZoomViolations.length > 0) {
     console.error("\n❌ Typography SSOT Governance Gate Violation: Mobile Input Zoom Vulnerability Detected!");
     console.error("Form inputs (<input>, <textarea>, <select>) must render with font-size >= 16px on mobile viewports (< md:).");
     console.error("Using sub-16px font sizes (text-caption, text-xs, text-small, text-tiny, or standalone text-sm/text-body) triggers automatic iOS Safari / WebKit viewport zoom.");
-    console.error("Remedy: Use responsive tokens `text-base md:text-sm` or `text-body-lg md:text-body`.\n");
+    console.error("Remedy: Use `text-body-lg md:text-body`.\n");
     for (const v of inputZoomViolations) {
         console.error(`  - ${v.file}:${v.line}`);
         console.error(`    Class:   ${v.classStr}`);
@@ -126,7 +126,7 @@ if (rawScaleViolations.length > 0) {
 if (rawWeightViolations.length > 0) {
     hasErrors = true;
     console.error("\n❌ Typography SSOT Governance Gate Violation: Non-SSOT Font Weight Utilities Detected!");
-    console.error("Font weights outside the SSOT set (font-black, font-extrabold, font-thin, etc.) degrade Geist typography consistency.");
+    console.error("Font weights outside the SSOT set (font-black, font-extrabold, font-thin, etc.) degrade Plus Jakarta Sans typography consistency.");
     console.error("Use approved SSOT font weights: font-normal (400), font-medium (500), font-semibold (600), font-bold (700).\n");
     for (const v of rawWeightViolations) {
         console.error(`  - ${v.file}:${v.line}`);

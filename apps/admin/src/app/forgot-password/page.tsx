@@ -25,7 +25,7 @@ export default function ForgotPasswordPage() {
                 <CheckCircle2 size={32} />
               </div>
               <div className="space-y-2">
-                <p className="text-body-sm text-foreground-secondary">
+                <p className="text-small text-foreground-secondary">
                   The link will expire in <span className="font-semibold text-foreground">10 minutes</span>. Please check your inbox and spam folder.
                 </p>
               </div>

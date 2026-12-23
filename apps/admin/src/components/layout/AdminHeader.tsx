@@ -42,7 +42,7 @@ export function AdminHeader() {
                         height={26}
                         className="h-6 w-auto object-contain lg:hidden"
                     />
-                    <div className="hidden lg:inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-tiny font-semibold uppercase tracking-[0.14em] text-primary">
+                    <div className="hidden lg:inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-tiny font-semibold uppercase tracking-navigation text-primary">
                         <ShieldCheck size={13} />
                         <span>Admin Console</span>
                     </div>
@@ -67,7 +67,7 @@ export function AdminHeader() {
                             <p className="text-caption font-semibold leading-tight text-foreground">
                                 {admin?.firstName} {admin?.lastName}
                             </p>
-                            <span className="mt-0.5 inline-flex rounded-full bg-muted px-2 py-0.5 text-tiny font-bold uppercase tracking-[0.12em] text-foreground-secondary">
+                            <span className="mt-0.5 inline-flex rounded-full bg-muted px-2 py-0.5 text-tiny font-bold uppercase tracking-toolbar text-foreground-secondary">
                                 {admin?.role}
                             </span>
                         </div>
