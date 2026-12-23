@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { responseReference } from "@esparex/contracts";
+import { asOptionalString } from "@esparex/shared";
 import { useParams, usePathname } from "next/navigation";
 import type { ProfileTabValue } from "@/config/navigation";
 import { PROFILE_TAB_ITEMS, PROFILE_TAB_PAGE_ROUTES } from "@/config/navigation";
@@ -46,12 +48,23 @@ export function useProfileSidebarState({
   const isBusinessLive = Boolean(user && isApprovedBusiness(user));
   const normalizedBusinessStatus = normalizeBusinessStatus(user?.businessStatus);
 
-  const { data: adCounts = {} } = useMyListingsStatsQuery({
-    enabled: activeTab === "mylistings" && !!user,
-  });
+  const { data: adCounts = {} } = useMyListingsStatsQuery({ enabled: activeTab === "mylistings" && !!user });
 
   const { dynamicPlans, isError: plansError } = useDynamicPlans(activeTab, user);
-  const businessState = useBusiness(user, undefined, { enabled: activeTab === "business" });
+  const needsReason = activeTab === "personal" && user?.businessStatus === "rejected";
+  const business = useBusiness(user, undefined, {
+    enabled: activeTab === "business" || needsReason,
+    includeStats: activeTab === "business",
+    silent: needsReason,
+  });
+  const { businessData, isLoading, error } = business;
+  const owner = responseReference.safeParse(businessData?.sellerId).data;
+  const ownerId = typeof owner === "string" ? owner : owner?.id;
+  const owned = user && ownerId === user.id && (!user.businessId || user.businessId === businessData?.id);
+  const businessState = businessData?.status === "rejected" && (!owned || error)
+    ? { ...business, businessData: null } : business;
+  const rejectionReason = needsReason && !isLoading && businessState.businessData?.status === "rejected"
+    ? asOptionalString(businessState.businessData.rejectionReason) : undefined;
   const smartAlertsState = useSmartAlerts(activeTab === "smartalerts");
   const chatUnreadCount = useChatUnreadCount(user?.id ?? null, !!user);
 
@@ -128,7 +141,7 @@ export function useProfileSidebarState({
     adCounts,
     chatUnreadCount,
     plansState: { dynamicPlans, isError: plansError },
-    businessState,
+    businessState, rejectionReason,
     smartAlertsState,
     deleteAccountState: { showDeleteDialog, setShowDeleteDialog, deleteConfirmText, setDeleteConfirmText, deleteReason, setDeleteReason, deleteFeedback, setDeleteFeedback, deleteAccountErrors, deleteAccountGlobalError, isDeleting, handleDeleteAccount },
   };

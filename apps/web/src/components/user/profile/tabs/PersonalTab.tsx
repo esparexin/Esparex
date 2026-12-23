@@ -1,11 +1,7 @@
 "use client";
 import { SafeImage } from "@/components/common/SafeImage";
-import { Button, Card, CardContent } from "@esparex/ui";
-import { FormError } from "@esparex/ui";
-import { Label } from "@esparex/ui";
-import { Input } from "@esparex/ui";
-import { User, Lock } from "@esparex/ui";
-import { notify } from "@/lib/feedback";
+import { useEffect, useRef } from "react";
+import { Button, Card, CheckCircle2, FormError, Input, Label, Lock, User } from "@esparex/ui";
 import { PROFILE_PHOTO_ACCEPT } from "@/lib/uploads/profilePhotoUpload";
 import { PersonalProfileEmailSection } from "./PersonalProfileEmailSection";
 import { PersonalProfileGstSection } from "./PersonalProfileGstSection";
@@ -16,19 +12,16 @@ import { type PersonalTabProps, usePersonalForm } from './usePersonalForm';
 export function PersonalTab(props: PersonalTabProps) {
     const personalFormState = usePersonalForm(props);
     const {
-        user, isSaving, globalError, setGlobalError, setSelectedPhotoFile, previewPhoto,
-        setPreviewPhoto, setIsPhotoRemoved, photoError, setPhotoError, fileInputRef,
-        handleTriggerUpload, form, isFormDirty, onSubmit, handlePhotoSelect,
+        user, isSaving, outcome, photoStatus, handlePhotoDelete, previewPhoto,
+        photoError, fileInputRef, handleTriggerUpload, form, isFormDirty, onSubmit, handlePhotoSelect,
     } = personalFormState;
 
-    const handlePhotoDelete = () => {
-        setPreviewPhoto(null);
-        setSelectedPhotoFile(null);
-        setIsPhotoRemoved(true);
-        setPhotoError(undefined);
-        setGlobalError(null);
-        notify.success("Photo marked for removal. Click 'Save changes' to apply.");
-    };
+    const saved = outcome === "saved" && !isFormDirty;
+    const actions = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        // Inline feedback can push Retry behind the mobile navigation.
+        if (outcome) actions.current?.scrollIntoView?.({ block: "center", behavior: "instant" });
+    }, [outcome]);
 
     const nameError = form.formState.errors.name?.message;
     const emailError = form.formState.errors.email?.message;
@@ -46,8 +39,8 @@ export function PersonalTab(props: PersonalTabProps) {
 
     return (
         <Card className="rounded-2xl border border-border bg-card shadow-sm w-full overflow-hidden">
-            <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="w-full">
-                <CardContent className="p-4 sm:p-5 space-y-4">
+            <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="w-full space-y-4 p-4 sm:p-5">
+                <fieldset disabled={isSaving} className="min-w-0 space-y-4">
                     {/* Profile photo */}
                     <div className="flex items-center gap-4 pb-3 border-b border-border">
                         <div className="relative shrink-0">
@@ -68,6 +61,7 @@ export function PersonalTab(props: PersonalTabProps) {
                                     <Button type="button" variant="link" onClick={handlePhotoDelete} className="min-h-11 px-0 text-small text-destructive">Remove photo</Button>
                                 )}
                             </div>
+                            <p role="status" className="text-body text-foreground-secondary empty:sr-only">{photoStatus}</p>
                             <FormError message={photoError} />
                         </div>
                     </div>
@@ -96,15 +90,22 @@ export function PersonalTab(props: PersonalTabProps) {
                         <PersonalProfileBusinessSection register={form.register} businessNameError={businessNameError} />
                         <PersonalProfileGstSection register={form.register} gstinError={gstinError} />
                     </div>
-
-                    <FormError message={globalError} />
-
-                    <div className="flex justify-end border-t border-border pt-4">
-                        <Button type="submit" size="sm" disabled={isSaving || !isFormDirty} className="w-full md:w-auto h-11 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-body px-6 rounded-xl transition-all shadow-sm active:scale-[0.98] flex items-center justify-center shrink-0">
-                            {isSaving ? "Saving..." : "Save changes"}
-                        </Button>
+                </fieldset>
+                <div ref={actions} className="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4">
+                    <div role="status" className="mr-auto flex items-center gap-2 text-body font-semibold text-success-dark dark:text-success empty:sr-only">
+                        {saved && (
+                            <><CheckCircle2 aria-hidden="true" className="size-5" />Profile saved</>
+                        )}
                     </div>
-                </CardContent>
+                    {outcome === "failed" && (
+                        <FormError className="mr-auto text-body text-destructive-dark dark:text-destructive"
+                            message="Couldn’t save profile. Your edits are still here. Check your details and try again." />
+                    )}
+                    <Button type="submit" size="sm" disabled={isSaving || !isFormDirty}
+                        className={`h-11 rounded-xl text-body font-semibold md:w-auto md:px-6 ${saved ? "w-auto px-3" : "w-full"}`}>
+                        {isSaving ? "Saving..." : outcome === "failed" ? "Try saving again" : "Save changes"}
+                    </Button>
+                </div>
             </form>
 
             <input ref={fileInputRef} type="file" id="photo-upload-input" className="hidden" accept={PROFILE_PHOTO_ACCEPT} onChange={(e) => { handlePhotoSelect(e); e.target.value = ""; }} />

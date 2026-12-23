@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { personalProfileSchema, type PersonalProfileValues, MOBILE_VISIBILITY } from "@esparex/contracts";
 import { updateProfile } from "@/lib/api/user/users";
-import { notify } from "@/lib/feedback";
+import { isValidUser } from "@/context/auth/authHelpers";
 import { toSafeImageSrc } from "@/lib/image/imageUrl";
 import { isAllowedProfilePhotoType, PROFILE_PHOTO_ALLOWED_LABEL, PROFILE_PHOTO_MAX_BYTES } from "@/lib/uploads/profilePhotoUpload";
 import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
@@ -19,24 +19,22 @@ export interface PersonalTabProps {
 
 export function usePersonalForm({ user, onUpdateUser, onDirtyChange }: PersonalTabProps) {
 
-    const safeProfilePhoto = toSafeImageSrc(user?.profilePhoto || null, "");
+    const safeProfilePhoto = toSafeImageSrc(user?.profilePhoto, "");
 
     const [isSaving, setIsSaving] = useState(false);
-    const [globalError, setGlobalError] = useState<string | null>(null);
+    const saving = useRef(false);
+    const [outcome, setOutcome] = useState<"saved" | "failed" | null>(null);
 
-    const [selectedPhotoFile, setSelectedPhotoFile] = useState<File | null>(null);
-    const [previewPhoto, setPreviewPhoto] = useState<string | null>(safeProfilePhoto);
+    const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
+    useEffect(() => () => {
+        if (photo) URL.revokeObjectURL(photo.url);
+    }, [photo]);
     const [isPhotoRemoved, setIsPhotoRemoved] = useState(false);
     const [photoError, setPhotoError] = useState<string | undefined>(undefined);
 
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    const handleTriggerUpload = () => {
-        if (fileInputRef.current) {
-            fileInputRef.current.value = "";
-            fileInputRef.current.click();
-        }
-    };
+    const handleTriggerUpload = () => fileInputRef.current?.click();
 
     const form = useForm<PersonalProfileValues>({
         resolver: zodResolver(personalProfileSchema),
@@ -45,11 +43,12 @@ export function usePersonalForm({ user, onUpdateUser, onDirtyChange }: PersonalT
             email: user?.email || "",
             businessName: user?.businessName || "",
             gstin: user?.gstin || "",
-            mobileVisibility: (user?.mobileVisibility as 'show' | 'hide' | 'on_request') || MOBILE_VISIBILITY.SHOW,
+            mobileVisibility: user?.mobileVisibility === MOBILE_VISIBILITY.ON_REQUEST
+                ? "on_request" : user?.mobileVisibility ?? MOBILE_VISIBILITY.SHOW,
         },
     });
 
-    const isFormDirty = form.formState.isDirty || selectedPhotoFile !== null || isPhotoRemoved;
+    const isFormDirty = form.formState.isDirty || photo !== null || isPhotoRemoved;
 
     useUnsavedChangesGuard({
         isDirty: isFormDirty,
@@ -61,45 +60,57 @@ export function usePersonalForm({ user, onUpdateUser, onDirtyChange }: PersonalT
     }, [isFormDirty, onDirtyChange]);
 
     const onSubmit = async (data: PersonalProfileValues) => {
+        if (saving.current || !isFormDirty || !user) return;
+        // Business names are managed by business registration, not PATCH users/me.
+        if ((data.businessName ?? "") !== (user.businessName ?? "")) {
+            form.setError("businessName", {
+                message: "Restore the original value to save this profile. Change your business name under Business.",
+            }, { shouldFocus: true });
+            return;
+        }
+        saving.current = true;
         setIsSaving(true);
-        setGlobalError(null);
+        setOutcome(null);
 
         try {
             const formData = new FormData();
             formData.append("name", data.name);
             formData.append("email", data.email || "");
-            formData.append("businessName", data.businessName || "");
             formData.append("gstin", data.gstin || "");
-            formData.append("mobileVisibility", data.mobileVisibility);
+            formData.append("mobileVisibility", data.mobileVisibility === "on_request"
+                ? MOBILE_VISIBILITY.ON_REQUEST : data.mobileVisibility);
 
-            if (selectedPhotoFile) {
-                formData.append("profilePhoto", selectedPhotoFile);
+            if (photo) {
+                formData.append("profilePhoto", photo.file);
             } else if (isPhotoRemoved) {
                 formData.append("removePhoto", "true");
                 formData.append("profilePhoto", "");
             }
 
-            const updated = await updateProfile(formData);
-            if (updated) {
-                onUpdateUser(updated);
+            const updated = await updateProfile(formData, { silent: true });
+            if (!isValidUser(updated) || updated.id !== user.id || typeof updated.isPhoneVerified !== "boolean"
+                || updated.name?.trim() !== data.name.trim()
+                || (photo && !updated.profilePhoto) || (isPhotoRemoved && updated.profilePhoto)) {
+                setOutcome("failed");
+                return;
             }
-            setSelectedPhotoFile(null);
+            onUpdateUser(updated);
+            setPhoto(null);
             setIsPhotoRemoved(false);
             form.reset(data);
-            onDirtyChange?.(false);
-            notify.success("Profile updated successfully");
-        } catch (err: unknown) {
-            const msg = err instanceof Error ? err.message : "Failed to update profile";
-            setGlobalError(msg);
-            notify.error(msg);
+            setOutcome("saved");
+        } catch {
+            setOutcome("failed");
         } finally {
+            saving.current = false;
             setIsSaving(false);
         }
     };
 
     const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (!file) return;
+        if (!file || saving.current) return;
+        setOutcome(null);
 
         if (!isAllowedProfilePhotoType(file.type)) {
             setPhotoError(`Unsupported image format. Use ${PROFILE_PHOTO_ALLOWED_LABEL}.`);
@@ -107,26 +118,29 @@ export function usePersonalForm({ user, onUpdateUser, onDirtyChange }: PersonalT
         }
 
         if (file.size > PROFILE_PHOTO_MAX_BYTES) {
-            setPhotoError("Image size must be less than 5MB.");
+            setPhotoError(`Choose an image up to ${PROFILE_PHOTO_MAX_BYTES / (1024 * 1024)} MB.`);
             return;
         }
 
-        setSelectedPhotoFile(file);
+        setPhoto({ file, url: URL.createObjectURL(file) });
         setIsPhotoRemoved(false);
         setPhotoError(undefined);
-        setGlobalError(null);
-
-        const reader = new FileReader();
-        reader.onloadend = () => {
-            setPreviewPhoto(reader.result as string);
-            notify.success("Photo selected! Click 'Save changes' to upload.");
-        };
-        reader.readAsDataURL(file);
     };
 
+    const handlePhotoDelete = () => {
+        setPhoto(null);
+        setIsPhotoRemoved(Boolean(safeProfilePhoto));
+        setPhotoError(undefined);
+        setOutcome(null);
+    };
+
+    const photoStatus = photo
+        ? "Photo selected. Save changes to upload it."
+        : isPhotoRemoved ? "Save changes to remove your photo." : undefined;
+
     return {
-        user, isSaving, globalError, setGlobalError, setSelectedPhotoFile, previewPhoto,
-        setPreviewPhoto, setIsPhotoRemoved, photoError, setPhotoError, fileInputRef,
-        handleTriggerUpload, form, isFormDirty, onSubmit, handlePhotoSelect,
+        user, isSaving, outcome, photoStatus, handlePhotoDelete,
+        previewPhoto: isPhotoRemoved ? null : photo?.url ?? safeProfilePhoto,
+        photoError, fileInputRef, handleTriggerUpload, form, isFormDirty, onSubmit, handlePhotoSelect,
     };
 }
