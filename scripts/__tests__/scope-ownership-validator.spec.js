@@ -152,6 +152,10 @@ function runTests() {
   }
   throws(() => comparePolicy('package.json', '{"scripts":{"test":"jest"}}', '{"scripts":{}}'), /command/);
   throws(() => comparePolicy('baseline.json', '{"count":0}', '{"count":1}'), /allowance/);
+  const boundary = "module.exports = {forbidden:[{name:'layer',severity:'error'}]}";
+  throws(() => comparePolicy('.dependency-cruiser.js', boundary, boundary.replace('error', 'warn')), /boundary/);
+  throws(() => comparePolicy('baseline.json', '{"a":["x"]}', '{"a":["x","x"]}'), /allowance/);
+  throws(() => comparePolicy('ci.yml', job, job.replace('run:', 'env: {SKIP: true}, run:')), /mandatory/);
   const knip = require('../../knip.json');
   const broadened = structuredClone(knip);
   broadened.workspaces['apps/web'].entry.push('src/**/*.ts');

@@ -12,20 +12,48 @@ function comparePolicy(file, base, next) {
     const { parse } = require('yaml');
     const before = parse(base);
     const after = parse(next);
-    if (!isDeepStrictEqual(before.on, after.on)) throw new Error('Changed mandatory workflow trigger');
+    for (const key of ['on', 'env', 'defaults', 'permissions']) {
+      if (!isDeepStrictEqual(before[key], after[key])) throw new Error('Changed mandatory workflow ' + key);
+    }
     for (const [id, job] of Object.entries(before.jobs)) {
       const candidate = after.jobs?.[id];
-      for (const key of ['name', 'if', 'needs', 'continue-on-error', 'strategy', 'runs-on']) {
+      for (const key of ['name', 'if', 'needs', 'continue-on-error', 'strategy', 'runs-on', 'env', 'defaults', 'permissions']) {
         if (!isDeepStrictEqual(job[key], candidate?.[key])) throw new Error('Changed required job ' + id);
       }
+      if (!candidate?.steps && job.steps) throw new Error('Removed mandatory job ' + id);
       let position = 0;
       for (const step of job.steps || []) {
         const index = candidate.steps.findIndex((item, i) => i >= position &&
           Object.entries(step).every(([key, value]) => isDeepStrictEqual(item[key], value)) &&
-          ['if', 'continue-on-error', 'shell', 'working-directory'].every(key => item[key] === step[key]));
+          ['if', 'continue-on-error', 'shell', 'working-directory'].every(key => item[key] === step[key]) &&
+          (isDeepStrictEqual(item.env, step.env) ||
+           (step.run === 'npm run repo:gate' && !step.env && isDeepStrictEqual(item.env, { PR_BODY: '$' + '{{ github.event.pull_request.body }}' }))));
         if (index < 0) throw new Error('Missing or weakened mandatory step ' + step.name);
         position = index + 1;
       }
+    }
+    return;
+  }
+  if (file === '.dependency-cruiser.js') {
+    // Inspect declarations without evaluating a proposed JS configuration.
+    const ts = require('typescript');
+    function rules(text) {
+      const tree = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+      const result = new Map();
+      function visit(node) {
+        if (ts.isObjectLiteralExpression(node)) {
+          const value = key => node.properties.find(p => p.name?.text === key)?.initializer?.text;
+          const name = value('name');
+          if (name && value('severity')) result.set(name, value('severity'));
+        }
+        ts.forEachChild(node, visit);
+      }
+      visit(tree);
+      return result;
+    }
+    const current = rules(next);
+    for (const [name, level] of rules(base)) {
+      if (![level, 'error'].includes(current.get(name))) throw new Error('Removed or downgraded boundary ' + name);
     }
     return;
   }
@@ -40,7 +68,13 @@ function comparePolicy(file, base, next) {
   }
   function compare(old, value) {
     if (Array.isArray(value)) {
-      if (!Array.isArray(old) || value.some(item => !old.some(x => isDeepStrictEqual(x, item)))) {
+      const remaining = Array.isArray(old) ? [...old] : [];
+      if (!Array.isArray(old) || value.some(item => {
+        const index = remaining.findIndex(x => isDeepStrictEqual(x, item));
+        if (index < 0) return true;
+        remaining.splice(index, 1);
+        return false;
+      })) {
         throw new Error('Expanded allowances in ' + file);
       }
     } else if (value && typeof value === 'object') {
@@ -59,7 +93,7 @@ function verifyIntegration() {
   const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' });
   const files = git('diff', '--no-renames', '--name-only', '-z', base, 'HEAD').split('\0');
   for (const file of files) {
-    if (/^\.github\/workflows\/(ci|codeql|playwright|governance)\.yml$|(^|\/)package\.json$|baseline\.json$/.test(file)) {
+    if (file === '.dependency-cruiser.js' || /^\.github\/workflows\/(ci|codeql|playwright|governance)\.yml$|(^|\/)package\.json$|baseline\.json$/.test(file)) {
       if (!git('ls-tree', base, '--', file) && file.endsWith('package.json')) continue;
       comparePolicy(file, git('show', base + ':' + file), git('show', 'HEAD:' + file));
     }

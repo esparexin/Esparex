@@ -11,9 +11,9 @@
  *     auth-sheet owner, OTP/retry matcher, removed overlay API, fullscreen
  *     contract kill, sheetScrollLock resurrection).
  *  2. High-risk shared files touched without ownership/blast-radius evidence.
- *  3. Actual diff exceeding the declared scope (undeclared high-risk or new files).
+ *  3. Actual diff exceeding the declared scope (including both rename paths and deletions).
  *
- * Never blocks on file counts. Docs/evidence-only diffs pass. Repeat touches
+ * Never blocks on file counts. Repeat touches
  * warn (workflow-level re-audit), they do not fail here.
  */
 const { execSync } = require('child_process');
