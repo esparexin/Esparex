@@ -9,7 +9,7 @@ import { PostAdScreen } from '../features/postAd/presentation/PostAdScreen';
 import { ChatNavigator } from './ChatNavigator';
 import { ProfileNavigator } from './ProfileNavigator';
 import { useUnreadChatCount } from '../features/chat/presentation/hooks/useConversations';
-import { mobileSemanticColors } from '@esparex/design-tokens';
+import { mobileSemanticColors, fontSizePx } from '@esparex/design-tokens';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -83,7 +83,7 @@ export const MainTabs = () => {
         options={{
           title: 'Chat',
           tabBarBadge: unreadChatCount > 0 ? unreadChatCount : undefined,
-          tabBarBadgeStyle: { backgroundColor: palette.destructive, color: palette['destructive-foreground'], fontSize: 11 },
+          tabBarBadgeStyle: { backgroundColor: palette.destructive, color: palette['destructive-foreground'], fontSize: fontSizePx('tiny') },
         }}
       />
       <Tab.Screen

@@ -1,5 +1,6 @@
 "use client";
 
+import { fontSizePx } from "@esparex/design-tokens";
 import { useMounted } from "@esparex/shared";
 import {
     AreaChart,
@@ -69,13 +70,13 @@ export function TrendsChart({ data, title }: TrendsChartProps) {
                             dataKey="name"
                             axisLine={false}
                             tickLine={false}
-                            tick={{ fill: "var(--color-slate-400, #94a3b8)", fontSize: 12 }}
+                            tick={{ fill: "var(--color-slate-400, #94a3b8)", fontSize: fontSizePx("caption") }}
                             dy={10}
                         />
                         <YAxis
                             axisLine={false}
                             tickLine={false}
-                            tick={{ fill: "var(--color-slate-400, #94a3b8)", fontSize: 12 }}
+                            tick={{ fill: "var(--color-slate-400, #94a3b8)", fontSize: fontSizePx("caption") }}
                         />
                         <Tooltip
                             contentStyle={{

@@ -10,7 +10,7 @@
  * The app always renders in light mode regardless of OS preference.
  * darkMode is omitted so NativeWind does not generate dark: variant output.
  */
-const { typography, base, mobileSemanticColors } = require("../../packages/design-tokens/dist/index.js");
+const { typography, nativeFontSizes, base, mobileSemanticColors } = require("../../packages/design-tokens/dist/index.js");
 
 const light = mobileSemanticColors.light;
 
@@ -24,10 +24,11 @@ module.exports = {
   // darkMode is intentionally omitted — the app is light-mode only.
   // NativeWind will not generate dark: variant classes without this key.
   theme: {
+    // Each Expo face is registered separately. Avoid synthetic bold on Android.
+    fontWeight: {},
+    fontFamily: { ...typography.mobileFonts, ...typography.nativeFaces },
     extend: {
-      fontFamily: typography.mobileFonts,
-      fontSize: typography.fontSizes,
-      fontWeight: typography.fontWeights,
+      fontSize: nativeFontSizes,
       colors: {
         // Primitive palettes — kept for direct usage (brand-600, slate-400, etc.)
         brand: base.brand,

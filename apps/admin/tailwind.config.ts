@@ -1,5 +1,5 @@
 import type { Config } from "tailwindcss";
-import { TYPOGRAPHY_TOKENS } from "../../packages/ui/src/tokens/typography";
+import { webTypography } from "@esparex/design-tokens";
 
 const config: Config = {
     content: [
@@ -11,21 +11,7 @@ const config: Config = {
     darkMode: ["class"],
     theme: {
         extend: {
-            fontFamily: TYPOGRAPHY_TOKENS.fontFamily,
-            fontSize: {
-                ...TYPOGRAPHY_TOKENS.fontSize,
-                // Standard Tailwind scale harmonization mapped to canonical design tokens
-                xs: TYPOGRAPHY_TOKENS.fontSize['caption']!,
-                sm: TYPOGRAPHY_TOKENS.fontSize['small']!,
-                base: TYPOGRAPHY_TOKENS.fontSize['body']!,
-                'body-lg': TYPOGRAPHY_TOKENS.fontSize['body-lg']!,
-                lg: TYPOGRAPHY_TOKENS.fontSize['h4']!,
-                xl: TYPOGRAPHY_TOKENS.fontSize['h3']!,
-                '2xl': TYPOGRAPHY_TOKENS.fontSize['h2']!,
-                '3xl': TYPOGRAPHY_TOKENS.fontSize['h1']!,
-                '4xl': TYPOGRAPHY_TOKENS.fontSize['display']!,
-            },
-            fontWeight: TYPOGRAPHY_TOKENS.fontWeight,
+            ...webTypography,
             colors: {
                 background: "hsl(var(--background))",
                 foreground: "hsl(var(--foreground))",
