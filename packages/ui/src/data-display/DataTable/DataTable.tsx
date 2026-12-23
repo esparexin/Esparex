@@ -42,7 +42,7 @@ export function DataTable<T extends { id: string | number }>(props: DataTablePro
                         ref={parentRef}
                         className={`custom-scrollbar overflow-auto max-h-[70vh] ${viewportClassName || ""}`}
                     >
-                            <table className="w-full text-left text-body border-collapse min-w-[600px]">
+                            <table className="w-full text-left text-body tabular-nums border-collapse min-w-[600px]">
                             <thead className="bg-muted text-muted-foreground border-b border-border sticky top-0 z-10">
                                 <tr>
                                     {visibleColumns.map((col, idx) => {

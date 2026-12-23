@@ -76,8 +76,8 @@ export const ListingCard = React.memo<ListingCardProps>(({ listing, onPress, isS
         {/* Card Body */}
         <View className="p-2.5">
           {/* Price & Condition Row */}
-          <View className="flex-row items-center justify-between">
-            <AppText variant="body-lg" className="text-success font-bold">
+          <View className="flex-row flex-wrap items-center justify-between">
+            <AppText variant="body-lg" className="text-success font-bold" style={styles.price}>
               {listing.price.formatted}
             </AppText>
 
@@ -111,8 +111,8 @@ export const ListingCard = React.memo<ListingCardProps>(({ listing, onPress, isS
 
           {/* Title (2 lines) */}
           <AppText
-            variant="caption"
-            className="text-foreground font-medium mt-1 leading-snug"
+            variant="body"
+            className="text-foreground font-medium mt-1"
             numberOfLines={2}
           >
             {listing.title}

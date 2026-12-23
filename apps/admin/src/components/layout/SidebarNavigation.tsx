@@ -31,7 +31,7 @@ export function SidebarNavigation({ items, counts, isMinified = false }: Sidebar
             {Object.entries(sections).map(([sectionName, sectionItems]) => (
                 <div key={sectionName} className="space-y-1.5">
                     {!isMinified && sectionName !== "General" && (
-                        <h3 className="px-3 text-tiny font-bold uppercase tracking-[0.14em] text-foreground-subtle mb-2">
+                        <h3 className="px-3 text-tiny font-bold uppercase tracking-navigation text-foreground-subtle mb-2">
                             {sectionName}
                         </h3>
                     )}
@@ -76,7 +76,7 @@ export function SidebarNavigation({ items, counts, isMinified = false }: Sidebar
                                     {!isMinified && counter !== undefined && (typeof counter === "string" || counter > 0) && (
                                         <span
                                             className={cn(
-                                                "rounded-full px-2 py-0.5 text-tiny font-bold uppercase tracking-[0.14em] whitespace-nowrap",
+                                                "rounded-full px-2 py-0.5 text-tiny font-bold uppercase tracking-navigation whitespace-nowrap",
                                                 isActive ? "bg-white/15 text-white" : "bg-sidebar-accent text-sidebar-foreground/80"
                                             )}
                                         >

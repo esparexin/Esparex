@@ -3,7 +3,7 @@ import { AdCardSkeleton } from "./ad-card";
 import type { BrowseViewMode } from "./browseViewPreference";
 
 export const browseResultsLayout = {
-  grid: "grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5 lg:gap-5",
+  grid: "grid grid-cols-listings lg:grid-cols-3 gap-2.5 sm:gap-3.5 lg:gap-5",
   list: "flex flex-col gap-2.5 sm:gap-3",
 } satisfies Record<BrowseViewMode, string>;
 

@@ -14,6 +14,8 @@ test('listing images and locations stay visible when switching views and removin
         body: '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="400"><rect width="200" height="400"/></svg>',
     }));
     await page.goto('/search?type=ad&q=phone&minPrice=5000&maxPrice=20000&sort=price_low_high');
+    // A late optional font can leave the first visit on proportional fallback digits.
+    await expect(page.locator('link[rel="preload"][as="font"]')).toHaveCount(1);
     const filters = page.getByRole('group', { name: 'Applied filters' });
     const budget = filters.getByRole('button', { name: 'Remove ₹5,000–₹20,000 filter' });
     await expect(filters.getByRole('button')).toHaveCount(2);
@@ -22,15 +24,28 @@ test('listing images and locations stay visible when switching views and removin
         const image = card.getByRole('img', { name: 'iPhone 13 128GB Midnight' });
         await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.naturalHeight / node.naturalWidth)).toBeCloseTo(2, 1);
         await expect(image).toHaveCSS('object-fit', 'contain');
+        const price = card.locator('[aria-label^="Price:"]');
+        await expect(price).toHaveCSS('font-variant-numeric', 'tabular-nums');
+        expect(await price.evaluate(node => {
+            const lineHeight = parseFloat(getComputedStyle(node).lineHeight);
+            return node.scrollWidth <= node.clientWidth && node.clientHeight <= Math.ceil(lineHeight);
+        })).toBe(true);
         const city = card.getByText('Thiruvananthapuram');
         await expect(city).toBeVisible();
         expect(await city.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     };
-    await checkCard();
+    const checkCardAtBothSizes = async () => {
+        await checkCard();
+        if (!isMobile) return;
+        await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+        await checkCard();
+        await page.evaluate(() => { document.documentElement.style.removeProperty('font-size'); });
+    };
+    await checkCardAtBothSizes();
     await page.getByRole('button', { name: 'Switch to list view' }).click();
     await expect(page.getByRole('button', { name: 'Switch to grid view' })).toBeVisible();
-    await checkCard();
+    await checkCardAtBothSizes();
     await page.getByRole('button', { name: 'Load More' }).click();
     await expect(page).toHaveURL(/page=2/);
     await expect(page.getByRole('article', { name: 'iPhone 13 256GB Blue' })).toBeVisible();

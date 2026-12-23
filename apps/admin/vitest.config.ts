@@ -5,6 +5,7 @@ const resolve = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
 export default defineConfig({
     test: {
+        setupFiles: [resolve("../../packages/ui/src/__tests__/nextFont.ts")],
         globals: true,
         environment: "node",
         include: ["src/__tests__/**/*.{test,spec}.{ts,tsx}"],
