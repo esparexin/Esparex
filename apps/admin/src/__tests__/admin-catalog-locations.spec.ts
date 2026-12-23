@@ -1,3 +1,4 @@
+import { getBrands, updateBrand } from "@/lib/api/brands";
 import { describe, it, expect, vi } from "vitest";
 import { listAdminCatalogRequests, deleteAdminCatalogRequest, bulkRejectAdminCatalogRequests } from "@/lib/api/catalogRequests";
 
@@ -58,4 +59,17 @@ describe("Admin Device Catalog & Locations Management SSOT", () => {
         expect(normalizeCatalogTab("spare-parts")).toBe("spare-parts");
         expect(normalizeCatalogTab(null)).toBe("categories");
     });
+});
+
+it("requires validated catalog items on reads and updates", async () => {
+    const item = { id: "brand", name: "Apple" };
+    adminFetch
+        .mockResolvedValueOnce({ success: true, data: { items: [item] } })
+        .mockResolvedValueOnce({ success: true, data: { items: [{ name: "Apple" }] } })
+        .mockResolvedValueOnce({ success: false, data: item })
+        .mockResolvedValueOnce({ success: true, data: { ...item, categoryIds: [false] } });
+    await expect(getBrands()).resolves.toMatchObject({ data: { items: [item] } });
+    await expect(getBrands()).rejects.toThrow();
+    await expect(updateBrand(item.id, { name: item.name })).rejects.toThrow();
+    await expect(updateBrand(item.id, { name: item.name })).rejects.toThrow();
 });

@@ -119,10 +119,9 @@ export async function installEditRoutes({ page }: { page: Page }) {
             await route.fulfill({
                 status: 200,
                 contentType: "application/json",
-                body: JSON.stringify({
-                    success: true,
-                    listing: { ...mockListing, ...payload, status: isSensitive ? "pending" : "live" },
-                }),
+                body: JSON.stringify(envelope({
+                    ...mockListing, ...payload, status: isSensitive ? "pending" : "live",
+                })),
             });
         } else {
             route.fallback();

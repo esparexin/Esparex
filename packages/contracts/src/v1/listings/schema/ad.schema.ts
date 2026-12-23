@@ -1,3 +1,5 @@
+import { responsePageSchema, responseReference, identifiedResource, responseTimestampSchema } from "../../common/dto/api";
+import { LISTING_STATUS_VALUES } from "../enums/listingStatus";
 import { z } from "zod";
 import { coordinatesSchema } from '../../common/schema/coordinates.schema';
 import { LISTING_TYPE_VALUES } from '../enums/listingType';
@@ -90,3 +92,59 @@ export const AdSchema = z.object({
 }).passthrough();
 
 export type Ad = z.infer<typeof AdSchema>;
+
+// Search cards and mutation receipts are projections. Full records can also
+// carry populated references and flat coordinate pairs from the Mongo mapper.
+const listingWireFields = AdSchema.partial().extend({
+    id: z.string().min(1),
+    title: AdSchema.shape.title.trim().min(1),
+    slug: z.string().optional(),
+    moderationStatus: z.string().optional(),
+    sellerId: responseReference.optional(),
+    categoryId: responseReference.optional(),
+    brandId: responseReference.optional(),
+    modelId: responseReference.optional(),
+    businessId: responseReference.optional(),
+    status: z.union([z.enum(LISTING_STATUS_VALUES), z.literal("active")]).optional(),
+    location: AdSchema.shape.location.extend({
+        coordinates: z.union([coordinatesSchema, coordinatesSchema.shape.coordinates]).optional(),
+    }).optional(),
+    createdAt: responseTimestampSchema.optional(),
+    updatedAt: responseTimestampSchema.optional(),
+    expiresAt: responseTimestampSchema.optional(),
+    spotlightExpiresAt: responseTimestampSchema.optional(),
+    sparePartsSnapshot: z.array(identifiedResource(z.looseObject({
+        name: z.string(), brand: z.string().optional(),
+    }))).optional(),
+});
+
+export const listingProjectionSchema = identifiedResource(listingWireFields);
+export type ListingProjection = z.output<typeof listingProjectionSchema>;
+export const ownerListingsSchema = z.object({
+    items: z.array(listingProjectionSchema),
+    pagination: responsePageSchema,
+});
+export const listingRowsSchema = z.union([
+    z.array(listingProjectionSchema),
+    ownerListingsSchema.partial({ pagination: true })
+        .transform(page => page.items),
+]);
+export const listingResourceSchema = identifiedResource(listingWireFields.required({
+    price: true, images: true, description: true, location: true, sellerId: true, status: true, createdAt: true,
+}));
+
+export const listingPageSchema = z.object({
+    success: z.literal(true),
+    data: z.array(listingProjectionSchema),
+    pagination: responsePageSchema,
+});
+
+export const listingFeedSchema = z.looseObject({
+    ads: z.array(listingProjectionSchema),
+    hasMore: z.boolean().optional(),
+    isFallback: z.boolean().optional(),
+    nextCursor: z.union([z.string(), z.object({
+        createdAt: responseTimestampSchema, id: z.string().optional(),
+    })]).nullish(),
+});
+export const listingFeedEnvelope = z.object({ success: z.literal(true), data: listingFeedSchema });

@@ -1,3 +1,4 @@
+import { catalogEnvelope } from "@esparex/contracts";
 import type {
     ServiceType,
     CreateServiceTypeDTO,
@@ -20,21 +21,21 @@ import { ADMIN_ROUTES } from "./routes";
 
 export async function getServiceTypes(filters?: Record<string, string | number | boolean>) {
     const query = buildQueryString(filters);
-    return adminFetch<ServiceTypeDTO[]>(`${ADMIN_ROUTES.SERVICE_TYPES}?${query}`);
+    return adminFetch<ServiceTypeDTO[]>(`${ADMIN_ROUTES.SERVICE_TYPES}?${query}`).then(catalogEnvelope("ServiceType", true));
 }
 
 export async function createServiceType(data: ServiceTypeMutationPayload) {
     return adminFetch<ServiceTypeDTO>(ADMIN_ROUTES.SERVICE_TYPES, {
         method: "POST",
         body: data,
-    });
+    }).then(catalogEnvelope("ServiceType"));
 }
 
 export async function updateServiceType(id: string, data: ServiceTypeUpdatePayload) {
     return adminFetch<ServiceTypeDTO>(ADMIN_ROUTES.SERVICE_TYPE_BY_ID(id), {
         method: "PATCH",
         body: data,
-    });
+    }).then(catalogEnvelope("ServiceType"));
 }
 
 export async function toggleServiceTypeStatus(id: string) {

@@ -50,40 +50,32 @@ const mockQuery = {
 };
 
 describe("Catalog list filtering and caching", () => {
-    let mockRes: Response;
-    let mockJson: jest.Mock;
+    const mockJson = jest.fn();
+    const mockRes = {
+        json: mockJson,
+        setHeader: jest.fn(),
+        status: jest.fn().mockReturnThis(),
+        end: jest.fn(),
+    } as Response;
 
     beforeEach(() => {
         jest.clearAllMocks();
         mockExec.mockReset();
-        mockJson = jest.fn();
-        mockRes = {
-            json: mockJson,
-            setHeader: jest.fn(),
-            statusCode: 200,
-            status: jest.fn().mockReturnThis(),
-            end: jest.fn(),
-            req: null
-        } as any;
-
         SparePartModel.find = jest.fn().mockReturnValue(mockQuery);
         SparePartModel.countDocuments = jest.fn().mockResolvedValue(10);
     });
 
-    const createMockRequest = (categoryId?: string): Request => {
-        return {
-            originalUrl: "/api/v1/catalog/spare-parts",
-            path: "/api/v1/catalog/spare-parts",
-            method: "GET",
-            headers: {},
-            ip: "127.0.0.1",
-            query: categoryId ? { categoryId } : {}
-        } as any;
-    };
+    const createMockRequest = (categoryId?: string) => ({
+        originalUrl: "/api/v1/catalog/spare-parts",
+        path: "/api/v1/catalog/spare-parts",
+        method: "GET",
+        headers: {},
+        ip: "127.0.0.1",
+        query: categoryId ? { categoryId } : {}
+    } as Request);
 
     describe("With Redis Caching Disabled", () => {
         beforeEach(() => {
-            // Mock cache miss (simulate Redis disabled or cache miss)
             (getCache as jest.Mock).mockResolvedValue(null);
             (setCache as jest.Mock).mockResolvedValue(true);
         });
@@ -103,13 +95,9 @@ describe("Catalog list filtering and caching", () => {
     });
 
     describe("With Redis Caching Enabled (Cache Key Partitioning Verification)", () => {
-        const localCacheStore = new Map<string, unknown>();
-
         beforeEach(() => {
-            localCacheStore.clear();
-            (getCache as jest.Mock).mockImplementation(async (key: string) => {
-                return localCacheStore.get(key) ?? null;
-            });
+            const localCacheStore = new Map<string, unknown>();
+            (getCache as jest.Mock).mockImplementation(async (key: string) => localCacheStore.get(key) ?? null);
             (setCache as jest.Mock).mockImplementation(async (key: string, value: unknown) => {
                 localCacheStore.set(key, value);
                 return true;
@@ -135,17 +123,20 @@ describe("Catalog list filtering and caching", () => {
                 await handler(req, res);
                 return mockJson.mock.lastCall?.[0].data.items;
             };
+            const row = (categoryId: string) => ({
+                id: categoryId, categoryId, ...(path === "screen-sizes" ? { size: "55" } : { name: "Display" }),
+            });
             for (const categoryId of [tv, laptop, mobile]) {
-                mockExec.mockResolvedValueOnce([{ categoryId }]);
-                expect(await read(categoryId)).toEqual([{ categoryId }]);
+                mockExec.mockResolvedValueOnce([row(categoryId)]);
+                expect(await read(categoryId)).toEqual([row(categoryId)]);
                 expect(find).toHaveBeenLastCalledWith(expect.objectContaining({
                     [path === "screen-sizes" ? "categoryId" : "categoryIds"]: new mongoose.Types.ObjectId(categoryId),
                 }));
             }
-            mockExec.mockResolvedValueOnce([{ categoryId: tv, page: 2 }]);
-            expect(await read(tv, "2")).toEqual([{ categoryId: tv, page: 2 }]);
+            mockExec.mockResolvedValueOnce([{ ...row(tv), page: 2 }]);
+            expect(await read(tv, "2")).toEqual([{ ...row(tv), page: 2 }]);
             for (const categoryId of [tv, mobile, laptop]) {
-                expect(await read(categoryId)).toEqual([{ categoryId }]);
+                expect(await read(categoryId)).toEqual([row(categoryId)]);
             }
             expect(find).toHaveBeenCalledTimes(4);
         });
@@ -167,11 +158,21 @@ describe("Catalog list filtering and caching", () => {
             };
             BrandModel.find = jest.fn().mockReturnValue(mockQuery);
             BrandModel.countDocuments = jest.fn().mockResolvedValue(1);
-            mockExec.mockResolvedValueOnce([{ isActive: true }]).mockResolvedValueOnce([{ isActive: false }]);
-            expect(await read("active")).toEqual([{ isActive: true }]);
-            expect(await read("inactive")).toEqual([{ isActive: false }]);
-            expect(await read("active")).toEqual([{ isActive: true }]);
+            mockExec.mockResolvedValueOnce([{ id: "brand", name: "Apple", isActive: true }]).mockResolvedValueOnce([{ id: "brand", name: "Apple", isActive: false }]);
+            expect(await read("active")).toEqual([{ id: "brand", name: "Apple", isActive: true }]);
+            expect(await read("inactive")).toEqual([{ id: "brand", name: "Apple", isActive: false }]);
+            expect(await read("active")).toEqual([{ id: "brand", name: "Apple", isActive: true }]);
             expect(BrandModel.find).toHaveBeenCalledTimes(2);
+        });
+
+        it.each(["cold", "warm"])("rejects malformed %s rows before caching or returning success", async source => {
+            const invalid = { items: [{ id: "part" }], total: 1 };
+            if (source === "warm") (getCache as jest.Mock).mockResolvedValueOnce(invalid);
+            else mockExec.mockResolvedValueOnce(invalid.items);
+            const req = createMockRequest(new mongoose.Types.ObjectId().toString());
+            await getSpareParts(req, { ...mockRes, req });
+            expect(mockJson.mock.lastCall?.[0]).toMatchObject({ success: false });
+            expect(setCache).not.toHaveBeenCalled();
         });
 
         it("does not reuse a validator across distinct warm results", async () => {
@@ -183,14 +184,14 @@ describe("Catalog list filtering and caching", () => {
             };
             const first = new mongoose.Types.ObjectId().toString();
             const second = new mongoose.Types.ObjectId().toString();
-            mockExec.mockResolvedValueOnce([{ name: "Battery" }]).mockResolvedValueOnce([{ name: "Panel" }]);
+            mockExec.mockResolvedValueOnce([{ id: "part", name: "Battery" }]).mockResolvedValueOnce([{ id: "part", name: "Panel" }]);
             await read(first);
             await read(second);
             const tag = await read(first);
             expect(tag).toBeDefined();
             expect(await read(second)).not.toBe(tag);
             expect(SparePartModel.find).toHaveBeenCalledTimes(2);
-            expect(mockJson.mock.lastCall?.[0].data.items).toEqual([{ name: "Panel" }]);
+            expect(mockJson.mock.lastCall?.[0].data.items).toEqual([{ id: "part", name: "Panel" }]);
         });
     });
 });

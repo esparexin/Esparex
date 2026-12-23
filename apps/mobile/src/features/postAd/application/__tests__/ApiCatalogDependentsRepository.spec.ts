@@ -37,12 +37,17 @@ describe('ApiCatalogDependentsRepository', () => {
       ]);
     });
 
-    it('handles network error gracefully and returns empty array', async () => {
+    it('propagates outages to the dependent loader', async () => {
       (apiClient.get as jest.Mock).mockRejectedValueOnce(new Error('Network error'));
 
-      const brands = await ApiCatalogDependentsRepository.getBrands('cat1');
+      await expect(ApiCatalogDependentsRepository.getBrands('cat1')).rejects.toThrow('Network error');
+    });
 
-      expect(brands).toEqual([]);
+    it('rejects invalid rows and failed envelopes with otherwise valid items', async () => {
+      for (const data of [[{ id: 'b' }], { success: false, data: [{ id: 'b', name: 'Apple' }] }]) {
+        jest.mocked(apiClient.get).mockResolvedValueOnce({ data });
+        await expect(ApiCatalogDependentsRepository.getBrands('cat1')).rejects.toThrow();
+      }
     });
   });
 

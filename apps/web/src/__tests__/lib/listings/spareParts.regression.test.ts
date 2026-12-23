@@ -3,7 +3,7 @@
  *
  * Covers root causes identified in fix/ad-detail-spare-parts-permanent:
  *   RC1: location.coordinates normalization (flat array → GeoPoint, strips [0,0])
- *   RC2: coerceListingFallback retains sparePartIds, sparePartsSnapshot, metadata
+ *   RC2: the listing projection retains sparePartIds, sparePartsSnapshot, metadata
  *   RC3: resolveListingSpareParts filters raw hex ObjectIds, deduplicates
  *   RC4: resolveListingSparePartsCount consistency with resolver
  */
@@ -72,11 +72,11 @@ describe('normalizeListing — location.coordinates (RC1)', () => {
 });
 
 // ---------------------------------------------------------------------------
-// RC2 – coerceListingFallback retains spare parts + metadata
+// RC2 – the listing projection retains spare parts + metadata
 // ---------------------------------------------------------------------------
 
-describe('normalizeListing — fallback retains spare parts data (RC2)', () => {
-    // Missing valid ISO createdAt forces coerceListingFallback
+describe('normalizeListing — projection retains spare parts data (RC2)', () => {
+    // A projected listing can omit createdAt without inventing a timestamp.
     const partialAd = {
         id: '507f1f77bcf86cd799439011',
         title: 'Phone with Parts',

@@ -13,7 +13,7 @@ jest.mock('@esparex/core', () => ({
 
 jest.mock("../../utils/respond", () => ({
     sendSuccessResponse: (...args: unknown[]) => mockSuccess(...args),
-    respond: jest.fn((data: unknown) => data),
+    respond: jest.requireActual("../../utils/respond").respond,
 }));
 
 import type { Request, Response } from "express";
@@ -89,14 +89,23 @@ describe("listing detail visibility", () => {
         [LISTING_STATUS.LIVE, undefined, true],
     ] as const)("checks %s for %j", async (status, user, visible) => {
         jest.clearAllMocks();
-        const ad = { status, sellerId: { _id: owner._id } };
+        const ad = {
+            id, title: "Display", price: 0, description: "Panel", images: [],
+            status, sellerId: { id: owner._id }, location: {}, createdAt: new Date().toISOString(),
+        };
         mockDetail.mockResolvedValueOnce(ad);
         const req = { params: { id }, user } as Request;
         const res = {} as Response;
         const next = jest.fn();
         await getListingDetail(req, res, next);
         expect(next).not.toHaveBeenCalled();
-        if (visible) expect(mockSuccess).toHaveBeenCalledWith(res, ad);
+        if (visible) {
+            expect(mockSuccess).toHaveBeenCalledWith(res, ad, { schema: expect.anything() });
+            const { schema } = mockSuccess.mock.calls[0][2];
+            const envelope = { success: true, data: ad, error: null, meta: { timestamp: ad.createdAt, path: "/listings" } };
+            expect(schema.parse(envelope).data).toMatchObject(ad);
+            expect(() => schema.parse({ ...envelope, data: { ...ad, images: [1] } })).toThrow();
+        }
         else expect(mockError).toHaveBeenCalledWith(req, res, 404, "Listing not found");
         expect(visible ? mockError : mockSuccess).not.toHaveBeenCalled();
     });

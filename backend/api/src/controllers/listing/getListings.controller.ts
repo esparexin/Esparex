@@ -1,3 +1,4 @@
+import { resourceEnvelope, listingResourceSchema } from "@esparex/contracts";
 import { Request, Response, NextFunction } from 'express';
 import mongoose from 'mongoose';
 import { sendErrorResponse } from "../../utils/errorResponse";
@@ -6,13 +7,11 @@ import { getSingleParam } from '../../utils/requestParams';
 import { AdAggregationService } from '@esparex/core';
 import { AdDetailService } from '@esparex/core';
 import { getAdsQuerySchema } from '@esparex/core';
-import { respond } from "../../utils/respond";
-import { LISTING_STATUS, PaginatedResponse } from "@esparex/contracts";
+import { LISTING_STATUS } from "@esparex/contracts";
 import { normalizeRole, isAdminRole } from '@esparex/core';
-import { Ad } from "@esparex/contracts";
 import type { AuthUser } from '../../types/auth.types';
 import { CACHE_TTLS, buildDeterministicSearchCacheKey, getCache, setCache } from '@esparex/core';
-import { hasLegacyAdUserIdAlias, sendLegacyAliasError, getViewerIdForFeed, type CachedSearchResult, asCachedSearchResult, buildGetAdsFilters, buildPaginationOptions, normalizePagination, sendPaginatedResponse } from './listingSearchRequest';
+import { hasLegacyAdUserIdAlias, sendLegacyAliasError, getViewerIdForFeed, listingPage, buildGetAdsFilters, buildPaginationOptions, normalizePagination, sendListingPage } from './listingSearchRequest';
 
 export { getNearbyListings, getHomeFeed, getTrending, getListingSuggestions } from './listingFeedController';
 /**
@@ -65,7 +64,7 @@ export const getListingDetail = async (req: Request, res: Response, next: NextFu
             return sendErrorResponse(req, res, 404, 'Listing not found');
         }
 
-        return sendSuccessResponse(res, ad);
+        return sendSuccessResponse(res, ad, { schema: resourceEnvelope(listingResourceSchema) });
     } catch (error) {
         next(error);
     }
@@ -89,30 +88,11 @@ export const getListings = async (req: Request, res: Response, next: NextFunctio
             Number.isFinite(requestedPage) &&
             requestedPage <= 5;
 
-        let cacheKey: string | null = null;
-        let cachedResult: CachedSearchResult | null = null;
-
-        if (shouldUseSearchCache) {
-            cacheKey = buildDeterministicSearchCacheKey(query);
-            cachedResult = asCachedSearchResult(await getCache(cacheKey));
-
-            if (cachedResult) {
-                const pagination = {
-                    ...(cachedResult.pagination ?? {}),
-                    page: cachedResult.pagination?.page ?? query.page ?? 1,
-                    limit: cachedResult.pagination?.limit ?? query.limit ?? 20
-                };
-                const payload = respond<PaginatedResponse<Ad>>({
-                    success: true,
-                    data: cachedResult.data as Ad[],
-                    pagination
-                });
-                const etagValue = `W/"${Buffer.from(JSON.stringify(payload)).toString('base64').substring(0, 24)}"`;
-                res.setHeader('ETag', etagValue);
-                if (req.headers['if-none-match'] === etagValue) {
-                    return res.status(304).end();
-                }
-                return res.json(payload);
+        const cacheKey = shouldUseSearchCache ? buildDeterministicSearchCacheKey(query) : null;
+        if (cacheKey) {
+            const cached = await getCache<{ data: unknown; pagination: unknown }>(cacheKey);
+            if (cached != null) {
+                return sendListingPage(req, res, listingPage(cached.data, cached.pagination), true);
             }
         }
 
@@ -122,14 +102,9 @@ export const getListings = async (req: Request, res: Response, next: NextFunctio
             { enforcePublicVisibility: true, viewerId }
         );
 
-        if (cacheKey && shouldUseSearchCache) {
-
-            await setCache(cacheKey, result, CACHE_TTLS.SEARCH);
-        }
-
-        const pagination = normalizePagination(result, query);
-
-        return sendPaginatedResponse(req, res, result.data as Ad[], pagination);
+        const payload = listingPage(result.data, normalizePagination(result, query));
+        if (cacheKey) await setCache(cacheKey, result, CACHE_TTLS.SEARCH);
+        return sendListingPage(req, res, payload);
     } catch (error: unknown) {
         next(error);
     }

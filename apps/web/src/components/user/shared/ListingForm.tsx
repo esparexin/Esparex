@@ -14,7 +14,7 @@ export function ListingForm(...args: Parameters<typeof useListingFormModel>) {
     const {
         config, isEditMode, router, submitted, register, setValue, errors, categoryId, brandId,
         categoriesLoading, retryCategories, isLoadingBrands, isLoadingItems, catalogValue, titleVal, descVal, dynamicCategories, availableBrands,
-        brandMap, availableItems, isFetchingData, handleCategorySelect, sharedProps,
+        brandMap, brandsError, refreshBrands, availableItems, isFetchingData, handleCategorySelect, sharedProps,
     } = listingFormModelState;
 
     if (submitted) {
@@ -98,6 +98,8 @@ export function ListingForm(...args: Parameters<typeof useListingFormModel>) {
                         brands={availableBrands}
                         brandMap={brandMap}
                         loading={isLoadingBrands}
+                        loadError={brandsError}
+                        onRetry={refreshBrands}
                         value={brandId}
                         onChange={(id) => setValue("brandId", id, { shouldValidate: true, shouldDirty: true })}
                         disabled={isEditMode}

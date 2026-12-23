@@ -1,3 +1,4 @@
+import { envelope } from "../editListingFixtures";
 import type { Page } from "@playwright/test";
 
 // =============================================================================
@@ -94,7 +95,7 @@ export async function interceptEditListing(
         await route.fulfill({
             status,
             contentType: "application/json",
-            body: JSON.stringify({ success: true, listing }),
+            body: JSON.stringify(envelope(listing)),
         });
     });
 }
@@ -119,7 +120,7 @@ export async function interceptListingDetail(
         await route.fulfill({
             status: 200,
             contentType: "application/json",
-            body: JSON.stringify({ success: true, data: listing }),
+            body: JSON.stringify(envelope(listing)),
         });
     });
 }

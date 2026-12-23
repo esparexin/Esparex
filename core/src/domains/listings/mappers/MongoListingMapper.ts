@@ -1,4 +1,38 @@
-import type { Listing } from '..';
+import type { Listing, ListingUpdate } from '..';
+import { AdSchema, BaseAdPayloadSchema } from '@esparex/contracts';
+import { optionalDocumentField } from '../../../utils/serialize';
+
+const fields = new Map(Object.entries({ ...BaseAdPayloadSchema.shape, ...AdSchema.shape }));
+
+// Only stored documents normalize optional nulls on read. A write must use an explicit $unset to
+// remove a non-nullable optional. Unspecified fields never become removals.
+function listingFields<T extends object>(values: T, read: boolean) {
+    const result = { ...values };
+    for (const [key, value] of Object.entries(values)) {
+        if (value === undefined) Reflect.deleteProperty(result, key);
+        if (value !== null) continue;
+        const field = fields.get(key);
+        if (!field || field.safeParse(null).success) continue;
+        if (!read || !field.safeParse(undefined).success) throw new TypeError('Invalid null listing field: ' + key);
+        Reflect.deleteProperty(result, key);
+    }
+    return result;
+}
+
+export function listingInsert(listing: ListingUpdate): Record<string, unknown> {
+    return listingFields(listing, false);
+}
+
+export function listingUpdate(update: ListingUpdate) {
+    if (!Object.keys(update).some(key => key.startsWith('$'))) return { $set: listingInsert(update) };
+    const operators = { ...update };
+    for (const key of ['$set', '$setOnInsert']) {
+        const values = operators[key];
+        if (values && typeof values === 'object') operators[key] = listingFields(values, false);
+    }
+    return operators;
+}
+
 
 // ─── Listing mapper (P3 extract-before-split from MongoListingRepositoryAdapter,
 // P8 moved to domains/listings/mappers per mapper-ownership + adapter naming rule) ─
@@ -83,7 +117,8 @@ export const PUBLIC_LISTING_PROJECTION = {
     sparePartId: 1, priceMin: 1, priceMax: 1, diagnosticFee: 1, onsiteService: 1
 };
 
-export function toDomain(doc: DbListing): Listing {
+export function toDomain(source: DbListing): Listing {
+    const doc = listingFields(source, true);
     return {
         id: String(doc._id),
         title: doc.title,
@@ -100,10 +135,10 @@ export function toDomain(doc: DbListing): Listing {
         seoSlug: doc.seoSlug,
         location: {
             coordinates: doc.location?.coordinates?.coordinates ?? [0, 0],
-            city: doc.location?.city,
-            state: doc.location?.state,
-            country: doc.location?.country,
-            display: doc.location?.display,
+            city: optionalDocumentField(doc.location?.city),
+            state: optionalDocumentField(doc.location?.state),
+            country: optionalDocumentField(doc.location?.country),
+            display: optionalDocumentField(doc.location?.display),
             locationId: doc.location?.locationId ? String(doc.location.locationId) : undefined,
         },
         isDeleted: doc.isDeleted ?? false,
@@ -128,13 +163,13 @@ export function toDomain(doc: DbListing): Listing {
         // and surfaces deviceCondition for the condition badge on all repository paths.
         sellerType: doc.sellerType,
         businessId: doc.businessId ? String(doc.businessId) : undefined,
-        categoryName: doc.categoryName ? String(doc.categoryName) : undefined,
-        brandName: doc.brandName ? String(doc.brandName) : undefined,
-        modelName: doc.modelName ? String(doc.modelName) : undefined,
+        categoryName: optionalDocumentField(doc.categoryName),
+        brandName: optionalDocumentField(doc.brandName),
+        modelName: optionalDocumentField(doc.modelName),
         isBusiness: doc.sellerType === 'business' || !!doc.businessId || Boolean(doc.isBusiness),
         verified: Boolean(doc.verified),
-        businessName: doc.businessName ? String(doc.businessName) : undefined,
-        sellerName: doc.sellerName ? String(doc.sellerName) : undefined,
+        businessName: optionalDocumentField(doc.businessName),
+        sellerName: optionalDocumentField(doc.sellerName),
         isBoosted: Boolean(doc.isBoosted),
         deviceCondition: doc.deviceCondition,
         sparePartIds: Array.isArray(doc.sparePartIds) ? doc.sparePartIds.map(id => String(id)) : (Array.isArray(doc.spareParts) ? doc.spareParts.map(id => String(id)) : undefined),

@@ -62,7 +62,7 @@ export function renderAttributeField(filter: ExtendedCategoryFilter, value: unkn
                 {filter.options.map((opt) => {
                     const checked = value === opt.value;
                     return <button key={opt.value} type="button" role="radio" aria-checked={checked} onClick={() => updateAttribute(filter.id, opt.value)}
-                        className={cn("h-8 sm:h-9 rounded-full border px-3 text-caption sm:text-small font-medium transition-all cursor-pointer", checked ? "border-primary bg-primary text-primary-foreground font-medium" : "border-border bg-card text-foreground-secondary hover:border-primary/40")}>{opt.label}</button>;
+                        className={cn("min-h-11 min-w-11 rounded-full border px-3 text-caption sm:text-small font-medium transition-all cursor-pointer", checked ? "border-primary bg-primary text-primary-foreground font-medium" : "border-border bg-card text-foreground-secondary hover:border-primary/40")}>{opt.label}</button>;
                 })}
             </div>
         </Field>;
@@ -71,7 +71,7 @@ export function renderAttributeField(filter: ExtendedCategoryFilter, value: unkn
         return <Field key={filter.id} label={filter.name} labelClassName="text-body font-semibold text-foreground-secondary" required={filter.isRequired} error={error}>
             <Select value={typeof value === "string" ? value : undefined} onValueChange={(nv) => updateAttribute(filter.id, nv)}>
                 <SelectTrigger className="h-11 rounded-xl border border-border bg-card font-normal text-body-lg md:text-body"><SelectValue placeholder={`Select ${filter.name.toLowerCase()}`} /></SelectTrigger>
-                <SelectContent className="rounded-xl border border-border shadow-xl bg-popover z-50">
+                <SelectContent className="rounded-xl border border-border shadow-xl bg-popover">
                     {filter.options.map((opt) => <SelectItem key={opt.value} value={opt.value} className="text-body font-normal">{opt.label}</SelectItem>)}
                 </SelectContent>
             </Select>
@@ -90,7 +90,7 @@ export function renderAttributeField(filter: ExtendedCategoryFilter, value: unkn
             <div className="flex flex-wrap gap-2">
                 {filter.options.map((opt) => {
                     const checked = selectedValues.includes(opt.value);
-                    return <label key={opt.value} className={cn("flex h-8 sm:h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-caption sm:text-small font-medium transition-all", checked ? "border-primary bg-primary text-primary-foreground font-medium" : "border-border bg-card text-foreground-secondary hover:border-primary/40")}>
+                    return <label key={opt.value} className={cn("flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-full border px-3 text-caption sm:text-small font-medium transition-all", checked ? "border-primary bg-primary text-primary-foreground font-medium" : "border-border bg-card text-foreground-secondary hover:border-primary/40")}>
                         <Checkbox checked={checked} onCheckedChange={() => updateAttribute(filter.id, checked ? selectedValues.filter((i) => i !== opt.value) : [...selectedValues, opt.value])} className="size-[theme(spacing[3.5])]" />{opt.label}
                     </label>;
                 })}

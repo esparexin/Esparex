@@ -1,3 +1,4 @@
+import { catalogEnvelope } from "@esparex/contracts";
 import { adminFetch } from "./adminClient";
 import { ADMIN_ROUTES } from "./routes";
 import { buildQueryString } from "./queryParams";
@@ -37,7 +38,7 @@ export async function getCategories(filters?: CategoryFilters) {
         ...rest,
         ...(normalizedQuery ? { q: normalizedQuery } : {}),
     });
-    return adminFetch<CategoryData[]>(`${ADMIN_ROUTES.CATEGORIES}?${query}`);
+    return adminFetch<CategoryData[]>(`${ADMIN_ROUTES.CATEGORIES}?${query}`).then(catalogEnvelope("Category", true));
 }
 
 export async function toggleCategoryStatus(id: string) {
@@ -50,14 +51,14 @@ export async function createCategory(data: CategoryData) {
     return adminFetch<CategoryData>(ADMIN_ROUTES.CATEGORIES, {
         method: "POST",
         body: data
-    });
+    }).then(catalogEnvelope("Category"));
 }
 
 export async function updateCategory(id: string, data: CategoryData) {
     return adminFetch<CategoryData>(ADMIN_ROUTES.CATEGORY_BY_ID(id), {
         method: "PATCH",
         body: data
-    });
+    }).then(catalogEnvelope("Category"));
 }
 
 export async function deleteCategory(id: string) {

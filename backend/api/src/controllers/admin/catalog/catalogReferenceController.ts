@@ -1,8 +1,9 @@
+import { sendCatalogResource } from '../../../utils/respond';
 import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import { invalidateItemCatalogCache } from './shared';
 import { serviceTypeRepository } from './catalogPortRepositories';
-import { sendCatalogError, sendEmptyPublicList, QueryRecord, handleCatalogCreate, handleCatalogUpdate, handleCatalogToggleStatus, handleCatalogDelete, sendSuccessResponse, handlePaginatedContent, CATALOG_PUBLIC_VISIBILITY_QUERY, deriveApprovalStatus, applyCatalogStatusFilter } from './shared';
+import { sendCatalogError, sendEmptyPublicList, QueryRecord, handleCatalogCreate, handleCatalogUpdate, handleCatalogToggleStatus, handleCatalogDelete, handlePaginatedContent, CATALOG_PUBLIC_VISIBILITY_QUERY, deriveApprovalStatus, applyCatalogStatusFilter } from './shared';
 import { serviceTypeCreateSchema, serviceTypeUpdateSchema } from '@esparex/core';
 import { CategoryQueryBuilder } from '@esparex/core';
 import { ServiceTypeModel, findCategoryBySlug, findServiceTypeById, checkServiceTypeDependencies } from '@esparex/core';
@@ -78,7 +79,7 @@ export const getServiceTypeById = async (req: Request, res: Response) => {
                 return sendCatalogError(req, res, 'Service type not found', 404);
             }
         }
-        sendSuccessResponse(res, serviceType);
+        sendCatalogResource(res, 'ServiceType', serviceType);
     } catch (error) {
         sendCatalogError(req, res, error);
     }

@@ -166,7 +166,7 @@ test.describe("Listing owner controls", () => {
       node.dataset.submitted = "true";
     }, true));
     await page.getByRole("textbox", { name: /Full address/i }).fill("Fixture business street, Hyderabad 500001");
-    await page.getByRole("button", { name: "Next" }).tap();
+    await page.getByRole("button", { name: "Next", exact: true }).tap();
     const add = page.getByRole("button", { name: "Add shop photo", exact: true });
     await expect(add).toBeVisible();
     await expect(form).not.toHaveAttribute("data-submitted", "true");

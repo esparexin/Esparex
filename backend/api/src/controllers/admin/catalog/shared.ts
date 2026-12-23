@@ -1,5 +1,4 @@
 import { Types } from 'mongoose';
-import { sendSuccessResponse } from "../../../utils/respond";
 import { sendCatalogError } from "../../../utils/errorResponse";
 import { ACTIVE_CATEGORY_QUERY, CATALOG_PUBLIC_VISIBILITY_QUERY, getActiveCategoryIds, validateActiveCategories, deriveApprovalStatus } from '@esparex/core';
 import { handlePaginatedContent } from "../../../utils/content-handler";
@@ -11,7 +10,6 @@ export { handleCatalogToggleStatus, handleCatalogDelete, handleCatalogReview } f
 export { type QueryRecord, applyCatalogStatusFilter, getAdminActorId, sendValidationError, sendEmptyPublicList } from './catalogRequestHelpers';
 export {
     sendCatalogError,
-    sendSuccessResponse,
     handlePaginatedContent,
     ACTIVE_CATEGORY_QUERY,
     CATALOG_PUBLIC_VISIBILITY_QUERY,

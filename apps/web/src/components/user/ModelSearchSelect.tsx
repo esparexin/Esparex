@@ -46,8 +46,8 @@ export function ModelSearchSelect({
     const selectedName = selectedModel?.name || modelDisplayName || value || "";
 
     const handleSearchChange = useCallback((search: string) => {
-        if (!search || search.length < 2) return;
-        void loadModelsForBrand(brandId, categoryId, search);
+        const query = search.trim();
+        if (brandId) void loadModelsForBrand(brandId, categoryId, query.length >= 2 ? query : undefined);
     }, [brandId, categoryId, loadModelsForBrand]);
 
     useEffect(() => {
