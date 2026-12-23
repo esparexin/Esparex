@@ -26,8 +26,7 @@ export class CreateListingRequestMapper {
       deviceCondition: draft.deviceCondition,
       spareParts: draft.spareParts && draft.spareParts.length > 0 ? draft.spareParts : undefined,
       location: draft.location,
-      locationId: draft.location?.locationId || draft.locationId,
-      locationDisplay: draft.location?.display || draft.locationDisplay,
+      screenSize: draft.hasScreenSizes ? draft.screenSize : '',
       imageKeys,
       images: imageKeys,
     };

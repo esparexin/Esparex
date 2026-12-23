@@ -13,8 +13,12 @@ interface PostAdProviderProps {
 export const PostAdProvider: React.FC<PostAdProviderProps> = ({ children }) => {
   const [state, dispatch] = useReducer(postAdReducer, INITIAL_POST_AD_STATE);
 
-  const setCategory = useCallback((categoryId: string, categoryName: string) => {
-    dispatch({ type: 'SET_CATEGORY', payload: { categoryId, categoryName } });
+  const setCategory = useCallback((categoryId: string, categoryName: string, hasScreenSizes?: boolean) => {
+    dispatch({ type: 'SET_CATEGORY', payload: { categoryId, categoryName, hasScreenSizes } });
+  }, []);
+
+  const setScreenSize = useCallback((payload: string) => {
+    dispatch({ type: 'SET_SCREEN_SIZE', payload });
   }, []);
 
   const setBrand = useCallback((brand: { brandId?: string; brandName?: string; customBrandName?: string }) => {
@@ -80,6 +84,7 @@ export const PostAdProvider: React.FC<PostAdProviderProps> = ({ children }) => {
   const value = useMemo(() => ({
     state,
     setCategory,
+    setScreenSize,
     setBrand,
     setModel,
     setDeviceCondition,
@@ -98,6 +103,7 @@ export const PostAdProvider: React.FC<PostAdProviderProps> = ({ children }) => {
   }), [
     state,
     setCategory,
+    setScreenSize,
     setBrand,
     setModel,
     setDeviceCondition,

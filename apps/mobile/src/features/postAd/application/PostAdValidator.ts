@@ -1,6 +1,7 @@
 import { PostAdDraft } from '../domain/PostAdDraft';
 import { WizardStep } from '../domain/WizardStep';
 import {
+  hasListingLocation,
   MIN_AD_TITLE_CHARS,
   MAX_AD_TITLE_CHARS,
   MIN_AD_DESCRIPTION_CHARS,
@@ -26,6 +27,12 @@ export class PostAdValidator {
       case WizardStep.CATEGORY:
         if (typeof draft.categoryId !== 'string' || draft.categoryId.trim().length === 0) {
           errors.push({ field: 'categoryId', message: 'Please select a category.' });
+        }
+        if (draft.hasScreenSizes && !draft.screenSize?.trim()) {
+          errors.push({ field: 'screenSize', message: 'Please select a screen size.' });
+        }
+        if (draft.modelId && !draft.brandId) {
+          errors.push({ field: 'brandId', message: 'Select a brand for this model.' });
         }
         break;
 
@@ -63,13 +70,13 @@ export class PostAdValidator {
           }
         }
 
-        if (!draft.location?.locationId && !draft.locationId && !draft.locationDisplay) {
+        if (!hasListingLocation(draft.location)) {
           errors.push({ field: 'location', message: 'Please select or auto-detect a location.' });
         }
         break;
 
       case WizardStep.PHOTOS: {
-        const imgCount = (draft.localImages || draft.pickedImages || []).length;
+        const imgCount = draft.pickedImages?.length || draft.localImages?.length || 0;
         if (imgCount < MIN_AD_IMAGES) {
           errors.push({ field: 'localImages', message: 'Add at least one photo.' });
         } else if (imgCount > MAX_AD_IMAGES) {

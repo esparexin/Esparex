@@ -22,6 +22,7 @@ export interface CreateListingRequest {
   categoryId: string;
   brandId?: string;
   modelId?: string;
+  screenSize?: string;
   customBrandName?: string;
   customModelName?: string;
   deviceCondition?: 'power_on' | 'power_off';
