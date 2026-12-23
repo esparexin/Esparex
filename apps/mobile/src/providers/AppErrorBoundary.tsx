@@ -1,4 +1,4 @@
-import { semantic } from '@esparex/design-tokens';
+import { semantic, fontSizePx, typography } from '@esparex/design-tokens';
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 
@@ -101,20 +101,20 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   icon: {
-    fontSize: 30,
+    fontSize: fontSizePx('h1'),
   },
   title: {
-    fontSize: 20,
-    fontWeight: '700',
+    fontSize: fontSizePx('h3'),
+    fontFamily: typography.nativeFaces.bold,
     color: semantic.light.background, // formerly #f1f5f9
     textAlign: 'center',
     marginBottom: 8,
   },
   body: {
-    fontSize: 14,
+    fontSize: fontSizePx('body'),
     color: semantic.light.muted, // formerly #94a3b8
     textAlign: 'center',
-    lineHeight: 20,
+    fontFamily: typography.nativeFaces.normal,
     marginBottom: 28,
   },
   button: {
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: semantic.light['primary-foreground'],
-    fontWeight: '600',
-    fontSize: 14,
+    fontFamily: typography.nativeFaces.semibold,
+    fontSize: fontSizePx('body'),
   },
 });

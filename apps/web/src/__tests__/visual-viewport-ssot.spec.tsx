@@ -1,11 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("next/font/google", () => ({
-  Geist: vi.fn(() => ({ variable: "--font-primary" })),
-}));
-
-import { Geist } from "next/font/google";
+import localFont from "next/font/local";
 import { viewport } from "@/app/layout";
 
 describe("Visual Viewport & Keyboard Metadata SSOT Standard", () => {
@@ -16,11 +12,13 @@ describe("Visual Viewport & Keyboard Metadata SSOT Standard", () => {
     document.documentElement.removeAttribute("data-keyboard-open");
   });
 
-  it("keeps Geist on the shared font variable without competing with initial CSS", () => {
-    expect(Geist).toHaveBeenCalledWith(expect.objectContaining({
+  it("preloads the shared Plus Jakarta Sans variable face without a late swap", () => {
+    expect(localFont).toHaveBeenCalledWith(expect.objectContaining({
+      src: expect.stringMatching(/PlusJakartaSans\.woff2$/),
+      weight: "400 700",
       variable: "--font-primary",
       display: "optional",
-      preload: false,
+      preload: true,
     }));
   });
 

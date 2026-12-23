@@ -21,7 +21,7 @@ export function renderLoginChallenge(adminLoginState: ReturnType<typeof useAdmin
                     inputMode="numeric"
                     autoComplete="one-time-code"
                     disabled={submitting}
-                    className="h-11 text-center tracking-[0.25em] text-body-lg md:text-body bg-warning/10 border-warning focus-visible:ring-warning focus-visible:border-warning font-mono font-semibold"
+                    className="h-11 text-center tracking-otp text-body-lg md:text-body bg-warning/10 border-warning focus-visible:ring-warning focus-visible:border-warning font-mono font-semibold"
                     {...field}
                   />
                 </InputGroup>

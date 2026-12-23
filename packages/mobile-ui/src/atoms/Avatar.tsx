@@ -30,7 +30,7 @@ export const Avatar: React.FC<AvatarProps> = ({
       break;
     case 'xl': 
       sizeStyles = 'w-16 h-16'; 
-      textStyles = 'text-2xl';
+      textStyles = 'text-h2';
       break;
     case 'md':
     default: 
