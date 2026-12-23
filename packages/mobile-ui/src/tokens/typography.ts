@@ -9,20 +9,8 @@ export const typography = {
   fontFamily: canonicalTypography.mobileFonts,
   fontSize: canonicalTypography.fontSizes,
   fontWeight: canonicalTypography.fontWeights,
-  lineHeight: {
-    none: 1,
-    tight: 1.2,
-    snug: 1.3,
-    normal: 1.5,
-    relaxed: 1.55,
-    loose: 2,
-  },
-  letterSpacing: {
-    tight: -0.02,
-    normal: 0,
-    wide: 0.02,
-  },
+  lineHeight: canonicalTypography.lineHeight,
+  letterSpacing: canonicalTypography.letterSpacing,
 };
 
-export type TypographyFontSize = 'display' | 'h1' | 'h2' | 'h3' | 'h4' | 'body-lg' | 'body' | 'small' | 'caption' | 'tiny';
-export type TypographyFontWeight = 'normal' | 'medium' | 'semibold' | 'bold';
+export type { TypographyFontSize, TypographyFontWeight } from '@esparex/design-tokens';

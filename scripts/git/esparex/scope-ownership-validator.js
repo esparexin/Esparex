@@ -17,30 +17,17 @@
  * warn (workflow-level re-audit), they do not fail here.
  */
 const { execSync } = require('child_process');
-const fs = require('fs');
-const path = require('path');
 const { runStandalone, ROOT } = require('../shared');
 
 const META = { id: 'SCOPE-001', name: 'Scope, Ownership & Blast-Radius Control', version: '1.0.0', category: 'Governance' };
 
-function loadRegistry() {
-  try {
-    const raw = fs.readFileSync(path.join(ROOT, '.agents/governance/CANONICAL_OWNERSHIP_REGISTRY.json'), 'utf8');
-    const data = JSON.parse(raw);
-    return {
-      behaviorOwnership: data.behaviorOwnership || {},
-      highRiskPaths: Array.isArray(data.highRiskPaths) ? data.highRiskPaths : [],
-    };
-  } catch {
-    return { behaviorOwnership: {}, highRiskPaths: [] };
-  }
-}
+const { highRiskPaths } = require('../../../.agents/governance/CANONICAL_OWNERSHIP_REGISTRY.json');
 
 const { matchHighRisk, isDocsOnlyChange, scanAddedLines, scanNewFilePath, parseDeclaredScope, evaluateScope, detectOscillation, hasScopeEvidence, hasScopeOverride } = require('./scope-evidence');
 const { resolveMergeBase } = require('./diff-scope');
 
 function run(val) {
-  const { highRiskPaths } = loadRegistry();
+  if (!highRiskPaths?.length) throw new Error("Missing high risk ownership rules");
   const baseSha = resolveMergeBase(ROOT);
   const statusOut = execSync(`git diff --name-status ${baseSha}...HEAD`, {
     cwd: ROOT, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
@@ -71,13 +58,10 @@ function run(val) {
   const highRiskTouched = changedFiles.filter((f) => matchHighRisk(f, highRiskPaths));
 
   // Second-owner scan over added lines.
-  let addedDiff = '';
-  try {
-    addedDiff =
-      execSync(`git diff --unified=0 ${baseSha}...HEAD -- '*.ts' '*.tsx' '*.css'`, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }) || '';
-  } catch {
-    addedDiff = '';
-  }
+  const addedDiff = execSync(
+    `git diff --unified=0 ${baseSha}...HEAD -- '*.[jt]s' '*.[jt]sx' '*.[cm][jt]s' '*.css'`,
+    { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
+  );
   const addedByFile = new Map();
   let currentFile = '';
   for (const line of addedDiff.split('\n')) {
@@ -93,7 +77,7 @@ function run(val) {
   }
   for (const [rel, addedLines] of addedByFile.entries()) {
     for (const violation of scanAddedLines(rel, addedLines)) {
-      val.error(`NEW Scope Violation [second owner]: ${violation}`);
+      val.error(`NEW Scope Violation: ${violation}`);
     }
   }
   for (const rel of newFiles) {

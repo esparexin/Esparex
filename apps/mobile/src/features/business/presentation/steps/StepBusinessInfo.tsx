@@ -25,7 +25,7 @@ export function StepBusinessInfo({ formState, onChange }: StepBusinessInfoProps)
             Business Name *
           </AppText>
           <TextInput
-            className="border border-border rounded-xl px-3 py-2.5 text-body-lg text-foreground bg-background"
+            className="border border-border rounded-xl px-3 py-2.5 font-normal text-body-lg text-foreground bg-background"
             placeholder="e.g. Metro Electronics & Spare Parts"
             placeholderTextColor={base.slate[500]}
             value={formState.name}
@@ -38,7 +38,7 @@ export function StepBusinessInfo({ formState, onChange }: StepBusinessInfoProps)
             Business Category / Type *
           </AppText>
           <TextInput
-            className="border border-border rounded-xl px-3 py-2.5 text-body-lg text-foreground bg-background"
+            className="border border-border rounded-xl px-3 py-2.5 font-normal text-body-lg text-foreground bg-background"
             placeholder="e.g. Repair services, Spare parts"
             placeholderTextColor={base.slate[500]}
             value={formState.businessType}
@@ -51,7 +51,7 @@ export function StepBusinessInfo({ formState, onChange }: StepBusinessInfoProps)
             Contact Mobile *
           </AppText>
           <TextInput
-            className="border border-border rounded-xl px-3 py-2.5 text-body-lg text-foreground bg-background"
+            className="border border-border rounded-xl px-3 py-2.5 font-normal text-body-lg text-foreground bg-background"
             placeholder="10-digit mobile number"
             placeholderTextColor={base.slate[500]}
             keyboardType="phone-pad"
@@ -66,7 +66,7 @@ export function StepBusinessInfo({ formState, onChange }: StepBusinessInfoProps)
             Contact Email *
           </AppText>
           <TextInput
-            className="border border-border rounded-xl px-3 py-2.5 text-body-lg text-foreground bg-background"
+            className="border border-border rounded-xl px-3 py-2.5 font-normal text-body-lg text-foreground bg-background"
             placeholder="business@example.com"
             placeholderTextColor={base.slate[500]}
             keyboardType="email-address"
@@ -81,7 +81,7 @@ export function StepBusinessInfo({ formState, onChange }: StepBusinessInfoProps)
             Description (Optional)
           </AppText>
           <TextInput
-            className="border border-border rounded-xl px-3 py-2.5 text-body-lg text-foreground bg-background h-20"
+            className="border border-border rounded-xl px-3 py-2.5 font-normal text-body-lg text-foreground bg-background h-20"
             textAlignVertical="top"
             placeholder="Describe your services, working hours, or specialized spare parts..."
             placeholderTextColor={base.slate[500]}

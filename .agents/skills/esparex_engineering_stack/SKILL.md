@@ -31,7 +31,7 @@ Keep configured coverage floors. Web requires 50% statements and 40% branches, a
 
 ## Engineering and review
 
-- Prefer strict TypeScript, clear names, early returns and cohesive functions. Extract responsibilities before splitting files. Use the [executable limits](../../../scripts/policy/source-limits.cjs) and existing ratchets.
+- Prefer strict TypeScript, clear names, early returns and cohesive functions. Extract responsibilities before splitting files. Use the [executable limits](../../../scripts/policy/source-limits.cjs) for every maintained file. Reject size waivers, new suppressions and nonempty hygiene baselines. Exercise the failing case and its boundary.
 - Derive API types from shared schemas. Preserve input/output differences and call `Schema.parse(...)` on the server before returning schema-backed responses and validate on the client, including envelopes and pagination. Keep mapping in mappers and policy in core. Preserve intentional nulls. Use `ignoreUndefined: true` on MongoDB clients. Normalize legacy nulls for non-nullable optionals in shared persistence mappers, preserve false, zero and valid empty strings. Omit absent optional fields and explicitly unset removed database fields.
 - Validate untrusted input, enforce server authorization, protect secrets and check injection, CSRF, object access and rate limits. Propagate failures through centralized error handling. Avoid unsafe casts and silent errors.
 - Check query bounds, indexes, repeated requests, N+1 queries and unnecessary renders. Measure before adding caching or memoization.

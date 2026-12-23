@@ -58,7 +58,7 @@ export const DescriptionField = ({
         maxLength={MAX_AD_DESCRIPTION_CHARS}
         autoCapitalize="sentences"
         autoCorrect
-        className="p-3 bg-card border border-border rounded-xl text-foreground text-body-lg min-h-[96px] text-top"
+        className="p-3 bg-card border border-border rounded-xl text-foreground font-normal text-body-lg min-h-[96px] text-top"
         accessibilityLabel="Listing description"
       />
 

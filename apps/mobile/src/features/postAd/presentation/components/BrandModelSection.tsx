@@ -85,7 +85,7 @@ export const BrandModelSection = ({
             onChangeText={(text) => onSelectBrand({ customBrandName: text, brandName: text })}
             placeholder="e.g. Apple, Dell, Samsung"
             placeholderTextColor={base.slate[500]}
-            className="p-3 bg-muted border border-border rounded-xl text-foreground text-body-lg"
+            className="p-3 bg-muted border border-border rounded-xl text-foreground font-normal text-body-lg"
           />
         </View>
       )}
@@ -132,7 +132,7 @@ export const BrandModelSection = ({
               onChangeText={(text) => onSelectModel({ customModelName: text, modelName: text })}
               placeholder="e.g. Inspiron 15, MacBook Pro M2"
               placeholderTextColor={base.slate[500]}
-              className="p-3 bg-muted border border-border rounded-xl text-foreground text-body-lg"
+              className="p-3 bg-muted border border-border rounded-xl text-foreground font-normal text-body-lg"
             />
           )}
         </View>

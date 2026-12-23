@@ -53,7 +53,7 @@ export const AdCardList = memo(function AdCardList({
       )}
     >
       <CardContent className="p-2.5 sm:p-3.5">
-        <div className="flex min-w-0 items-start gap-2.5 sm:gap-4">
+        <div className="flex min-w-0 flex-wrap items-start gap-2.5 sm:gap-4">
           <AdCardCover
             ad={ad}
             imageUrl={imageUrl}
@@ -64,9 +64,9 @@ export const AdCardList = memo(function AdCardList({
           />
 
           {/* List View Content */}
-          <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5 min-h-[5.5rem] sm:min-h-[6.5rem]">
-            <div className="flex min-w-0 items-start justify-between gap-2">
-              <div className="flex-1 min-w-0">
+          <div className="flex min-w-0 grow basis-36 flex-col justify-between py-0.5 min-h-[5.5rem] sm:min-h-[6.5rem]">
+            <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
+              <div className="grow basis-24 min-w-0">
                 <AdCardMeta ad={ad} href={resolvedHref} onClick={onClick} variant="list" />
               </div>
               <div className="relative z-20 shrink-0">

@@ -94,7 +94,10 @@
     "governance": {
       "extends": "documentation",
       "gates": [
-        "governance_validation"
+        "governance_validation",
+        "guard:pr-quality",
+        "repo:gate",
+        "lint:ci"
       ]
     },
     "shared": {
@@ -167,7 +170,7 @@
   },
   "change_rules": [
     {
-      "trigger": "AGENTS.md, .agents/**, docs/governance/**, governance/**, .github/workflows/**, scripts/git/**, scripts/policy/**, knip.json",
+      "trigger": "AGENTS.md, .agents/**, docs/governance/**, governance/**, .github/workflows/**, scripts/git/**, scripts/policy/**, scripts/guard-pr-quality.js, knip.json, .jscpd*.json, eslint*.mjs, eslint-baseline.json, .husky/**, dangerfile.js",
       "condition": "any governance change",
       "resolved_risk": "low",
       "profile": "governance"
