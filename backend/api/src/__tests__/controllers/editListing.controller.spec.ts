@@ -114,10 +114,7 @@ describe('editListing.controller', () => {
         expect(mockUpdateAd).not.toHaveBeenCalled();
     });
 
-    // ── 6. Location allowed when DRAFT ───────────────────────────────────────
-
     it('allows location change when listing status is DRAFT', async () => {
-        // hasOwnField returns true for location, but status is draft so guard skips
         mockHasOwnField.mockImplementation((_obj: unknown, field: string) => field === 'location');
         const updatedListing = { _id: LISTING_ID, location: { city: 'Delhi' } };
         mockUpdateAd.mockResolvedValue(updatedListing);
@@ -129,7 +126,10 @@ describe('editListing.controller', () => {
         await editListing(req, res, next);
 
         expect(mockUpdateAd).toHaveBeenCalledTimes(1);
-        expect(mockSendSuccessResponse).toHaveBeenCalledWith(res, updatedListing, 'Listing updated successfully');
+        const { schema } = mockSendSuccessResponse.mock.calls[0][2];
+        expect(schema.safeParse({ success: true, data: {}, error: null,
+            meta: { timestamp: new Date().toISOString(), path: "/listings" } }).success).toBe(false);
+        expect(mockSendSuccessResponse).toHaveBeenCalledWith(res, updatedListing, { message: 'Listing updated successfully', schema: expect.anything() });
     });
 
     // ── 7. Happy path ─────────────────────────────────────────────────────────
@@ -153,7 +153,7 @@ describe('editListing.controller', () => {
                 sellerId: USER_ID,
             })
         );
-        expect(mockSendSuccessResponse).toHaveBeenCalledWith(res, updatedListing, 'Listing updated successfully');
+        expect(mockSendSuccessResponse).toHaveBeenCalledWith(res, updatedListing, { message: 'Listing updated successfully', schema: expect.anything() });
         expect(next).not.toHaveBeenCalled();
     });
 

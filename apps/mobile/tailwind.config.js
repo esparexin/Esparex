@@ -10,7 +10,6 @@
  * The app always renders in light mode regardless of OS preference.
  * darkMode is omitted so NativeWind does not generate dark: variant output.
  */
-const { typography, nativeFontSizes, base, mobileSemanticColors } = require("../../packages/design-tokens/dist/index.js");
 
 const light = mobileSemanticColors.light;
 

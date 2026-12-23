@@ -1,3 +1,4 @@
+import { listingResourceSchema } from "@esparex/contracts";
 import { apiClient } from "@/lib/api/client";
 import { API_ROUTES } from '../../routes';
 import { toApiResult, unwrapApiPayload } from '@/lib/api/result';
@@ -24,11 +25,11 @@ export const getListingById = async (
         if (typeof window === 'undefined') {
             const json = await fetchUserApiJson(endpoint, { cache: 'no-store', headers: { Accept: 'application/json', ...(headers || {}) } });
             const payload = unwrapApiPayload(json);
-            return payload ? normalizeListing(payload) : null;
+            return payload ? normalizeListing(listingResourceSchema.parse(payload)) : null;
         }
         const { data: result, statusCode } = await toApiResult<UserListing>(apiClient.get(endpoint, { headers, silent: true }));
         if (statusCode === 404 || !result) return null;
-        return normalizeListing(result);
+        return normalizeListing(listingResourceSchema.parse(result));
     } catch (e) {
         if (typeof window === 'undefined' && options?.throwOnServerError) {
             const status = typeof (e as { status?: unknown })?.status === 'number'

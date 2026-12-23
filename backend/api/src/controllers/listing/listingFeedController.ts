@@ -8,9 +8,8 @@ import { z } from 'zod';
 import { getAdsQuerySchema, homeFeedQuerySchema, trendingAdsQuerySchema } from '@esparex/core';
 import { LISTING_STATUS } from "@esparex/contracts";
 import { respond } from "../../utils/respond";
-import { HomeFeedResponse, ApiResponse } from "@esparex/contracts";
-import { Ad } from "@esparex/contracts";
-import { hasLegacyAdUserIdAlias, sendLegacyAliasError, getViewerIdForFeed, buildGetAdsFilters, buildPaginationOptions, normalizePagination, sendPaginatedResponse } from './listingSearchRequest';
+import { listingFeedEnvelope } from "@esparex/contracts";
+import { hasLegacyAdUserIdAlias, sendLegacyAliasError, getViewerIdForFeed, buildGetAdsFilters, buildPaginationOptions, normalizePagination, listingPage, sendListingPage } from './listingSearchRequest';
 
 /**
  * GET /api/v1/listings/nearby
@@ -46,7 +45,7 @@ export const getNearbyListings = async (req: Request, res: Response, next: NextF
 
         const pagination = normalizePagination(result, query);
 
-        return sendPaginatedResponse(req, res, result.data as Ad[], pagination);
+        return sendListingPage(req, res, listingPage(result.data, pagination));
     } catch (error: unknown) {
         next(error);
     }
@@ -79,10 +78,7 @@ export const getHomeFeed = async (req: Request, res: Response, next: NextFunctio
             listingType: query.listingType,
         });
 
-        const payload = respond<ApiResponse<HomeFeedResponse>>({
-            success: true,
-            data: data
-        });
+        const payload = respond({ success: true, data }, listingFeedEnvelope);
         const etagValue = `W/"${Buffer.from(JSON.stringify(payload)).toString('base64').substring(0, 24)}"`;
         res.setHeader('ETag', etagValue);
         res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
@@ -108,10 +104,7 @@ export const getTrending = async (req: Request, res: Response, next: NextFunctio
             categoryId: query.categoryId,
         });
 
-        return res.json(respond<ApiResponse<{ ads: Ad[] }>>({
-            success: true,
-            data: data as { ads: Ad[] }
-        }));
+        return res.json(respond({ success: true, data }, listingFeedEnvelope));
     } catch (error: unknown) {
         return next(error);
     }

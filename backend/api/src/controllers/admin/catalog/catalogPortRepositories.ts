@@ -37,7 +37,7 @@ export interface CatalogAdminEntity {
  * repository port — no Mongoose model access in the backend.
  */
 export interface CatalogAdminRepository {
-    readonly entityName: string;
+    readonly entityName: keyof typeof import("@esparex/contracts").catalogResponseSchemas;
     /** Entity schema carries `categoryIds` (drives the activation guard). */
     readonly supportsCategoryIds: boolean;
     /** Entity schema carries `approvalStatus` (derived on toggle). */

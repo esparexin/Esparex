@@ -12,6 +12,8 @@ import {
 import {
     type DbListing,
     PUBLIC_LISTING_PROJECTION,
+    listingInsert,
+    listingUpdate,
     toDomain,
 } from '../../../../domains/listings/mappers/MongoListingMapper';
 
@@ -135,21 +137,21 @@ export class MongoListingRepositoryAdapter implements ListingRepositoryPort {
     }
 
     async insert(listing: ListingUpdate, session?: unknown): Promise<Listing> {
-        const docs = await AdModel.create([listing as Record<string, unknown>], { session: session as ClientSession });
+        const docs = await AdModel.create([listingInsert(listing)], { session: session as ClientSession });
         const rawDoc: unknown = docs[0];
         return toDomain(rawDoc as DbListing);
     }
 
     async updateOne(id: string, update: ListingUpdate, session?: unknown): Promise<Listing | null> {
         const safeId = typeof id === 'string' && mongoose.Types.ObjectId.isValid(id) ? new mongoose.Types.ObjectId(id) : String(id);
-        const updateDoc = Object.keys(update).some(k => k.startsWith('$')) ? update : { $set: update };
+        const updateDoc = listingUpdate(update);
         const query = AdModel.findByIdAndUpdate(safeId, updateDoc, { returnDocument: 'after', runValidators: true, session: session as ClientSession });
         const doc = await resolveMongoQuery<DbListing | null>(query);
         return doc ? toDomain(doc) : null;
     }
 
     async updateOneByFilter(filter: ListingFilter, update: ListingUpdate, session?: unknown): Promise<Listing | null> {
-        const updateDoc = Object.keys(update).some(k => k.startsWith('$')) ? update : { $set: update };
+        const updateDoc = listingUpdate(update);
         const filterDoc = buildMongoFilter(filter);
         const targetId = (filterDoc._id as { $in?: unknown[] } | undefined)?.$in?.[0] ?? filterDoc._id;
         const query = AdModel.findOneAndUpdate(
@@ -162,7 +164,7 @@ export class MongoListingRepositoryAdapter implements ListingRepositoryPort {
     }
 
     async updateMany(filter: ListingFilter, update: ListingUpdate, session?: unknown): Promise<number> {
-        const updateDoc = Object.keys(update).some(k => k.startsWith('$')) ? update : { $set: update };
+        const updateDoc = listingUpdate(update);
         const filterDoc = buildMongoFilter(filter);
         if (typeof AdModel.updateMany === 'function') {
             const result = await resolveMongoQuery<{ modifiedCount?: number } | null>(

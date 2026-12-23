@@ -1,4 +1,3 @@
-const path = require('path');
 function globToRegExp(glob) {
   const escaped = glob
     .replace(/[.+^${}()|[\]\\]/g, '\\$&')
@@ -23,10 +22,7 @@ function isTestPath(relPath) {
   return (
     relPath.includes('__tests__') ||
     relPath.includes('__mocks__') ||
-    relPath.endsWith('.spec.ts') ||
-    relPath.endsWith('.spec.tsx') ||
-    relPath.endsWith('.test.ts') ||
-    relPath.endsWith('.test.tsx')
+    /\.(spec|test)\.[cm]?[jt]sx?$/.test(relPath)
   );
 }
 
@@ -40,7 +36,15 @@ function isDocsOnlyChange(relPath) {
  */
 function scanAddedLines(relPath, addedLines) {
   const violations = [];
-  if (isTestPath(relPath)) return violations;
+  if (addedLines.some(line => /(?:\/\/|\/\*)\s*(?:eslint-disable\b|jscpd:ignore|@knipignore\b)/i.test(line))) {
+    violations.push('New inline suppression in ' + relPath);
+  }
+  if (isTestPath(relPath)) {
+    if (addedLines.some(line => /^\s*(?:[xf](?:it|describe)|(?:test|it|describe)(?:\.describe)?\.(?:only|skip|fixme))\s*\(/.test(line))) {
+      violations.push('Disabled or focused test in ' + relPath);
+    }
+    return violations;
+  }
   const text = addedLines.join('\n');
   const inWeb = relPath.startsWith('apps/web/');
   const inUi = relPath.startsWith('packages/ui/');
@@ -122,8 +126,8 @@ function parseDeclaredScope(evidenceText) {
 function declaresPath(declared, relPath) {
   const normalized = relPath.replace(/\\/g, '/');
   return declared.some((d) => {
-    const dd = String(d).replace(/\\/g, '/').replace(/^[./]+/, '');
-    return normalized === dd || normalized.endsWith(`/${dd}`) || dd === path.basename(normalized);
+    const dd = String(d).replace(/\\/g, '/').replace(/^\.\//, '');
+    return normalized === dd;
   });
 }
 
@@ -147,7 +151,7 @@ function evaluateScope({ newFiles, highRiskTouched, evidenceText }) {
   const errors = [];
   const warnings = [];
   if (hasScopeOverride(evidenceText)) {
-    return { errors, warnings, note: 'scope override evidence present' };
+    warnings.push('Scope override requests still require ownership evidence and declared files.');
   }
   if (highRiskTouched.length === 0) return { errors, warnings, note: 'no high-risk files touched' };
   if (!hasScopeEvidence(evidenceText)) {
@@ -158,7 +162,7 @@ function evaluateScope({ newFiles, highRiskTouched, evidenceText }) {
     return { errors, warnings, note: 'evidence missing' };
   }
   const declared = parseDeclaredScope(evidenceText);
-  if (declared.length === 0) return { errors, warnings, note: 'evidence present, no declared file list to diff against' };
+  if (declared.length === 0) return { errors: ['Missing declared files for high-risk change'], warnings };
   const undeclared = [...highRiskTouched, ...newFiles.filter((f) => /\.(ts|tsx)$/.test(f))].filter((f) => !declaresPath(declared, f));
   if (undeclared.length > 0) {
     errors.push(`Actual diff exceeds declared scope. Undeclared shared/new files: ${undeclared.join(', ')}. Update the declared scope or revert.`);

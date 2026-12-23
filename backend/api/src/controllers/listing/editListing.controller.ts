@@ -1,3 +1,4 @@
+import { resourceEnvelope, listingProjectionSchema } from "@esparex/contracts";
 import { Request, Response, NextFunction } from 'express';
 import { sendErrorResponse } from "../../utils/errorResponse";
 import { sendSuccessResponse } from "../../utils/respond";
@@ -85,7 +86,7 @@ export const editListing = async (req: Request, res: Response, next: NextFunctio
             sellerId: user._id.toString()
         });
 
-        return sendSuccessResponse(res, updatedListing, 'Listing updated successfully');
+        return sendSuccessResponse(res, updatedListing, { schema: resourceEnvelope(listingProjectionSchema), message: 'Listing updated successfully' });
     } catch (error) {
         next(error);
     }

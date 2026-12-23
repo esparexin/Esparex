@@ -1,6 +1,7 @@
+set -e
 node scripts/guard-generated-artifacts.js
 node scripts/enforce-no-new-unused-imports.js --staged
 node scripts/guard-type-cast-baseline.js
 node scripts/enforce-design-token-adoption.js --staged
-node scripts/guard-pr-quality.js --staged
 npx lint-staged
+node scripts/guard-pr-quality.js --staged

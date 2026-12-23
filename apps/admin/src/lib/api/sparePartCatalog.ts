@@ -1,3 +1,4 @@
+import { catalogEnvelope } from "@esparex/contracts";
 import { adminFetch } from "./adminClient";
 import { ADMIN_ROUTES } from "./routes";
 import { buildQueryString } from "./queryParams";
@@ -25,7 +26,7 @@ export async function getSpareParts(filters?: SparePartFilters) {
         ...rest,
         ...(normalizedQuery ? { q: normalizedQuery } : {}),
     });
-    return adminFetch<SparePart[]>(`${ADMIN_ROUTES.SPARE_PARTS}?${query}`);
+    return adminFetch<SparePart[]>(`${ADMIN_ROUTES.SPARE_PARTS}?${query}`).then(catalogEnvelope("SparePart", true));
 }
 
 export async function deleteSparePart(id: string) {
@@ -38,14 +39,14 @@ export async function createSparePart(data: CreateSparePartDTO) {
     return adminFetch<SparePart>(ADMIN_ROUTES.SPARE_PARTS, {
         method: "POST",
         body: data
-    });
+    }).then(catalogEnvelope("SparePart"));
 }
 
 export async function updateSparePart(id: string, data: UpdateSparePartDTO) {
     return adminFetch<SparePart>(ADMIN_ROUTES.SPARE_PART_BY_ID(id), {
         method: "PATCH",
         body: data
-    });
+    }).then(catalogEnvelope("SparePart"));
 }
 
 export async function toggleSparePartStatus(id: string) {

@@ -22,13 +22,20 @@ Esparex is a marketplace for listings, repair services and spare parts, with bus
 | docs / audit-reports | Architecture/operations/tracking and point-in-time evidence |
 | .github / .agents | CI/ownership configuration and engineering workflow/skills |
 
+[Workspace paths](.agents/policy_engine/POLICY_ENGINE.json) and the [ownership registry](.agents/governance/CANONICAL_OWNERSHIP_REGISTRY.json) govern package boundaries. ARCH-001 checks literal imports and re-exports, including relative references. SSOT-001 checks prohibited directories and application symbol conflicts.
+The inventory and quality guard share [classification and physical counting](scripts/policy/source-limits.cjs). Count blank and comment lines once, including a final unterminated line. The staged index, push and CI use the same ceilings without waivers. Scope changes require owner review.
+
 The npm workspace graph is defined by root package.json. Node 22 is the declared baseline (.nvmrc); this audit host ran Node 26.10.0/npm 11.19.1, so host results are not an exact CI-runtime reproduction. package-lock.json owns dependency resolution.
 
 ## 1. Ownership and request flow
 
 UI → typed API client → Express validation and authorization → core service → repository port → adapter.
 The return path goes through the owning mapper, response schema, serialization and typed consumer.
-A transport envelope or TypeScript generic alone does not validate runtime data.
+Use the resource schemas in `packages/contracts` on serialized output, cached reads and clients.
+Validate collections before caching or returning a conditional response. Keep compatibility projections
+explicit. A transport envelope or TypeScript generic alone does not validate runtime data.
+MongoDB clients inherit `core/src/config/db/driver-options.json` (CONTRACT-001). Listing mappers omit
+absent fields, retain intentional nulls and distinguish an explicit `$unset` from an omitted update.
 
 - Applications own rendering, navigation and view state. Pass typed objects across boundaries.
 - Application mappers project domain objects to requests. Infrastructure mappers turn responses into domain values.
