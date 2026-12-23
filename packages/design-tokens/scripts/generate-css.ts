@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { colors } from '../src/colors';
-import { typography } from '../src/typography';
+import { typography, webTypography } from '../src/typography';
 import { durations } from '../src/durations';
 
 // Helper to convert hex to HSL (Tailwind format: "H S% L%")
@@ -68,6 +68,11 @@ function generateCss() {
     css += `    --font-weight-${key}: ${weight};\n`;
   }
   css += `\n`;
+
+  for (const [key, value] of Object.entries(webTypography.lineHeight)) {
+    css += `    --leading-${key}: ${value};\n`;
+  }
+  css += `    --tracking-wider: ${webTypography.letterSpacing.wider};\n`;
 
   // Durations
   css += `    /* Durations (SSOT) */\n`;

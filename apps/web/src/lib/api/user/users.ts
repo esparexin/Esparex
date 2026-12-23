@@ -11,10 +11,6 @@ import type {
 import { toSafeImageSrc } from '@/lib/image/imageUrl';
 import { fetchUserApiJson, type ServerFetchOptions } from './server';
 
-// --- Types ---
-
-// --- API Functions ---
-
 /**
  * Get current user profile
  */
@@ -109,22 +105,21 @@ export const getUserProfile = async (
     };
 };
 
-/**
- * Update current user profile
- */
-export const updateProfile = async (
+export const updateProfileResult = async (
     userData: (Partial<User> & { notificationSettings?: unknown }) | FormData,
     options?: EsparexRequestConfig
-): Promise<User | null> => {
-    const { data } = await toApiResult<User>(
-        apiClient.patch(API_ROUTES.USER.USERS_ME, userData, options)
-    );
-    if (!data) return null;
+) => {
+    const result = await toApiResult<User>(apiClient.patch(API_ROUTES.USER.USERS_ME, userData, options));
+    const { data } = result;
     return {
-        ...data,
-        profilePhoto: toSafeImageSrc(data.profilePhoto, '')
+        ...result,
+        data: data ? { ...data, profilePhoto: toSafeImageSrc(data.profilePhoto, '') } : null,
     };
 };
+
+// Preserve the nullable user contract for notification settings.
+export const updateProfile = async (...args: Parameters<typeof updateProfileResult>): Promise<User | null> =>
+    (await updateProfileResult(...args)).data;
 
 /**
  * Save an ad

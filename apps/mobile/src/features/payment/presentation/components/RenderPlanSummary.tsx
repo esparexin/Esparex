@@ -12,7 +12,7 @@ export function renderPlanSummary(planSelectionState: ReturnType<typeof usePlanS
             </AppText>
             <View className="flex-row justify-between">
               <View className="items-center flex-1">
-                <AppText variant="h2" className="font-extrabold text-background">
+                <AppText variant="h2" className="font-bold text-background">
                   {wallet?.adCredits ?? 0}
                 </AppText>
                 <AppText variant="caption" className="text-background mt-0.5">
@@ -20,7 +20,7 @@ export function renderPlanSummary(planSelectionState: ReturnType<typeof usePlanS
                 </AppText>
               </View>
               <View className="items-center flex-1">
-                <AppText variant="h2" className="font-extrabold text-background">
+                <AppText variant="h2" className="font-bold text-background">
                   {wallet?.spotlightCredits ?? 0}
                 </AppText>
                 <AppText variant="caption" className="text-background mt-0.5">
@@ -28,7 +28,7 @@ export function renderPlanSummary(planSelectionState: ReturnType<typeof usePlanS
                 </AppText>
               </View>
               <View className="items-center flex-1">
-                <AppText variant="h2" className="font-extrabold text-background">
+                <AppText variant="h2" className="font-bold text-background">
                   {wallet?.smartAlertSlots ?? 0}
                 </AppText>
                 <AppText variant="caption" className="text-background mt-0.5">

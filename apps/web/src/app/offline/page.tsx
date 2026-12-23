@@ -1,3 +1,4 @@
+import { typography } from "@esparex/design-tokens";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Card } from "@esparex/ui";
@@ -13,8 +14,7 @@ export default function OfflinePage() {
     return (
         <main
             className="flex min-h-screen flex-col items-center justify-center p-4 sm:p-6 bg-muted text-foreground"
-            // design-token-ignore: offline fallback page must inline system font in case CSS bundle fails
-            style={{ fontFamily: "system-ui, -apple-system, sans-serif" }}
+            style={typography.offlineStyle}
         >
             <Card
                 className="w-full max-w-sm mx-auto bg-background border border-border/80 rounded-2xl shadow-xl p-8 sm:p-10 text-center transition-all"
@@ -47,8 +47,7 @@ export default function OfflinePage() {
                     <Link
                         href="/"
                         className="w-full sm:w-auto inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border bg-background hover:bg-muted px-6 text-body font-semibold text-foreground-secondary transition-all shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        // design-token-ignore: offline fallback page must inline system font in case CSS bundle fails
-                        style={{ fontFamily: "system-ui, -apple-system, sans-serif" }}
+                        style={typography.offlineStyle}
                     >
                         <Home className="h-4 w-4 shrink-0" width={16} height={16} />
                         <span>Go to homepage</span>

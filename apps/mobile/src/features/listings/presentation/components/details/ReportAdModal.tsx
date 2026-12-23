@@ -112,7 +112,7 @@ export const ReportAdModal = ({ visible, adId, adTitle, onClose }: ReportAdModal
               placeholderTextColor={base.slate[500]}
               multiline
               numberOfLines={3}
-              className="p-3 bg-muted border border-border rounded-xl text-foreground text-body-lg min-h-[72px] text-top mb-5"
+              className="p-3 bg-muted border border-border rounded-xl text-foreground font-normal text-body-lg min-h-[72px] text-top mb-5"
             />
 
             {/* Action buttons */}

@@ -4,15 +4,16 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { runStandalone, ROOT } = require('../shared');
 
-const { newFindings } = require('./diff-scope');
-const META = { id: 'KNIP-001', name: 'Knip Unused & Duplicate Export Baseline', version: '2.0.0', category: 'Architecture' };
-const BASELINE_PATH = path.join(ROOT, 'scripts/policy/knip-baseline.json');
+const { newFindings, verifyZero } = require('./diff-scope');
 const limits = {
   files: 'maxUnusedFiles',
   exports: 'maxUnusedExports',
   types: 'maxUnusedTypes',
   duplicates: 'maxDuplicateExports',
 };
+const META = { id: 'KNIP-001', name: 'Knip Unused & Duplicate Export Baseline', version: '2.0.0', category: 'Architecture' };
+const BASELINE_PATH = path.join(ROOT, 'scripts/policy/knip-baseline.json');
+
 
 // Knip sees source imports, but inferred service returns also expose model interfaces.
 function recordModelReferences(refs, file, text) {
@@ -117,7 +118,9 @@ function scan() {
     cwd: ROOT, encoding: 'utf8', maxBuffer: 50 * 1024 * 1024, env: { ...process.env, CI: 'true' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
-  return assess(parseReport(raw, coreModelReferences()), JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8')));
+  const baseline = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'));
+  verifyZero(baseline, Object.values(limits));
+  return assess(parseReport(raw, coreModelReferences()), baseline);
 }
 
 function run(val, context = {}) {
@@ -128,10 +131,6 @@ function run(val, context = {}) {
     for (const error of result.errors) val.error(error);
     if (result.dependencies.length) val.info(`Knip dependencies for review: ${result.dependencies.join(', ')}`);
     val.info(`Knip findings: ${JSON.stringify(result.counts)}`);
-    if (result.next) {
-      fs.writeFileSync(BASELINE_PATH, JSON.stringify({ ...result.next, updatedAt: new Date().toISOString() }, null, 2) + '\n');
-      val.error('Knip baseline tightened. Review and commit the updated baseline before pushing.');
-    }
   } catch (error) {
     val.error(`Knip validation failed: ${error.message}`);
   }
@@ -140,4 +139,4 @@ function run(val, context = {}) {
 if (require.main === module) {
   runStandalone(META, run);
 }
-module.exports = { meta: META, run, scan, parseReport, assess, recordModelReferences };
+module.exports = { meta: META, limits, run, scan, parseReport, assess, recordModelReferences };

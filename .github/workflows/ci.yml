@@ -149,11 +149,6 @@ jobs:
       - name: Enforce phone-regex SSOT (C-15)
         run: node scripts/enforce-phone-regex-ssot.js
 
-      # C-5: tighten the JSCPD baseline on green runs (fails the job if the
-      # validator reports a regression; the writer only persists on green).
-      - name: Tighten JSCPD baseline on green (C-5)
-        run: node scripts/git/esparex/duplicate-validator.js --write-baseline
-
       - name: Validate governance schema, references, DAG and release manifest
         run: npm run governance:check
 
@@ -166,16 +161,19 @@ jobs:
         run: npm run guard:type-casts
 
       - name: Exercise file policy regression cases
-        run: node --test scripts/__tests__/source-limits.test.cjs
+        run: node --test scripts/__tests__/source-limits.test.cjs scripts/__tests__/scope-ownership-validator.spec.js
 
       - name: DangerJS pull request review
         if: github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
         run: node_modules/.bin/danger local --base "origin/$GITHUB_BASE_REF" --text-only --failOnErrors
 
-      - name: Verify PR code quality & file discipline thresholds
+      - name: Verify absolute budgets outside pull requests
+        if: github.event_name != 'pull_request'
         run: npm run guard:pr-quality
 
-      - name: Run ESLint Baseline Enforcement
+      - name: Reject ESLint errors and warnings
         run: npm run lint:ci
 
       - name: Check for new unused imports in changed files

@@ -14,6 +14,9 @@ const SUPPRESSION_PATTERN = /typography-ssot-ignore(?::\s*(.+))?/;
  * --text-h5 — non-canonical CSS variable removed from design-token emit
  * --text-h6 — non-canonical CSS variable removed from design-token emit
  */
+// CSS, React styles and NativeWind share the same typography owner.
+const LOCAL_TYPE = /\b(?:font-size|font-weight|line-height|letter-spacing|fontSize|fontWeight|lineHeight|letterSpacing)\s*:\s*["']?-?(?:\d|\.\d)|\bfontFamily\s*:\s*["'`]|(?:^|[;{\s])font-family\s*:\s*(?!\s|inherit|var\()|\b(?:tracking|leading)-\[-?[\d.]|\btext-body-sm\b|@font-face|next\/font\/google/;
+
 const BANNED_TOKEN_PATTERNS = [
     {
         pattern: /\btext-2xs\b/,
@@ -68,12 +71,24 @@ const walkDir = (dir) => {
         if (entry.isDirectory()) {
             if (["node_modules", ".next", "dist", "coverage", "build"].includes(entry.name)) continue;
             walkDir(fullPath);
-        } else if (entry.isFile() && (fullPath.endsWith(".ts") || fullPath.endsWith(".tsx") || fullPath.endsWith(".js") || fullPath.endsWith(".jsx"))) {
+        } else if (entry.isFile() && (fullPath.endsWith(".ts") || fullPath.endsWith(".tsx") || fullPath.endsWith(".js") || fullPath.endsWith(".jsx") || fullPath.endsWith(".css"))) {
             const content = fs.readFileSync(fullPath, "utf-8");
             const lines = content.split("\n");
 
             lines.forEach((line, index) => {
                 const relPath = path.relative(repoRoot, fullPath);
+
+                if (!relPath.includes("__tests__") && !/^\s*(?:\/\/|\/\*|\*)/.test(line)) {
+                    const localLoader = line.includes("next/font/local") && relPath !== "packages/ui/src/primaryFont.ts";
+                    const localType = LOCAL_TYPE.exec(line);
+                    if (localType || localLoader) {
+                        bannedViolations.push({
+                            file: relPath, line: index + 1, token: localType?.[0] ?? "next/font/local",
+                            remedy: "Use @esparex/design-tokens and the shared UI font loader.",
+                            code: line.trim(),
+                        });
+                    }
+                }
 
                 // Check for explicitly banned (retired) typography tokens — no suppressions allowed.
                 for (const { pattern, token, remedy } of BANNED_TOKEN_PATTERNS) {
@@ -120,8 +135,8 @@ const walkDir = (dir) => {
                     }
                 }
 
-                // Web and Admin application zero-tolerance checks
-                if ((relPath.startsWith("apps/web/src") || relPath.startsWith("apps/admin/src")) && !relPath.includes("__tests__")) {
+                // Check the raw scale and weights across all five UI workspaces.
+                if (!relPath.includes("__tests__")) {
                     if (!line.trim().startsWith("//") && !line.trim().startsWith("*")) {
                         const cleanedLine = line
                             .replace(/\btext-body-lg\b/g, "")
@@ -148,7 +163,7 @@ const walkDir = (dir) => {
                             });
                         }
 
-                        if (/\btext-caption\s+(sm|md):text-body\b/.test(line)) {
+                        if (relPath.startsWith("apps/") && /\btext-caption\s+(sm|md):text-body\b/.test(line)) {
                             responsiveJumpViolations.push({
                                 file: relPath,
                                 line: index + 1,
@@ -163,7 +178,7 @@ const walkDir = (dir) => {
 
             // Mobile Input Zoom Safety Gate (WCAG 2.2 AA / iOS Safari auto-zoom prevention)
             // Inputs in user-facing applications (apps/web, apps/admin, apps/mobile, packages/ui, packages/mobile-ui)
-            // must render >= 16px (1rem / text-base / text-body-lg) on mobile viewports (< md:)
+            // must render >= 16px (1rem / text-body-lg) on mobile viewports (< md:)
             const relPath = path.relative(repoRoot, fullPath);
             const inputTagRegex = /<(?:input|textarea|select|Input|Textarea|ControlledInput|ControlledTextarea|SelectTrigger)\b[^>]*className=(?:\{cn\(|["`])([^"`}>]+)[^>]*>/gs;
             let inputMatch;

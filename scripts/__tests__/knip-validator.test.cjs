@@ -97,12 +97,18 @@ test('duplicate guard rejects empty scans, rounded-down clones and clone replace
 });
 
 test('policy edits cannot restore a resolved identity, raise zero or duplicate an exception', () => {
-  const { verifyFindings } = require('../guard-pr-quality');
-  const zero = { ...baseline, maxUnusedTypes: 0, identities: [] };
-  assert.doesNotThrow(() => verifyFindings(zero, baseline));
-  assert.throws(() => verifyFindings({ ...zero, maxUnusedTypes: 1 }, zero));
-  assert.throws(() => verifyFindings({ ...zero, identities: baseline.identities }, zero));
-  assert.throws(() => verifyFindings({ ...baseline, identities: baseline.identities.concat(baseline.identities) }, baseline));
+  const { verifyZero } = require('../git/esparex/diff-scope');
+  const { limits: knipLimits } = require('../git/esparex/knip-validator');
+  const zero = require('../policy/knip-baseline.json');
+  const fields = Object.values(knipLimits);
+  verifyZero(zero, fields);
+  for (const field of fields) {
+    for (const value of [undefined, 1, -1, '0']) {
+      assert.throws(() => verifyZero({ ...zero, [field]: value }, fields));
+    }
+  }
+  assert.throws(() => verifyZero({ ...zero, identities: baseline.identities }, fields));
+  assert.throws(() => verifyZero({ ...zero, identities: baseline.identities.concat(baseline.identities) }, fields));
 });
 
 test('only a real cross-module declaration reference resolves a model type finding', () => {

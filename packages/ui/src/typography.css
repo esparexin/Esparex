@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground font-sans font-normal text-body antialiased; }
+  p { @apply text-body font-normal; }
+  h1 { @apply text-h3 font-bold; }
+  h2 { @apply text-h4 font-semibold; }
+  h3 { @apply text-body-lg font-semibold; }
+  h4 { @apply text-body font-semibold; }
+  h5 { @apply text-small font-semibold; }
+  h6 { @apply text-caption font-semibold; }
+
+  @screen md {
+    h1 { @apply text-h1; }
+    h2 { @apply text-h2; }
+    h3 { @apply text-h3; }
+    h4 { @apply text-h4; }
+    h5 { @apply text-body; }
+    h6 { @apply text-small; }
+  }
+}

@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 // Shared by the placeholder and the live grid, including single-line titles.
 export const gridCardLayout = {
-  grid: "grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 md:gap-3.5 lg:grid-cols-4",
+  grid: "grid grid-cols-listings gap-2.5 sm:grid-cols-3 sm:gap-3 md:gap-3.5 lg:grid-cols-4",
   cover: "aspect-[4/3] w-full",
   content: "p-2.5 sm:p-3.5 sm:pt-2.5",
   stack: "flex flex-col gap-1",

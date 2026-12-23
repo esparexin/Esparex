@@ -11,7 +11,7 @@ export function renderLoginPassword(adminLoginState: ReturnType<typeof useAdminL
           name="password"
           render={({ field }) => (
             <FormItem className="gap-0 space-y-1.5">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                 <FieldLabel className="text-caption font-semibold text-foreground-secondary ml-0.5">
                   Password
                 </FieldLabel>

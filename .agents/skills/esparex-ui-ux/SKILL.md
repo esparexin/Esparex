@@ -11,8 +11,6 @@ Follow [policy](../../../AGENTS.md) and the [engineering skill](../esparex_engin
 
 ## Choose the owner before styling
 
-Trace exports, consumers and tests in [architecture](../../../ARCHITECTURE.md) and the [registry](../../governance/CANONICAL_OWNERSHIP_REGISTRY.json). Extend the existing owner for demonstrated gaps. Check every affected surface. Never fork a primitive or introduce a second theme.
-- `packages/design-tokens` owns foundations and semantic values. Use generated platform outputs, Geist via `--font-primary` on web, discrete type and leading, and the 4px spacing grid. Change source and regenerate for shared gaps. Avoid raw values, local palettes and one-off overrides.
 - `packages/ui` owns domain-free web and Admin primitives, shells and overlays. New components require two consuming apps. `packages/mobile-ui` owns native primitives and token bindings. Keep routing, queries, listing composition and journey state in their application owners.
 - `shared` owns reusable pure formatters and utilities. `packages/contracts` owns DTOs, schemas, constants and permissions. Consume core-computed display fields and eligibility. Preserve INR formatting, trust and sponsorship disclosures, server authorization and seller privacy.
 

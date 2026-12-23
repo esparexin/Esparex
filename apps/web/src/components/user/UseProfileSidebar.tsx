@@ -31,6 +31,7 @@ export function useProfileSidebar({
     chatUnreadCount,
     plansState,
     businessState,
+    rejectionReason,
     smartAlertsState,
     deleteAccountState,
   } = useProfileSidebarState({
@@ -54,7 +55,8 @@ export function useProfileSidebar({
   const businessStatusBanner = isBannerContextual && user?.businessStatus && !isBusinessLive ? (
     <BusinessStatusBanner
       status={user.businessStatus}
-      onAction={user.businessStatus === "rejected" ? () => navigateTo("business-register") : () => handleTabChange("business")}
+      rejectionReason={rejectionReason}
+      onAction={() => handleTabChange("business")}
     />
   ) : null;
 
