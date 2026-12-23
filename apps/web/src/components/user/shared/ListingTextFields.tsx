@@ -12,10 +12,10 @@ interface ListingTitleFieldProps {
     registerProps: UseFormRegisterReturn;
     placeholder: string;
     valueLength: number;
-    maxLength?: number;
+    maxLength: number;
 }
 
-export function ListingTitleField({ label, error, required = true, registerProps, placeholder, valueLength, maxLength = 60 }: ListingTitleFieldProps) {
+export function ListingTitleField({ label, error, required = true, registerProps, placeholder, valueLength, maxLength }: ListingTitleFieldProps) {
     return (
         <Field label={label} labelClassName="text-caption sm:text-small font-medium text-foreground-secondary" error={error} required={required}>
             <div className="relative">
@@ -44,10 +44,10 @@ interface ListingDescriptionFieldProps {
     placeholder?: string;
     helperText?: string;
     valueLength: number;
-    maxLength?: number;
+    maxLength: number;
 }
 
-export function ListingDescriptionField({ label = "Description", error, required = true, registerProps, placeholder, helperText, valueLength, maxLength = 2000 }: ListingDescriptionFieldProps) {
+export function ListingDescriptionField({ label = "Description", error, required = true, registerProps, placeholder, helperText, valueLength, maxLength }: ListingDescriptionFieldProps) {
     return (
         <Field label={label} labelClassName="text-caption sm:text-small font-medium text-foreground-secondary" error={error} required={required}>
             <div className="space-y-1.5">

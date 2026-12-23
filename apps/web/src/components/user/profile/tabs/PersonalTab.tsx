@@ -2,7 +2,7 @@
 import { SafeImage } from "@/components/common/SafeImage";
 import { Button, Card, CardContent } from "@esparex/ui";
 import { FormError } from "@esparex/ui";
-import { Label } from "@esparex/ui";
+import { Field, Label } from "@esparex/ui";
 import { Input } from "@esparex/ui";
 import { User, Lock } from "@esparex/ui";
 import { notify } from "@/lib/feedback";
@@ -74,13 +74,10 @@ export function PersonalTab(props: PersonalTabProps) {
 
                     {/* 3-Column Responsive Form Grid */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                        <div className="flex flex-col gap-1.5 scroll-mt-[calc(6rem+env(safe-area-inset-top,0px))]">
-                            <Label htmlFor="profile-name" className="text-body font-semibold text-foreground-secondary">
-                                Full name <span className="text-destructive ml-0.5">*</span>
-                            </Label>
-                            <Input id="profile-name" aria-invalid={!!nameError} aria-describedby={nameError ? "profile-name-error" : undefined} type="text" placeholder="Enter your full name" className="h-11 text-body-lg md:text-body rounded-xl border-border bg-card px-3.5 font-normal text-foreground placeholder:text-body-lg md:placeholder:text-body placeholder:text-foreground-subtle focus-visible:ring-2 focus-visible:ring-primary scroll-mt-[calc(7.5rem+env(safe-area-inset-top,0px))]" {...form.register("name")} />
-                            <FormError id="profile-name-error" message={nameError} />
-                        </div>
+                        <Field id="profile-name" label="Full name" required error={nameError}
+                            labelClassName="text-body font-semibold text-foreground-secondary">
+                            <Input autoComplete="name" type="text" placeholder="Enter your full name" className="h-11 text-body-lg md:text-body rounded-xl border-border bg-card px-3.5 font-normal text-foreground placeholder:text-body-lg md:placeholder:text-body placeholder:text-foreground-subtle focus-visible:ring-2 focus-visible:ring-primary scroll-mt-[calc(7.5rem+env(safe-area-inset-top,0px))]" {...form.register("name")} />
+                        </Field>
 
                         <div className="flex flex-col gap-1.5 scroll-mt-[calc(6rem+env(safe-area-inset-top,0px))]">
                             <Label htmlFor="profile-mobile" className="text-body font-semibold text-foreground-secondary">Mobile number</Label>

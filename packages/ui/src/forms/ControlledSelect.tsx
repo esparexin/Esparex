@@ -44,20 +44,21 @@ export function ControlledSelect<
       render={({ field }) => (
         <FormItem className={className}>
           {label && <FieldLabel required={required}>{label}</FieldLabel>}
-          <FieldControl>
-            <Select onValueChange={field.onChange} defaultValue={field.value} {...props}>
-              <SelectTrigger>
+          <Select {...props} name={field.name} required={required} value={props.value ?? field.value ?? ""}
+            onValueChange={value => { field.onChange(value); props.onValueChange?.(value); }}>
+            <FieldControl>
+              <SelectTrigger ref={field.ref} onBlur={field.onBlur} aria-required={required}>
                 <SelectValue placeholder={placeholder} />
               </SelectTrigger>
-              <SelectContent>
-                {options.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </FieldControl>
+            </FieldControl>
+            <SelectContent>
+              {options.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {description && <FieldDescription>{description}</FieldDescription>}
           <FieldMessage />
         </FormItem>

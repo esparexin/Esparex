@@ -1,5 +1,6 @@
 "use client";
-import { Field, Label } from "@esparex/ui";
+import { TEXT_LIMITS } from "@esparex/contracts";
+import { Field } from "@esparex/ui";
 import { Input } from "@esparex/ui";
 import { FormError } from "@esparex/ui";
 import LocationSelector from "@/components/location/LocationSelector";
@@ -31,20 +32,15 @@ export function renderSmartAlertForm(alertLocationState: NonNullable<ReturnType<
                 autoFocusCategory={autoFocusCategory}
             />
 
-            {/* Search Keywords */}
-            <div>
-                <div className="flex items-center justify-between mb-1.5">
-                    <Label htmlFor="alert-keywords" className="text-body font-semibold text-foreground-secondary">
-                        Search Keywords {!formData.model && <span className="text-destructive">*</span>}
-                    </Label>
+            <Field id="alert-keywords" label="Search Keywords" required={!formData.model} error={errors?.keywords}
+                labelClassName="text-body font-semibold text-foreground-secondary"
+                headerExtra={
                     <span className="text-tiny font-normal tabular-nums text-foreground-subtle">
-                        {(formData.keywords || "").length}/150
+                        {(formData.keywords || "").length}/{TEXT_LIMITS.SMART_ALERT_KEYWORDS.MAX}
                     </span>
-                </div>
+                }
+            >
                 <Input
-                    id="alert-keywords"
-                    aria-invalid={Boolean(errors?.keywords)}
-                    aria-describedby={errors?.keywords ? "alert-keywords-error" : undefined}
                     disabled={Boolean(formData.model)}
                     placeholder={
                         formData.model
@@ -53,11 +49,10 @@ export function renderSmartAlertForm(alertLocationState: NonNullable<ReturnType<
                     }
                     className="h-11 rounded-xl text-body-lg md:text-body font-normal text-foreground border-border bg-card shadow-sm focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary disabled:bg-muted/50 disabled:text-foreground-subtle disabled:cursor-not-allowed placeholder:text-caption sm:placeholder:text-body"
                     value={formData.keywords || ""}
-                    maxLength={150}
+                    maxLength={TEXT_LIMITS.SMART_ALERT_KEYWORDS.MAX}
                     onChange={(e) => updateFormData({ keywords: e.target.value })}
                 />
-                <FormError id="alert-keywords-error" message={errors?.keywords} />
-            </div>
+            </Field>
 
             {/* Location */}
             <Field label="Location" required error={errors?.location} labelClassName="text-body font-semibold">

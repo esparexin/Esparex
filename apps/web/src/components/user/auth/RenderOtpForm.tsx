@@ -64,8 +64,8 @@ export function renderOtpForm(otpEntryViewState: NonNullable<ReturnType<typeof u
               name="name"
               render={({ field }) => (
                 <FormItem className="gap-0 space-y-2 text-left">
-                  <FieldLabel className="text-body sm:text-body-lg font-medium text-foreground">
-                    Your Full Name <span className="text-destructive">*</span>
+                  <FieldLabel required className="text-body sm:text-body-lg font-medium text-foreground">
+                    Your Full Name
                   </FieldLabel>
                   <FieldControl>
                     <Input

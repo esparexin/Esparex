@@ -326,7 +326,7 @@ jobs:
         run: npx wait-on http://localhost:3000 --timeout 60000
 
       - name: Run Listing Edit E2E suite
-        run: npx playwright test tests/edit-listing.spec.ts --project=chromium --workers=1
+        run: npx playwright test tests/edit-listing.spec.ts tests/listing-edit-recovery.spec.ts --project=chromium --workers=1
         working-directory: apps/web
 
       - name: Check user Web navigation, keyboard focus and mobile layout

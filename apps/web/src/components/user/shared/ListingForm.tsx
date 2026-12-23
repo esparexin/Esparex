@@ -31,8 +31,8 @@ export function ListingForm(...args: Parameters<typeof useListingFormModel>) {
         );
     }
 
-    if (isFetchingData) {
-        return <ListingModalLoading />;
+    if (isFetchingData || sharedProps.retryLoad) {
+        return <ListingModalLoading onClose={sharedProps.onClose} retryLoad={sharedProps.retryLoad} />;
     }
 
     const catalogError = getFirstFormErrorMessage(errors[config.catalogFieldName]);

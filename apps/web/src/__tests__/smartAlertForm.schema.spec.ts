@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { smartAlertFormSchema } from "@/schemas/smartAlertForm.schema";
-import { SmartAlertCreateSchema, SmartAlertUpdateSchema, smartAlertCriteriaBaseSchema, smartAlertBodyBaseSchema } from "@esparex/contracts";
+import { SmartAlertCreateSchema, SmartAlertUpdateSchema, TEXT_LIMITS } from "@esparex/contracts";
 
 describe("smartAlertFormSchema", () => {
     it("applies create defaults only on creation and preserves explicit location clearing", () => {
@@ -12,13 +12,11 @@ describe("smartAlertFormSchema", () => {
         expect(SmartAlertUpdateSchema.safeParse({ name: null }).success).toBe(false);
     });
 
-    it("accesses Base Schema shapes directly from @esparex/contracts", () => {
-        expect(smartAlertCriteriaBaseSchema.shape).toBeDefined();
-        expect(smartAlertCriteriaBaseSchema.shape.category).toBeDefined();
-        expect(smartAlertCriteriaBaseSchema.shape.location).toBeDefined();
-
-        expect(smartAlertBodyBaseSchema.shape).toBeDefined();
-        expect(smartAlertBodyBaseSchema.shape.radiusKm).toBeDefined();
+    it("enforces the keyword limit even on a saved alert with a selected model", () => {
+        const { MAX, ERROR_MAX } = TEXT_LIMITS.SMART_ALERT_KEYWORDS;
+        const field = smartAlertFormSchema.shape.keywords;
+        expect(field.parse("a".repeat(MAX))).toHaveLength(MAX);
+        expect(field.safeParse("a".repeat(MAX + 1)).error?.issues[0]?.message).toBe(ERROR_MAX);
     });
 
     it("validates form data when model is selected (keywords optional)", () => {

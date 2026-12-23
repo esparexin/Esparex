@@ -11,6 +11,7 @@ export default defineConfig({
         exclude: ["tests/**", "playwright-report/**", "test-results/**"],
     },
     resolve: {
+        dedupe: ["react", "react-dom"],
         alias: {
             "@": resolve("./src"),
             "@esparex/shared": resolve("../../shared/src"),
