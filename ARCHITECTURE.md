@@ -22,6 +22,9 @@ Esparex is a marketplace for listings, repair services and spare parts, with bus
 | docs / audit-reports | Architecture/operations/tracking and point-in-time evidence |
 | .github / .agents | CI/ownership configuration and engineering workflow/skills |
 
+[Workspace paths](.agents/policy_engine/POLICY_ENGINE.json) and the [ownership registry](.agents/governance/CANONICAL_OWNERSHIP_REGISTRY.json) govern package boundaries. ARCH-001 checks literal imports and re-exports, including relative references. SSOT-001 checks prohibited directories and application symbol conflicts.
+The inventory and quality guard share [classification and physical counting](scripts/policy/source-limits.cjs). Count blank and comment lines once, including a final unterminated line. The staged index, push and CI use the same ceilings without waivers. Scope changes require owner review.
+
 The npm workspace graph is defined by root package.json. Node 22 is the declared baseline (.nvmrc); this audit host ran Node 26.10.0/npm 11.19.1, so host results are not an exact CI-runtime reproduction. package-lock.json owns dependency resolution.
 
 ## 1. Ownership and request flow

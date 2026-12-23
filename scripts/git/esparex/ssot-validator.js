@@ -8,12 +8,11 @@ const META = { id: 'SSOT-001', name: 'SSOT & Canonical Ownership', version: '2.0
 function run(val) {
   // 1. Dynamic Canonical Symbol Discovery from Package Boundaries
   // Scans packages/*, shared/, core/ for exported symbols to dynamically determine canonical ownership
-  const PACKAGE_DIRS = [
-    { dir: 'packages/ui', name: '@esparex/ui' },
-    { dir: 'packages/contracts', name: '@esparex/contracts' },
-    { dir: 'shared', name: '@esparex/shared' },
-    { dir: 'core', name: '@esparex/core' },
-  ];
+  const { workspaces } = require('../../../.agents/policy_engine/POLICY_ENGINE.json');
+  const { prohibitedDirectories } = require('../../../.agents/governance/CANONICAL_OWNERSHIP_REGISTRY.json');
+  const PACKAGE_DIRS = Object.entries(workspaces)
+    .filter(([, rule]) => /^(packages|shared|core)\//.test(rule.path))
+    .map(([name, rule]) => ({ name, dir: rule.path.split('/**')[0] + '/src' }));
 
   const canonicalSymbolMap = new Map(); // symbol -> packageName
 
@@ -74,14 +73,6 @@ function run(val) {
           const content = fs.readFileSync(p, 'utf-8');
           const relPath = path.relative(ROOT, p);
 
-          // Rule A: Verify imports — reject deep imports from dist
-          const importMatches = content.matchAll(/from\s+['"](@esparex\/[^'"]+)['"]/g);
-          for (const match of importMatches) {
-            if (match[1].includes('/dist/')) {
-              val.error(`Deep Import Violation: ${relPath} imports "${match[1]}". Import from package root instead.`);
-            }
-          }
-
           // Rule C: Prohibit application-local icon registry (Icons SSOT is @esparex/ui)
           if (relPath.includes('/icons/IconRegistry') || /\/src\/icons\//.test(relPath)) {
             val.error(`Icon SSOT Violation: ${relPath} detected. Icons must be imported from @esparex/ui.`);
@@ -136,34 +127,8 @@ function run(val) {
   }
 
   // 3. Structural Directory & Legacy Namespace Enforcement
-  const PROHIBITED_DIRECTORIES = [
-    {
-      dir: 'backend/api/src/models',
-      reason: 'Backend Model Violation: backend/api/src/models is prohibited. Canonical Mongoose models belong in @esparex/core.',
-    },
-    {
-      dir: 'core/src/domain',
-      reason: 'Domain Entity Placement Violation: core/src/domain is prohibited. Domain entities and value objects must reside inside bounded contexts under core/src/domains/<context>/domain/.',
-    },
-    {
-      dir: 'shared/src/contracts',
-      reason: 'Shared Directory Naming Violation: shared/src/contracts is prohibited. Wire DTO contracts belong in @esparex/contracts and route path constants belong in shared/src/routes/.',
-    },
-    {
-      dir: 'core/src/services/notification',
-      reason: 'Deprecated Namespace Violation: core/src/services/notification is prohibited. Notification services belong in core/src/domains/notifications/.',
-    },
-    {
-      dir: '.agents/workflows',
-      reason: 'Workflow Directory Ambiguity: .agents/workflows (plural) is prohibited. Canonical workflow documentation belongs in .agents/workflow/.',
-    },
-  ];
-
-  for (const item of PROHIBITED_DIRECTORIES) {
-    const fullPath = path.join(ROOT, item.dir);
-    if (fs.existsSync(fullPath)) {
-      val.error(item.reason);
-    }
+  for (const [dir, reason] of Object.entries(prohibitedDirectories)) {
+    if (fs.existsSync(path.join(ROOT, dir))) val.error(dir + ' ' + reason);
   }
 
   // 4. Legacy Core Services and Models Ratchet (ADR-008 DDD Migration)

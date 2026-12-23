@@ -90,8 +90,15 @@ function runTests() {
       newFiles: [],
       highRiskTouched: ['packages/ui/src/feedback/Sheet.tsx'],
       evidenceText: 'SCOPE-OVERRIDE: shared primitive fix. why_this_owner: Radix wrapper owns it. consumers_checked: 4 sheets. blast_radius: modal only. regression_coverage: sheet specs PASS.',
-    }).errors.length === 0,
-    'C: legitimate shared-owner override passes'
+    }).errors.length === 1,
+    'C: an override claim alone cannot bypass scope review'
+  );
+  for (const evidenceText of [GOOD_EVIDENCE.split('Declared Files:')[0], GOOD_EVIDENCE.replaceAll('apps/web/src/components/auth/', '')]) {
+    assert(evaluateScope({ newFiles: [], highRiskTouched: ['apps/web/src/components/auth/AuthModal.tsx'], evidenceText })
+      .errors.length === 1, 'C: require exact declared paths');
+  }
+  assert(scanAddedLines('apps/web/src/__tests__/x.spec.ts', ['it.' + 'skip("fails", callback)']).length === 1,
+    'C: test exclusion fails'
   );
 
   // D — New competing owner: FAIL when mechanically provable.

@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
-  "updatedAt": "2026-09-29T08:42:00Z",
+  "version": "1.2.0",
+  "updatedAt": "2026-12-22T00:00:00Z",
   "description": "Esparex Monorepo Canonical Ownership Registry — Single Source of Truth for Domain, Package, and Module Ownership Boundaries",
   "ownership": {
     "packages/contracts": {
@@ -125,6 +125,18 @@
     }
   },
   "highRiskPaths": [
+    ".agents/governance/**",
+    ".agents/policy_engine/**",
+    ".github/workflows/**",
+    ".husky/**",
+    "scripts/git/**",
+    "scripts/policy/**",
+    "scripts/guard-pr-quality.js",
+    "dangerfile.js",
+    "knip.json",
+    ".jscpd*.json",
+    "eslint*.mjs",
+    "eslint-baseline.json",
     "packages/ui/**",
     "apps/web/src/components/auth/**",
     "apps/web/src/components/user/auth/**",
