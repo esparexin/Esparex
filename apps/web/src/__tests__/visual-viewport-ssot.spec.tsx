@@ -12,13 +12,13 @@ describe("Visual Viewport & Keyboard Metadata SSOT Standard", () => {
     document.documentElement.removeAttribute("data-keyboard-open");
   });
 
-  it("keeps Plus Jakarta Sans on the shared font variable without competing with initial CSS", () => {
+  it("preloads the shared Plus Jakarta Sans variable face without a late swap", () => {
     expect(localFont).toHaveBeenCalledWith(expect.objectContaining({
       src: expect.stringMatching(/PlusJakartaSans\.woff2$/),
       weight: "400 700",
       variable: "--font-primary",
       display: "optional",
-      preload: false,
+      preload: true,
     }));
   });
 

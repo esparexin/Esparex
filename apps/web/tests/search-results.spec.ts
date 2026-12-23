@@ -14,6 +14,8 @@ test('listing images and locations stay visible when switching views and removin
         body: '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="400"><rect width="200" height="400"/></svg>',
     }));
     await page.goto('/search?type=ad&q=phone&minPrice=5000&maxPrice=20000&sort=price_low_high');
+    // A late optional font can leave the first visit on proportional fallback digits.
+    await expect(page.locator('link[rel="preload"][as="font"]')).toHaveCount(1);
     const filters = page.getByRole('group', { name: 'Applied filters' });
     const budget = filters.getByRole('button', { name: 'Remove ₹5,000–₹20,000 filter' });
     await expect(filters.getByRole('button')).toHaveCount(2);
