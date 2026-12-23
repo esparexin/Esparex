@@ -29,12 +29,13 @@ test('transport declarations need actual contract references, including aliases 
   const { schemaOrigins } = require('../enforce-validation-ssot');
   const path = require('node:path');
   const audit = source => schemaOrigins(new Map([
-    [path.resolve('packages/contracts/src/index.ts'), 'export const saveSchema = z.object({}); export interface SaveDTO {}'],
+    [path.resolve('packages/contracts/src/index.ts'), 'export const saveSchema = z.object({}); export interface SaveDTO { id: string; count: number }'],
     [path.resolve('apps/mobile/src/schemas/save.ts'), source],
   ]));
   const imported = "import { saveSchema as base } from '@esparex/contracts';";
   const local = 'export const saveSchema = z.object({name:z.string()});';
   for (const invalid of [
+    'export interface AnotherDTO { count:number; id:string }',
     '// @esparex/contracts\n' + local, imported + local, imported + 'export interface SaveDTO { name: string }',
     imported + 'export const saveSchema = z.object({base:z.string()});',
     imported + 'export const saveSchema = ((base) => base)(z.string());',

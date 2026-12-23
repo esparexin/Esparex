@@ -3,7 +3,7 @@
 /**
  * Validation SSOT Governance Gate
  * 
- * 1. Verifies that all mutation schemas across apps, core, and backend extend from
+ * 1. Verifies that configured forms and named transport contracts derive from
  *    the canonical Single Source of Truth (@esparex/contracts).
  * 2. Static analysis check ensuring optional string schemas with constraints (.min, .regex, authNameSchema)
  *    safely handle empty string form values via z.union([..., z.literal("")]) or .or("").
@@ -26,6 +26,19 @@ function schemaOrigins(sources) {
     const checker = program.getTypeChecker();
     const owners = new Map();
     const canonical = new Set();
+    const shapes = new Map();
+    const printer = ts.createPrinter({ removeComments: true });
+    function shape(item) {
+        // Compare declared wire members without binding names, comments or field order.
+        if (item.heritageClauses || item.typeParameters) return;
+        let members = item.members || item.type?.members;
+        const call = item.initializer;
+        if (call && ts.isCallExpression(call) && /^(?:z|zod)\.(?:strictObject|object)$/.test(call.expression.getText())) {
+            members = call.arguments[0]?.properties;
+        }
+        if (!members?.length || !members.every(m => ts.isPropertySignature(m) || ts.isPropertyAssignment(m))) return;
+        return members.map(m => printer.printNode(ts.EmitHint.Unspecified, m, item.getSourceFile())).sort().join('\n');
+    }
     for (const source of program.getSourceFiles()) {
         const declarations = new Map();
         owners.set(source.fileName, declarations);
@@ -35,7 +48,11 @@ function schemaOrigins(sources) {
             for (const item of items) {
                 if (!item.name || !ts.isIdentifier(item.name)) continue;
                 declarations.set(item.name.text, item);
-                if (source.fileName.includes('/packages/contracts/src/')) canonical.add(item.name.text);
+                if (source.fileName.includes('/packages/contracts/src/')) {
+                    canonical.add(item.name.text);
+                    const key = shape(item);
+                    if (key && /(Schema|DTO|Payload|Request|Response)$/i.test(item.name.text)) shapes.set(key, item.name.text);
+                }
             }
         }
     }
@@ -67,6 +84,11 @@ function schemaOrigins(sources) {
     for (const [file, symbols] of owners) {
         if (file.includes('/packages/contracts/src/')) continue;
         for (const [name, item] of symbols) {
+            const duplicate = shapes.get(shape(item));
+            if (duplicate && /(Schema|DTO|Payload|Request|Response)$/i.test(name)) {
+                failures.push(path.relative(repoRoot, file) + ': ' + name + ' copies ' + duplicate);
+                continue;
+            }
             const form = file.includes('/schemas/') && /Schema$/i.test(name);
             const mutation = /\/validators\/(auth|business)\.validator\.ts$/.test(file) &&
                 /^(createBusiness|updateBusiness|login|verifyOtp)Schema$/.test(name);
