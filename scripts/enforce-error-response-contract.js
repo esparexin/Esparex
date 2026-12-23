@@ -7,7 +7,7 @@ const appFiles = [
   path.join(__dirname, '..', 'backend', 'api', 'src', 'app.ts')
 ];
 
-const importToken = "import { enforceErrorResponseContract } from './middleware/errorResponseContract';";
+const ts = require('typescript');
 const middlewareToken = 'app.use(enforceErrorResponseContract);';
 
 appFiles.forEach(appFile => {
@@ -18,7 +18,14 @@ appFiles.forEach(appFile => {
 
   const source = fs.readFileSync(appFile, 'utf8');
 
-  if (!source.includes(importToken)) {
+  const tree = ts.createSourceFile(appFile, source, ts.ScriptTarget.Latest, true);
+  const imported = tree.statements.some(node => {
+    if (!ts.isImportDeclaration(node) || node.moduleSpecifier.text !== './middleware/errorResponseContract') return false;
+    const names = node.importClause?.namedBindings;
+    return !node.importClause?.isTypeOnly && names && ts.isNamedImports(names) &&
+      names.elements.some(entry => !entry.isTypeOnly && !entry.propertyName && entry.name.text === 'enforceErrorResponseContract');
+  });
+  if (!imported) {
     console.error(`Missing import for enforceErrorResponseContract in ${path.relative(process.cwd(), appFile)}`);
     process.exit(1);
   }
