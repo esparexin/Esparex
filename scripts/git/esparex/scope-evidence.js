@@ -26,10 +26,6 @@ function isTestPath(relPath) {
   );
 }
 
-function isDocsOnlyChange(relPath) {
-  return /\.md$/.test(relPath) || /^(audit-reports|governance\/(evidence|waivers)|\.agents\/logs)\//.test(relPath);
-}
-
 /**
  * Scan ADDED diff lines of one file for mechanically provable second owners.
  * Returns violation strings. Pure function — covered by scripts/__tests__.
@@ -110,7 +106,7 @@ function parseDeclaredScope(evidenceText) {
       continue;
     }
     if (inSection) {
-      const m = line.match(/^\s*[-*]\s+(\S+)/);
+      const m = line.match(/^\s*[-*]\s+(.+?)\s*$/);
       if (m) {
         declared.push(m[1].replace(/[`"'.,;]+$/g, ''));
       } else if (line.trim() === '' || /^\s{0,3}#{1,6}\s/.test(line)) {
@@ -147,14 +143,13 @@ function hasScopeOverride(evidenceText) {
 /**
  * Evaluate declared-vs-actual scope. Pure function — covered by scripts/__tests__.
  */
-function evaluateScope({ newFiles, highRiskTouched, evidenceText }) {
+function evaluateScope({ changedFiles = [], newFiles, highRiskTouched, evidenceText }) {
   const errors = [];
   const warnings = [];
   if (hasScopeOverride(evidenceText)) {
     warnings.push('Scope override requests still require ownership evidence and declared files.');
   }
-  if (highRiskTouched.length === 0) return { errors, warnings, note: 'no high-risk files touched' };
-  if (!hasScopeEvidence(evidenceText)) {
+  if (highRiskTouched.length && !hasScopeEvidence(evidenceText)) {
     errors.push(
       `High-risk shared files touched without ownership/blast-radius evidence: ${highRiskTouched.join(', ')}. ` +
         `Add a SCOPE-CONTRACT trailer (request, declared files, high-risk touched, ownership evidence, blast radius, regression rows) to the PR body or branch commit messages.`
@@ -162,10 +157,10 @@ function evaluateScope({ newFiles, highRiskTouched, evidenceText }) {
     return { errors, warnings, note: 'evidence missing' };
   }
   const declared = parseDeclaredScope(evidenceText);
-  if (declared.length === 0) return { errors: ['Missing declared files for high-risk change'], warnings };
-  const undeclared = [...highRiskTouched, ...newFiles.filter((f) => /\.(ts|tsx)$/.test(f))].filter((f) => !declaresPath(declared, f));
+  if (declared.length === 0) return { errors: ['Missing declared files for change'], warnings };
+  const undeclared = Array.from(new Set([...changedFiles, ...highRiskTouched, ...newFiles])).filter((f) => !declaresPath(declared, f));
   if (undeclared.length > 0) {
-    errors.push(`Actual diff exceeds declared scope. Undeclared shared/new files: ${undeclared.join(', ')}. Update the declared scope or revert.`);
+    errors.push(`Actual diff exceeds declared scope. Undeclared paths: ${undeclared.join(', ')}. Update the declared scope or revert.`);
   }
   return { errors, warnings, note: 'evaluated against declared scope' };
 }
@@ -186,4 +181,4 @@ function detectOscillation(fileTouchCounts) {
   return warnings;
 }
 
-module.exports = { matchHighRisk, isDocsOnlyChange, scanAddedLines, scanNewFilePath, parseDeclaredScope, evaluateScope, detectOscillation, hasScopeEvidence, hasScopeOverride };
+module.exports = { matchHighRisk, scanAddedLines, scanNewFilePath, parseDeclaredScope, evaluateScope, detectOscillation, hasScopeEvidence, hasScopeOverride };
