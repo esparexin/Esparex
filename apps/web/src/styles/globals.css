@@ -1,79 +1,5 @@
-@import "@esparex/design-tokens/dist/css-variables.css";
+@import "@esparex/design-tokens/dist/web.css";
 @import "@esparex/ui/src/typography.css";
-:root {
-  /* Extended foreground text tokens — cool slate scale */
-  --foreground-secondary: 215.3 25% 26.7%;    /* ≈ #334155 (slate-700) — crisp charcoal secondary body text, form labels */
-  --foreground-tertiary: 215.4 16.3% 38%;     /* ≈ #475569 (slate-600) — captions, auxiliary labels */
-  --foreground-subtle: 215.4 16.3% 38%;       /* ≈ #525f73 (slate-600) — WCAG 4.5:1 ratio against #F1F5F9 */
-  /* Sidebar Tokens */
-  --sidebar: 210 40% 98%;
-  --sidebar-foreground: 222.2 47.4% 11.2%;
-  --sidebar-primary: 221.2 83.2% 53.3%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 210 40% 96.1%;
-  --sidebar-accent-foreground: 222.2 47.4% 11.2%;
-  --sidebar-border: 214.3 31.8% 91.4%;
-  --sidebar-ring: 221.2 83.2% 53.3%;
-  /* Chart Colors */
-  --chart-1: 221.2 83.2% 53.3%;
-  /* Royal Blue */
-  --chart-2: 161.4 93.5% 30.4%;
-  /* Emerald */
-  --chart-3: 222.2 47.4% 11.2%;
-  /* Obsidian */
-  --chart-4: 258.3 89.5% 66.3%;
-  /* Purple #8b5cf6 */
-  --chart-5: 32.1 94.6% 43.7%;
-  /* Amber */
-
-  /* Mesh Gradients */
-  --mesh-1: #2563eb;
-  --mesh-2: #059669;
-  --mesh-3: #0f172a;
-
-  /* Legacy Bridge Tokens */
-  --color-surface: #ffffff;
-
-  /* Link / interactive blue */
-  --link: 221.2 83.2% 53.3%;        /* blue-600 #2563eb */
-  --link-dark: 224.3 76.3% 48%;     /* blue-700 #1d4ed8 — hover/active state */
-  --link-foreground: 0 0% 100%;
-
-  /* Keyboard animation synchronization (matches durations.keyboard: 300ms) */
-  --duration-keyboard: 300ms;
-}
-
-.dark {
-  /* Note: base semantic colors are generated in css-variables.css */
-
-  /* Sidebar Tokens (Dark) */
-  --sidebar: 228.6 84% 4.9%;
-  --sidebar-foreground: 210 40% 98%;
-  --sidebar-primary: 217.2 91.2% 59.8%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 217.2 32.6% 17.5%;
-  --sidebar-accent-foreground: 210 40% 98%;
-  --sidebar-border: 217.2 32.6% 17.5%;
-  --sidebar-ring: 217.2 91.2% 59.8%;
-
-  /* Keep form labels and actions legible on card, popover and muted surfaces. */
-  --foreground-secondary: var(--inverse-subtle);
-  --foreground-tertiary: var(--muted-foreground);
-  --foreground-subtle: var(--muted-foreground);
-  --link: var(--primary-hover);
-  --link-dark: var(--link);
-  --link-foreground: var(--background);
-  --primary-foreground: var(--background);
-  --primary: var(--primary-hover);
-
-  /* Charts Dark Mode (Adjusted for visibility if needed, or keep same) */
-  --chart-1: 142.1 70% 50%;
-  --chart-2: 188.7 94.5% 50%;
-  --chart-3: 258.3 89.5% 70%;
-  --chart-4: 158.1 84.4% 50%;
-  --chart-5: 37.7 92.1% 50%;
-}
-
 /* Keep input fills independent of the higher-contrast field boundary. */
 .dark .border-input:where(:not([aria-invalid="true"], :focus-visible)) {
   border-color: hsl(var(--ring));
@@ -148,21 +74,6 @@ select:-webkit-autofill:focus {
 html[data-keyboard-open="true"] [data-mobile-footer],
 html[data-keyboard-open="true"] nav[aria-label="Mobile account navigation"] {
   display: none !important;
-}
-
-@keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(15px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-in-up {
-  animation: fade-in-up 0.4s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {

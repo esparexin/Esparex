@@ -222,7 +222,7 @@ jobs:
           else
             CHANGES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo "")
           fi
-          if [ -n "$CHANGES" ] && echo "$CHANGES" | grep -qE '^(apps/mobile/|packages/mobile-ui/|packages/contracts/|shared/|scripts/patch-tar-interop\.js$|package(-lock)?\.json$)'; then
+          if [ -z "$CHANGES" ] || grep -qE '^(apps/mobile/|packages/mobile-ui/|packages/design-tokens/|packages/contracts/|shared/|scripts/patch-tar-interop\.js$|package(-lock)?\.json$)' <<< "$CHANGES"; then
             echo "changed=true" >> $GITHUB_OUTPUT
             echo "Mobile app changes detected — Expo export required."
           else
@@ -332,6 +332,19 @@ jobs:
       - name: Check user Web navigation, keyboard focus and mobile layout
         run: npx playwright test tests/ui-governance.spec.ts --project=chromium --workers=1
         working-directory: apps/web
+
+      - name: Install WebKit for keyboard and accessibility tests
+        working-directory: apps/web
+        run: npx playwright install --with-deps webkit
+
+      - name: Verify theme accessibility and keyboard layout across browsers
+        working-directory: apps/web
+        env:
+          PLAYWRIGHT_TEST_BASE_URL: http://127.0.0.1:3000
+        run: |
+          npx playwright test tests/a11y-wcag-suite.spec.ts --project=chromium --workers=1 -g "1.1 Automated Axe"
+          npx playwright test --config=tests --browser=webkit --forbid-only --workers=1 tests/a11y-wcag-suite.spec.ts -g "1.1 Automated Axe"
+          npx playwright test --config=tests --browser=webkit --forbid-only --workers=1 tests/ui-governance.spec.ts -g "sign-in actions|filter drawer stays|sorting results preserves|late font delivery"
 
       - name: Run wallet checkout E2E suite
         run: node_modules/.bin/playwright test tests/plans-purchase.spec.ts --project=chromium --workers=1

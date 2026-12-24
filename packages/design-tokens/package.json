@@ -12,6 +12,8 @@
       "require": "./dist/index.js"
     },
     "./src": "./src/index.ts",
+    "./dist/web.css": "./dist/web.css",
+    "./dist/admin.css": "./dist/admin.css",
     "./dist/css-variables.css": "./dist/css-variables.css"
   },
   "scripts": {

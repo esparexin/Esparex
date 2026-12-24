@@ -1,3 +1,5 @@
+import { durations } from './durations';
+
 export const motion = {
   keyframes: {
     shake: {
@@ -12,7 +14,28 @@ export const motion = {
     }
   },
   animation: {
-    shake: 'shake 0.4s ease-in-out',
-    'reveal-up': 'reveal-up 0.5s ease-out forwards',
+    shake: `shake ${durations.slow} ease-in-out`,
+    'reveal-up': `reveal-up ${durations.slowPlus} ease-out forwards`,
   }
+};
+
+// Motion / Animation duration tokens
+
+export const nativeMotion = {
+  duration: {
+    75: 75,
+    100: Number.parseInt(durations.fast, 10),
+    150: Number.parseInt(durations.fastPlus, 10),
+    200: Number.parseInt(durations.normal, 10),
+    300: Number.parseInt(durations.keyboard, 10),
+    500: Number.parseInt(durations.slowPlus, 10),
+    700: Number.parseInt(durations.spinFast, 10),
+    1000: 1000,
+  },
+  easing: {
+    linear: 'linear',
+    easeIn: 'ease-in',
+    easeOut: 'ease-out',
+    easeInOut: 'ease-in-out',
+  },
 };

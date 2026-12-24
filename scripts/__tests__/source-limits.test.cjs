@@ -90,7 +90,7 @@ test('mandatory PR evidence fails closed on missing bodies and incomplete declar
     'Requirement and existing behavior: reject unchecked scan gaps', 'Discovery: scripts/guard-pr-quality.js#checkScope compares policies',
     'Reuse decision: extend the existing scope checks', 'Architecture review: no duplicate validator or dependency',
     'High-Risk Touched: repository guard configuration', 'Ownership Evidence: guard checks scope',
-    'Blast Radius: all pull requests', 'Regression Rows: reject missing references', 'Declared Files: scripts/guard-pr-quality.js',
+    'Blast Radius: all pull requests', 'Regression Rows: reject missing references PASS', 'Declared Files: scripts/guard-pr-quality.js',
   ].join('\n');
   assert.equal(run(valid), 0);
   for (const invalid of ['absent.js#checkScope', 'scripts/guard-pr-quality.js#missing']) {

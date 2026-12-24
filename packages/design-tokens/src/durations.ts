@@ -7,6 +7,7 @@
 export const durations = {
   /** Fast transitions (100-150ms) */
   fast: '100ms',
+  quick: '120ms',
   fastPlus: '150ms',
   
   /** Standard transitions (200-300ms) */
@@ -19,6 +20,8 @@ export const durations = {
   /** Slow transitions (400-500ms) */
   slow: '400ms',
   slowPlus: '500ms',
+  spinFast: '700ms',
+  spin: '800ms',
 } as const;
 
 export type DurationKey = keyof typeof durations;
