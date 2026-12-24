@@ -23,13 +23,15 @@ export function LocationResultsList(props: {
     } = useLocationResultsViewState;
 
     return (
-        <div className="py-1 flex flex-col gap-1" role="listbox" id="location-results-listbox" aria-label="Location search results">
+        <div className="flex flex-col" aria-busy={props.isSearching} role="listbox" id="location-results-listbox" aria-label="Location search results">
             {query.trim().length === 1 ? (
                 <div className="p-3 text-center text-foreground-subtle text-caption">
                     Type at least 2 characters to search...
                 </div>
             ) : query.trim().length >= 2 ? (
-                showSkeleton ? (
+                props.isSearching && !showSkeleton ? (
+                    <span role="status" className="sr-only">Searching locations</span>
+                ) : showSkeleton ? (
                     <LocationSkeleton count={4} />
                 ) : searchError ? (
                     renderLocationOptions(useLocationResultsViewState)

@@ -10,16 +10,20 @@ import { Location } from "@esparex/contracts";
 /* -------------------------------------------------------------------------- */
 
 export const searchLocations = async (
-    query: string
+    query: string, signal?: AbortSignal
 ): Promise<Location[]> => {
-    const { data: result } = await toApiResult<Location[]>(
+    const { data: result, error } = await toApiResult<Location[]>(
         apiClient.get(API_ROUTES.USER.LOCATIONS, {
             params: { q: query },
+            signal,
+            silent: true, // The picker displays the error and retry action inline.
             skipHealthCheck: true,
         })
     );
 
-    return Array.isArray(result) ? result : [];
+    if (error) throw error;
+    if (!Array.isArray(result)) throw new Error("Invalid location search response");
+    return result;
 };
 
 /* -------------------------------------------------------------------------- */

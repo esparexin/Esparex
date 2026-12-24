@@ -2,6 +2,8 @@
 import { afterAll, beforeAll, afterEach, describe, it, expect, vi } from "vitest";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import * as locationService from "@/lib/location/locationService";
+import { useUnifiedLocationDetection } from "@/hooks/useUnifiedLocationDetection";
 import type { Location } from "@esparex/contracts";
 import { LocationSelectorPanel } from "@/components/location/components/LocationSelectorPanel";
 import { LocationResultsList } from "@/components/location/components/LocationResultsList";
@@ -119,6 +121,26 @@ describe("Location picker canonical selection", () => {
       display: selected.display, locationId: selected.locationId, coordinates: selected.coordinates,
     }));
     expect(dependencies.writeStoredLocation).toHaveBeenCalledWith(expect.objectContaining({ display: selected.display }));
+  });
+
+  it("discards a delayed GPS result once manual selection cancels detection", async () => {
+    const onSuccess = vi.fn();
+    const result = { location: { ...selectionState, source: "auto" as const }, source: "auto" as const };
+    vi.spyOn(locationService, "detectPreciseLocationGenerator").mockImplementation(async function* () {
+      yield "requesting_gps" as const;
+      return result;
+    });
+    function DetectionHarness() {
+      const { detect, cancel } = useUnifiedLocationDetection({ onSuccess });
+      return <button onClick={() => {
+        void detect();
+        cancel();
+      }}>Choose manually</button>;
+    }
+    mount(<DetectionHarness />);
+    await act(async () => { container.querySelector("button")?.click(); });
+    expect(locationService.detectPreciseLocationGenerator).toHaveBeenCalledOnce();
+    expect(onSuccess).not.toHaveBeenCalled();
   });
 
   it("handles panel keyboard events once and names the search input", () => {

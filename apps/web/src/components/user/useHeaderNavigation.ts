@@ -1,5 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState, useCallback } from "react";
+import { useLocationDispatch } from "@/context/LocationContext";
+import { useLocationSearch } from "../location/useLocationSearch";
+import { handleLocationOptionKey } from "../location/UseLocationNavigation";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { User } from "@esparex/contracts";
 import { useMobileNavDrawer } from "@/components/mobile/MobileNavDrawerProvider";
@@ -75,7 +78,13 @@ export function useHeaderNavigation({
   });
 
   const [isMobileSearchEditing, setIsMobileSearchEditing] = useState(false);
-  const [headerLocationQuery, setHeaderLocationQuery] = useState("");
+  const [headerLocationQuery, updateQuery] = useState("");
+  const [selectedIndex, setSelectedIndex] = useState(-1);
+  const { setManualLocation } = useLocationDispatch();
+  const setHeaderLocationQuery = useCallback((query: string) => {
+    updateQuery(query);
+    setSelectedIndex(-1);
+  }, []);
 
   useEffect(() => {
     setShowLocationSelector(false);
@@ -88,7 +97,19 @@ export function useHeaderNavigation({
   const handleCloseLocationOverlay = useCallback(() => {
     setShowLocationSelector(false);
     setHeaderLocationQuery("");
-  }, [setShowLocationSelector]);
+  }, [setShowLocationSelector, setHeaderLocationQuery]);
+
+  const selectLocation = (loc: Parameters<typeof setManualLocation>[0]) => {
+    setManualLocation(loc, { persistProfile: false, logSelectionAnalytics: true, source: "manual" });
+    handleCloseLocationOverlay();
+  };
+  const searchApi = useLocationSearch({
+    isOpen: showLocationSelector, query: headerLocationQuery, onApplySelection: selectLocation,
+  });
+  const onOptionKey = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    handleLocationOptionKey(event, { query: headerLocationQuery, searchApi, selectedIndex, setSelectedIndex }, selectLocation);
+    if (event.key === "Enter" && event.defaultPrevented) event.currentTarget.blur();
+  };
 
     return {
         navigateTo, isLoggedIn, isAuthLoading, onLogout, user, onShowLogin, isMounted,
@@ -98,6 +119,6 @@ export function useHeaderNavigation({
         setShowSearchDropdown, searchRef, handleSearch, handleSearchSubmit, handleSearchFocus,
         searchItems, isRecent, clearSearchHistory, isMobileSearchEditing, setIsMobileSearchEditing,
         headerLocationQuery, setHeaderLocationQuery, openMobileLocationSelector,
-        handleCloseLocationOverlay,
+        handleCloseLocationOverlay, searchApi, selectedIndex, selectLocation, onOptionKey,
     };
 }

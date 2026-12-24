@@ -12,7 +12,7 @@ export function renderHeaderToolbar(headerNavigationState: NonNullable<ReturnTyp
         notificationsData, notifUnreadCount, refetchNotifications, showLocationSelector,
         setShowLocationSelector, locationDropdownRef, searchQuery, setSearchQuery, showSearchDropdown,
         setShowSearchDropdown, searchRef, handleSearch, handleSearchFocus, searchItems, isRecent,
-        clearSearchHistory, headerLocationQuery, setHeaderLocationQuery,
+        clearSearchHistory, headerLocationQuery, setHeaderLocationQuery, selectedIndex, onOptionKey, searchApi,
     } = headerNavigationState;
     return (
         <div className="hidden md:flex flex-1 min-w-0 h-16 items-center gap-2 lg:gap-4">
@@ -25,8 +25,12 @@ export function renderHeaderToolbar(headerNavigationState: NonNullable<ReturnTyp
               isOpen={showLocationSelector}
               onOpenChange={(open) => {
                 if (open) setShowSearchDropdown(false);
+                if (!open) setHeaderLocationQuery("");
                 setShowLocationSelector(open);
               }}
+              activeOption={showLocationSelector && !searchApi.isSearching && searchApi.locations[selectedIndex]
+                ? `location-option-${selectedIndex}` : undefined}
+              onOptionKey={onOptionKey}
               query={headerLocationQuery}
               onQueryChange={setHeaderLocationQuery}
             />

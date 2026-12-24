@@ -15,7 +15,7 @@ export function renderLocationOptions(useLocationResultsViewState: NonNullable<R
                 <AlertCircle className="w-7 h-7 text-destructive/60" />
             </div>
             <div className="flex flex-col gap-0.5">
-                <p className="text-caption font-medium text-destructive">{searchError.message}</p>
+                <p role="status" className="text-caption font-medium text-destructive">{searchError.message}</p>
                 {searchError.retryable && (
                     <p className="text-tiny text-muted-foreground">
                         {retryCount > 0 && `Attempt ${retryCount} of 3`}
@@ -23,7 +23,7 @@ export function renderLocationOptions(useLocationResultsViewState: NonNullable<R
                 )}
             </div>
             {searchError.retryable && retryCount < 3 && (
-                <Button type="button" variant="outline" onClick={onRetry} className="gap-1.5 h-8 text-caption">
+                <Button type="button" variant="outline" onClick={onRetry} className="gap-1.5 h-11 text-caption">
                     <RefreshCw className="size-[theme(spacing[3.5])]" /> Try Again
                 </Button>
             )}
@@ -53,13 +53,13 @@ export function renderResultRows(state: ReturnType<typeof useLocationResultsView
                 type="button"
                 onClick={() => void onSelect(loc)}
                 className={cn(
-                    "flex items-center justify-between gap-2.5 w-full px-3 py-2.5 text-left transition-colors rounded-lg cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                    isHighlighted ? "bg-primary/10 text-primary border border-primary/20" : "hover:bg-muted/80 active:bg-muted"
+                    "flex items-center justify-between gap-2 min-h-11 w-full px-2 py-2 text-left transition-colors rounded-lg cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                    selectedIndex === index ? "bg-primary/10 ring-1 ring-inset ring-primary" : isSelected ? "bg-primary/5" : "hover:bg-muted/80 active:bg-muted"
                 )}
             >
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                     <MapPin className={cn("h-4 w-4 shrink-0", isHighlighted ? "text-primary" : "text-muted-foreground")} />
-                    <span className="min-w-0 flex-1 truncate text-caption font-semibold text-foreground">
+                    <span className="min-w-0 flex-1 break-words text-body font-medium text-foreground">
                         {loc.display}
                     </span>
                 </div>

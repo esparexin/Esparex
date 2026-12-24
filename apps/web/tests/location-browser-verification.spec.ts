@@ -27,6 +27,91 @@ async function expectKeyboardCoverage(sheet: Locator) {
 }
 
 test.describe("Location Subsystem Real Browser Verification", () => {
+    test("desktop keeps API order and applies the keyboard selection to the feed", async ({ page }) => {
+        await seedAuthenticatedUserSession(page.context());
+        await installAuthenticatedUserApiMocks(page);
+        const district = {
+            ...smokeLocation, id: "64b0000000000000000000bc", locationId: "64b0000000000000000000bc",
+            level: "district", display: "Hyderabad District, Telangana",
+        };
+        await page.route(`**/api/v1/${API_ROUTES.USER.LOCATIONS}?*`, route =>
+            fulfillJson(route, { success: true, data: [district, smokeLocation] }));
+        await page.goto("/");
+        const input = page.getByRole("combobox", { name: "Location search and selection" });
+        await expect(input).toHaveValue(new RegExp(smokeLocation.city));
+        await input.click();
+        await expect(page.getByRole("option")).toHaveCount(0);
+        await input.fill("Hyd");
+        const options = page.getByRole("option");
+        await expect(options).toHaveText([district.display, smokeLocation.display]);
+        await expect(options.last()).toHaveAttribute("aria-selected", "true");
+        await input.press("ArrowDown");
+        await expect(input).toHaveAttribute("aria-activedescendant", "location-option-0");
+        const refresh = page.waitForRequest(request => {
+            const url = new URL(request.url());
+            return url.pathname.endsWith("/listings/home") && url.searchParams.get("locationId") === district.id;
+        });
+        await input.press("Enter");
+        await expect(input).toHaveAttribute("aria-expanded", "false");
+        await refresh;
+        await expect.poll(() => page.evaluate(() => localStorage.getItem("esparex_location"))).toContain(district.id);
+    });
+
+    test("typing hides stale rows and a failed search can be retried without changing the selection", async ({ page }) => {
+        const trigger = await openLocation(page);
+        const sheet = page.getByRole("dialog", { name: "Select Location" });
+        const input = sheet.getByRole("combobox");
+        await input.fill("Hyd");
+        await expect(sheet.getByRole("option")).toHaveText(smokeLocation.display);
+        await page.route(`**/api/v1/${API_ROUTES.USER.LOCATIONS}?*`, route =>
+            fulfillJson(route, { success: false, error: "Search failed" }, 400), { times: 1 });
+        await input.fill(smokeLocation.city);
+        expect(await sheet.getByRole("option").count()).toBe(0);
+        await sheet.getByRole("button", { name: "Try Again" }).click();
+        await expect(sheet.getByRole("option")).toHaveText(smokeLocation.display);
+        await sheet.getByRole("button", { name: "Clear search" }).click();
+        await expect(input).toHaveValue("");
+        await input.press("Escape");
+        await expect(trigger).toHaveAccessibleName(new RegExp(smokeLocation.city));
+    });
+
+    test("one-tap GPS updates the desktop location through reverse geocoding", async ({ page }) => {
+        await seedAuthenticatedUserSession(page.context());
+        await installAuthenticatedUserApiMocks(page);
+        await page.addInitScript(([longitude, latitude]) => {
+            Object.defineProperty(navigator, "geolocation", { value: {
+                getCurrentPosition(resolve: (position: { coords: { latitude: number; longitude: number } }) => void) {
+                    resolve({ coords: { latitude, longitude } });
+                },
+            } });
+        }, smokeLocation.coordinates.coordinates);
+        await page.route(`**/api/v1/${API_ROUTES.USER.LOCATIONS_GEOCODE}?*`, route =>
+            fulfillJson(route, { success: true, data: smokeLocation }));
+        await page.goto("/");
+        await page.getByRole("button", { name: "Detect current location using GPS" }).click();
+        await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("esparex_location") || "{}").source)).toBe("auto");
+    });
+
+    test("six visible choices remain reachable with the mobile keyboard open", async ({ page }) => {
+        await openLocation(page);
+        const sheet = page.getByRole("dialog", { name: "Select Location" });
+        const input = sheet.getByRole("combobox");
+        const choices = Array.from({ length: 8 }, (_, index) => {
+            const id = (index + 1).toString(16).padStart(24, "0");
+            return { ...smokeLocation, id, locationId: id, display: `${smokeLocation.city}, District ${index + 1}, ${smokeLocation.state}` };
+        });
+        await page.route(`**/api/v1/${API_ROUTES.USER.LOCATIONS}?*`, route => fulfillJson(route, { success: true, data: choices }));
+        await simulateKeyboardPan(page);
+        await input.fill("Hyd");
+        const options = sheet.getByRole("option");
+        await expect(options).toHaveText(choices.slice(0, 6).map(choice => choice.display));
+        await input.press("End");
+        await expect(input).toHaveAttribute("aria-activedescendant", "location-option-5");
+        await expect(options.last()).toBeInViewport();
+        await input.press("Enter");
+        await expect(sheet).toHaveCount(0);
+    });
+
     test("mobile header editing holds the page until the keyboard closes", async ({ page, browserName }) => {
         await page.setViewportSize({ width: 375, height: 812 });
         await installPublicPageMocks(page);
