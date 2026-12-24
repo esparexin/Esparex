@@ -4,6 +4,7 @@ import { runAxeScan } from "./helpers/axeHelper";
 
 test.beforeEach(async ({ page, context }) => {
   await seedAuthenticatedUserSession(context);
+  await page.route("**/socket.io/**", route => route.abort());
   await installAuthenticatedUserApiMocks(page);
   await page.route("**/api/v1/chat/list**", route => fulfillJson(route, envelope([])));
 });
@@ -170,4 +171,59 @@ test("field details focus the first visible control and a network failure marks 
   await expect(page.locator('input[aria-invalid="true"]')).toHaveCount(0);
   await expect(email).toHaveValue("changed@example.test");
   expect(attempts).toBe(2);
+});
+
+test("settings keeps focus and retries a failed change once without a popup", async ({ page }) => {
+  const preferences = { enabled: false, instantAlerts: false, promotions: false };
+  const requested = { ...preferences, enabled: true };
+  const writes: unknown[] = [];
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/v1/users/me", async route => {
+    if (route.request().method() === "PATCH") {
+      writes.push(route.request().postDataJSON());
+      if (writes.length === 1) return fulfillJson(route, { success: false, message: "Service unavailable" }, 500);
+      await pending;
+      preferences.enabled = true;
+    }
+    return fulfillJson(route, envelope({ ...smokeUser, notificationSettings: preferences }));
+  });
+  await page.goto("/account/settings");
+  const region = page.getByRole("region", { name: "Notification Settings" });
+  const toggle = region.getByRole("switch");
+  const retry = region.getByRole("button", { name: "Try again" });
+  const status = region.getByRole("status");
+  const dialog = page.locator('[role=dialog][data-state=open]');
+  await expect(toggle).not.toBeChecked();
+  expect(await toggle.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    const y = box.top + box.height / 2;
+    return box.width >= 44 && [-21.5, 21.5].every(dy =>
+      el.contains(document.elementFromPoint(box.left + box.width / 2, y + dy)));
+  })).toBe(true);
+  await toggle.press("Space");
+  await expect(region.getByRole("alert")).toHaveText("Couldn’t turn on notifications.");
+  await expect(toggle).toBeFocused();
+  await expect(toggle).not.toBeChecked();
+  await expect(status).toBeEmpty();
+  await expect(dialog).toHaveCount(0);
+  expect(writes).toEqual([{ notificationSettings: requested }]);
+  expect((await retry.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  const scan = await runAxeScan(page, { include: ["section:has([role=switch])"] });
+  expect(scan.violations.filter(v => v.impact === "serious" || v.impact === "critical"), scan.report).toEqual([]);
+
+  await retry.click();
+  await expect(status).toHaveText("Saving…");
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toBeDisabled();
+  await page.keyboard.press("Space");
+  await expect(toggle).not.toBeChecked();
+  release();
+  await expect(status).toContainText("Notifications turned on.");
+  await expect(toggle).toBeChecked();
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toBeEnabled();
+  await expect(region.getByRole("alert")).toHaveCount(0);
+  await expect(dialog).toHaveCount(0);
+  expect(writes).toEqual(Array(2).fill({ notificationSettings: requested }));
 });
