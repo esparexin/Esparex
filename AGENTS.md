@@ -9,8 +9,18 @@ Understand requirement → Reuse existing implementation → Reproduce defect �
   focused, reviewable, independently deliverable change. Start from current main. Fetch main and the group
   branch before editing. Synchronize without overwriting local work. Reuse the relevant issue and prior evidence.
   Consolidate commits and pushes so final scope-aware verification covers the whole group once.
-- Trace the affected [owner](ARCHITECTURE.md), consumers and tests. Read only relevant files.
-  Apply the [engineering skill](.agents/skills/esparex_engineering_stack/SKILL.md) and the [UI skill](.agents/skills/esparex-ui-ux/SKILL.md) for interface work.
+- Automatically read and apply the [engineering skill](.agents/skills/esparex_engineering_stack/SKILL.md)
+  before engineering work, including review, debugging, API, core, databases, contracts, tests and governance.
+  Also read and apply the [UI skill](.agents/skills/esparex-ui-ux/SKILL.md) whenever Web, Admin, Expo,
+  shared UI, design tokens or a downstream interface is affected. No explicit invocation is needed.
+  Select by intent first. Recheck when discovery or the diff reveals other consumers.
+- Before editing, search for existing behavior, exports, aliases, hooks, services, contracts and tests.
+  Trace [architecture](ARCHITECTURE.md) and the [ownership registry](.agents/governance/CANONICAL_OWNERSHIP_REGISTRY.json).
+  Use @esparex/contracts for transport schemas and DTOs, shared for pure helpers and core for business rules.
+  Establish what is missing and why extension cannot work before creating a new owner or file.
+- Run `node scripts/git/esparex/diff-scope.js --plan <paths...>` for relevant repository-relative paths.
+  Use the [policy engine](.agents/policy_engine/POLICY_ENGINE.json) to select checks and named regression rows.
+  Reuse loaded guidance and read only affected implementations. Report missing guidance before editing.
 - Extend the canonical implementation. Preserve public contracts, active aliases, permissions and business rules.
   Resolve unclear ownership before editing. Explain necessary new files and compatibility decisions in the PR.
 - Keep unrelated work out. Obtain explicit approval for scope expansion, breaking changes, production writes,
@@ -59,6 +69,11 @@ Understand requirement → Reuse existing implementation → Reproduce defect �
 - Keep lint, builds, contract and integration checks, browser tests and mobile export gates in CI.
   Run builds locally for build-sensitive changes or when the required coverage is absent from CI.
   Reuse passing results for unchanged inputs within the same verification run.
+- Prepare evidence without asking the owner to restate policy. Cite a tracked implementation as `path#symbol`,
+  explain reuse and declare every changed path including removals and both ends of moves. Include the scope
+  contract in branch commit messages and the PR. Record each applicable matrix ID with PASS or SKIP(reason)
+  in Regression Rows. Use comma-separated entries in the PR and wrap commit lists at commas. Never mark
+  an unrun check as passed or convert a failure into a skip. Record device and manual verification gaps.
 - After local verification, commit with hooks enabled, push and create or update the draft PR.
   Complete the template with ownership, impact, results and remaining gaps.
   Report the commit, PR link and local results, then stop. The owner monitors CI and deployments.

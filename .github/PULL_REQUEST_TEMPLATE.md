@@ -27,4 +27,8 @@ Declared Files:
 
 ## Verification
 
+Tests:
+Type-check:
+Gates:
+
 Describe reproduction, tests, security, contract compatibility, accessibility, new file rationale and outstanding risks where applicable.

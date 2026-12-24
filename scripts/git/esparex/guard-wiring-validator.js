@@ -88,11 +88,80 @@ function comparePolicy(file, base, next) {
   compare(before, after);
 }
 
+// Resolve inherited policy requirements against the same blocking jobs used by pull requests.
+function verifyProfiles(config, workflow) {
+  const { verificationPlan } = require('./diff-scope');
+  const checks = new Set();
+  for (const job of Object.values(workflow.jobs)) {
+    if (job['continue-on-error'] || job.if) continue;
+    for (const step of job.steps || []) {
+      if (!step.run || step['continue-on-error'] || step.if === false) continue;
+      checks.add(step.name);
+      for (const match of step.run.matchAll(/^npm run ([\w:-]+)$/gm)) checks.add(match[1]);
+    }
+  }
+  for (const [name, workspace] of Object.entries(config.workspaces)) {
+    const rules = config.change_rules.filter(rule => rule.workspace_target === name);
+    if (rules.length !== 1) throw new Error('Expected one verification rule for ' + name);
+    verificationPlan([workspace.path.replace('**', 'src/index.ts')], config);
+  }
+  for (const rule of config.change_rules) {
+    if (!config.verification_profiles[rule.profile]?.gates?.length) throw new Error('Missing verification profile ' + rule.profile);
+  }
+  for (const [name, profile] of Object.entries(config.verification_profiles)) {
+    for (const gate of profile.gates) {
+      if (!checks.has(gate)) throw new Error('Missing CI check for profile ' + name + ': ' + gate);
+    }
+  }
+  for (const [name, surface] of Object.entries(config.verification_matrix.surfaces)) {
+    if (!config.verification_matrix.selectors[name]?.length || !surface.rows?.length || surface.rows.some(row => !/^[a-z_]+$/.test(row))) {
+      throw new Error('Missing regression selectors or invalid rows for ' + name);
+    }
+  }
+}
+
+function preserveRequirements(before, next) {
+  function retain(name, original, current) {
+    for (const value of original) {
+      if (!current?.some(item => isDeepStrictEqual(item, value))) {
+        throw new Error('Removed policy requirement from ' + name + ': ' + JSON.stringify(value));
+      }
+    }
+  }
+  for (const [name, workspace] of Object.entries(before.workspaces)) {
+    const current = next.workspaces[name];
+    if (workspace.path !== current?.path || workspace.owner !== current.owner) throw new Error('Changed workspace ' + name);
+    retain(name, workspace.dependents, current.dependents);
+  }
+  retain('scope', before.scope_contract.required_fields, next.scope_contract.required_fields);
+  retain('critical paths', before.risk_factors.critical_paths, next.risk_factors.critical_paths);
+  for (const [name, surface] of Object.entries(before.verification_matrix.surfaces)) {
+    retain(name, surface.rows, next.verification_matrix.surfaces[name]?.rows);
+  }
+  for (const [name, paths] of Object.entries(before.verification_matrix.selectors || {})) {
+    retain(name, paths, next.verification_matrix.selectors[name]);
+  }
+  if (before.risk_factors.sensitive_terms) {
+    retain('risk', before.risk_factors.sensitive_terms, next.risk_factors.sensitive_terms);
+    retain('rules', before.change_rules, next.change_rules);
+    for (const [name, profile] of Object.entries(before.verification_profiles)) {
+      const target = next.verification_profiles[name];
+      retain(name, profile.gates, target?.gates);
+      if (profile.extends !== target.extends) throw new Error('Changed profile inheritance for ' + name);
+    }
+  }
+}
+
 function verifyIntegration() {
+  const workflow = require('yaml').parse(require('node:fs').readFileSync(ROOT + '/.github/workflows/ci.yml', 'utf8'));
+  verifyProfiles(require('../../../.agents/policy_engine/POLICY_ENGINE.json'), workflow);
   const base = resolveMergeBase(ROOT);
   const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' });
   const files = git('diff', '--no-renames', '--name-only', '-z', base, 'HEAD').split('\0');
   for (const file of files) {
+    if (file === '.agents/policy_engine/POLICY_ENGINE.json') {
+      preserveRequirements(JSON.parse(git('show', base + ':' + file)), JSON.parse(git('show', 'HEAD:' + file)));
+    }
     if (file === '.dependency-cruiser.js' || /^\.github\/workflows\/(ci|codeql|playwright|governance)\.yml$|(^|\/)package\.json$|baseline\.json$/.test(file)) {
       if (!git('ls-tree', base, '--', file) && file.endsWith('package.json')) continue;
       comparePolicy(file, git('show', base + ':' + file), git('show', 'HEAD:' + file));
@@ -129,4 +198,4 @@ function run(val) {
 if (require.main === module) {
   runStandalone(META, run);
 }
-module.exports = { meta: META, run, comparePolicy };
+module.exports = { meta: META, run, comparePolicy, verifyProfiles, preserveRequirements };
