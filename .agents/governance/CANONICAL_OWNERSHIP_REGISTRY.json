@@ -125,6 +125,15 @@
     }
   },
   "highRiskPaths": [
+    "package.json",
+    "**/package.json",
+    ".dependency-cruiser.js",
+    "packages/contracts/**",
+    "scripts/enforce-*.js",
+    "scripts/guard-*.js",
+    "scripts/ci/**",
+    "governance/**",
+    ".github/CODEOWNERS",
     ".agents/governance/**",
     ".agents/policy_engine/**",
     ".github/workflows/**",

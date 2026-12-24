@@ -43,13 +43,19 @@ function runTests() {
 
   // A — Narrow local change: PASS (no high-risk, no second owner).
   assert(
-    evaluateScope({ changedFiles: ['apps/web/src/components/user/ProfileCard.tsx'], newFiles: [], highRiskTouched: [], evidenceText: '' }).errors.length === 0,
+    evaluateScope({ changedFiles: ['apps/web/src/components/user/ProfileCard.tsx'], newFiles: [], highRiskTouched: [], evidenceText: 'Declared Files: apps/web/src/components/user/ProfileCard.tsx' }).errors.length === 0,
     'A: narrow local change passes with no high-risk files touched'
   );
   assert(
     scanAddedLines('apps/web/src/components/user/ProfileCard.tsx', ['const x = 1;']).length === 0,
     'A: clean added lines produce no second-owner violations'
   );
+
+  for (const file of ['new.ts', 'modified.js', 'deleted.spec.ts', 'old name.md', 'new name.md']) {
+    const input = { changedFiles: [file], newFiles: [], highRiskTouched: [], evidenceText: 'Declared Files: other' };
+    assert(evaluateScope(input).errors.length === 1, 'undeclared path rejected ' + file);
+    assert(!evaluateScope({ ...input, evidenceText: 'Declared Files: ' + file }).errors.length, 'declared ' + file);
+  }
 
   // B — Narrow request modifies unrelated shared owner: FAIL.
   assert(
@@ -135,6 +141,29 @@ function runTests() {
       detectOscillation({ 'packages/ui/src/feedback/Sheet.tsx': 3 }).length === 1,
     'F/oscillation: repeat-touch on same high-risk owner warns'
   );
+
+  const { comparePolicy } = require('../git/esparex/guard-wiring-validator');
+  const { checkScope } = require('../guard-pr-quality');
+  const { throws } = require('node:assert/strict');
+  const job = 'jobs: { ci: { steps: [{run: npm test}] } }';
+  for (const change of ['if: false', 'continue-on-error: true', 'run: echo passed']) {
+    const replacement = change.startsWith('run:') ? change : 'run: npm test, ' + change;
+    throws(() => comparePolicy('ci.yml', job, job.replace('run: npm test', replacement)), /mandatory/);
+  }
+  throws(() => comparePolicy('package.json', '{"scripts":{"test":"jest"}}', '{"scripts":{}}'), /command/);
+  throws(() => comparePolicy('baseline.json', '{"count":0}', '{"count":1}'), /allowance/);
+  const boundary = "module.exports = {forbidden:[{name:'layer',severity:'error'}]}";
+  throws(() => comparePolicy('.dependency-cruiser.js', boundary, boundary.replace('error', 'warn')), /boundary/);
+  throws(() => comparePolicy('baseline.json', '{"a":["x"]}', '{"a":["x","x"]}'), /allowance/);
+  throws(() => comparePolicy('ci.yml', job, job.replace('run:', 'env: {SKIP: true}, run:')), /mandatory/);
+  const knip = require('../../knip.json');
+  const broadened = structuredClone(knip);
+  broadened.workspaces['apps/web'].entry.push('src/**/*.ts');
+  throws(() => checkScope('knip.json', JSON.stringify(knip), JSON.stringify(broadened)), /Knip/);
+  const config = 'export default [{files:["**/*.ts"],rules:{example:"error"}}]';
+  for (const shrunk of [config.replace('**/*.ts', 'one.ts'), config.replace('error', 'warn')]) {
+    throws(() => checkScope('eslint.config.mjs', config, shrunk), /ESLint/);
+  }
 
   // Registry + helpers sanity.
   assert(matchHighRisk('packages/ui/src/feedback/Sheet.tsx', HIGH_RISK), 'high-risk matcher covers shared primitives');
