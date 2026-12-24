@@ -7,10 +7,12 @@ const RULE_NAME = "no-api-string-literals";
 
 const repoRoot = path.resolve(__dirname, "..");
 const scanRoots = [
-  path.join(repoRoot, "frontend", "src"),
+  path.join(repoRoot, "apps/web", "src"),
+  path.join(repoRoot, "apps/mobile", "src"),
   path.join(repoRoot, "apps/admin", "src"),
 ];
 
+const ts = require("typescript");
 const filePattern = /\.(ts|tsx|js|jsx|mjs|cjs)$/;
 const excludedPathFragments = [
   `${path.sep}node_modules${path.sep}`,
@@ -80,22 +82,16 @@ function collectViolations(filePath) {
   const source = fs.readFileSync(filePath, "utf8");
   const lines = source.split(/\r?\n/);
 
-  for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i];
-    const matches = line.matchAll(/(["'`])([^"'`]*)\1/g);
-    for (const match of matches) {
-      const rawLiteral = match[2] || "";
-      if (!rawLiteral) continue;
-      if (!isApiLiteral(rawLiteral, line)) continue;
-
-      violations.push({
-        filePath,
-        line: i + 1,
-        literal: rawLiteral,
-      });
+  const tree = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true);
+  function visit(node) {
+    if (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) {
+      const literal = ts.isTemplateExpression(node) ? node.getText().slice(1, -1) : node.text;
+      const { line } = tree.getLineAndCharacterOfPosition(node.getStart());
+      if (isApiLiteral(literal, lines[line])) violations.push({ filePath, line: line + 1, literal });
     }
+    ts.forEachChild(node, visit);
   }
-
+  visit(tree);
   return violations;
 }
 
@@ -110,7 +106,7 @@ function main() {
       console.error(`- ${rel}:${violation.line} -> "${violation.literal}"`);
     }
     console.error(`\n💡 HINT: Raw API string literals are prohibited in the frontend to prevent breakage during URL refactoring.`);
-    console.error(`   Action: Centralize this endpoint in @shared/contracts/api and import the constant instead.`);
+    console.error(`   Action: Centralize this endpoint in the canonical route registry and import the constant instead.`);
     process.exit(1);
   }
 

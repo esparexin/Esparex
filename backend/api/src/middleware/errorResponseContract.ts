@@ -50,3 +50,13 @@ export const enforceErrorResponseContract = (req: Request, res: Response, next: 
 
     next();
 };
+
+export function routeNotFound(req: Request, res: Response): void {
+    res.status(404).json({
+        success: false,
+        error: 'Route not found',
+        method: req.method,
+        path: req.path,
+        status: 404
+    });
+}

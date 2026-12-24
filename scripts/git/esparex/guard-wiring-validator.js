@@ -7,6 +7,17 @@ const META = { id: 'GUARD-WIRING-001', name: 'Guard Wiring Meta-Guard (C-1)', ve
 const { resolveMergeBase } = require('./diff-scope');
 const { isDeepStrictEqual } = require('node:util');
 
+// Only extend the existing mobile path set. All other shell text must match.
+function sameStepValue(step, key, value, next) {
+  if (isDeepStrictEqual(value, next)) return true;
+  if (step.id !== 'mobile_check' || key !== 'run' || typeof value !== 'string') return false;
+  const anchor = 'packages/mobile-ui/|';
+  if (!value.includes(anchor) || value.includes('packages/design-tokens/')) return false;
+  const extended = value.replace(anchor, anchor + 'packages/design-tokens/|');
+  return next === extended.replace('if [ -n "$CHANGES" ] && echo "$CHANGES" | grep', 'if [ -z "$CHANGES" ] || grep')
+    .replace("json$)'; then", "json$)' <<< \"$CHANGES\"; then");
+}
+
 function comparePolicy(file, base, next) {
   if (file.endsWith('.yml')) {
     const { parse } = require('yaml');
@@ -24,7 +35,7 @@ function comparePolicy(file, base, next) {
       let position = 0;
       for (const step of job.steps || []) {
         const index = candidate.steps.findIndex((item, i) => i >= position &&
-          Object.entries(step).every(([key, value]) => isDeepStrictEqual(item[key], value)) &&
+          Object.entries(step).every(([key, value]) => sameStepValue(step, key, value, item[key])) &&
           ['if', 'continue-on-error', 'shell', 'working-directory'].every(key => item[key] === step[key]) &&
           (isDeepStrictEqual(item.env, step.env) ||
            (step.run === 'npm run repo:gate' && !step.env && isDeepStrictEqual(item.env, { PR_BODY: '$' + '{{ github.event.pull_request.body }}' }))));

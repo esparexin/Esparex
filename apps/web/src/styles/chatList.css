@@ -1,63 +1,3 @@
-/* ==========================================================================
-   ESPAREX — Chat System Styles
-   Mobile-first, no overlapping, keyboard-aware layout
-   ========================================================================== */
-
-:root {
-  --chat-composer-height: 72px;
-  --mobile-safe-bottom: max(16px, env(safe-area-inset-bottom));
-
-  --chat-surface: #ffffff;
-  --chat-surface-subtle: #f8fafc;
-  --chat-surface-hover: #f1f5f9;
-  --chat-text-primary: #0f172a;
-  --chat-text-secondary: #334155;
-  --chat-text-muted: #64748b;
-  --chat-text-subtle: #94a3b8;
-  --chat-border: #e2e8f0;
-  --chat-border-subtle: #f1f5f9;
-  --chat-action: #2563eb;
-  --chat-action-bg: #eff6ff;
-  --chat-action-hover: #1d4ed8;
-  --chat-success: #16a34a;
-  --chat-success-bg: #f0fdf4;
-  --chat-success-text: #166534;
-  --chat-danger: #ef4444;
-  --chat-danger-bg: #fef2f2;
-  --chat-danger-border: #fecaca;
-  --chat-danger-text: #b91c1c;
-  --chat-warning: #d97706;
-  --chat-warning-bg: #fffbeb;
-  --chat-warning-border: #fde68a;
-  --chat-warning-text: #92400e;
-}
-
-.dark {
-  --chat-surface: #0f172a;
-  --chat-surface-subtle: #1e293b;
-  --chat-surface-hover: #1e293b;
-  --chat-text-primary: #f8fafc;
-  --chat-text-secondary: #cbd5e1;
-  --chat-text-muted: #94a3b8;
-  --chat-text-subtle: #64748b;
-  --chat-border: #334155;
-  --chat-border-subtle: #1e293b;
-  --chat-action: #3b82f6;
-  --chat-action-bg: rgba(59, 130, 246, 0.15);
-  --chat-action-hover: #60a5fa;
-  --chat-success: #22c55e;
-  --chat-success-bg: rgba(34, 197, 94, 0.15);
-  --chat-success-text: #4ade80;
-  --chat-danger: #f87171;
-  --chat-danger-bg: rgba(239, 68, 68, 0.15);
-  --chat-danger-border: rgba(239, 68, 68, 0.3);
-  --chat-danger-text: #fca5a5;
-  --chat-warning: #f59e0b;
-  --chat-warning-bg: rgba(245, 158, 11, 0.15);
-  --chat-warning-border: rgba(245, 158, 11, 0.3);
-  --chat-warning-text: #fcd34d;
-}
-
 /* --------------------------------------------------------------------------
    Chat List & Search Toolbar
    -------------------------------------------------------------------------- */
@@ -102,7 +42,7 @@
   color: var(--chat-text-primary);
   -webkit-text-fill-color: currentColor;
   outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+  transition: border-color var(--duration-fastPlus), box-shadow var(--duration-fastPlus), background-color var(--duration-fastPlus);
 }
 
 @media (min-width: 768px) {
@@ -113,7 +53,7 @@
 
 .chat-list__search-input:focus {
   border-color: var(--chat-action);
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+  box-shadow: 0 0 0 2px var(--chat-search-ring);
   background: var(--chat-surface);
 }
 
@@ -154,7 +94,7 @@
   font-size: var(--text-caption);
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--duration-fastPlus) ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;

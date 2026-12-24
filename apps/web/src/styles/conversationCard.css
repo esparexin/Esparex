@@ -27,7 +27,7 @@
   padding: 0.875rem 1rem;
   text-decoration: none;
   color: inherit;
-  transition: background 0.15s;
+  transition: background var(--duration-fastPlus);
   cursor: pointer;
 }
 
@@ -149,7 +149,7 @@
   height: 18px;
   padding: 0 4px;
   background: var(--chat-action);
-  color: #fff;
+  color: var(--chat-on-action);
   border-radius: 999px;
   font-size: var(--text-tiny); /* 11px SSOT minimum */
   font-weight: var(--font-weight-bold);
@@ -174,5 +174,5 @@
   font-size: var(--text-tiny);
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--duration-fastPlus) ease;
 }

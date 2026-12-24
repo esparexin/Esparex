@@ -14,7 +14,7 @@ if (!prBody || prBody.trim().length === 0) {
   process.exit(0);
 }
 
-const { parseDeclaredScope } = require('../git/esparex/scope-evidence');
+const { parseDeclaredScope, hasScopeEvidence } = require('../git/esparex/scope-evidence');
 const errors = [];
 if (!parseDeclaredScope(prBody).length) errors.push('List the affected paths under Declared Files.');
 
@@ -24,6 +24,10 @@ for (const label of ['Phase 0 Search Executed', 'SSOT & Canonical Ownership Veri
   if (!checked.includes(label)) {
     errors.push(`PR body must acknowledge "[x] ${label}".`);
   }
+}
+
+if (!hasScopeEvidence(prBody)) {
+  errors.push('Provide distinct High-Risk Touched, Ownership Evidence and Blast Radius details. List named Regression Rows as check PASS or check SKIP(reason), separated by commas.');
 }
 
 function evidence(label) {

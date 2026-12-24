@@ -213,13 +213,13 @@ test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
         await expect(page.getByRole('button', { name: 'Switch to list view' })).toBeFocused();
         await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 390);
     });
-
     test("sorting results preserves the reader's scroll position", async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 520 });
         await page.goto("/search");
         const sort = page.getByRole("button", { name: "Sort listings, current Newest" });
         await expect(sort).toBeVisible();
-        await page.evaluate(() => window.scrollTo(0, 24));
+        await expect(page.getByText("No listings found", { exact: true })).toBeVisible();
+        await page.evaluate(() => window.scrollTo({ top: 24, behavior: "instant" }));
         await expect.poll(() => page.evaluate(() => scrollY)).toBe(24);
         await sort.click();
         await page.getByRole("menuitem", { name: "Price: Low to High" }).click();

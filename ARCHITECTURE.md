@@ -44,7 +44,7 @@ absent fields, retain intentional nulls and distinguish an explicit `$unset` fro
   Consume those fields directly. Use one formatter per concept in core or shared, including deterministic dates.
 - Shared utilities have no dependency on core. Platform SDKs belong in adapters.
 - Shared web primitives serve multiple applications without domain knowledge. Feature-specific composition stays with the feature.
-  PageShell or PageContainer owns layout bounds. Design tokens supply platform values.
+  PageShell or the existing route layout owns layout bounds. Design tokens supply platform values.
 
 | Need | Existing owner |
 |---|---|

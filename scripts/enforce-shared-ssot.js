@@ -7,6 +7,8 @@ const repoRoot = path.resolve(__dirname, "..");
 const appDirs = [
     path.join(repoRoot, "apps", "web", "src"),
     path.join(repoRoot, "apps", "admin", "src"),
+    path.join(repoRoot, "apps", "mobile", "src"),
+    path.join(repoRoot, "shared", "src"),
     path.join(repoRoot, "backend", "api", "src"),
     path.join(repoRoot, "core", "src"),
     path.join(repoRoot, "packages"),

@@ -67,7 +67,7 @@ function run(val) {
 
   // Second-owner scan over added lines.
   const addedDiff = execSync(
-    `git diff --unified=0 ${baseSha}...HEAD -- '*.[jt]s' '*.[jt]sx' '*.[cm][jt]s' '*.css'`,
+    `git diff --no-renames --unified=0 ${baseSha}...HEAD -- '*.[jt]s' '*.[jt]sx' '*.[cm][jt]s' '*.css'`,
     { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
   );
   const addedByFile = new Map();

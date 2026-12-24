@@ -18,7 +18,8 @@ test('all maintained categories have a limit, including pages and unknown owners
     assert.match(violation(file, exact + '\n'), new RegExp((limit + 1) + ' > ' + limit));
   }
   assert.ok(!excluded('src/generated/manual.ts'));
-  assert.ok(excluded('types.d.ts'));
+  assert.ok(!excluded('types.d.ts'));
+  assert.match(violation('types.d.ts', '\n'.repeat(251)), /251 > 250/);
   assert.ok(!maintained('dist/index.js'));
   assert.equal(physicalLines('hello\n\n'), 2);
   assert.equal(physicalLines('hello'), 1);
@@ -90,7 +91,7 @@ test('mandatory PR evidence fails closed on missing bodies and incomplete declar
     'Requirement and existing behavior: reject unchecked scan gaps', 'Discovery: scripts/guard-pr-quality.js#checkScope compares policies',
     'Reuse decision: extend the existing scope checks', 'Architecture review: no duplicate validator or dependency',
     'High-Risk Touched: repository guard configuration', 'Ownership Evidence: guard checks scope',
-    'Blast Radius: all pull requests', 'Regression Rows: reject missing references', 'Declared Files: scripts/guard-pr-quality.js',
+    'Blast Radius: all pull requests', 'Regression Rows: reject missing references PASS', 'Declared Files: scripts/guard-pr-quality.js',
   ].join('\n');
   assert.equal(run(valid), 0);
   for (const invalid of ['absent.js#checkScope', 'scripts/guard-pr-quality.js#missing']) {
