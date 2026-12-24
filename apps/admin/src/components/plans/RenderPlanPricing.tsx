@@ -11,7 +11,7 @@ export function renderPlanPricing(planEditorState: NonNullable<ReturnType<typeof
             <input
               {...register("code", {
                 onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-                  setValue("code", e.target.value.toUpperCase(), { shouldValidate: true });
+                  setValue("code", e.target.value.toUpperCase());
                 }
               })}
               className={inputCls}

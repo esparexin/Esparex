@@ -1,7 +1,31 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useRef, useState } from 'react';
 import { TextInput, TextInputProps, View } from 'react-native';
 import { mobileSemanticColors } from '@esparex/design-tokens';
 import { AppText } from './AppText';
+
+export function useFieldFeedback(error?: string, session: string | null = '') {
+  const [touched, setTouched] = useState<string | null>(null);
+  const ref = useRef<TextInput>(null);
+  if (touched !== null && touched !== session) setTouched(null);
+  const reveal = () => setTouched(session);
+  return {
+    input: { ref, onBlur: reveal, error: session !== null && touched === session ? error : undefined },
+    focusInvalid: () => {
+      if (!error) return false;
+      reveal();
+      ref.current?.focus();
+      return true;
+    },
+  };
+}
+
+export function InputError({ error }: { error?: string }) {
+  return error ? (
+    <AppText variant="caption" color="error" className="mt-1" accessibilityLiveRegion="polite">
+      {error}
+    </AppText>
+  ) : null;
+}
 
 export interface AppInputProps extends TextInputProps {
   label?: string;
@@ -57,11 +81,7 @@ export const AppInput = forwardRef<TextInput, AppInputProps>(({
         />
         {rightIcon && <View className="ml-2">{rightIcon}</View>}
       </View>
-      {error && (
-        <AppText variant="caption" color="error" className="mt-1" accessibilityLiveRegion="polite">
-          {error}
-        </AppText>
-      )}
+      <InputError error={error} />
     </View>
   );
 });

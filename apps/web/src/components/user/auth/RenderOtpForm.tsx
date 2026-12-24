@@ -8,7 +8,7 @@ import { useOtpEntryView } from './useOtpEntryView';
 
 export function renderOtpForm(otpEntryViewState: NonNullable<ReturnType<typeof useOtpEntryView>>) {
     const {
-        form, mobileValue, handleEditMobile, step, existingUserName, isSendingOTP, authError, isBlocked,
+        mobileValue, handleEditMobile, step, existingUserName, isSendingOTP, authError, isBlocked,
         isLocked, otpErrorMessage, otpRateLimitMessage, lockRemainingSeconds, otpInputDisabled,
     } = otpEntryViewState;
     return (
@@ -74,10 +74,6 @@ export function renderOtpForm(otpEntryViewState: NonNullable<ReturnType<typeof u
                       disabled={isBlocked || isLocked}
                       autoComplete="name"
                       {...field}
-                      onChange={(e) => {
-                        field.onChange(e);
-                        form.clearErrors("name");
-                      }}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" && field.value?.trim()) {
                           e.preventDefault();

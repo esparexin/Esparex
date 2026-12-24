@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  AlertDialog,
+  Form, liveFieldValidation, AlertDialog,
   AlertDialogAction,
   AlertDialogContent,
   AlertDialogDescription,
@@ -37,7 +37,7 @@ export function BusinessRegistrationFlow({ user, onRefreshUser, onComplete, onCl
     const [submissionStatus, setSubmissionStatus] = useState<SubmissionStatus | null>(null);
     const defaults = mapBusinessToCreateDefaults(user || {});
     const form = useForm<BusinessRegistrationFormInput, undefined, BusinessRegistrationFormData>({
-        resolver: zodResolver(businessRegistrationSchema), mode: "onBlur", reValidateMode: "onChange",
+        resolver: zodResolver(businessRegistrationSchema), ...liveFieldValidation,
         defaultValues: { ...defaults, idProof: null, businessProof: null, certificates: [], images: [], idProofType: undefined },
     });
     const wizard = useProfileWizardController<BusinessRegistrationFormInput>(form, { requireDocuments: true });
@@ -82,28 +82,30 @@ export function BusinessRegistrationFlow({ user, onRefreshUser, onComplete, onCl
     };
 
     return (
-        <BusinessProfileWizard wizardVariant="registration" title="Register Business" user={user}
-            currentStep={wizard.currentStep} formData={wizard.legacyFormData} setFormData={wizard.setLegacyFormData}
-            formError={wizard.formError} submissionStatus={submissionStatus} isSubmitting={wizard.isSubmitting}
-            submitLabel="Submit Application" onNext={wizard.handleNext} onHeaderBack={handleClose} onCancel={handleClose}
-            onStepChange={wizard.setCurrentStep} onSubmit={form.handleSubmit(onValidSubmit)}>
-            <AlertDialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
-                <AlertDialogContent className="max-w-md rounded-2xl border-0 p-8 shadow-2xl">
-                    <div className="flex flex-col items-center space-y-6 text-center">
-                        <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-success/30 bg-success/10 shadow-inner animate-in zoom-in duration-500">
-                            <CheckCircle2 className="h-10 w-10 text-success-dark dark:text-success" />
+        <Form {...form}>
+            <BusinessProfileWizard wizardVariant="registration" title="Register Business" user={user}
+                currentStep={wizard.currentStep} formData={wizard.legacyFormData} setFormData={wizard.setLegacyFormData}
+                formError={wizard.formError} submissionStatus={submissionStatus} isSubmitting={wizard.isSubmitting}
+                submitLabel="Submit Application" onNext={wizard.handleNext} onHeaderBack={handleClose} onCancel={handleClose}
+                onStepChange={wizard.setCurrentStep} onSubmit={form.handleSubmit(onValidSubmit)}>
+                <AlertDialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
+                    <AlertDialogContent className="max-w-md rounded-2xl border-0 p-8 shadow-2xl">
+                        <div className="flex flex-col items-center space-y-6 text-center">
+                            <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-success/30 bg-success/10 shadow-inner animate-in zoom-in duration-500">
+                                <CheckCircle2 className="h-10 w-10 text-success-dark dark:text-success" />
+                            </div>
+                            <div className="space-y-2">
+                                <AlertDialogTitle className="text-h2 font-bold tracking-tight text-foreground">Application Submitted!</AlertDialogTitle>
+                                <AlertDialogDescription className="text-body leading-relaxed text-muted-foreground">Your business verification request has been received. Our team will review your documents and verify your account within 24-48 hours.</AlertDialogDescription>
+                            </div>
+                            <div className="h-1 w-full overflow-hidden rounded-full bg-muted"><div className="h-full w-1/3 animate-[progress_2s_ease-in-out_infinite] bg-primary" /></div>
+                            <AlertDialogFooter className="w-full gap-3 sm:flex-col">
+                                <AlertDialogAction onClick={() => void handleSuccessAcknowledge()} className="h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground shadow-lg transition-all hover:bg-primary/90">Got it, thanks!</AlertDialogAction>
+                            </AlertDialogFooter>
                         </div>
-                        <div className="space-y-2">
-                            <AlertDialogTitle className="text-h2 font-bold tracking-tight text-foreground">Application Submitted!</AlertDialogTitle>
-                            <AlertDialogDescription className="text-body leading-relaxed text-muted-foreground">Your business verification request has been received. Our team will review your documents and verify your account within 24-48 hours.</AlertDialogDescription>
-                        </div>
-                        <div className="h-1 w-full overflow-hidden rounded-full bg-muted"><div className="h-full w-1/3 animate-[progress_2s_ease-in-out_infinite] bg-primary" /></div>
-                        <AlertDialogFooter className="w-full gap-3 sm:flex-col">
-                            <AlertDialogAction onClick={() => void handleSuccessAcknowledge()} className="h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground shadow-lg transition-all hover:bg-primary/90">Got it, thanks!</AlertDialogAction>
-                        </AlertDialogFooter>
-                    </div>
-                </AlertDialogContent>
-            </AlertDialog>
-        </BusinessProfileWizard>
+                    </AlertDialogContent>
+                </AlertDialog>
+            </BusinessProfileWizard>
+        </Form>
     );
 }

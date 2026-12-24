@@ -1,4 +1,5 @@
 "use client";
+import { liveFieldValidation } from "@esparex/ui";
 import { useState, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,21 +20,19 @@ export interface PersonalTabProps {
 }
 
 export function usePersonalForm({ user, onUpdateUser, onDirtyChange }: PersonalTabProps) {
-
     const safeProfilePhoto = toSafeImageSrc(user?.profilePhoto, "");
     const saving = useRef(false);
     const [outcome, setOutcome] = useState<"saved" | "failed" | "offline" | null>(null);
-
     const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
     useEffect(() => () => {
         if (photo) URL.revokeObjectURL(photo.url);
     }, [photo]);
     const [isPhotoRemoved, setIsPhotoRemoved] = useState(false);
     const [photoError, setPhotoError] = useState<string>();
-
     const fileInputRef = useRef<HTMLInputElement>(null);
     const form = useForm<PersonalProfileValues>({
         shouldFocusError: false,
+        ...liveFieldValidation,
         resolver: zodResolver(personalProfileSchema.refine(
             data => (data.businessName ?? "") === (user?.businessName ?? ""),
             { path: ["businessName"], message: "Edit your business name under Business." },
@@ -47,7 +46,6 @@ export function usePersonalForm({ user, onUpdateUser, onDirtyChange }: PersonalT
                 ? "on_request" : user?.mobileVisibility ?? MOBILE_VISIBILITY.SHOW,
         },
     });
-
     const isFormDirty = form.formState.isDirty || photo !== null || isPhotoRemoved;
     useUnsavedChangesGuard({
         isDirty: isFormDirty,

@@ -112,7 +112,9 @@ export function PersonalTab(props: PersonalTabProps) {
                         <FormError className="mr-auto text-body text-destructive-dark dark:text-destructive"
                             message={outcome === "offline" ? "Check your internet connection." : "Couldn’t save. Please try again."} />
                     )}
+                    {/* Let submit validate the active field. Blur between press and release can move Save in WebKit. */}
                     <Button type="submit" size="sm" disabled={isSaving || !isFormDirty}
+                        onMouseDown={event => { if (event.button === 0) event.preventDefault(); }}
                         className={`h-11 rounded-xl text-body font-semibold md:w-auto md:px-6 ${saved ? "w-auto px-3" : "w-full"}`}>
                         {isSaving ? "Saving..." : retry ? "Try again" : "Save changes"}
                     </Button>

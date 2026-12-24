@@ -1,5 +1,6 @@
 "use client";
 
+import { Form, liveFieldValidation } from "@esparex/ui";
 import { useEffect, useState } from "react";
 import type { UpdateBusinessInput } from "@esparex/contracts";
 import { useRouter } from "next/navigation";
@@ -41,7 +42,7 @@ export function BusinessEditProfileFlow({ user, initialBusiness, onRefreshUser, 
     const [loadedBusiness, setLoadedBusiness] = useState<UserBusiness | null>(initialBusiness ?? null);
     const [submissionStatus, setSubmissionStatus] = useState<SubmissionStatus | null>(null);
     const ie = initialBusiness ? mapBusinessToEditDefaults(initialBusiness) : { name: "", description: "", address: "", currentLocationDisplay: "", currentLocationSource: "" as const, currentLocationCity: "", currentLocationState: "", currentLocationPincode: "", currentLocationCountry: "", coordinates: null, mobile: "", email: "", idProofType: undefined, idProof: null, businessProof: null, certificates: [], images: [] };
-    const form = useForm<BusinessEditFormInput, undefined, BusinessEditFormData>({ resolver: zodResolver(businessEditSchema), mode: "onBlur", reValidateMode: "onChange", defaultValues: ie });
+    const form = useForm<BusinessEditFormInput, undefined, BusinessEditFormData>({ resolver: zodResolver(businessEditSchema), ...liveFieldValidation, defaultValues: ie });
     const wizard = useProfileWizardController<BusinessEditFormInput>(form, { requireDocuments: false });
     const { setFormError } = wizard;
     const variant = getEditVariant(loadedBusiness?.status);
@@ -93,5 +94,13 @@ export function BusinessEditProfileFlow({ user, initialBusiness, onRefreshUser, 
 
     const handleCancel = () => { if (onClose) { onClose(); return; } void router.push("/account/business"); };
 
-    return <BusinessProfileWizard wizardVariant={variant} title={editTitle} user={user} currentStep={wizard.currentStep} formData={wizard.legacyFormData} setFormData={wizard.setLegacyFormData} formError={wizard.formError} submissionStatus={submissionStatus} isSubmitting={wizard.isSubmitting} submitLabel={submitLabel} onNext={wizard.handleNext} onHeaderBack={handleCancel} onCancel={handleCancel} onStepChange={wizard.setCurrentStep} onSubmit={form.handleSubmit(onValidSubmit)} />;
+    return (
+        <Form {...form}>
+            <BusinessProfileWizard wizardVariant={variant} title={editTitle} user={user}
+                currentStep={wizard.currentStep} formData={wizard.legacyFormData} setFormData={wizard.setLegacyFormData}
+                formError={wizard.formError} submissionStatus={submissionStatus} isSubmitting={wizard.isSubmitting}
+                submitLabel={submitLabel} onNext={wizard.handleNext} onHeaderBack={handleCancel} onCancel={handleCancel}
+                onStepChange={wizard.setCurrentStep} onSubmit={form.handleSubmit(onValidSubmit)} />
+        </Form>
+    );
 }

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ScrollView, TouchableOpacity, Alert, View, ActivityIndicator } from 'react-native';
-import { Screen, Container, Card, AppText, AppIcon, AppButton, AppInput } from '@esparex/mobile-ui';
+import { Screen, Container, Card, AppText, AppIcon, AppButton, AppInput, useFieldFeedback } from '@esparex/mobile-ui';
 import { base } from '@esparex/design-tokens';
 import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
 import { ProfileStackParamList, ROUTES } from '../../../../navigation/routes';
@@ -25,17 +25,13 @@ function EditListingForm({ id, listing }: EditListingFormProps) {
   );
   const [description, setDescription] = useState(listing.description || '');
 
-  const handleSave = async () => {
-    if (!title.trim()) {
-      Alert.alert('Validation Error', 'Title is required.');
-      return;
-    }
+  const numericPrice = parseFloat(price);
+  const titleField = useFieldFeedback(title.trim() ? undefined : 'Title is required.');
+  const priceField = useFieldFeedback(Number.isNaN(numericPrice) || numericPrice < 0
+    ? 'Please enter a valid non-negative price.' : undefined);
 
-    const numericPrice = parseFloat(price);
-    if (isNaN(numericPrice) || numericPrice < 0) {
-      Alert.alert('Validation Error', 'Please enter a valid non-negative price.');
-      return;
-    }
+  const handleSave = async () => {
+    if (titleField.focusInvalid() || priceField.focusInvalid()) return;
 
     try {
       await updateMutation.mutateAsync({
@@ -83,6 +79,7 @@ function EditListingForm({ id, listing }: EditListingFormProps) {
           <View className="mb-4">
             <AppInput
               label="Ad Title *"
+              {...titleField.input}
               value={title}
               onChangeText={setTitle}
               placeholder="e.g. iPhone 13 Pro 128GB"
@@ -93,6 +90,7 @@ function EditListingForm({ id, listing }: EditListingFormProps) {
           <View className="mb-4">
             <AppInput
               label="Price (₹) *"
+              {...priceField.input}
               value={price}
               onChangeText={setPrice}
               placeholder="e.g. 45000"

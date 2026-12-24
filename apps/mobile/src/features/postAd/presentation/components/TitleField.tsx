@@ -1,10 +1,11 @@
 import React from 'react';
 import { View, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { AppInput, AppText, AppIcon } from '@esparex/mobile-ui';
+import { useFieldFeedback, AppInput, AppText, AppIcon } from '@esparex/mobile-ui';
 import { MAX_AD_TITLE_CHARS } from '@esparex/contracts';
 import { base } from '@esparex/design-tokens';
 
 interface TitleFieldProps {
+  error?: string;
   value: string | undefined;
   onChange: (text: string) => void;
   onAiGenerate?: () => void;
@@ -12,11 +13,13 @@ interface TitleFieldProps {
 }
 
 export const TitleField = ({
+  error,
   value,
   onChange,
   onAiGenerate,
   isGeneratingAi = false,
 }: TitleFieldProps) => {
+  const { input } = useFieldFeedback(error);
   const currentLength = value?.length || 0;
 
   return (
@@ -49,6 +52,7 @@ export const TitleField = ({
       </View>
 
       <AppInput
+        {...input}
         value={value ?? ''}
         onChangeText={onChange}
         placeholder="e.g. Apple MacBook Pro M2 16-inch 512GB"

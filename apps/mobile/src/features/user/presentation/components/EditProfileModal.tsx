@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, ScrollView } from 'react-native';
-import { AppText, AppButton, AppInput, AppModalSheet } from '@esparex/mobile-ui';
-import { User } from '@esparex/contracts';
+import { AppText, AppButton, AppInput, AppModalSheet, useFieldFeedback } from '@esparex/mobile-ui';
+import { personalProfileSchema, type User } from '@esparex/contracts';
 
 interface EditProfileModalProps {
   visible: boolean;
@@ -28,7 +28,13 @@ export const EditProfileModal = React.memo<EditProfileModalProps>(({
     }
   }, [user]);
 
+  const session = visible ? user?.id ?? '' : null;
+  const nameField = useFieldFeedback(name.trim()
+    ? personalProfileSchema.shape.name.safeParse(name.trim()).error?.issues[0]?.message : undefined, session);
+  const emailField = useFieldFeedback(personalProfileSchema.shape.email.safeParse(email.trim()).error?.issues[0]?.message, session);
+
   const handleSave = () => {
+    if (nameField.focusInvalid() || emailField.focusInvalid()) return;
     onSave({
       name: name.trim() || undefined,
       email: email.trim() || undefined,
@@ -48,6 +54,7 @@ export const EditProfileModal = React.memo<EditProfileModalProps>(({
           </AppText>
           <AppInput
             placeholder="Enter full name"
+            {...nameField.input}
             value={name}
             onChangeText={setName}
             autoCapitalize="words"
@@ -61,6 +68,7 @@ export const EditProfileModal = React.memo<EditProfileModalProps>(({
           </AppText>
           <AppInput
             placeholder="Enter email address"
+            {...emailField.input}
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"

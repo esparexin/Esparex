@@ -1,4 +1,5 @@
 "use client";
+import { liveFieldValidation } from "@esparex/ui";
 import React from "react";
 import { useForm, useWatch, type FieldValues } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,8 +24,7 @@ export function useListingFormModel({ config, editId }: { config: ListingFormCon
             error: issue => issue.code === "invalid_type" && issue.path?.[0] === "price"
                 ? "Enter a valid price" : undefined,
         }),
-        mode: "onBlur",
-        reValidateMode: "onChange",
+        ...liveFieldValidation,
         shouldFocusError: false,
         defaultValues: config.defaultValues,
     });

@@ -1,4 +1,5 @@
 "use client";
+import { liveFieldValidation } from "@esparex/ui";
 import { useEffect } from "react";
 import { useForm, useWatch, type SubmitErrorHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -30,6 +31,7 @@ export function usePlanEditor({ open, onClose, onSaved, editPlan }: PlanFormModa
     setError,
     formState: { errors, isSubmitting },
   } = useForm<PlanFormValues>({
+    ...liveFieldValidation,
     resolver: zodResolver(planFormSchema),
     defaultValues: DEFAULT_FORM,
   });

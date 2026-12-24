@@ -8,7 +8,7 @@ import { useOtpFlow } from "@/hooks/useOtpFlow";
 import { formatSeconds, isOtpComplete, OTP_ENTRY_ERROR } from "@/lib/otpHelpers";
 import { validateIndianMobile } from "@/lib/mobileUtils";
 
-import { Form } from "@esparex/ui";
+import { Form, liveFieldValidation } from "@esparex/ui";
 
 import { loginFormSchema, type LoginFormValues } from "@esparex/contracts";
 import { LoginOtpStep } from "./LoginOtpStep";
@@ -20,11 +20,10 @@ interface LoginFormProps {
   onRegisterBackAction?: (action: (() => void) | null) => void;
 }
 
-/**
- * Presentation-agnostic login form (single source of truth): owns the
- * react-hook-form instance, step transitions, and submit handling for the
- * mobile-number and OTP steps. Rendered by the single responsive `Login`.
- */
+const registrationSchema = loginFormSchema.refine(data => !!data.name?.trim(), {
+  path: ["name"], message: "Please enter your name to continue",
+});
+
 export function LoginForm({
   flow,
   onBack,
@@ -45,7 +44,8 @@ export function LoginForm({
   } = flow;
 
   const form = useForm<LoginFormValues>({
-    resolver: zodResolver(loginFormSchema),
+    ...liveFieldValidation,
+    resolver: zodResolver(requiresName ? registrationSchema : loginFormSchema),
     defaultValues: { mobile: "", name: "", otp: "" },
   });
 
@@ -53,7 +53,11 @@ export function LoginForm({
   const nameValue = useWatch({ control: form.control, name: "name" }) ?? "";
   const otpValue = useWatch({ control: form.control, name: "otp" }) ?? "";
 
-  // Auto-focus management for step transitions (initial mobile focus handled by Sheet onOpenAutoFocus)
+  // Sending the OTP submits the mobile step. Start name validation untouched.
+  const { reset } = form;
+  useEffect(() => {
+    if (step === "enterNameAndOtp") reset(undefined, { keepValues: true });
+  }, [reset, step]);
   const formRef = useLoginStepFocus(step);
 
   const onMobileSubmit = async (values: LoginFormValues) => {
@@ -73,11 +77,6 @@ export function LoginForm({
   };
 
   const onOtpSubmit = async () => {
-    if (requiresName && !nameValue.trim()) {
-      form.setError("name", { message: "Please enter your name to continue" });
-      focusLoginField(formRef.current, "name");
-      return;
-    }
     if (!isOtpComplete(otpValue)) {
       form.setError("otp", { message: OTP_ENTRY_ERROR });
       focusLoginField(formRef.current, "otp");

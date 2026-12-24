@@ -1,10 +1,11 @@
 import React from 'react';
 import { View, TouchableOpacity, ActivityIndicator, TextInput } from 'react-native';
-import { AppText, AppIcon } from '@esparex/mobile-ui';
+import { useFieldFeedback, InputError, AppText, AppIcon } from '@esparex/mobile-ui';
 import { base } from '@esparex/design-tokens';
 import { MAX_AD_DESCRIPTION_CHARS } from '@esparex/contracts';
 
 interface DescriptionFieldProps {
+  error?: string;
   value: string | undefined;
   onChange: (text: string) => void;
   onAiGenerate?: () => void;
@@ -12,11 +13,13 @@ interface DescriptionFieldProps {
 }
 
 export const DescriptionField = ({
+  error,
   value,
   onChange,
   onAiGenerate,
   isGeneratingAi = false,
 }: DescriptionFieldProps) => {
+  const { input } = useFieldFeedback(error);
   const currentLength = value?.length || 0;
 
   return (
@@ -49,6 +52,8 @@ export const DescriptionField = ({
       </View>
 
       <TextInput
+        onBlur={input.onBlur}
+        accessibilityHint={input.error}
         value={value ?? ''}
         onChangeText={onChange}
         placeholder="Describe the item — condition, features, accessories included, or reason for selling…"
@@ -62,6 +67,7 @@ export const DescriptionField = ({
         accessibilityLabel="Listing description"
       />
 
+      <InputError error={input.error} />
       <View className="flex-row justify-end mt-1">
         <AppText
           variant="caption"
