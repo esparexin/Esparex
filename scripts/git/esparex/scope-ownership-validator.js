@@ -24,7 +24,24 @@ const META = { id: 'SCOPE-001', name: 'Scope, Ownership & Blast-Radius Control',
 const { highRiskPaths } = require('../../../.agents/governance/CANONICAL_OWNERSHIP_REGISTRY.json');
 
 const { matchHighRisk, scanAddedLines, scanNewFilePath, parseDeclaredScope, evaluateScope, detectOscillation, hasScopeEvidence, hasScopeOverride } = require('./scope-evidence');
-const { resolveMergeBase } = require('./diff-scope');
+const { resolveMergeBase, verificationPlan } = require('./diff-scope');
+
+function regressionErrors(rows, evidenceText) {
+  if (!rows.length) return [];
+  const text = evidenceText.replaceAll('**', '');
+  const label = require('../../../.agents/policy_engine/POLICY_ENGINE.json').scope_contract.pr_fields.regressions;
+  const field = text.split(/\r?\n/).find(line => line.trim().replace(/^[-*]\s+/, '').toLowerCase().startsWith(label.toLowerCase() + ':'));
+  const entries = (field?.slice(field.indexOf(':') + 1) || '').split(/[,;]/).map(item => item.trim());
+  const missing = rows.filter(row => {
+    const results = entries.filter(item => item.split(/\s+/)[0] === row);
+    if (results.length !== 1) return true;
+    const result = results[0].slice(row.length).trim();
+    if (result === 'PASS') return false;
+    const reason = result.match(/^SKIP\(([^()]+)\)$/)?.[1].trim();
+    return !reason || !/[\p{L}\d]{3,}/u.test(reason) || /^(?:none|n\/a|tbd|todo|placeholder)\b/i.test(reason);
+  });
+  return missing.length ? ['Regression Rows must include exactly one PASS or SKIP(reason) for each of: ' + missing.join(', ')] : [];
+}
 
 function run(val) {
   if (!highRiskPaths?.length) throw new Error("Missing high risk ownership rules");
@@ -44,6 +61,8 @@ function run(val) {
     val.info('SCOPE-001: no changed files in branch diff.');
     return;
   }
+  const plan = verificationPlan(changedFiles);
+  val.info('Policy profiles ' + plan.profiles.join(', ') + ' require ' + plan.checks.join(', '));
   const highRiskTouched = changedFiles.filter((f) => matchHighRisk(f, highRiskPaths));
 
   // Second-owner scan over added lines.
@@ -78,9 +97,10 @@ function run(val) {
   const pullRequest = process.env.GITHUB_EVENT_NAME === 'pull_request';
   const postMerge = process.env.GITHUB_REF === 'refs/heads/main' && !pullRequest;
   if (!postMerge) {
-    const evidenceText = pullRequest ? process.env.PR_BODY || '' :
-      execSync('git log --format=%B ' + baseSha + '..HEAD', { cwd: ROOT, encoding: 'utf8' });
+    const evidenceText = (pullRequest ? process.env.PR_BODY || '' :
+      execSync('git log --format=%B ' + baseSha + '..HEAD', { cwd: ROOT, encoding: 'utf8' })).replace(/,\r?\n[ \t]+/g, ', ');
     const { errors, warnings } = evaluateScope({ changedFiles, newFiles, highRiskTouched, evidenceText });
+    errors.push(...regressionErrors(plan.rows, evidenceText));
     for (const e of errors) val.error('NEW Scope Violation [scope evidence]: ' + e);
     for (const w of warnings) val.warning(w);
   }
@@ -111,6 +131,7 @@ if (require.main === module) {
 module.exports = {
   meta: META,
   run,
+  regressionErrors,
   matchHighRisk,
   scanAddedLines,
   scanNewFilePath,

@@ -87,6 +87,7 @@ test('mandatory PR evidence fails closed on missing bodies and incomplete declar
   assert.equal(run(body), 1);
   assert.equal(run(body + '\nDeclared Files:\n- scripts/guard-pr-quality.js'), 1);
   const valid = body.split('High-Risk')[0] + [
+    'Tests: scope fixtures passed', 'Type-check: all workspaces passed', 'Gates: repository gate passed',
     'Requirement and existing behavior: reject unchecked scan gaps', 'Discovery: scripts/guard-pr-quality.js#checkScope compares policies',
     'Reuse decision: extend the existing scope checks', 'Architecture review: no duplicate validator or dependency',
     'High-Risk Touched: repository guard configuration', 'Ownership Evidence: guard checks scope',

@@ -165,6 +165,9 @@ jobs:
       - name: Exercise file policy regression cases
         run: node --test scripts/__tests__/source-limits.test.cjs scripts/__tests__/scope-ownership-validator.spec.js
 
+      - name: Exercise policy selection and required evidence
+        run: node --test scripts/__tests__/diff-scope.test.cjs
+
       - name: DangerJS pull request review
         if: github.event_name == 'pull_request'
         env:
@@ -229,6 +232,10 @@ jobs:
             echo "changed=false" >> $GITHUB_OUTPUT
             echo "No mobile app changes detected — skipping Expo export step."
           fi
+
+      - name: Verify mobile exclusions against the policy engine
+        if: steps.mobile_check.outputs.changed != 'true' && github.event_name != 'workflow_dispatch'
+        run: node scripts/git/esparex/diff-scope.js --verify-mobile-skip
 
       - name: Run Expo Doctor Check
         if: steps.mobile_check.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'

@@ -43,31 +43,71 @@ function getChangedFiles(cwd, diffFilter = 'ACMR') {
   };
 }
 
+const policy = require('../../../.agents/policy_engine/POLICY_ENGINE.json');
+const { highRiskPaths } = require('../../../.agents/governance/CANONICAL_OWNERSHIP_REGISTRY.json');
+const { matchHighRisk } = require('./scope-evidence');
+
+function verificationPlan(files, config = policy) {
+  const { workspaces, risk_factors: risk, verification_profiles: profiles, change_rules: rules } = config;
+  const checks = new Set();
+  const rows = new Set();
+  const selected = new Set();
+  const affected = new Set();
+  const stack = new Set();
+  function include(name) {
+    if (selected.has(name)) return;
+    const profile = profiles[name];
+    if (!profile?.gates?.length || stack.has(name)) throw new Error('Invalid verification profile: ' + name);
+    stack.add(name);
+    if (profile.extends) include(profile.extends);
+    stack.delete(name);
+    selected.add(name);
+    for (const gate of profile.gates) checks.add(gate);
+  }
+  function visit(name) {
+    if (affected.has(name)) return;
+    affected.add(name);
+    include(rules.find(rule => rule.workspace_target === name)?.profile);
+    for (const consumer of workspaces[name].dependents) visit(consumer);
+  }
+  const changes = files.map(input => {
+    const file = input.replaceAll('\\', '/').replace(/^\.\//, '');
+    const workspace = Object.keys(workspaces).find(name => matchHighRisk(file, [workspaces[name].path]));
+    const override = risk.file_type_overrides.find(item => file.endsWith(item.extension));
+    const rule = rules.find(item => item.trigger && item.trigger !== 'documentation' && matchHighRisk(file, item.trigger.split(', '))) ||
+      rules.find(item => override && item.trigger === 'documentation') ||
+      rules.find(item => workspace && item.workspace_target === workspace);
+    const critical = matchHighRisk(file, highRiskPaths) || risk.critical_paths.some(item => matchHighRisk(file, [item.pattern])) ||
+      risk.sensitive_terms.some(term => file.toLowerCase().includes(term));
+    const level = critical ? 'high' : rule?.resolved_risk || override?.forced_risk || rule?.default_risk || 'high';
+    const profile = rule?.profile || 'shared';
+    include(profile);
+    if (workspace && level !== 'trivial') visit(workspace);
+    if (level === 'high') include('shared');
+    for (const [name, surface] of Object.entries(config.verification_matrix.surfaces)) {
+      if (matchHighRisk(file, config.verification_matrix.selectors[name])) for (const row of surface.rows) rows.add(row);
+    }
+    return { file, workspace, profile, risk: level };
+  });
+  return { changes, affected: [...affected], profiles: [...selected], checks: [...checks], rows: [...rows] };
+}
+
 // Keep the repository gate on every push. Narrow only leaf UI and isolated test edits.
 function verificationCommands(files) {
   const gate = ['run', 'repo:gate'];
   const full = [gate, ['run', 'type-check'], ['test']];
   if (!files.length) return full;
-  const { workspaces, risk_factors } = require('../../../.agents/policy_engine/POLICY_ENGINE.json');
-  const { highRiskPaths } = require('../../../.agents/governance/CANONICAL_OWNERSHIP_REGISTRY.json');
-  const { matchHighRisk } = require('./scope-evidence');
-  const risks = [...highRiskPaths, ...risk_factors.critical_paths.map(row => row.pattern)];
-  const sensitive = [
-    /auth|login|session|permission|role|security|token|password|otp|account|verify|credential|privacy/i,
-    /payment|checkout|wallet|credit|ledger|billing|refund|invoice|balance|payout|subscription|purchase|finance/i,
-    /migration|persist|database|storage|moderation|fraud|mutation|delete/i,
-  ];
+  const { workspaces } = policy;
+  const plan = verificationPlan(files);
   const selected = new Map();
-  for (const file of files) {
+  for (const { file, workspace: name, risk, profile } of plan.changes) {
+    if (risk === 'high') return full;
     if (file.endsWith('.md')) continue;
-    if (matchHighRisk(file, risks) || sensitive.some(pattern => pattern.test(file))) return full;
-    const match = Object.entries(workspaces).find(([, entry]) =>
-      entry.path.endsWith('/**') && file.startsWith(entry.path.slice(0, -2)));
-    if (!match) return full;
-    const [name, workspace] = match;
+    if (!name || !plan.checks.includes('type-check') || !plan.checks.includes('test')) return full;
+    const workspace = workspaces[name];
     const relative = file.slice(workspace.path.length - 2);
     const test = /^src\/__tests__\/[\w./-]+\.(spec|test)\.tsx?$/.test(relative);
-    const component = workspace.owner === 'frontend' && workspace.dependents.length === 0 &&
+    const component = profile === 'frontend' && workspace.owner === 'frontend' && workspace.dependents.length === 0 &&
       /^src\/components\/[\w/-]+\.tsx$/.test(relative);
     if (!test && !component) return full;
     const manifest = require('../../../' + workspace.path.slice(0, -2) + 'package.json');
@@ -139,6 +179,19 @@ function pushPlan(cwd, input) {
 
 if (require.main === module) {
   const cwd = process.cwd();
+  if (process.argv[2] === '--verify-mobile-skip') {
+    const files = git(cwd, 'diff', '--no-renames', '--name-only', '-z', resolveMergeBase(cwd), 'HEAD').split('\0').filter(Boolean);
+    if (verificationPlan(files).profiles.includes('mobile')) {
+      throw new Error('Policy requires Expo checks. Include the affected workspace in mobile_check.');
+    }
+    process.exit(0);
+  }
+  if (process.argv[2] === '--plan') {
+    const files = process.argv.slice(3);
+    if (!files.length) throw new Error('Supply repository-relative paths to --plan');
+    console.log(JSON.stringify(verificationPlan(files), null, 2));
+    process.exit(0);
+  }
   const commands = pushPlan(cwd, readFileSync(0, 'utf8'));
   if (commands.length && git(cwd, 'status', '--porcelain')) {
     throw new Error('Local changes would invalidate verification. Commit or set them aside before pushing.');
@@ -168,4 +221,4 @@ function verifyZero(policy, fields = []) {
   }
 }
 
-module.exports = { verifyZero, newFindings, getChangedFiles, resolveMergeBase, verificationCommands, pushPlan };
+module.exports = { verifyZero, newFindings, getChangedFiles, resolveMergeBase, verificationPlan, verificationCommands, pushPlan };

@@ -38,8 +38,14 @@ function evidence(label) {
 
 const { execFileSync } = require('node:child_process');
 const ts = require('typescript');
-const fields = ['Requirement and existing behavior', 'Discovery', 'Reuse decision', 'Architecture review',
-  'High-Risk Touched', 'Ownership Evidence', 'Blast Radius', 'Regression Rows'];
+const { scope_contract: contract } = require('../../.agents/policy_engine/POLICY_ENGINE.json');
+// Declared paths are parsed above. SCOPE-001 compares the actual diff and reports scope overruns.
+const computed = new Set(['declaredFiles', 'actualDiff', 'scopeExceeded']);
+const fields = contract.required_fields.filter(key => !computed.has(key)).map(key => {
+  const label = contract.pr_fields[key];
+  if (!label) throw new Error('No PR evidence label for ' + key);
+  return label;
+});
 const seen = new Set();
 for (const label of fields) {
   const field = evidence(label);
@@ -51,7 +57,7 @@ for (const label of fields) {
 
 // Look up declarations in tracked blobs only. Do not read arbitrary paths from PR text.
 const tracked = new Set(execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0'));
-const refs = [...evidence('Discovery').matchAll(/([^\s#]+)#([A-Za-z_$][\w$]*)/g)];
+const refs = [...evidence(contract.pr_fields.discovery).matchAll(/([^\s#]+)#([A-Za-z_$][\w$]*)/g)];
 if (!refs.length) errors.push('Cite a tracked implementation as path#symbol in Discovery.');
 for (const [, file, name] of refs) {
   if (!tracked.has(file) || !/\.[cm]?[jt]sx?$/.test(file)) {

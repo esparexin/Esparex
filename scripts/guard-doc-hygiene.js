@@ -48,6 +48,18 @@ function checkDocuments(files, read) {
     if (pillars[file] && physicalLines(text) > pillars[file]) {
       errors.push(file + ': exceeds ' + pillars[file] + ' lines');
     }
+    if (file === 'AGENTS.md') {
+      for (const skill of Object.keys(pillars).filter(name => name.endsWith('/SKILL.md'))) {
+        if (!text.includes('](' + skill + ')')) errors.push('AGENTS.md must link ' + skill);
+      }
+    }
+    if (file.endsWith('/SKILL.md')) {
+      const name = path.basename(path.dirname(file));
+      const metadata = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)?.[1];
+      if (!metadata?.split(/\r?\n/).includes('name: ' + name) || !/^description:[ \t]*\S/m.test(metadata)) {
+        errors.push(file + ': restore skill name and description for discovery');
+      }
+    }
     if (pillars[file]) {
       for (const line of text.replace(/\r?\n {2}(?=\S)/g, ' ').split(/\r?\n/)) {
         if (!line.startsWith('- ')) continue;

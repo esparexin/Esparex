@@ -86,55 +86,39 @@
   },
   "verification_profiles": {
     "documentation": {
-      "gates": [
-        "markdown_lint",
-        "link_validation"
-      ]
+      "gates": ["repo:gate", "guard:pr-quality"]
     },
     "governance": {
       "extends": "documentation",
-      "gates": [
-        "governance_validation",
-        "guard:pr-quality",
-        "repo:gate",
-        "lint:ci"
-      ]
+      "gates": ["governance:check", "lint:ci"]
     },
     "shared": {
       "extends": "governance",
-      "gates": [
-        "build",
-        "typecheck"
-      ]
+      "gates": ["build", "type-check", "test"]
     },
     "backend": {
       "extends": "shared",
-      "gates": [
-        "eslint",
-        "unit_test"
-      ]
+      "gates": ["Backend startup smoke test"]
     },
     "frontend": {
       "extends": "shared",
-      "gates": [
-        "eslint",
-        "next_build"
-      ]
+      "gates": ["Check user Web navigation, keyboard focus and mobile layout"]
     },
     "mobile": {
       "extends": "shared",
-      "gates": ["eslint", "unit_test", "expo_ios_export", "expo_android_export"]
+      "gates": ["Run Expo Doctor Check", "Verify native production bundles"]
     },
     "release": {
       "extends": "backend",
-      "gates": [
-        "integration_test",
-        "security_scan",
-        "e2e_test"
-      ]
+      "gates": ["Check dependency advisory threshold", "Run Listing Edit E2E suite", "Run wallet checkout E2E suite"]
     }
   },
   "risk_factors": {
+    "sensitive_terms": [
+      "auth", "login", "session", "permission", "role", "security", "token", "password", "otp", "account", "verify", "credential", "privacy",
+      "payment", "checkout", "wallet", "credit", "ledger", "billing", "refund", "invoice", "balance", "payout", "subscription", "purchase", "finance",
+      "migration", "persist", "database", "storage", "moderation", "fraud", "mutation", "delete"
+    ],
     "critical_paths": [
       {
         "pattern": "**/payment**",
@@ -169,6 +153,11 @@
     ]
   },
   "change_rules": [
+    {
+      "trigger": ".github/workflows/release.yml",
+      "resolved_risk": "high",
+      "profile": "release"
+    },
     {
       "trigger": "AGENTS.md, .agents/**, docs/governance/**, governance/**, .github/workflows/**, scripts/git/**, scripts/policy/**, scripts/guard-pr-quality.js, knip.json, .jscpd*.json, eslint*.mjs, eslint-baseline.json, .husky/**, dangerfile.js",
       "condition": "any governance change",
@@ -244,6 +233,11 @@
   },
   "verification_matrix": {
     "description": "Change-aware regression rows resolved by touched surface. Rows are required as PASS or SKIP(reason); screenshot-only is never sufficient.",
+    "selectors": {
+      "overlay_auth": ["apps/web/src/components/auth/AuthModal.*", "apps/web/src/context/AuthModalContext.*", "apps/web/src/context/BottomSheetManager*", "apps/web/src/components/auth/Login*", "apps/web/src/components/user/Login.*", "apps/web/src/components/user/auth/**", "apps/web/src/hooks/useOtp*", "apps/web/src/hooks/otpFlow*", "apps/web/src/hooks/useVisualViewport.*", "packages/ui/src/hooks/useVisualViewport.*", "packages/ui/src/feedback/*Dialog*", "packages/ui/src/feedback/Sheet.*", "packages/ui/src/feedback/popup/**", "packages/ui/src/forms/*Otp*", "apps/web/src/lib/api/client.*", "apps/web/src/lib/api/RequestPolicy.*"],
+      "listing_card": ["apps/web/src/components/user/ad-card/**", "apps/web/src/lib/listings/listingPresentation.*", "apps/admin/src/components/moderation/listingPresentation.*", "packages/ui/src/feedback/StatusChip.*", "packages/ui/src/data-display/Badge.*", "packages/mobile-ui/src/atoms/Badge.*"],
+      "api_retry": ["apps/web/src/lib/api/client.*", "apps/web/src/lib/api/RequestPolicy.*", "apps/web/src/lib/api/auth.*"]
+    },
     "surfaces": {
       "overlay_auth": {
         "when": "touches AuthModal, AuthModalContext, BottomSheetManager, Sheet/Dialog, useVisualViewport, login/OTP steps, or lib/api/client or RequestPolicy auth paths",
@@ -261,7 +255,20 @@
   },
   "scope_contract": {
     "description": "Compact machine-checkable scope/ownership record. Recorded in the PR body using existing evidence fields. No new reporting framework.",
-    "required_fields": ["request", "declaredFiles", "highRiskTouched", "ownershipEvidence", "blastRadius", "actualDiff", "newOwners", "scopeExceeded", "regressions", "tests", "typecheck", "gates"],
+    "required_fields": ["request", "discovery", "architecture", "declaredFiles", "highRiskTouched", "ownershipEvidence", "blastRadius", "actualDiff", "newOwners", "scopeExceeded", "regressions", "tests", "typecheck", "gates"],
+    "pr_fields": {
+      "request": "Requirement and existing behavior",
+      "discovery": "Discovery",
+      "newOwners": "Reuse decision",
+      "architecture": "Architecture review",
+      "highRiskTouched": "High-Risk Touched",
+      "ownershipEvidence": "Ownership Evidence",
+      "blastRadius": "Blast Radius",
+      "regressions": "Regression Rows",
+      "tests": "Tests",
+      "typecheck": "Type-check",
+      "gates": "Gates"
+    },
     "blast_radius_dimensions": ["desktop", "mobile", "keyboard", "focus", "scroll", "authentication", "api_retry", "navigation", "tokens", "unrelated_consumers", "second_owner_risk"],
     "override_fields": ["why_this_owner", "why_existing_insufficient", "consumers_checked", "blast_radius", "regression_coverage"]
   }
