@@ -11,9 +11,9 @@
  *     auth-sheet owner, OTP/retry matcher, removed overlay API, fullscreen
  *     contract kill, sheetScrollLock resurrection).
  *  2. High-risk shared files touched without ownership/blast-radius evidence.
- *  3. Actual diff exceeding the declared scope (undeclared high-risk or new files).
+ *  3. Actual diff exceeding the declared scope (including both rename paths and deletions).
  *
- * Never blocks on file counts. Docs/evidence-only diffs pass. Repeat touches
+ * Never blocks on file counts. Repeat touches
  * warn (workflow-level re-audit), they do not fail here.
  */
 const { execSync } = require('child_process');
@@ -23,32 +23,27 @@ const META = { id: 'SCOPE-001', name: 'Scope, Ownership & Blast-Radius Control',
 
 const { highRiskPaths } = require('../../../.agents/governance/CANONICAL_OWNERSHIP_REGISTRY.json');
 
-const { matchHighRisk, isDocsOnlyChange, scanAddedLines, scanNewFilePath, parseDeclaredScope, evaluateScope, detectOscillation, hasScopeEvidence, hasScopeOverride } = require('./scope-evidence');
+const { matchHighRisk, scanAddedLines, scanNewFilePath, parseDeclaredScope, evaluateScope, detectOscillation, hasScopeEvidence, hasScopeOverride } = require('./scope-evidence');
 const { resolveMergeBase } = require('./diff-scope');
 
 function run(val) {
   if (!highRiskPaths?.length) throw new Error("Missing high risk ownership rules");
   const baseSha = resolveMergeBase(ROOT);
-  // Treat a move as removal plus addition so both owners are checked.
-  const statusOut = execSync(`git diff --no-renames --name-status -z ${baseSha}...HEAD`, {
+  // A rename contributes both its old and new path. Never split paths on whitespace.
+  const parts = execSync('git diff --no-renames --name-status -z ' + baseSha + '...HEAD', {
     cwd: ROOT, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
   }).split('\0');
   const changedFiles = [];
   const newFiles = [];
-  for (let i = 0; i + 1 < statusOut.length; i += 2) {
-    changedFiles.push(statusOut[i + 1]);
-    if (statusOut[i] === 'A') newFiles.push(statusOut[i + 1]);
+  for (let i = 0; i < parts.length - 1; i += 2) {
+    changedFiles.push(parts[i + 1]);
+    if (parts[i] === 'A') newFiles.push(parts[i + 1]);
   }
 
   if (changedFiles.length === 0) {
     val.info('SCOPE-001: no changed files in branch diff.');
     return;
   }
-  if (changedFiles.every(isDocsOnlyChange)) {
-    val.info('SCOPE-001: docs/evidence-only change — scope control not applicable.');
-    return;
-  }
-
   const highRiskTouched = changedFiles.filter((f) => matchHighRisk(f, highRiskPaths));
 
   // Second-owner scan over added lines.
@@ -80,14 +75,15 @@ function run(val) {
   }
 
   // Declared-vs-actual scope.
-  let evidenceText = process.env.PR_BODY || process.env.GITHUB_PR_BODY || '';
-  if (!evidenceText.trim()) {
-    const bodies = execSync(`git log --format=%B ${baseSha}..HEAD`, { cwd: ROOT, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
-    evidenceText = bodies;
+  const pullRequest = process.env.GITHUB_EVENT_NAME === 'pull_request';
+  const postMerge = process.env.GITHUB_REF === 'refs/heads/main' && !pullRequest;
+  if (!postMerge) {
+    const evidenceText = pullRequest ? process.env.PR_BODY || '' :
+      execSync('git log --format=%B ' + baseSha + '..HEAD', { cwd: ROOT, encoding: 'utf8' });
+    const { errors, warnings } = evaluateScope({ changedFiles, newFiles, highRiskTouched, evidenceText });
+    for (const e of errors) val.error('NEW Scope Violation [scope evidence]: ' + e);
+    for (const w of warnings) val.warning(w);
   }
-  const { errors, warnings } = evaluateScope({ changedFiles, newFiles, highRiskTouched, evidenceText });
-  for (const e of errors) val.error(`NEW Scope Violation [scope evidence]: ${e}`);
-  for (const w of warnings) val.warning(w);
 
   // Oscillation signal (warning only).
   try {

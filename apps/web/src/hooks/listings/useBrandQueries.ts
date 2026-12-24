@@ -2,7 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getBrands, getModels, getScreenSizes, type Brand } from "@/lib/api/user/masterData";
 import logger from "@/lib/logger";
-import { normalizeScreenSizeOptions } from "./catalogShared";
+import { normalizeScreenSizeOptions } from "@esparex/contracts";
 import { useCatalogLoaders } from './useCatalogLoaders';
 
 const BRANDS_STALE_TIME = 10 * 60 * 1000;

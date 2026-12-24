@@ -2,7 +2,6 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { violation, classify, physicalLines, maintained, excluded } = require('../policy/source-limits.cjs');
 const { verifyPolicies, checkScope } = require('../guard-pr-quality.js');
-
 test('all maintained categories have a limit, including pages and unknown owners', () => {
   for (const [file, limit] of Object.entries({
     'app/page.tsx': 100, 'app/layout.jsx': 100, 'ui/Button.tsx': 150, 'useWallet.ts': 150,
@@ -25,13 +24,11 @@ test('all maintained categories have a limit, including pages and unknown owners
   assert.equal(physicalLines('hello'), 1);
   assert.equal(physicalLines('one\r\ntwo\rthree\n'), 3);
 });
-
 test('moving a file cannot loosen the enforced category in a change', () => {
   assert.match(violation('lib/helper.ts', '\n'.repeat(101), 'app/page.tsx'), /101 > 100/);
   assert.match(violation('lib/utils/file.cjs', '\n'.repeat(151)), /151 > 150/);
   assert.match(violation('app/page.tsx', '\n'.repeat(201), 'other.ts'), /201 > 100/);
 });
-
 test('real policy reader rejects missing, corrupt, raised or reintroduced allowances', () => {
   const read = file => require('node:fs').readFileSync(require('node:path').join(__dirname, '../..', file), 'utf8');
   verifyPolicies(read, []);
@@ -49,7 +46,6 @@ test('real policy reader rejects missing, corrupt, raised or reintroduced allowa
     }
   }
 });
-
 test('rejects broader ignores, weaker clone detection and disabled Knip checks', () => {
   for (const [file, change] of [
     ['knip.json', { ignoreDependencies: ['@esparex/*'] }], ['knip.json', { rules: {} }],
@@ -85,10 +81,20 @@ test('mandatory PR evidence fails closed on missing bodies and incomplete declar
     env: { ...process.env, CI: 'true', GITHUB_EVENT_NAME: 'pull_request', PR_BODY: body, GITHUB_PR_BODY: '' },
   }).status;
   const body = ['[x] Phase 0 Search Executed: registry', '[x] SSOT & Canonical Ownership Verified: registry',
-    'High-Risk Touched: scripts/guard-pr-quality.js', 'Ownership Evidence: guard owns file limits', 'Blast Radius: push and CI', 'Regression Rows: scope PASS'].join('\n');
+    'High-Risk Touched: scripts', 'Ownership Evidence: guard', 'Blast Radius: push', 'Regression Rows: scope'].join('\n');
   assert.equal(run(''), 1);
   assert.equal(run(body), 1);
-  assert.equal(run(body + '\nDeclared Files:\n- scripts/guard-pr-quality.js'), 0);
+  assert.equal(run(body + '\nDeclared Files:\n- scripts/guard-pr-quality.js'), 1);
+  const valid = body.split('High-Risk')[0] + [
+    'Requirement and existing behavior: reject unchecked scan gaps', 'Discovery: scripts/guard-pr-quality.js#checkScope compares policies',
+    'Reuse decision: extend the existing scope checks', 'Architecture review: no duplicate validator or dependency',
+    'High-Risk Touched: repository guard configuration', 'Ownership Evidence: guard checks scope',
+    'Blast Radius: all pull requests', 'Regression Rows: reject missing references PASS', 'Declared Files: scripts/guard-pr-quality.js',
+  ].join('\n');
+  assert.equal(run(valid), 0);
+  for (const invalid of ['absent.js#checkScope', 'scripts/guard-pr-quality.js#missing']) {
+    assert.equal(run(valid.replace('scripts/guard-pr-quality.js#checkScope', invalid)), 1);
+  }
 });
 
 test('an unresolved integration base blocks the check', () => {

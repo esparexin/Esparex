@@ -9,13 +9,7 @@ const {
   hasScopeOverride,
 } = require('../git/esparex/scope-ownership-validator');
 
-const HIGH_RISK = [
-  'packages/ui/**',
-  'apps/web/src/components/auth/**',
-  'apps/web/src/context/**',
-  'apps/web/src/hooks/useVisualViewport.ts',
-  'apps/web/src/lib/api/client.ts',
-];
+const { highRiskPaths } = require('../../.agents/governance/CANONICAL_OWNERSHIP_REGISTRY.json');
 
 const GOOD_EVIDENCE = [
   'SCOPE-CONTRACT: narrow login popup fix.',
@@ -43,27 +37,25 @@ function runTests() {
 
   // A — Narrow local change: PASS (no high-risk, no second owner).
   assert(
-    evaluateScope({ changedFiles: ['apps/web/src/components/user/ProfileCard.tsx'], newFiles: [], highRiskTouched: [], evidenceText: '' }).errors.length === 0,
+    evaluateScope({ changedFiles: ['apps/web/src/components/user/ProfileCard.tsx'], newFiles: [], highRiskTouched: [], evidenceText: 'Declared Files: apps/web/src/components/user/ProfileCard.tsx' }).errors.length === 0,
     'A: narrow local change passes with no high-risk files touched'
   );
-  assert(
-    scanAddedLines('apps/web/src/components/user/ProfileCard.tsx', ['const x = 1;']).length === 0,
-    'A: clean added lines produce no second-owner violations'
-  );
+  assert(scanAddedLines('apps/web/src/components/user/ProfileCard.tsx', ['const x = 1;']).length === 0,
+    'A: clean added lines produce no second-owner violations');
+
+  for (const file of ['new.ts', 'modified.js', 'deleted.spec.ts', 'old name.md', 'new name.md']) {
+    const input = { changedFiles: [file], newFiles: [], highRiskTouched: [], evidenceText: 'Declared Files: other' };
+    assert(evaluateScope(input).errors.length === 1, 'undeclared path rejected ' + file);
+    assert(!evaluateScope({ ...input, evidenceText: 'Declared Files: ' + file }).errors.length, 'declared ' + file);
+  }
 
   // B — Narrow request modifies unrelated shared owner: FAIL.
-  assert(
-    scanAddedLines('apps/web/src/components/auth/AuthModal.tsx', ['fixed inset-0 top-0 bottom-0']).length === 1,
-    'B: fullscreen override in AuthModal fails (shared keyboard contract)'
-  );
-  assert(
-    scanAddedLines('apps/web/src/hooks/useVisualViewport.ts', ['document.body.style.position = "fixed";']).length === 1,
-    'B: second scroll-lock writer fails (Radix owns scroll lock)'
-  );
-  assert(
-    scanAddedLines('apps/web/src/components/user/ProfileCard.tsx', ['pb-[var(--keyboard-height,0px)]']).length === 1,
-    'B: second keyboard-height compensator fails (Sheet + viewport hook own it)'
-  );
+  assert(scanAddedLines('apps/web/src/components/auth/AuthModal.tsx', ['fixed inset-0 top-0 bottom-0']).length === 1,
+    'B: fullscreen override in AuthModal fails (shared keyboard contract)');
+  assert(scanAddedLines('apps/web/src/hooks/useVisualViewport.ts', ['document.body.style.position = "fixed";']).length === 1,
+    'B: second scroll-lock writer fails (Radix owns scroll lock)');
+  assert(scanAddedLines('apps/web/src/components/user/ProfileCard.tsx', ['pb-[var(--keyboard-height,0px)]']).length === 1,
+    'B: second keyboard-height compensator fails (Sheet + viewport hook own it)');
   assert(
     evaluateScope({
       changedFiles: ['packages/ui/src/feedback/Sheet.tsx'],
@@ -103,18 +95,12 @@ function runTests() {
 
   // D — New competing owner: FAIL when mechanically provable.
   assert(scanNewFilePath('packages/ui/src/feedback/sheetScrollLock.ts') !== null, 'D: resurrected sheetScrollLock module fails');
-  assert(
-    scanAddedLines('apps/web/src/components/user/ReportAdDialog.tsx', ['openSheet("auth")']).length === 1,
-    'D: second auth-sheet owner fails (AuthModalContext owns it)'
-  );
-  assert(
-    scanAddedLines('apps/web/src/lib/authHelpers.ts', ["if (url.includes('auth/send-otp')) retry();"]).length === 1,
-    'D: second OTP/retry matcher fails (lib/api/RequestPolicy owns it)'
-  );
-  assert(
-    scanAddedLines('apps/web/src/lib/api/RequestPolicy.ts', ["if (url.includes('auth/send-otp')) retry();"]).length === 0,
-    'D: canonical retry owner itself does not fail'
-  );
+  assert(scanAddedLines('apps/web/src/components/user/ReportAdDialog.tsx', ['openSheet("auth")']).length === 1,
+    'D: second auth-sheet owner fails (AuthModalContext owns it)');
+  assert(scanAddedLines('apps/web/src/lib/authHelpers.ts', ["if (url.includes('auth/send-otp')) retry();"]).length === 1,
+    'D: second OTP/retry matcher fails (lib/api/RequestPolicy owns it)');
+  assert(scanAddedLines('apps/web/src/lib/api/RequestPolicy.ts', ["if (url.includes('auth/send-otp')) retry();"]).length === 0,
+    'D: canonical retry owner itself does not fail');
 
   assert(scanAddedLines('apps/web/src/lib/api/client.ts', ['function isSendOtpRequest(url) {']).length === 1,
     'Client re-export cannot become a second request matcher');
@@ -139,7 +125,6 @@ function runTests() {
     'F/oscillation: repeat-touch on same high-risk owner warns'
   );
 
-  const { highRiskPaths } = require('../../.agents/governance/CANONICAL_OWNERSHIP_REGISTRY.json');
   for (const file of ['apps/web/src/styles/globals.css', 'apps/admin/src/styles/globals.css',
     'apps/admin/tailwind.config.ts', 'packages/mobile-ui/src/tokens/motion.ts']) {
     assert(matchHighRisk(file, highRiskPaths), 'Shared styling owner covered: ' + file);
@@ -189,9 +174,38 @@ function runTests() {
   assert(trigger.test('packages/design-tokens/src/colors.ts') && trigger.test('apps/mobile/global.css') &&
     !trigger.test('apps/web/src/styles/globals.css'), 'Native export includes shared tokens and excludes Web-only styles');
 
+  const { comparePolicy } = require('../git/esparex/guard-wiring-validator');
+  const original = ci.replace('packages/design-tokens/|', '')
+    .replace('if [ -z "$CHANGES" ] || grep', 'if [ -n "$CHANGES" ] && echo "$CHANGES" | grep')
+    .replace(' <<< "$CHANGES"', '');
+  comparePolicy('ci.yml', original, ci);
+  const { checkScope } = require('../guard-pr-quality');
+  const { throws } = require('node:assert/strict');
+  throws(() => comparePolicy('ci.yml', ci, original), /mandatory/);
+  throws(() => comparePolicy('ci.yml', original, ci.replace('apps/mobile/|', '')), /mandatory/);
+  const job = 'jobs: { ci: { steps: [{run: npm test}] } }';
+  for (const change of ['if: false', 'continue-on-error: true', 'run: echo passed']) {
+    const replacement = change.startsWith('run:') ? change : 'run: npm test, ' + change;
+    throws(() => comparePolicy('ci.yml', job, job.replace('run: npm test', replacement)), /mandatory/);
+  }
+  throws(() => comparePolicy('package.json', '{"scripts":{"test":"jest"}}', '{"scripts":{}}'), /command/);
+  throws(() => comparePolicy('baseline.json', '{"count":0}', '{"count":1}'), /allowance/);
+  const boundary = "module.exports = {forbidden:[{name:'layer',severity:'error'}]}";
+  throws(() => comparePolicy('.dependency-cruiser.js', boundary, boundary.replace('error', 'warn')), /boundary/);
+  throws(() => comparePolicy('baseline.json', '{"a":["x"]}', '{"a":["x","x"]}'), /allowance/);
+  throws(() => comparePolicy('ci.yml', job, job.replace('run:', 'env: {SKIP: true}, run:')), /mandatory/);
+  const knip = require('../../knip.json');
+  const broadened = structuredClone(knip);
+  broadened.workspaces['apps/web'].entry.push('src/**/*.ts');
+  throws(() => checkScope('knip.json', JSON.stringify(knip), JSON.stringify(broadened)), /Knip/);
+  const config = 'export default [{files:["**/*.ts"],rules:{example:"error"}}]';
+  for (const shrunk of [config.replace('**/*.ts', 'one.ts'), config.replace('error', 'warn')]) {
+    throws(() => checkScope('eslint.config.mjs', config, shrunk), /ESLint/);
+  }
+
   // Registry + helpers sanity.
-  assert(matchHighRisk('packages/ui/src/feedback/Sheet.tsx', HIGH_RISK), 'high-risk matcher covers shared primitives');
-  assert(!matchHighRisk('apps/web/src/components/user/ProfileCard.tsx', HIGH_RISK), 'high-risk matcher ignores local files');
+  assert(matchHighRisk('packages/ui/src/feedback/Sheet.tsx', highRiskPaths), 'high-risk matcher covers shared primitives');
+  assert(!matchHighRisk('apps/web/src/components/user/ProfileCard.tsx', highRiskPaths), 'high-risk matcher ignores local files');
   assert(parseDeclaredScope(GOOD_EVIDENCE).length === 1, 'declared scope parser extracts listed files');
   assert(hasScopeOverride('scope-override with why_this_owner and regression coverage'), 'override detector accepts full override');
 

@@ -1,5 +1,5 @@
 import type { AdminAlertQuery } from './SmartAlertQueryService';
-import { adminAlertFilter, deliveryAd, deliveryAlert } from './SmartAlertMatchUtils';
+import { SMART_ALERT_BATCH_SIZE, adminAlertFilter, deliveryAd, deliveryAlert } from './SmartAlertMatchUtils';
 import SmartAlert from '../../../models/SmartAlert';
 import AlertDeliveryLog, { type IAlertDeliveryLog } from '../../../models/AlertDeliveryLog';
 import logger from '../../../utils/logger';
@@ -9,43 +9,30 @@ import type { AdminLogFn } from '../../../utils/adminLogger';
 import { AppError } from '../../../shared-kernel/errors/AppError';
 
 export { findMatchingGeoAlerts, processAdForAlerts } from './SmartAlertMatching';
-/**
- * Automatically deactivate Smart Alerts that have passed their expiresAt date.
- *
- * Performance: uses bulkWrite + insertMany instead of N×alert.save() + N×AdminLog.create()
- * to eliminate N+1 write patterns.
- */
+// A write conflict retries the read on the alert's own connection. Only committed
+// transitions are eligible for expiry notifications and audit logging.
+const expireBatch = (now: Date) => SmartAlert.db.transaction(async session => {
+    const due = { isActive: true, expiresAt: { $lte: now } };
+    const alerts = await SmartAlert.find(due).select('_id userId name expiresAt')
+        .sort({ _id: 1 }).limit(SMART_ALERT_BATCH_SIZE).session(session).lean();
+    if (!alerts.length) return alerts;
+
+    const result = await SmartAlert.updateMany(
+        { ...due, _id: { $in: alerts.map(alert => alert._id) } },
+        {
+            $set: { isActive: false, status: 'expired', expiredAt: now },
+            $push: { timeline: { status: 'expired', timestamp: now, reason: 'Automated search alert expiry' } },
+        },
+        { session },
+    );
+    if (result.modifiedCount !== alerts.length) throw new Error('Smart Alert expiry batch changed');
+    return alerts;
+});
+
 export const expireSmartAlerts = async () => {
     const now = new Date();
-    const expiring = await SmartAlert.find({
-        isActive: true,
-        expiresAt: { $lt: now }
-    }).lean();
-
-    if (!expiring.length) return [];
-
-    // Batch update all expired alerts in a single bulkWrite
-    const bulkOps = expiring.map(alert => ({
-        updateOne: {
-            filter: { _id: alert._id },
-            update: {
-                $set: {
-                    isActive: false,
-                    status: 'expired',
-                    expiredAt: now,
-                },
-                $push: {
-                    timeline: {
-                        status: 'expired',
-                        timestamp: now,
-                        reason: 'Automated search alert expiry',
-                    },
-                },
-            },
-        },
-    }));
-
-    await SmartAlert.bulkWrite(bulkOps);
+    const expiring = await expireBatch(now);
+    if (!expiring.length) return expiring;
 
     // Single AdminLog.insertMany for the entire batch (was N×AdminLog.create)
     try {
@@ -72,7 +59,6 @@ export const expireSmartAlerts = async () => {
 
     logger.info('[SmartAlertCleanup] Expired alerts batch complete', {
         count: expiring.length,
-        alertIds: expiring.map(a => a._id),
     });
 
     return expiring;
@@ -106,6 +92,7 @@ export type SmartAlertDocument = {
     _id?: unknown;
     userId: { toString: () => string } | string;
     isActive: boolean;
+    expiresAt?: Date;
     save: () => Promise<unknown>;
 } & Record<string, unknown>;
 

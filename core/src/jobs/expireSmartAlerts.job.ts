@@ -16,9 +16,11 @@ export const runExpireSmartAlertsJob = async () => {
             await jobRunner('ExpireSmartAlerts', async () => {
                 logger.info('Running Automated Smart Alert Expiration Job');
 
-                const expiredAlerts = await expireSmartAlerts();
-
-                if (expiredAlerts.length > 0) {
+                let expiredCount = 0;
+                while (true) {
+                    const expiredAlerts = await expireSmartAlerts();
+                    if (!expiredAlerts.length) break;
+                    expiredCount += expiredAlerts.length;
                     logger.info(`Successfully expired ${expiredAlerts.length} smart alerts.`);
 
                     for (const alert of expiredAlerts) {
@@ -44,7 +46,7 @@ export const runExpireSmartAlertsJob = async () => {
                     }
                 }
 
-                return { expiredCount: expiredAlerts.length };
+                return { expiredCount };
             });
         }
     );

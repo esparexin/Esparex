@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
-import { AppText, Center } from '@esparex/mobile-ui';
+import { Alert, View, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
+import { AppButton, AppText, Center } from '@esparex/mobile-ui';
 import type { IconName } from '@esparex/mobile-ui';
 import { base } from '@esparex/design-tokens';
 import { usePostAdDraft } from '../../usePostAdDraft';
@@ -11,40 +11,36 @@ import { BrandModelSection } from '../components/BrandModelSection';
 import { DeviceConditionSection } from '../components/DeviceConditionSection';
 import { SparePartsSection } from '../components/SparePartsSection';
 
-/**
- * StepCategory — Step 1 of the Post Ad wizard (Item & Device Information).
- *
- * Responsibilities:
- * - 4-column compact category selector
- * - Brand & Model selection with proposal fallback
- * - Device Condition (Power On vs Power Off)
- * - Working / Available Spare Parts multi-select chips
- */
+function confirmReset(needed: boolean, message: string, change: () => void) {
+  if (!needed) return change();
+  Alert.alert('Change selection?', message, [
+    { text: 'Cancel', style: 'cancel' }, { text: 'Change', onPress: change },
+  ]);
+}
+
 export const StepCategory = () => {
   const {
     state,
-    setCategory,
+    setCategory, setScreenSize,
     setBrand,
     setModel,
     setDeviceCondition,
     setSpareParts,
   } = usePostAdDraft();
 
-  const { categories, isLoading: isLoadingCategories } = useCategories();
+  const { categories, error, refetch, isLoading: isLoadingCategories } = useCategories();
   const { draft } = state;
   const selectedCategoryId = draft.categoryId;
   const selectedBrandId = draft.brandId;
-  const selectedModelId = draft.modelId;
-  const selectedCondition = draft.deviceCondition;
   const selectedSpareParts = draft.spareParts || [];
 
   const {
-    brands,
+    sizes, failed, retry, brands,
     models,
     spareParts,
     isLoadingBrands,
     isLoadingModels,
-  } = useCategoryDependents(selectedCategoryId, selectedBrandId);
+  } = useCategoryDependents(selectedCategoryId, selectedBrandId, draft.hasScreenSizes);
 
   const toggleSparePart = (partId: string) => {
     if (selectedSpareParts.includes(partId)) {
@@ -54,6 +50,7 @@ export const StepCategory = () => {
     }
   };
 
+  if (error) return <AppButton label="Retry loading categories" onPress={refetch} />;
   if (isLoadingCategories) {
     return (
       <Center className="flex-1">
@@ -89,36 +86,54 @@ export const StepCategory = () => {
             title={category.name}
             icon={category.icon as IconName | undefined}
             selected={category.id === selectedCategoryId}
-            onPress={() => setCategory(category.id, category.name)}
+            onPress={() => {
+              if (category.id === selectedCategoryId) return;
+              confirmReset(Boolean(selectedBrandId || draft.customBrandName || draft.screenSize ||
+                draft.deviceCondition || selectedSpareParts.length), 'This clears the device details and parts.',
+                () => setCategory(category.id, category.name, category.hasScreenSizes));
+            }}
           />
         ))}
       </View>
 
-      {selectedCategoryId && (
+      {failed ? <AppButton label="Retry loading device options" onPress={retry} /> : selectedCategoryId && (
         <>
-          {/* 2. Brand & Model Section */}
           <BrandModelSection
             brands={brands}
             models={models}
             selectedBrandId={selectedBrandId}
             selectedBrandName={draft.brandName}
-            selectedModelId={selectedModelId}
+            selectedModelId={draft.modelId}
             selectedModelName={draft.modelName}
             customBrandName={draft.customBrandName}
             customModelName={draft.customModelName}
             isLoadingBrands={isLoadingBrands}
             isLoadingModels={isLoadingModels}
-            onSelectBrand={setBrand}
+            onSelectBrand={brand => {
+              if (brand.brandId === selectedBrandId && brand.customBrandName === draft.customBrandName) return;
+              confirmReset(Boolean(draft.modelId || draft.customModelName), 'This clears the model.', () => setBrand(brand));
+            }}
             onSelectModel={setModel}
           />
 
-          {/* 3. Device Condition */}
+          {sizes.length > 0 && (
+            <View className="mb-4 gap-2">
+              <AppText variant="body">Screen size (required)</AppText>
+              <View accessibilityRole="radiogroup" accessibilityLabel="Screen size" className="flex-row flex-wrap gap-2">
+                {sizes.map(size => (
+                  <AppButton key={size} label={size} accessibilityRole="radio"
+                    accessibilityState={{ checked: size === draft.screenSize }}
+                    variant={size === draft.screenSize ? 'primary' : 'outline'}
+                    onPress={() => setScreenSize(size)} />
+                ))}
+              </View>
+            </View>
+          )}
           <DeviceConditionSection
-            selectedCondition={selectedCondition}
+            selectedCondition={draft.deviceCondition}
             onSelectCondition={setDeviceCondition}
           />
 
-          {/* 4. Working / Available Spare Parts */}
           <SparePartsSection
             spareParts={spareParts}
             selectedSpareParts={selectedSpareParts}

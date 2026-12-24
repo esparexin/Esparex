@@ -30,6 +30,43 @@ if (!hasScopeEvidence(prBody)) {
   errors.push('Provide distinct High-Risk Touched, Ownership Evidence and Blast Radius details. List named Regression Rows as check PASS or check SKIP(reason), separated by commas.');
 }
 
+function evidence(label) {
+  const prefix = label.toLowerCase() + ':';
+  const row = lines.map(line => line.replace(/^[-*]\s+/, '')).find(line => line.toLowerCase().startsWith(prefix));
+  return row?.slice(prefix.length).trim() || '';
+}
+
+const { execFileSync } = require('node:child_process');
+const ts = require('typescript');
+const fields = ['Requirement and existing behavior', 'Discovery', 'Reuse decision', 'Architecture review',
+  'High-Risk Touched', 'Ownership Evidence', 'Blast Radius', 'Regression Rows'];
+const seen = new Set();
+for (const label of fields) {
+  const field = evidence(label);
+  if (field.length < 12 || new Set(field.toLowerCase().split(/\s+/)).size < 3 ||
+      /^(none|n\/a|tbd|todo|placeholder|path#symbol|existing owner, alternatives|semantic duplication, dependency)\b/i.test(field) ||
+      seen.has(field.toLowerCase())) errors.push('Provide distinct, concrete evidence for ' + label);
+  seen.add(field.toLowerCase());
+}
+
+// Look up declarations in tracked blobs only. Do not read arbitrary paths from PR text.
+const tracked = new Set(execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0'));
+const refs = [...evidence('Discovery').matchAll(/([^\s#]+)#([A-Za-z_$][\w$]*)/g)];
+if (!refs.length) errors.push('Cite a tracked implementation as path#symbol in Discovery.');
+for (const [, file, name] of refs) {
+  if (!tracked.has(file) || !/\.[cm]?[jt]sx?$/.test(file)) {
+    errors.push('Unknown implementation path ' + file);
+    continue;
+  }
+  const text = execFileSync('git', ['show', ':' + file], { encoding: 'utf8' });
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  function declares(node) {
+    return (ts.isDeclarationStatement(node) || ts.isVariableDeclaration(node) || ts.isMethodDeclaration(node)) &&
+      node.name?.text === name || ts.forEachChild(node, declares);
+  }
+  if (!declares(source)) errors.push('Missing declaration ' + file + '#' + name);
+}
+
 if (errors.length > 0) {
   console.error('\n❌ PR Description Quality Guard Failed:');
   for (const err of errors) {

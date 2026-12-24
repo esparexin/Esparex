@@ -314,7 +314,7 @@ jobs:
           npm run build -w @esparex/apps-web
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium webkit
+        run: npx playwright install --with-deps chromium
         working-directory: apps/web
 
       - name: Start web app
@@ -332,6 +332,10 @@ jobs:
       - name: Check user Web navigation, keyboard focus and mobile layout
         run: npx playwright test tests/ui-governance.spec.ts --project=chromium --workers=1
         working-directory: apps/web
+
+      - name: Install WebKit for keyboard and accessibility tests
+        working-directory: apps/web
+        run: npx playwright install --with-deps webkit
 
       - name: Verify theme accessibility and keyboard layout across browsers
         working-directory: apps/web
