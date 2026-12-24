@@ -76,7 +76,7 @@ function changes(base, staged) {
     const status = parts[i++][0];
     const oldFile = parts[i++];
     const file = ['R', 'C'].includes(status) ? parts[i++] : oldFile;
-    if (status !== 'D') files.push({ file, oldFile, status });
+    files.push({ file, oldFile, status });
   }
   if (!staged) {
     for (const file of git('ls-files', '--others', '--exclude-standard', '-z').split('\0').filter(Boolean)) {
@@ -187,7 +187,14 @@ function run() {
     const base = resolveMergeBase(ROOT);
     if (!base) throw new Error('No integration merge base');
     for (const ref of new Set(staged ? [base, 'HEAD'] : [base])) {
-      for (const { file, oldFile } of changes(ref, staged)) {
+      for (const { file, oldFile, status } of changes(ref, staged)) {
+        if (/\.(?:[cm]?[jt]sx?|css|scss|py|sh|swift|kt|java|gradle)$/.test(file) || status === 'R') {
+          const before = status === 'A' ? null : git('show', ref + ':' + oldFile);
+          const after = status === 'D' ? null : read(file);
+          const errors = require('./policy/source-limits.cjs').checkChange(file, before, after, oldFile);
+          if (errors.length) throw new Error(file + ': ' + errors.join(', '));
+        }
+        if (status === 'D') continue;
         if (configs.includes(file)) checkScope(file, git('show', ref + ':' + file), read(file));
         if (!sources.has(file) || file !== oldFile) sources.set(file, oldFile);
       }

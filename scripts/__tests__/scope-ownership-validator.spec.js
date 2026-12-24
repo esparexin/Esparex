@@ -184,3 +184,27 @@ if (typeof describe === 'function') {
 } else {
   runTests();
 }
+
+require('node:test').test('quality guards reject disguised source and lost regression coverage', () => {
+  const { checkChange, violation } = require('../policy/source-limits.cjs');
+  const { match, deepEqual } = require('node:assert/strict');
+  const limit = (file, source, lines) => violation(file, source + '\n'.repeat(lines));
+  match(limit('backend/api/src/routes/orders.ts', 'router.get("/", (req,res) => res.json({}));', 201), /201 > 200/);
+  match(limit('apps/web/src/view.ts', 'export function useSaved() {}', 151), /151 > 150/);
+  match(limit('apps/web/src/screen.tsx', 'export default function SavedPage() {}', 101), /101 > 100/);
+  const failures = (name, old, next) => checkChange(name, old, next).join();
+  match(failures('src/a.ts', '', 'work();'.repeat(300)), /Packed/);
+  match(failures('src/a.part2.ts', '', 'export const part = 1;'), /split/);
+  match(failures('dist/manual.ts', '', 'export const code = 1;'), /generated/);
+  match(failures('src/a.ts', '', '// ' + 'eslint-disable-next-line'), /suppression/);
+  match(failures('src/a.ts', '', '/* ' + 'v8 ignore next */'), /suppression/);
+  const before = "it('keeps data', verify);";
+  match(failures('a.spec.ts', before, null), /Regression file/);
+  match(failures('a.spec.ts', before, "it('unrelated', verify);"), /Regression case/);
+  for (const skip of ['skip', 'only', 'todo', 'skipIf']) {
+    match(failures('a.spec.ts', '', 'it.' + skip + "('lost', verify);"), /Disabled/);
+  }
+  const config = 'module.exports = {coverageThreshold: {global: {lines: 50}}};';
+  match(failures('jest.config.js', config, config.replace('50', '20')), /coverage/);
+  deepEqual(checkChange('a.spec.ts', before, before + "\nit('also works', verify);"), []);
+});
