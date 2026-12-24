@@ -66,14 +66,14 @@ import monetizationRoutes from './routes/monetizationRoutes';
 import { globalLimiter } from './middleware/rateLimiter';
 import { requireDb } from './middleware/requireDb';
 import { maintenanceMiddleware } from './middleware/maintenanceMiddleware';
-import { enforceErrorResponseContract } from './middleware/errorResponseContract';
+import { enforceErrorResponseContract, routeNotFound } from './middleware/errorResponseContract';
 
 // DB / HEALTH (health routes + CORS owned by ./routes/healthRoutes, ./config/cors)
 import { logger } from '@esparex/core';
 
 // SWAGGER
 import swaggerUi from 'swagger-ui-express';
-import { swaggerSpec } from './config/swagger';
+import { serveSwaggerSpec, swaggerSpec } from './config/swagger';
 
 // APP INIT
 const app = express();
@@ -148,10 +148,7 @@ app.use(enforceErrorResponseContract);
 // API docs are hidden in production to prevent schema exposure.
 if (env.NODE_ENV !== 'production') {
     app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
-    app.get('/api-docs.json', (_req, res) => {
-        res.setHeader('Content-Type', 'application/json');
-        res.send(swaggerSpec);
-    });
+    app.get('/api-docs.json', serveSwaggerSpec);
 }
 
 // RATE LIMITING
@@ -220,15 +217,7 @@ app.use('/api/v1', googleAdsRoutes);
 // Legacy API deprecation layer handled by registerDeprecationRoutes(app)
 
 // 404 & ERROR HANDLERS
-app.use((req, res) => {
-    res.status(404).json({
-        success: false,
-        error: 'Route not found',
-        method: req.method,
-        path: req.path,
-        status: 404
-    });
-});
+app.use(routeNotFound);
 
 // Sentry error handler - must be before other error handlers
 import { sentryErrorHandler, customErrorHandler } from './middleware/sentryErrorHandler';
