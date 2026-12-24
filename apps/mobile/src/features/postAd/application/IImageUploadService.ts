@@ -49,16 +49,19 @@ export class ApiImageUploadService implements IImageUploadService {
     const payload = presignResponse.data?.data || presignResponse.data;
     const { uploadUrl, key, publicUrl } = payload;
 
+    if (!key || !uploadUrl) throw new Error('Could not prepare the photo upload.');
     // 2. Fetch the local file URI as a blob and PUT to the presigned URL
     const fileResponse = await fetch(image.uri);
+    if (!fileResponse.ok) throw new Error('Could not read the selected photo.');
     const blob = await fileResponse.blob();
 
-    await fetch(uploadUrl, {
+    const uploaded = await fetch(uploadUrl, {
       method: 'PUT',
       body: blob,
       headers: { 'Content-Type': contentType },
     });
 
+    if (!uploaded.ok) throw new Error('Photo upload failed. Please try again.');
     return { key, url: publicUrl };
   }
 }

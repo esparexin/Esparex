@@ -50,8 +50,10 @@ export class ApiListingRepository implements IListingRepository {
     }
   }
 
-  public async create(request: CreateListingRequest): Promise<CreatedListing> {
-    const response = await apiClient.post<unknown>('/listings', request);
+  public async create(request: CreateListingRequest, idempotencyKey: string): Promise<CreatedListing> {
+    const response = await apiClient.post<unknown>('/listings', request, {
+      headers: { 'Idempotency-Key': idempotencyKey },
+    });
     const ad = listingProjectionSchema.parse(responseData(response.data));
     return CreatedListingMapper.fromDto(ad);
   }

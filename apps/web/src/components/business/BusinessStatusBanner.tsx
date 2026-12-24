@@ -1,13 +1,6 @@
 "use client";
 
-import { 
-    Clock, 
-    XCircle, 
-    AlertTriangle, 
-    ArrowRight
-} from "@esparex/ui";
-import { Button } from "@esparex/ui";
-
+import { AlertTriangle, ArrowRight, Button, Clock, XCircle } from "@esparex/ui";
 import type { BusinessStatusValue } from "@esparex/contracts";
 
 interface BusinessStatusBannerProps {
@@ -17,64 +10,48 @@ interface BusinessStatusBannerProps {
 }
 
 export function BusinessStatusBanner({ status, rejectionReason, onAction }: BusinessStatusBannerProps) {
-    if (status === 'live') return null;
+    if (status !== "pending" && status !== "rejected" && status !== "suspended") return null;
 
     const config = {
         pending: {
-            icon: <Clock className="w-4 h-4 text-warning shrink-0" />,
+            icon: <Clock className="w-4 h-4 text-warning-dark dark:text-warning shrink-0" />,
             bg: "bg-warning/10 border-warning/20 shadow-sm",
-            title: "Application Pending Review",
-            description: "Moderation team is verifying your business documents (24-48h).",
-            actionLabel: "View Application",
-            textColor: "text-warning"
+            title: "Business application under review",
+            description: "We’re reviewing your business documents.",
+            actionLabel: "View application",
         },
         rejected: {
             icon: <XCircle className="w-4 h-4 text-destructive shrink-0" />,
-            bg: "bg-destructive/10 border-destructive/20 shadow-sm",
-            title: "Application Rejected",
-            description: rejectionReason || "Application did not meet verification criteria. Please review and resubmit.",
-            actionLabel: "Resubmit",
-            textColor: "text-destructive"
+            bg: "bg-destructive/5 border-destructive/20 shadow-sm",
+            title: "Business application rejected",
+            description: rejectionReason ?? "Review your details and documents before resubmitting.",
+            actionLabel: "Review application",
         },
         suspended: {
-            icon: <AlertTriangle className="w-4 h-4 text-warning shrink-0" />,
+            icon: <AlertTriangle className="w-4 h-4 text-warning-dark dark:text-warning shrink-0" />,
             bg: "bg-warning/10 border-warning/20 shadow-sm",
-            title: "Account Suspended",
+            title: "Business account suspended",
             description: "Your business account has been suspended. Contact support for assistance.",
-            actionLabel: "Support",
-            textColor: "text-warning"
+            actionLabel: "View business",
         }
     };
 
-    const current = config[status as keyof typeof config];
-    if (!current) return null;
+    const current = config[status];
 
     return (
-        <aside 
-            role="status" 
-            aria-live="polite"
-            className={`mb-3 sm:mb-4 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl border ${current.bg} flex items-center justify-between gap-2.5 transition-all animate-in fade-in slide-in-from-top-2 duration-300`}
-        >
-            <div className="flex items-center gap-2 min-w-0 flex-1">
-                {current.icon}
-                <div className="min-w-0 flex items-baseline gap-1.5 truncate">
-                    <span className={`font-semibold text-caption shrink-0 ${current.textColor}`}>
-                        {current.title}
-                    </span>
-                    <span className="text-caption text-foreground-secondary hidden sm:inline truncate">
-                        — {current.description}
-                    </span>
+        <aside role="status" className={`mb-3 flex flex-col gap-1 rounded-xl border px-3 pt-3 sm:mb-4 sm:flex-row sm:items-center sm:gap-4 sm:px-4 sm:py-3 ${current.bg}`}>
+            <div className="flex min-w-0 flex-1 items-start gap-2">
+                <span aria-hidden="true" className="mt-1">{current.icon}</span>
+                <div className="min-w-0 space-y-1 text-body">
+                    <p className="font-semibold text-foreground">{current.title}</p>
+                    <p className="whitespace-pre-line break-words text-foreground-secondary">{current.description}</p>
                 </div>
             </div>
             {onAction && (
-                <Button 
-                    onClick={onAction}
-                    size="sm"
-                    variant="ghost"
-                    className="h-8 px-2.5 text-caption font-medium rounded-lg bg-card/90 hover:bg-card text-foreground border border-border/80 shadow-sm flex items-center gap-1 shrink-0 group transition-all"
-                >
-                    <span>{current.actionLabel}</span>
-                    <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                <Button type="button" onClick={onAction} variant="ghost"
+                    className="ml-3 min-h-11 shrink-0 self-start gap-1 px-3 text-body font-semibold text-primary sm:ml-auto sm:self-center sm:border sm:border-border sm:bg-card">
+                    {current.actionLabel}
+                    <ArrowRight aria-hidden="true" className="size-4" />
                 </Button>
             )}
         </aside>

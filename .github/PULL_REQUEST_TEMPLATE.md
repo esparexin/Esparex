@@ -5,6 +5,10 @@ Refs #
 - [ ] SSOT & Canonical Ownership Verified:
 
 SCOPE-CONTRACT
+Requirement and existing behavior:
+Discovery: path#symbol and search results
+Reuse decision: existing owner, alternatives and necessity of new files
+Architecture review: semantic duplication, dependency need and affected consumers
 High-Risk Touched:
 Ownership Evidence:
 Blast Radius:

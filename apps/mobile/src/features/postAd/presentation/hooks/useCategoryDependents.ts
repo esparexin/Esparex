@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import {
-  CatalogDependentsService,
+  CatalogDependentsService as catalog,
   type CatalogBrand,
   type CatalogModel,
   type CatalogSparePart,
@@ -8,104 +8,55 @@ import {
 
 export type { CatalogBrand, CatalogModel, CatalogSparePart };
 
-export const useCategoryDependents = (categoryId?: string, brandId?: string) => {
-  const [brands, setBrands] = useState<CatalogBrand[]>([]);
-  const [models, setModels] = useState<CatalogModel[]>([]);
-  const [spareParts, setSpareParts] = useState<CatalogSparePart[]>([]);
-  const [isLoadingBrands, setIsLoadingBrands] = useState(false);
-  const [isLoadingModels, setIsLoadingModels] = useState(false);
-  const [isLoadingSpareParts, setIsLoadingSpareParts] = useState(false);
+interface Options {
+  categoryId: string;
+  brands: CatalogBrand[];
+  spareParts: CatalogSparePart[];
+  sizes: string[];
+}
 
-  // Load brands and spare parts when categoryId changes
+export const useCategoryDependents = (categoryId?: string, brandId?: string, hasScreenSizes?: boolean) => {
+  const [options, setOptions] = useState<Options>();
+  const [children, setChildren] = useState<{ categoryId: string; brandId: string; rows: CatalogModel[] }>();
+  const [attempt, setAttempt] = useState(0);
+  const [failure, setFailure] = useState<string>();
+  const current = options?.categoryId === categoryId ? options : undefined;
+  const selected = current?.brands.find(brand => brand.id === brandId)?.id;
+
   useEffect(() => {
-    let isMounted = true;
+    if (!categoryId) return;
+    let active = true;
+    Promise.all([
+      catalog.getBrands(categoryId),
+      catalog.getSpareParts(categoryId),
+      hasScreenSizes ? catalog.getScreenSizes(categoryId) : [],
+    ]).then(([brands, spareParts, sizes]) => {
+      if (!active) return;
+      if (hasScreenSizes && !sizes.length) setFailure(categoryId);
+      else setOptions({ categoryId, brands, spareParts, sizes });
+    }).catch(() => { if (active) setFailure(categoryId); });
+    return () => { active = false; };
+  }, [categoryId, hasScreenSizes, attempt]);
 
-    const loadCategoryData = async () => {
-      if (!categoryId) {
-        await Promise.resolve();
-        if (isMounted) {
-          setBrands([]);
-          setModels([]);
-          setSpareParts([]);
-        }
-        return;
-      }
-
-      setIsLoadingBrands(true);
-      setIsLoadingSpareParts(true);
-      try {
-        const [fetchedBrands, fetchedParts] = await Promise.all([
-          CatalogDependentsService.getBrands(categoryId),
-          CatalogDependentsService.getSpareParts(categoryId),
-        ]);
-
-        if (isMounted) {
-          setBrands(fetchedBrands);
-          setSpareParts(fetchedParts);
-        }
-      } catch {
-        if (isMounted) {
-          setBrands([]);
-          setSpareParts([]);
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoadingBrands(false);
-          setIsLoadingSpareParts(false);
-        }
-      }
-    };
-
-    void loadCategoryData();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [categoryId]);
-
-  // Load models when brandId changes
   useEffect(() => {
-    let isMounted = true;
+    if (!categoryId || !selected) return;
+    let active = true;
+    catalog.getModels(selected, categoryId).then(rows => {
+      if (active) setChildren({ categoryId, brandId: selected, rows });
+    }).catch(() => { if (active) setFailure(categoryId); });
+    return () => { active = false; };
+  }, [categoryId, selected, attempt]);
 
-    const loadModels = async () => {
-      if (!brandId) {
-        await Promise.resolve();
-        if (isMounted) {
-          setModels([]);
-        }
-        return;
-      }
-
-      setIsLoadingModels(true);
-      try {
-        const fetchedModels = await CatalogDependentsService.getModels(brandId);
-        if (isMounted) {
-          setModels(fetchedModels);
-        }
-      } catch {
-        if (isMounted) {
-          setModels([]);
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoadingModels(false);
-        }
-      }
-    };
-
-    void loadModels();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [brandId]);
-
+  const models = children && children.categoryId === categoryId && children.brandId === selected
+    ? children.rows : undefined;
   return {
-    brands,
-    models,
-    spareParts,
-    isLoadingBrands,
-    isLoadingModels,
-    isLoadingSpareParts,
+    brands: current?.brands ?? [],
+    spareParts: current?.spareParts ?? [],
+    sizes: current?.sizes ?? [],
+    models: models ?? [],
+    isLoadingBrands: Boolean(categoryId && !current),
+    isLoadingModels: Boolean(selected && !models),
+    failed: Boolean(categoryId && failure === categoryId),
+    retry: () => { setFailure(undefined); setAttempt(value => value + 1); },
   };
 };

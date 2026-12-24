@@ -103,6 +103,9 @@ function lintExclusions(file, source) {
     if (ts.isPropertyAssignment(node)) {
       const name = node.name.text;
       const value = node.initializer;
+      if (name === 'files' || name === 'rules') {
+        exclusions.push(name + ':' + value.getText());
+      }
       if (name === 'ignores') {
         if (!ts.isArrayLiteralExpression(value)) throw new Error('Expected explicit ESLint ignores');
         for (const entry of value.elements) exclusions.push(entry.getText());
@@ -120,6 +123,8 @@ const configs = ['.jscpd.json', 'knip.json', 'eslint.config.mjs', 'eslint.fronte
 function checkScope(file, prior, current) {
   if (file.endsWith('.mjs')) {
     const added = newFindings(lintExclusions(file, current), lintExclusions(file, prior));
+    const removed = newFindings(lintExclusions(file, prior), lintExclusions(file, current));
+    if (removed.some(item => /^(files|rules):/.test(item))) throw new Error('Changed ESLint coverage or rule set');
     if (added.length) throw new Error('Expanded ESLint exclusions: ' + added.join(', '));
     return;
   }
@@ -135,13 +140,17 @@ function checkScope(file, prior, current) {
   } else {
     for (const [name, workspace] of Object.entries(before.workspaces)) {
       const candidate = after.workspaces[name];
-      if (!candidate || workspace.project?.some(pattern => !candidate.project?.includes(pattern))) {
+      if (!candidate || JSON.stringify(workspace.entry) !== JSON.stringify(candidate.entry) ||
+          workspace.project?.some(pattern => !candidate.project?.includes(pattern))) {
         throw new Error('Reduced Knip project: ' + name);
       }
     }
     for (const [key, value] of Object.entries(before.rules)) {
       if (value === 'error' && after.rules[key] !== value) throw new Error('Disabled Knip rule: ' + key);
     }
+  }
+  for (const key of Object.keys(after)) {
+    if (!(key in before)) throw new Error('Unreviewed scan option ' + key);
   }
   function covered(key, item, previous) {
     return previous?.[key]?.some(pattern => pattern === item ||
@@ -150,6 +159,9 @@ function checkScope(file, prior, current) {
   }
   function visit(next, previous) {
     for (const [key, value] of Object.entries(next)) {
+      if (Array.isArray(value) && value.some(item => typeof item === 'string' && item.startsWith('!') &&
+          !previous?.[key]?.includes(item))) throw new Error('New negative pattern in ' + key);
+      if (key === 'entry' && !previous?.entry) throw new Error('New entry override');
       if (/^ignore/.test(key) && (!Array.isArray(value) || value.some(item => !covered(key, item, previous)))) {
         throw new Error(file + ' expanded exclusions: ' + key);
       }
