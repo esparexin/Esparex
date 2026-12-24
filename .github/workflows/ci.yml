@@ -118,6 +118,8 @@ jobs:
         run: node --test scripts/__tests__/knip-validator.test.cjs scripts/__tests__/contract-validator.test.cjs
 
       - name: Run Repository Gate
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
         run: npm run repo:gate
 
       # ── DECISION-GATE §6 permanent CI enforcement ──────────────────────────

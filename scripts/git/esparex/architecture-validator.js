@@ -99,7 +99,7 @@ function run(val) {
     const relPath = path.relative(ROOT, file);
     const content = fs.readFileSync(file, 'utf-8');
     if (content.includes('axios.create(') || (content.includes('fetch(') && !content.includes('apiClient') && !content.includes('getMe') && !content.includes('userListingQueryAPI'))) {
-      val.warning(`API Layer Warning: ${relPath} contains raw HTTP client instantiation. Prefer canonical API clients from @esparex/contracts or @esparex/shared.`);
+      val.error(`API Layer Violation: ${relPath} contains raw HTTP client instantiation. Prefer canonical API clients from @esparex/contracts or @esparex/shared.`);
     }
   }
 

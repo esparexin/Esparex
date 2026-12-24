@@ -5,6 +5,15 @@ import { injectApiErrors } from "@/lib/injectApiErrors";
 import { ErrorCategory, ErrorCode, ErrorSeverity, EsparexError } from "@/lib/errorHandler";
 
 describe("injectApiErrors", () => {
+    it("limits profile errors to known controls and safe copy", () => {
+        const form = { setError: vi.fn() };
+        const options = { messages: { email: "Check your email." }, deferFocus: true };
+        const details = [null, { field: "unrelated", message: "Unknown" }, { field: "constructor", message: "Unknown" }];
+        expect(injectApiErrors(form, { details }, options)).toBe(false);
+        expect(injectApiErrors(form, { details: [...details, { field: "email", message: "Internal detail" }] }, options)).toBe(true);
+        expect(form.setError).toHaveBeenCalledExactlyOnceWith("email", { type: "server", message: options.messages.email });
+    });
+
     it("injects field errors from nested APIError details payloads", () => {
         const form = { setError: vi.fn() };
 

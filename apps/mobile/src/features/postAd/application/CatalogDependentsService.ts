@@ -16,7 +16,11 @@ export class CatalogDependentsService {
     return ApiCatalogDependentsRepository.getSpareParts(categoryId);
   }
 
-  public static getModels(brandId: string): Promise<CatalogModel[]> {
-    return ApiCatalogDependentsRepository.getModels(brandId);
+  public static getScreenSizes(categoryId: string) {
+    return ApiCatalogDependentsRepository.getScreenSizes(categoryId);
+  }
+
+  public static getModels(brandId: string, categoryId: string): Promise<CatalogModel[]> {
+    return ApiCatalogDependentsRepository.getModels(brandId, categoryId);
   }
 }

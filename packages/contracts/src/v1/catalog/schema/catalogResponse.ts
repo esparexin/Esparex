@@ -76,3 +76,22 @@ export const legacyCategoryOption = z.preprocess((value, ctx) => {
     ctx.addIssue({ code: "custom", message: "Invalid category option" });
     return z.NEVER;
 }, catalogResponseSchemas.Category);
+
+const screenSizeSortValue = (raw: string): number => {
+    const numeric = Number(raw.replace(/[^\d.]/g, ""));
+    return Number.isFinite(numeric) ? numeric : Number.POSITIVE_INFINITY;
+};
+
+export const normalizeScreenSizeOptions = (sizes: Pick<z.output<typeof ScreenSizeSchema>, "size" | "name">[]): string[] => {
+    const seen = new Set<string>();
+    return sizes
+        .map((item) => (item.size || item.name || "").trim())
+        .filter((value) => value.length > 0)
+        .filter((value) => {
+            const key = value.toLowerCase();
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        })
+        .sort((a, b) => screenSizeSortValue(a) - screenSizeSortValue(b));
+};

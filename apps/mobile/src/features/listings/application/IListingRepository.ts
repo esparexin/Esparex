@@ -8,7 +8,7 @@ export interface IListingRepository {
   getMyListings(params?: ListingQueryParams): Promise<readonly Listing[]>;
   getSavedListings(): Promise<readonly Listing[]>;
   toggleSaveListing(adId: string, isSaved: boolean): Promise<void>;
-  create(request: CreateListingRequest): Promise<CreatedListing>;
+  create(request: CreateListingRequest, idempotencyKey: string): Promise<CreatedListing>;
   update(id: string, request: Partial<CreateListingRequest>): Promise<Listing>;
   reportListing(adId: string, reason: string, description?: string): Promise<void>;
   getListingPhone(id: string): Promise<ListingContactNumberResponse>;

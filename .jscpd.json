@@ -2,7 +2,7 @@
   "threshold": 0,
   "minLines": 8,
   "minTokens": 100,
-  "format": ["typescript", "tsx"],
+  "format": ["typescript", "tsx", "javascript", "jsx"],
   "path": [
     "backend/api/src",
     "apps/web/src",

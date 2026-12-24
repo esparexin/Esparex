@@ -1,7 +1,6 @@
 "use client";
 
 import { getCategoryIcon } from "@/lib/browse/getCategoryIcon";
-import type { ScreenSize } from "@/lib/api/user/masterData";
 import type { Category } from "@/lib/api/user/categories";
 import type { ListingCategory } from "@/types/listing";
 import { LISTING_TYPE, ListingTypeValue } from "@esparex/contracts";
@@ -12,25 +11,6 @@ export interface CategorySchemaType {
     categoryName: string;
     filters: CategoryFilter[];
 }
-
-const screenSizeSortValue = (raw: string): number => {
-    const numeric = Number(raw.replace(/[^\d.]/g, ""));
-    return Number.isFinite(numeric) ? numeric : Number.POSITIVE_INFINITY;
-};
-
-export const normalizeScreenSizeOptions = (sizes: ScreenSize[]): string[] => {
-    const seen = new Set<string>();
-    return sizes
-        .map((item) => (item.size || item.name || "").trim())
-        .filter((value) => value.length > 0)
-        .filter((value) => {
-            const key = value.toLowerCase();
-            if (seen.has(key)) return false;
-            seen.add(key);
-            return true;
-        })
-        .sort((a, b) => screenSizeSortValue(a) - screenSizeSortValue(b));
-};
 
 export const buildDynamicCategories = (
     categories: Category[],

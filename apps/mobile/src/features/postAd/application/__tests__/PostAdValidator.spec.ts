@@ -3,6 +3,7 @@ import { WizardStep } from '../../domain/WizardStep';
 import { PostAdDraft } from '../../domain/PostAdDraft';
 
 describe('PostAdValidator', () => {
+  const location: PostAdDraft['location'] = { locationId: 'loc-1', city: 'Bengaluru', state: 'Karnataka', coordinates: { type: 'Point', coordinates: [77.59, 12.97] } };
   it('validates Step 1: Category', () => {
     expect(PostAdValidator.validate(WizardStep.CATEGORY, {}).valid).toBe(false);
     expect(PostAdValidator.validate(WizardStep.CATEGORY, { categoryId: 'cat-1' }).valid).toBe(true);
@@ -23,7 +24,7 @@ describe('PostAdValidator', () => {
       description: 'MacBook Pro M2 in working condition with charger and box.', // 20-500 chars
       price: 120000,
       isFree: false,
-      locationId: 'loc-1',
+      location,
       locationDisplay: 'Bengaluru, Karnataka',
     };
     const validResult = PostAdValidator.validate(WizardStep.DETAILS, validDraft);
@@ -36,7 +37,7 @@ describe('PostAdValidator', () => {
       description: 'Original Apple 67W USB-C charger given away for free.',
       price: 0,
       isFree: true,
-      locationId: 'loc-1',
+      location,
     };
     const result = PostAdValidator.validate(WizardStep.DETAILS, freeDraft);
     expect(result.valid).toBe(true);
@@ -57,7 +58,7 @@ describe('PostAdValidator', () => {
       title: 'Apple MacBook Pro M2 16-inch',
       description: 'MacBook Pro M2 in working condition with charger and box.',
       price: 120000,
-      locationId: 'loc-1',
+      location,
       localImages: ['file:///img1.jpg'],
     };
     expect(PostAdValidator.isReadyToSubmit(completeDraft)).toBe(true);

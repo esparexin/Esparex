@@ -208,6 +208,16 @@ describe('SmartAlertMutationService', () => {
         expect(updated.isActive).toBe(false);
     });
 
+    it('rejects reactivation after the deadline without returning monthly credits', async () => {
+        const user = makeUser();
+        const alert = makeAlert({ userId: user._id, expiresAt: new Date(0), isActive: false });
+        mockedSmartAlertModel.findById.mockResolvedValue(alert);
+        await expect(toggleSmartAlertStatusMutation({ alertId: alert._id.toString(), user }))
+            .rejects.toMatchObject({ code: 'SMART_ALERT_EXPIRED' });
+        expect(alert.save).not.toHaveBeenCalled();
+        expect(mockedCredit).not.toHaveBeenCalled();
+    });
+
     it('grants baseline 2 free smart alerts to free users without active plans and increments monthly usage', async () => {
         mockedUserPlanFind.mockReturnValue({
             lean: jest.fn().mockResolvedValue([]),
