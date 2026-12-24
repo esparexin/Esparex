@@ -7,5 +7,6 @@
 export interface CategoryOption {
   id: string;
   name: string;
+  hasScreenSizes?: boolean;
   icon?: string;
 }

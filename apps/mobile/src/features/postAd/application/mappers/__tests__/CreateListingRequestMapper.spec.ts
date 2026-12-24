@@ -1,3 +1,4 @@
+import { ListingCreatePayloadSchema } from '@esparex/contracts';
 import { CreateListingRequestMapper } from '../CreateListingRequestMapper';
 import { PostAdDraft } from '../../../domain/PostAdDraft';
 import { UploadedImage } from '../../../domain/UploadedImage';
@@ -34,7 +35,8 @@ describe('CreateListingRequestMapper', () => {
   it('maps complete draft and uploaded images into a valid CreateListingRequest DTO', () => {
     const dto = CreateListingRequestMapper.fromDraft(sampleDraft, sampleImages);
 
-    expect(dto).toBeDefined();
+    expect(ListingCreatePayloadSchema.parse(dto).screenSize).toBe('');
+    expect(dto).not.toHaveProperty('locationId');
     expect(dto.title).toBe('Apple MacBook Pro M2');
     expect(dto.description).toBe('16GB RAM 512GB SSD Space Gray working laptop.');
     expect(dto.price).toBe(145000);

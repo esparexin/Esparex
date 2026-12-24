@@ -83,14 +83,12 @@ export const BaseAdPayloadSchema = z.object({
 /* FULL CREATE SCHEMA (USED FOR POST AD)         */
 /* ────────────────────────────────────────────── */
 const ListingFields = BaseAdPayloadSchema.extend({ screenSize: BaseAdPayloadSchema.shape.screenSize.optional() });
-const validateListing = (data: z.output<typeof ListingFields>, ctx: z.RefinementCtx) => {
-    const hasValidLocation =
-        Boolean(data.location?.locationId) &&
-        Boolean(data.location?.city?.trim()) &&
-        Boolean(data.location?.state?.trim()) &&
-        Boolean(data.location?.coordinates);
+export function hasListingLocation(location: z.output<typeof LocationMetaSchema> | null | undefined) {
+    return Boolean(location?.locationId && location.city?.trim() && location.state?.trim() && location.coordinates);
+}
 
-    if (!hasValidLocation) {
+const validateListing = (data: z.output<typeof ListingFields>, ctx: z.RefinementCtx) => {
+    if (!hasListingLocation(data.location)) {
         ctx.addIssue({
             path: ['location'],
             message: 'Please select a location from the dropdown menu.',

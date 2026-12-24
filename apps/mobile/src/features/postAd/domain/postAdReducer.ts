@@ -7,7 +7,8 @@ import { WizardStep, TOTAL_WIZARD_STEPS } from './WizardStep';
  * PostAdAction — discriminated union of all state transitions.
  */
 export type PostAdAction =
-  | { type: 'SET_CATEGORY'; payload: { categoryId: string; categoryName: string } }
+  | { type: 'SET_CATEGORY'; payload: { categoryId: string; categoryName: string; hasScreenSizes?: boolean } }
+  | { type: 'SET_SCREEN_SIZE'; payload: string }
   | { type: 'SET_BRAND'; payload: { brandId?: string; brandName?: string; customBrandName?: string } }
   | { type: 'SET_MODEL'; payload: { modelId?: string; modelName?: string; customModelName?: string } }
   | { type: 'SET_DEVICE_CONDITION'; payload: 'power_on' | 'power_off' }
@@ -26,6 +27,10 @@ export type PostAdAction =
 
 export function postAdReducer(state: PostAdState, action: PostAdAction): PostAdState {
   switch (action.type) {
+    case 'SET_SCREEN_SIZE':
+      return state.draft.hasScreenSizes
+        ? { ...state, draft: { ...state.draft, screenSize: action.payload } }
+        : state;
     case 'SET_CATEGORY':
       return {
         ...state,
@@ -33,6 +38,9 @@ export function postAdReducer(state: PostAdState, action: PostAdAction): PostAdS
           ...state.draft,
           categoryId: action.payload.categoryId,
           categoryName: action.payload.categoryName,
+          hasScreenSizes: action.payload.hasScreenSizes,
+          screenSize: undefined,
+          deviceCondition: undefined,
           // Reset dependent brand/model/parts when category changes
           brandId: undefined,
           brandName: undefined,
