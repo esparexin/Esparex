@@ -11,6 +11,8 @@ import { PickedImage } from './PickedImage';
 export interface PostAdDraft {
   categoryId?: string;
   categoryName?: string;
+  hasScreenSizes?: boolean;
+  screenSize?: string;
   brandId?: string;
   brandName?: string;
   modelId?: string;

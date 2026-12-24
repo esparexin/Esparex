@@ -12,7 +12,8 @@ export interface PostAdContextType {
   state: PostAdState;
 
   /** Step 1 — Device & Specs */
-  setCategory: (categoryId: string, categoryName: string) => void;
+  setCategory: (categoryId: string, categoryName: string, hasScreenSizes?: boolean) => void;
+  setScreenSize: (size: string) => void;
   setBrand: (brand: { brandId?: string; brandName?: string; customBrandName?: string }) => void;
   setModel: (model: { modelId?: string; modelName?: string; customModelName?: string }) => void;
   setDeviceCondition: (condition: 'power_on' | 'power_off') => void;
@@ -39,6 +40,7 @@ export interface PostAdContextType {
 export const PostAdContext = createContext<PostAdContextType>({
   state: INITIAL_POST_AD_STATE,
   setCategory: () => {},
+  setScreenSize: () => {},
   setBrand: () => {},
   setModel: () => {},
   setDeviceCondition: () => {},
