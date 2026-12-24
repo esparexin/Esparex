@@ -65,7 +65,7 @@ function run(val) {
     const depcruiseJs = path.join(ROOT, 'node_modules/dependency-cruiser/bin/dependency-cruiser.mjs');
     // RC-1 fix: --no-bin-links environments lack .bin/ symlinks.
     const cmd = fs.existsSync(depcruiseBin) ? `"${depcruiseBin}"` : fs.existsSync(depcruiseJs) ? `node "${depcruiseJs}"` : 'npx depcruise';
-    out = execSync(`${cmd} --config .dependency-cruiser.js core backend/api apps/web/src apps/admin/src`, {
+    out = execSync(`${cmd} --config .dependency-cruiser.js core backend/api apps/web/src apps/admin/src apps/mobile/src shared/src packages/*/src`, {
       cwd: ROOT,
       encoding: 'utf-8',
       stdio: ['pipe', 'pipe', 'pipe']

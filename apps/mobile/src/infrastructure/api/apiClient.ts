@@ -3,21 +3,9 @@ import axiosRetry, { isNetworkOrIdempotentRequestError } from 'axios-retry';
 import * as Crypto from 'expo-crypto';
 import { TokenProvider } from './TokenProvider';
 import { SecureStoreAdapter } from '../auth/SecureStoreAdapter';
-import { Platform } from 'react-native';
+import { mobileApiBase } from './mobileApiBase';
 
-// Determine Base URL (fall back to local development URL)
-const getBaseUrl = () => {
-  if (process.env.EXPO_PUBLIC_API_URL) {
-    const envUrl = process.env.EXPO_PUBLIC_API_URL;
-    return envUrl.endsWith('/') ? envUrl : `${envUrl}/`;
-  }
-
-  // Auto-detect host for Android Emulator vs iOS Simulator
-  const host = Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
-  return `http://${host}:5001/api/v1/`;
-};
-
-const BASE_URL = getBaseUrl();
+const BASE_URL = mobileApiBase();
 
 export const apiClient = axios.create({
   baseURL: BASE_URL,
