@@ -153,6 +153,9 @@ describe("Mobile Keyboard Audit & Viewport Governance Regression Suite", () => {
 
         expect(fileContent).toContain("@esparex/design-tokens/dist/web.css");
         expect(fileContent).not.toContain("--duration-keyboard:");
+    });
+
+    it("ensures globals.css defines --duration-keyboard linking design tokens to CSS environment", () => {
         const theme = fs.readFileSync(path.resolve(packagesUiSrc, "../../design-tokens/dist/web.css"), "utf8");
         expect(theme).toContain("--duration-keyboard: 300ms");
     });

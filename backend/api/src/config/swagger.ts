@@ -1,3 +1,4 @@
+import type { Request, Response } from 'express';
 import swaggerJsdoc from 'swagger-jsdoc';
 
 const options: swaggerJsdoc.Options = {
@@ -38,3 +39,8 @@ const options: swaggerJsdoc.Options = {
 };
 
 export const swaggerSpec = swaggerJsdoc(options);
+
+export function serveSwaggerSpec(_req: Request, res: Response): void {
+    res.setHeader('Content-Type', 'application/json');
+    res.send(swaggerSpec);
+}

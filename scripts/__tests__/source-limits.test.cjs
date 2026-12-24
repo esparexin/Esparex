@@ -18,7 +18,8 @@ test('all maintained categories have a limit, including pages and unknown owners
     assert.match(violation(file, exact + '\n'), new RegExp((limit + 1) + ' > ' + limit));
   }
   assert.ok(!excluded('src/generated/manual.ts'));
-  assert.ok(excluded('types.d.ts'));
+  assert.ok(!excluded('types.d.ts'));
+  assert.match(violation('types.d.ts', '\n'.repeat(251)), /251 > 250/);
   assert.ok(!maintained('dist/index.js'));
   assert.equal(physicalLines('hello\n\n'), 2);
   assert.equal(physicalLines('hello'), 1);
