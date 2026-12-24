@@ -1,18 +1,7 @@
-import { Platform } from 'react-native';
+import { mobileApiBase } from '../api/mobileApiBase';
 import { API_V1_BASE_PATH } from '@esparex/shared';
 
-const resolveApiOrigin = (): string => {
-  const apiUrl = process.env.EXPO_PUBLIC_API_URL;
-  if (typeof apiUrl === 'string' && apiUrl.trim().length > 0) {
-    try {
-      return new URL(apiUrl).origin;
-    } catch {
-      // Fall through on malformed env URL
-    }
-  }
-  const host = Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
-  return `http://${host}:5001`;
-};
+const resolveApiOrigin = () => new URL(mobileApiBase()).origin;
 
 /**
  * Normalizes relative upload paths (e.g. `/uploads/...`) to absolute URLs using active API origin.

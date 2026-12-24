@@ -1,3 +1,4 @@
+import { mobileApiBase } from '../mobileApiBase';
 import { apiClient } from '../apiClient';
 import { TokenProvider } from '../TokenProvider';
 import { SecureStoreAdapter } from '../../auth/SecureStoreAdapter';
@@ -85,5 +86,15 @@ describe('apiClient', () => {
       expect(TokenProvider.clearCache).toHaveBeenCalled();
       expect(SecureStoreAdapter.clearTokens).toHaveBeenCalled();
     });
+  });
+});
+
+describe('mobile API configuration', () => {
+  it('restricts simulator defaults to development', () => {
+    for (const url of ['', 'http://example.org', 'https://localhost', 'https://10.0.2.2', 'https://127.0.0.1']) {
+      expect(() => mobileApiBase(url, false)).toThrow();
+    }
+    expect(mobileApiBase('', true)).toMatch(/^http:.*:5001\/api\/v1\/$/);
+    expect(mobileApiBase('https://example.org/api', false)).toBe('https://example.org/api/');
   });
 });

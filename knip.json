@@ -24,7 +24,6 @@
     "@tanstack/react-virtual",
     "@turf/boolean-point-in-polygon",
     "@turf/helpers",
-    "axios",
     "bcryptjs",
     "bullmq",
     "class-variance-authority",
