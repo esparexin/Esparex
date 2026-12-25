@@ -1,106 +1,79 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { notificationSettingsSchema, type NotificationSettingsValues, type User } from "@esparex/contracts";
+import { isValidUser } from "@/context/auth/authHelpers";
 import { updateProfile } from "@/lib/api/user/users";
-import { notify } from "@/lib/feedback";
-import { describeWebPushStatus, isBrowserPushConfigured, isBrowserPushSupported, syncBrowserPushRegistration } from "@/lib/notifications/webPush";
-import logger from "@/lib/logger";
-import { notificationSettingsSchema, type NotificationSettingsValues } from "@esparex/contracts";
-import type { User as UserType } from "@esparex/contracts";
+import { describeWebPushStatus, isBrowserPushConfigured, isBrowserPushSupported } from "@/lib/notifications/webPush";
 import type { ProfileUser } from "../types";
 
 interface SettingsTabProps {
     user: ProfileUser | null;
-    onUpdateUser: (userData: UserType) => void;
+    onUpdateUser: (userData: User) => void;
     setShowDeleteDialog: (show: boolean) => void;
 }
 
-export type SettingRowProps = {
-    icon: React.ReactNode;
-    title: string;
-    description?: string;
-    checked: boolean;
-    onCheckedChange: (checked: boolean) => void;
-};
+type SaveState =
+    | { status: "idle" | "saving" }
+    | { status: "failed"; requested: boolean }
+    | { status: "saved"; message: string };
 
-export function useSettingsTabModel({
-    user,
-    onUpdateUser,
-    setShowDeleteDialog,
-}: SettingsTabProps) {
+async function requestPushPermission() {
+    if (!isBrowserPushSupported() || !isBrowserPushConfigured()) return null;
+    let permission = window.Notification.permission;
+    if (permission === "default") {
+        try {
+            permission = await window.Notification.requestPermission();
+        } catch {
+            return describeWebPushStatus("error");
+        }
+    }
+    if (permission === "granted") return null;
+    return describeWebPushStatus(permission === "denied" ? "permission-denied" : "permission-default");
+}
 
-    const [globalError, setGlobalError] = useState<string | null>(null);
-
+export function useSettingsTabModel({ user, onUpdateUser, setShowDeleteDialog }: SettingsTabProps) {
+    const [save, setSave] = useState<SaveState>({ status: "idle" });
+    const pending = useRef(false);
+    const settings = user?.notificationSettings;
     const form = useForm<NotificationSettingsValues>({
         resolver: zodResolver(notificationSettingsSchema),
         defaultValues: {
-            enabled:
-                user?.notificationSettings?.enabled ??
-                (user?.notificationSettings?.pushNotifications !== false &&
-                 user?.notificationSettings?.adUpdates !== false),
-            instantAlerts: user?.notificationSettings?.instantAlerts ?? true,
+            enabled: settings?.enabled ?? (settings?.pushNotifications !== false && settings?.adUpdates !== false),
         },
     });
 
-    const handleToggle = async (key: keyof NotificationSettingsValues, value: boolean) => {
-        setGlobalError(null);
-        const currentValues = form.getValues();
-        const newValues: NotificationSettingsValues = {
-            ...currentValues,
-            [key]: value,
-        };
-
-        form.setValue(key, value);
-
+    const handleToggle = async (enabled: boolean) => {
+        if (!user || pending.current || enabled === form.getValues("enabled")) return;
+        pending.current = true;
+        setSave({ status: "saving" });
+        let updated: User | null;
         try {
-            if (
-                key === "enabled" &&
-                value &&
-                isBrowserPushSupported() &&
-                isBrowserPushConfigured() &&
-                window.Notification.permission === "default"
-            ) {
-                try {
-                    await window.Notification.requestPermission();
-                } catch {
-                    // Handled gracefully
-                }
-            }
-
-            const updatedUser = await updateProfile({ notificationSettings: newValues });
-            if (!updatedUser) {
-                setGlobalError("Failed to update notification settings");
-                form.setValue(key, !value);
+            // The endpoint replaces the preference object. Keep optional channel choices, including false.
+            const requested = { ...settings, enabled };
+            const notice = enabled && settings?.pushNotifications !== false ? await requestPushPermission() : null;
+            updated = await updateProfile({ notificationSettings: requested }, { silent: true, maxRetries: 0 });
+            const result = notificationSettingsSchema.safeParse(updated?.notificationSettings);
+            if (!isValidUser(updated) || updated.id !== user.id || typeof updated.isPhoneVerified !== "boolean"
+                || !result.success || result.data.enabled !== enabled
+                || (requested.instantAlerts !== undefined && result.data.instantAlerts !== requested.instantAlerts)) {
+                setSave({ status: "failed", requested: enabled });
                 return;
             }
 
-            onUpdateUser(updatedUser);
-
-            if (key === "enabled" && value) {
-                const pushSync = await syncBrowserPushRegistration({
-                    user: updatedUser as UserType & { notificationSettings?: { enabled?: boolean; pushNotifications?: boolean } },
-                    interactive: false,
-                });
-
-                if (pushSync.status === "connected") {
-                    notify.success("Notification settings enabled with browser push.");
-                } else {
-                    notify.success("Notification settings updated.");
-                    const pushMessage = pushSync.reason ?? describeWebPushStatus(pushSync.status);
-                    if (pushMessage) {
-                        notify.info(pushMessage);
-                    }
-                }
-            } else {
-                notify.success("Notification setting updated.");
-            }
-        } catch (err: unknown) {
-            logger.error("Update notification settings failed", err);
-            form.setValue(key, !value);
-            setGlobalError(err instanceof Error ? err.message : "Failed to update notification settings");
+            form.reset(result.data);
+            const message = enabled ? "Notifications turned on." : "Notifications turned off.";
+            setSave({ status: "saved", message: notice ? message + " " + notice : message });
+        } catch {
+            setSave({ status: "failed", requested: enabled });
+            return;
+        } finally {
+            pending.current = false;
         }
+        // AppBootstrapProvider synchronizes push registration after the account refresh.
+        onUpdateUser(updated);
     };
 
-    return { setShowDeleteDialog, globalError, form, handleToggle };
+    return { setShowDeleteDialog, form, save, handleToggle };
 }
