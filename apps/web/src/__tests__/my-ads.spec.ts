@@ -56,6 +56,16 @@ describe('MyAds API Regression Tests', () => {
             expect(result).toBe(true);
         });
 
+        it('accepts an empty 204 and rejects an unconfirmed deletion', async () => {
+            const remove = vi.mocked(apiClient.delete);
+            remove.mockResolvedValueOnce('');
+            await expect(deleteAd('ad-123')).resolves.toBe(true);
+            for (const result of [false, { success: false }, { success: true, data: false }]) {
+                remove.mockResolvedValueOnce(result);
+                await expect(deleteAd('ad-123')).rejects.toThrow();
+            }
+        });
+
         it('should route service deletes to the unified listings endpoint', async () => {
             vi.mocked(apiClient.delete).mockResolvedValueOnce({
                 success: true,
@@ -64,7 +74,7 @@ describe('MyAds API Regression Tests', () => {
 
             const result = await deleteAd('svc-123', LISTING_TYPE.SERVICE);
             expect(result).toBe(true);
-            expect(apiClient.delete).toHaveBeenCalledWith('listings/svc-123', { silent: true });
+            expect(apiClient.delete).toHaveBeenCalledWith('listings/svc-123', { silent: true, maxRetries: 0 });
         });
     });
 

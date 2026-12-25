@@ -20,6 +20,10 @@ export function createUnifiedPopupBus(idPrefix?: string) {
   };
 }
 
+export function retryActions(onRetry: () => void): PopupAction[] {
+  return [{ label: "Retry", action: onRetry, isRetry: true }, { label: "Dismiss" }];
+}
+
 /**
  * Common error popup emission logic.
  */
@@ -59,7 +63,7 @@ export function emitGenericErrorPopup(
   const isRetryable = status === 0 || status >= 500 || status === 408 || status === 429;
   const actions: PopupAction[] | undefined =
     onRetry && isRetryable
-      ? [{ label: "Retry", action: onRetry, isRetry: true }, { label: "Dismiss" }]
+      ? retryActions(onRetry)
       : [{ label: "Dismiss" }];
 
   return showFn(

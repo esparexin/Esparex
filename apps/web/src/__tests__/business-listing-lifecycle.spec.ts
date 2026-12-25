@@ -1,13 +1,15 @@
+import { closeBusiness, deactivateBusiness, reactivateBusiness, withdrawBusiness } from "@/lib/api/user/businessOperations";
+import { activateListing, deactivateListing } from "@/lib/api/user/listings/listingMutationAPI";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { LISTING_TYPE, ListingCreatePayloadSchema, PartialAdPayloadSchema } from "@esparex/contracts";
+import { LISTING_STATUS, LISTING_TYPE, ListingCreatePayloadSchema, PartialAdPayloadSchema } from "@esparex/contracts";
 import { useListingFormOrchestration } from "@/components/user/shared/useListingFormOrchestration";
 import { API_ROUTES } from "@/lib/api/routes";
 import { buildServiceListingEditValues, buildSparePartListingEditValues } from "@/lib/listings/postingFormNormalization";
 
-const { post, patch } = vi.hoisted(() => ({ post: vi.fn(), patch: vi.fn() }));
-vi.mock("@/lib/api/client", () => ({ apiClient: { post, patch } }));
+const { post, patch, remove } = vi.hoisted(() => ({ post: vi.fn(), remove: vi.fn(), patch: vi.fn() }));
+vi.mock("@/lib/api/client", () => ({ apiClient: { post, patch, delete: remove } }));
 vi.mock("@/hooks/listings/useListingSubmission", () => ({
     useListingSubmission: ({ submitFn }: { submitFn: unknown }) => ({ onValidSubmit: submitFn }),
 }));
@@ -64,4 +66,34 @@ describe("Web business listing lifecycle", () => {
             ...(service ? { serviceTypeIds: [id] } : {}),
         });
     });
+});
+
+describe("Confirmation outcomes", () => {
+    it.each([withdrawBusiness, deactivateBusiness, reactivateBusiness, closeBusiness])(
+        "requires confirmed completion of %s", async submit => {
+            const request = submit === withdrawBusiness ? remove : post;
+            request.mockRejectedValueOnce(new Error("Offline"));
+            await expect(submit()).rejects.toThrow("Offline");
+            for (const response of [{ success: false }, { success: true, data: false }, undefined]) {
+                request.mockResolvedValueOnce(response);
+                await expect(submit()).rejects.toThrow();
+            }
+            const message = "Complete";
+            request.mockResolvedValueOnce({ success: true, message, ...(request === remove ? { data: { message } } : {}) });
+            await expect(submit()).resolves.toBe(true);
+            expect(request.mock.lastCall?.[request === remove ? 1 : 2]).toEqual({ silent: true, maxRetries: 0 });
+        }
+    );
+
+    it.each([[activateListing, LISTING_STATUS.LIVE], [deactivateListing, LISTING_STATUS.DEACTIVATED]] as const)(
+        "checks the returned listing and status for %s", async (submit, status) => {
+            const id = "507f1f77bcf86cd799439012";
+            for (const data of [null, false, { id }, { id: "other", status }]) {
+                patch.mockResolvedValueOnce({ success: true, data });
+                await expect(submit(id)).rejects.toThrow();
+            }
+            patch.mockResolvedValueOnce({ success: true, data: { _id: id, status } });
+            await expect(submit(id)).resolves.toBe(true);
+        }
+    );
 });

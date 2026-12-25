@@ -2,6 +2,7 @@ import type { UserListing } from "@/lib/api/user/listings";
 import { type SoldReason } from "@/components/user/shared/MarkAsSoldDialog";
 
 export interface MyListingsDialogsProps {
+  pending: boolean;
   // Delete
   adToDelete: UserListing | null;
   isDeleteAdOpen: boolean;

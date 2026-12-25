@@ -1,5 +1,6 @@
 "use client";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@esparex/ui";
+import { DeleteListingDialog } from "../shared/DeleteListingDialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@esparex/ui";
 import dynamic from "next/dynamic";
 import { TrendingUp } from "@esparex/ui";
 import { formatAppDateTime } from "@/lib/formatters";
@@ -106,29 +107,8 @@ export function ListingDetailDialogs({
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete Ad</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently remove your pending ad. Your posting slot will not be refunded.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
-                e.preventDefault();
-                void onDeleteConfirm();
-              }}
-              disabled={isDeleting}
-              className="bg-destructive hover:bg-destructive/90"
-            >
-              {isDeleting ? "Deleting..." : "Delete Ad"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DeleteListingDialog open={showDeleteDialog} title={ad.title} status={ad.status} pending={isDeleting}
+        onCancel={() => setShowDeleteDialog(false)} onConfirm={onDeleteConfirm} />
     </>
   );
 }
