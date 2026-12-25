@@ -4,7 +4,16 @@ import { toApiResult } from "@/lib/api/result";
 import { API_ROUTES } from "@esparex/shared";
 export type { Location } from "@esparex/contracts";
 
-import { Location } from "@esparex/contracts";
+import { LocationResultSchema, type Location, type Coordinates } from "@esparex/contracts";
+
+export async function nearbyLocations(origin: Coordinates, signal: AbortSignal): Promise<Location[]> {
+    const { data, error } = await toApiResult<unknown>(
+        apiClient.post(API_ROUTES.USER.LOCATIONS_NEARBY, origin, { signal, silent: true, skipHealthCheck: true })
+    );
+    if (error) throw error;
+    return LocationResultSchema.array().parse(data);
+}
+
 /* -------------------------------------------------------------------------- */
 /* SEARCH LOCATIONS (TEXT SEARCH)                                             */
 /* -------------------------------------------------------------------------- */

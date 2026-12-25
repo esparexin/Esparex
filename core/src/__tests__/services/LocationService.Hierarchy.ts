@@ -11,7 +11,25 @@ import  {
     getCitiesByStateId,
     getAreasByCityId
 } from './LocationService.fixtures';
+import { getNearbyLocations } from "../../domains/location/application/LocationHierarchyService";
+
 export function registerHierarchy() {
+    it("uses public canonical rows in nearest order within the supplied radius", async () => {
+        await getNearbyLocations(17.385, 78.4867, 10);
+        expect(mockLocationModel.find).toHaveBeenCalledWith({
+            ...publicCanonicalFilter,
+            coordinates: { $near: {
+                $geometry: { type: "Point", coordinates: [78.4867, 17.385] },
+                $maxDistance: 10000,
+            } },
+        });
+    });
+
+    it("rejects an invalid nearby origin before querying locations", async () => {
+        await expect(getNearbyLocations(0, 0, 10)).rejects.toThrow("Null-island");
+        expect(mockLocationModel.find).not.toHaveBeenCalled();
+    });
+
     it("reverseGeocode includes hierarchy descendants when resolving a matched boundary", async () => {
         const stateId = new mongoose.Types.ObjectId("65f0a1b2c3d4e5f607182940");
 

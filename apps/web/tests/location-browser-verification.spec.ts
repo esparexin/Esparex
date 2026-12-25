@@ -1,13 +1,17 @@
-import { test, expect, type Locator } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 
 import { API_ROUTES, installPublicPageMocks, reviewResponse } from "./fixtures/userExperience";
-import { rotateWithKeyboard, simulateKeyboardPan, sheetMeetsKeyboard, fulfillJson, installAuthenticatedUserApiMocks, smokeLocation, seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
+import { rotateWithKeyboard, simulateKeyboardPan, expectKeyboardCoverage, fulfillJson, installAuthenticatedUserApiMocks, smokeLocation, seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
+
+const nearbyUrl = `**/api/v1/${API_ROUTES.USER.LOCATIONS_NEARBY}`;
+const city = { ...smokeLocation, level: "city", isActive: true, isPopular: false };
 
 async function openLocation(page: import("@playwright/test").Page, touch = false) {
     await page.setViewportSize({ width: 390, height: 844 });
     await seedAuthenticatedUserSession(page.context());
     await installAuthenticatedUserApiMocks(page);
     await page.route(`**/api/v1/${API_ROUTES.USER.LOCATIONS}?*`, route => fulfillJson(route, reviewResponse(route.request().url())));
+    await page.route(nearbyUrl, route => fulfillJson(route, { success: true, data: [] }));
     await page.goto("/");
     const trigger = page.getByRole("button", { name: /^Current location:/ });
     await expect(trigger).toHaveAccessibleName(new RegExp(smokeLocation.city));
@@ -16,31 +20,22 @@ async function openLocation(page: import("@playwright/test").Page, touch = false
     return trigger;
 }
 
-async function expectKeyboardCoverage(sheet: Locator) {
-    await expect.poll(() => sheet.evaluate(el => {
-        const viewport = window.visualViewport!;
-        const toolbarY = viewport.offsetTop + viewport.height + 1;
-        return el.getBoundingClientRect().bottom >= document.documentElement.clientHeight &&
-            el.contains(document.elementFromPoint(document.documentElement.clientWidth / 2, toolbarY));
-    })).toBe(true);
-    await expect.poll(() => sheet.locator(".location-panel").evaluate(sheetMeetsKeyboard)).toBe(true);
-}
-
 test.describe("Location Subsystem Real Browser Verification", () => {
     test("desktop keeps API order and applies the keyboard selection to the feed", async ({ page }) => {
         await seedAuthenticatedUserSession(page.context());
         await installAuthenticatedUserApiMocks(page);
         const district = {
-            ...smokeLocation, id: "64b0000000000000000000bc", locationId: "64b0000000000000000000bc",
+            ...city, id: "64b0000000000000000000bc", locationId: "64b0000000000000000000bc",
             level: "district", display: "Hyderabad District, Telangana",
         };
         await page.route(`**/api/v1/${API_ROUTES.USER.LOCATIONS}?*`, route =>
             fulfillJson(route, { success: true, data: [district, smokeLocation] }));
+        await page.route(nearbyUrl, route => fulfillJson(route, { success: true, data: [city, district, district] }));
         await page.goto("/");
         const input = page.getByRole("combobox", { name: "Location search and selection" });
         await expect(input).toHaveValue(new RegExp(smokeLocation.city));
         await input.click();
-        await expect(page.getByRole("option")).toHaveCount(0);
+        await expect(page.getByRole("group", { name: "Nearby Locations" }).getByRole("option")).toHaveText([district.display]);
         await input.fill("Hyd");
         const options = page.getByRole("option");
         await expect(options).toHaveText([district.display, smokeLocation.display]);
@@ -218,32 +213,34 @@ test.describe("Location Subsystem Real Browser Verification", () => {
     });
 
     test("2. Verifies location storage persistence in real browser localStorage & cookie boundary", async ({ page }) => {
-        await page.goto("/");
-        await page.waitForLoadState("domcontentloaded");
-
-        // Write location into browser localStorage directly
-        await page.evaluate(() => {
-            const mockLocation = {
-                city: "Bengaluru",
-                state: "Karnataka",
-                display: "Bengaluru, Karnataka",
-                country: "India",
-                source: "manual",
-                coordinates: { type: "Point", coordinates: [77.5946, 12.9716] }
-            };
-            localStorage.setItem("esparex_user_location", JSON.stringify(mockLocation));
+        const trigger = await openLocation(page, true);
+        const id = "64b0000000000000000000bc";
+        const area = { ...city, id, locationId: id, level: "area", display: "Central, Hyderabad" };
+        await page.route(nearbyUrl, route => {
+            expect(route.request().postDataJSON()).toEqual(city.coordinates);
+            return fulfillJson(route, { success: true, data: [city, area, area] });
         });
-
-        // Reload page to verify hydration from localStorage
+        await page.route(`**/api/v1/${API_ROUTES.USER.LOCATIONS}?*`, route =>
+            fulfillJson(route, { success: true, data: [city] }));
+        const input = page.getByRole("dialog").getByRole("combobox");
+        const recent = page.getByRole("group", { name: "Recent Locations" });
+        await expect(recent).toHaveCount(0);
+        await input.fill("Hyderabad");
+        await page.getByRole("option", { name: city.display }).click();
+        await expect(input).toBeHidden();
+        await expect.poll(() => page.evaluate(() => decodeURIComponent(document.cookie))).toContain(city.id);
         await page.reload();
-        await page.waitForLoadState("domcontentloaded");
-
-        // Verify stored location is hydrated into browser memory
-        const storedLoc = await page.evaluate(() => {
-            return localStorage.getItem("esparex_user_location");
-        });
-
-        expect(storedLoc).not.toBeNull();
-        expect(storedLoc).toContain("Bengaluru");
+        await trigger.click();
+        await expect(recent.getByRole("option")).toHaveText(city.display);
+        await expect(page.getByRole("option")).toHaveText([city.display, area.display]);
+        await input.fill("Hy");
+        await expect(recent).toHaveCount(0);
+        await input.fill("");
+        await expect(page.getByRole("option")).toHaveCount(2);
+        await input.press("End");
+        await expect(input).toHaveAttribute("aria-activedescendant", "location-option-1");
+        await input.press("Enter");
+        await expect(input).toBeHidden();
+        await expect.poll(() => page.evaluate(() => localStorage.getItem("esparex_location"))).toContain(id);
     });
 });

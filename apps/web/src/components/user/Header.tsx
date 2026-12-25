@@ -17,7 +17,7 @@ export function Header(props: HeaderProps) {
     const {
         navigateTo, isLoggedIn, isAuthLoading, onShowLogin, isMounted, setIsMobileDrawerOpen,
         chromePolicy, browseParams, stickySearchLabel, notificationsData, notifUnreadCount,
-        refetchNotifications, showLocationSelector, locationDropdownRef, resolvedHeaderLocation,
+        refetchNotifications, isMobile, showLocationSelector, locationDropdownRef, resolvedHeaderLocation,
         searchQuery, setSearchQuery, handleSearchSubmit, isMobileSearchEditing,
         setIsMobileSearchEditing, headerLocationQuery, searchApi, selectLocation, selectedIndex,
         openMobileLocationSelector, handleCloseLocationOverlay,
@@ -111,6 +111,7 @@ export function Header(props: HeaderProps) {
       </div>
 
       <LocationOverlayHost
+        isMobile={isMobile}
         isOpen={showLocationSelector}
         onClose={handleCloseLocationOverlay}
         containerRef={locationDropdownRef}

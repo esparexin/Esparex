@@ -7,6 +7,7 @@ import { useUnifiedLocationDetection } from "@/hooks/useUnifiedLocationDetection
 import type { Location } from "@esparex/contracts";
 import { LocationSelectorPanel } from "@/components/location/components/LocationSelectorPanel";
 import { LocationResultsList } from "@/components/location/components/LocationResultsList";
+import { clearRecentLocations, readRecentLocations, rememberLocation } from "@/context/hooks/locationStorage.helpers";
 import { useLocationActionHandlers } from "@/context/hooks/useLocationActionHandlers";
 import { useLocationNavigation } from "@/components/location/UseLocationNavigation";
 import type { useLocationPicker } from "@/components/location/useLocationPicker";
@@ -88,6 +89,21 @@ describe("Location Popup Mobile Viewport & Focus Governance", () => {
 
 
 describe("Location picker canonical selection", () => {
+  it("retains five real choices by canonical identity and expires manual history", () => {
+    clearRecentLocations();
+    const now = Date.now();
+    const place = (index: number) => ({ ...selected, locationId: selected.id.slice(0, -1) + index });
+    for (let index = 0; index < 6; index++) rememberLocation(place(index), now);
+    rememberLocation({ ...place(2), display: "Central, State Two" }, now);
+    rememberLocation({ ...place(0), isActive: false }, now);
+    const recent = readRecentLocations(now);
+    expect(recent.map(item => item.locationId)).toEqual([2, 5, 4, 3, 1].map(index => place(index).locationId));
+    expect(recent[0]?.display).toBe("Central, State Two");
+    expect(readRecentLocations(now + 31 * 86400000)).toEqual([]);
+    clearRecentLocations();
+    expect(readRecentLocations(now)).toEqual([]);
+  });
+
   it("offers no hardcoded city buttons before a search", () => {
     mount(<LocationResultsList {...resultsProps} query="" />);
     expect(container.querySelectorAll('[role="option"]')).toHaveLength(0);
@@ -166,7 +182,7 @@ describe("Location picker canonical selection", () => {
       selectedLabel: "", setSelectedLabel: vi.fn(), setHasSelection: vi.fn(),
       setQuery: vi.fn(), setIsOpen: vi.fn(), inputRef: { current: null }, manuallyClearedRef: { current: false },
       searchApi: {
-        locations: [], setLocations: vi.fn(), isSearching: false, setIsSearching: vi.fn(),
+        suggestions: undefined, locations: [], setLocations: vi.fn(), isSearching: false, setIsSearching: vi.fn(),
         searchError: null, setSearchError: vi.fn(), showSkeleton: false, isDetecting: false,
         detectFeedback: null, setDetectFeedback: vi.fn(), successFeedback: null,
         retryCount: 0, handleRetry: vi.fn(), handleDetect: vi.fn(async () => undefined), clearSearchSession: vi.fn(),

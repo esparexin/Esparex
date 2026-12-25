@@ -7,7 +7,7 @@ export function useLocationSearch(...args: Parameters<typeof useLocationSearchSt
     const locationSearchStateState = useLocationSearchState(...args);
     useLocationSearchEffect(locationSearchStateState);
     const {
-        isPanel, onApplySelection, onClose, detectLocation, locations, setLocations, isSearching,
+        suggestions, choices, isPanel, onApplySelection, onClose, detectLocation, locations, setLocations, isSearching,
         setIsSearching, searchError, setSearchError, showSkeleton, setShowSkeleton,
         setLocalDetectFeedback, successFeedback, setSuccessFeedback, retryCount, setRetryCount,
         setRetryNonce, abortControllerRef, isDetecting, detectFeedback,
@@ -62,7 +62,7 @@ export function useLocationSearch(...args: Parameters<typeof useLocationSearchSt
     }, [abortControllerRef, setIsSearching, setRetryCount, setSearchError, setShowSkeleton, setOptions]);
 
     return {
-        locations, setLocations: setOptions,
+        suggestions, locations: suggestions ? choices : locations, setLocations: setOptions,
         isSearching, setIsSearching,
         searchError, setSearchError,
         showSkeleton,

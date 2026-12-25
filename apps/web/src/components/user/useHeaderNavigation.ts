@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { useLocationDispatch } from "@/context/LocationContext";
+import { useIsMobile } from "@/hooks/useMobile";
 import { useLocationSearch } from "../location/useLocationSearch";
 import { handleLocationOptionKey } from "../location/UseLocationNavigation";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -103,8 +104,10 @@ export function useHeaderNavigation({
     setManualLocation(loc, { persistProfile: false, logSelectionAnalytics: true, source: "manual" });
     handleCloseLocationOverlay();
   };
+  // responsive-exception: dynamic sheet-vs-dropdown routing (layout itself is single-instance CSS).
+  const isMobile = useIsMobile(showLocationSelector);
   const searchApi = useLocationSearch({
-    isOpen: showLocationSelector, query: headerLocationQuery, onApplySelection: selectLocation,
+    marketplace: true, isOpen: showLocationSelector && !isMobile, query: headerLocationQuery, onApplySelection: selectLocation,
   });
   const onOptionKey = (event: React.KeyboardEvent<HTMLInputElement>) => {
     handleLocationOptionKey(event, { query: headerLocationQuery, searchApi, selectedIndex, setSelectedIndex }, selectLocation);
@@ -119,6 +122,6 @@ export function useHeaderNavigation({
         setShowSearchDropdown, searchRef, handleSearch, handleSearchSubmit, handleSearchFocus,
         searchItems, isRecent, clearSearchHistory, isMobileSearchEditing, setIsMobileSearchEditing,
         headerLocationQuery, setHeaderLocationQuery, openMobileLocationSelector,
-        handleCloseLocationOverlay, searchApi, selectedIndex, selectLocation, onOptionKey,
+        isMobile, handleCloseLocationOverlay, searchApi, selectedIndex, selectLocation, onOptionKey,
     };
 }

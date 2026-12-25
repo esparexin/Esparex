@@ -39,9 +39,10 @@ export function renderLocationOptions(useLocationResultsViewState: NonNullable<R
     );
 }
 
-export function renderResultRows(state: ReturnType<typeof useLocationResultsView>, limit: number, cached = false) {
+export function renderResultRows(state: ReturnType<typeof useLocationResultsView>, limit: number, cached = false, start = 0) {
     const { locations, selectedIndex, isCurrentLocation, onSelect } = state;
-    return locations.slice(0, limit).map((loc, index) => {
+    return locations.slice(start, limit).map((loc, offset) => {
+        const index = start + offset;
         const isSelected = isCurrentLocation(loc);
         const isHighlighted = selectedIndex === index || isSelected;
         return (

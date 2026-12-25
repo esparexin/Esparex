@@ -76,7 +76,7 @@ export function LocationSelectorPanel({
                         aria-expanded={true}
                         aria-autocomplete="list"
                         aria-controls="location-results-listbox"
-                        aria-activedescendant={selectedIndex >= 0 && query.trim().length >= 2 && !isSearching ? `location-option-${selectedIndex}` : undefined}
+                        aria-activedescendant={selectedIndex >= 0 && query.trim().length !== 1 && !isSearching ? `location-option-${selectedIndex}` : undefined}
                         disabled={disabled}
                     />
                     {isSearching ? (

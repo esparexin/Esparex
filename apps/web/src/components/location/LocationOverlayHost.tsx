@@ -2,7 +2,6 @@
 import { focusSheetInput } from "@/hooks/useVisualViewport";
 
 import { useState, useEffect, useRef, type CSSProperties, type RefObject } from "react";
-import { useIsMobile } from "@/hooks/useMobile";
 import LocationSelector from "@/components/location/LocationSelector";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, Z_INDEX } from "@esparex/ui";
 import { useDismissableLayer } from "@/hooks/useDismissableLayer";
@@ -13,6 +12,7 @@ import { useBottomSheetManager } from "@/context/BottomSheetManagerContext";
 import type { Location } from "@/lib/api/user/locations";
 
 interface LocationOverlayHostProps {
+    isMobile: boolean;
     isOpen: boolean;
     onClose: () => void;
     /** Only used for desktop dropdown positioning */
@@ -27,14 +27,12 @@ interface LocationOverlayHostProps {
  * LocationOverlayHost: single overlay owner; mobile Sheet vs desktop dropdown share useLocationSearch + LocationResultsList parity.
  */
 export function LocationOverlayHost({
-    isOpen,
+    isOpen, isMobile,
     onClose,
     containerRef,
     locationQuery = "",
     desktopSearchApi, selectedIndex, handleSelect,
 }: LocationOverlayHostProps) {
-    // responsive-exception: dynamic sheet-vs-dropdown routing (layout itself is single-instance CSS).
-    const isMobile = useIsMobile(isOpen);
     const dropdownRef = useRef<HTMLDivElement>(null);
     const { location } = useLocationData();
     const { activeSheetId, registerSheet, unregisterSheet, openSheet, closeSheet } = useBottomSheetManager();
@@ -114,6 +112,7 @@ export function LocationOverlayHost({
                     showSkeleton={desktopSearchApi.showSkeleton}
                     searchError={desktopSearchApi.searchError}
                     retryCount={desktopSearchApi.retryCount}
+                    suggestions={desktopSearchApi.suggestions}
                     locations={desktopSearchApi.locations}
                     isSearching={desktopSearchApi.isSearching}
                     selectedIndex={selectedIndex}

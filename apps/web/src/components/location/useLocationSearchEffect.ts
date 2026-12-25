@@ -11,7 +11,7 @@ export function useLocationSearchEffect(locationSearchStateState: ReturnType<typ
         setLocalDetectFeedback, setRetryCount, retryNonce, abortControllerRef,
     } = locationSearchStateState;
 
-    useEffect(() => { setRetryCount(0); }, [query, setRetryCount]);
+    useEffect(() => { setRetryCount(0); }, [isOpen, query, setRetryCount]);
     useEffect(() => {
         const interactionOpen = isPanel || isOpen;
         if (!interactionOpen) return;

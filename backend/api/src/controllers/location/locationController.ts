@@ -4,7 +4,8 @@ import { logger } from "@esparex/core";
 import { sendErrorResponse } from "../../utils/errorResponse";
 import { respond } from "../../utils/respond";
 import { createLocationEvent } from '@esparex/core';
-import { getAreasByCityId, getCitiesByStateId, getStateLocations } from '@esparex/core';
+import { LocationResultSchema, type Coordinates } from "@esparex/contracts";
+import { DEFAULT_NEARBY_RADIUS_KM, getNearbyLocations, getAreasByCityId, getCitiesByStateId, getStateLocations } from '@esparex/core';
 import { lookupLocationByPincode as lookupLocationByPincodeService, searchLocations as searchLocationsService } from '@esparex/core';
 import { touchLocationSearchAnalytics, logLocationEvent as logLocationAnalyticsEvent } from '@esparex/core/domains/analytics';
 import { formatLocationResponse as formatCanonicalLocationResponse } from '@esparex/core';
@@ -61,6 +62,19 @@ export const searchLocations = async (req: Request, res: Response) => {
     } catch (error: unknown) {
         logger.error('searchLocations error', { error: error instanceof Error ? error.message : String(error) });
         return sendErrorResponse(req, res, 500, "Failed to search locations");
+    }
+};
+
+export const nearby = async (req: Request<Record<string, string>, unknown, Coordinates>, res: Response) => {
+    try {
+        const config = await getLocationConfig();
+        if (!config.enableAutoComplete) return res.json(respond({ success: true, data: [] }));
+        const [lng, lat] = req.body.coordinates;
+        const results = await getNearbyLocations(lat, lng, Math.min(config.maxSearchRadius, DEFAULT_NEARBY_RADIUS_KM));
+        const data = LocationResultSchema.array().parse(results);
+        return res.json(respond({ success: true, data }));
+    } catch {
+        return sendErrorResponse(req, res, 500, "Failed to load nearby locations");
     }
 };
 

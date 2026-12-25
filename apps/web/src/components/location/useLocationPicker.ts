@@ -65,7 +65,7 @@ export function useLocationPicker({
         });
     }, [isPanel, mode, onLocationSelect, setManualLocation]);
 
-    const searchApi = useLocationSearch({ isOpen, isPanel, query, onApplySelection: applySelection, onClose });
+    const searchApi = useLocationSearch({ marketplace: mode === "search", isOpen, isPanel, query, onApplySelection: applySelection, onClose });
 
     useEffect(() => {
         if (!detectError) return;

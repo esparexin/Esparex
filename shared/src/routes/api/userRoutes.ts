@@ -53,6 +53,7 @@ export const USER_ROUTES = {
   LOCATIONS_AREAS: "locations/areas",
   LOCATIONS_DEFAULT_CENTER: "locations/default-center",
   LOCATIONS_IP_LOCATE: "locations/ip-locate",
+  LOCATIONS_NEARBY: "locations/nearby",
   LOCATIONS_GEOCODE: "locations/geocode",
   LOG_LOCATION_EVENT: "locations/log-event",
 

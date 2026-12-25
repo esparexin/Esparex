@@ -1,3 +1,4 @@
+import { NearbyLocationSchema } from "@esparex/contracts";
 import express from "express";
 import * as locationController from "../controllers/location/locationController";
 import { searchLimiter } from '../middleware/rateLimiter';
@@ -31,6 +32,9 @@ router.get("/default-center", publicCacheControl(300, 3600), searchLimiter, loca
 // IP Geolocation — server-side proxy (keeps API key off the client)
 // 🔒 PRIVACY & SECURITY: Must NEVER be cached by public CDNs or intermediary proxies
 router.get("/ip-locate", privateNoCacheControl(), searchLimiter, locationController.ipLocate);
+
+// Keep the origin out of URLs and intermediary caches.
+router.post("/nearby", privateNoCacheControl(), searchLimiter, validateRequest(NearbyLocationSchema), locationController.nearby);
 
 // Geospatial & Detection
 router.get("/geocode", publicCacheControl(300, 3600), searchLimiter, locationController.geocode);

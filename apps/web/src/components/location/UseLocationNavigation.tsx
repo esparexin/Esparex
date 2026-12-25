@@ -12,7 +12,7 @@ export function handleLocationOptionKey(
         "query" | "searchApi" | "selectedIndex" | "setSelectedIndex">,
     handleSelect: (loc: Location) => void,
 ) {
-    const activeList = query.trim().length >= 2 && !searchApi.isSearching && !searchApi.searchError
+    const activeList = searchApi.suggestions || (query.trim().length >= 2 && !searchApi.isSearching && !searchApi.searchError)
         ? searchApi.locations.slice(0, MAX_DROPDOWN_RESULTS) : [];
     if (activeList.length === 0) return;
     switch (e.key) {
@@ -87,6 +87,7 @@ export function useLocationNavigation(locationPickerState: ReturnType<typeof use
             showSkeleton={searchApi.showSkeleton}
             searchError={searchApi.searchError}
             retryCount={searchApi.retryCount}
+            suggestions={searchApi.suggestions}
             locations={searchApi.locations}
             isSearching={searchApi.isSearching}
             selectedIndex={selectedIndex}
