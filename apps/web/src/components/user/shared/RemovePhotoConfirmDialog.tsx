@@ -1,23 +1,7 @@
 "use client";
 
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
-} from "@esparex/ui";
+import { ConfirmationDialog } from "@esparex/ui";
 
-/**
- * RemovePhotoConfirmDialog — canonical confirmation for photo removal.
- *
- * Extracted from ListingImageTile (D-2: window.confirm → AlertDialog).
- * Single-use dialog; kept separate to keep the tile component within
- * the file-size ratchet.
- */
 export function RemovePhotoConfirmDialog({
   open,
   onOpenChange,
@@ -28,26 +12,12 @@ export function RemovePhotoConfirmDialog({
   onConfirm: () => void;
 }) {
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Remove this photo?</AlertDialogTitle>
-          <AlertDialogDescription>
-            This photo will be removed from the listing. This cannot be undone.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            onClick={() => {
-              onConfirm();
-              onOpenChange(false);
-            }}
-          >
-            Remove
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmationDialog open={open} destructive title="Remove this photo?"
+      description="This photo will be removed from the listing. This cannot be undone."
+      confirmLabel="Remove" onCancel={() => onOpenChange(false)}
+      onConfirm={() => {
+        onConfirm();
+        onOpenChange(false);
+      }} />
   );
 }

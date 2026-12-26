@@ -18,6 +18,8 @@ export interface PopupState {
   count?: number;
   actions?: PopupAction[];
   retryAfter?: number;
+  /** Milliseconds for routine, action-free success and information messages. */
+  duration?: number;
 }
 
 export type PopupListener = (popup: PopupState | null) => void;

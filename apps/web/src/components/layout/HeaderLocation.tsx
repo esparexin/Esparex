@@ -17,14 +17,14 @@ export function HeaderLocation(...args: Parameters<typeof useHeaderLocationModel
         <div
             onClick={handleContainerClick}
             className={cn(
-                "flex items-center gap-0 rounded-xl border border-border bg-background pl-2 h-11 shadow-sm transition-colors w-44 lg:w-64 cursor-text",
+                "flex items-center gap-0 rounded-xl border border-border bg-background pl-2 h-11 shadow-sm transition-colors w-40 lg:w-64 cursor-text",
                 isOpen
                     ? "border-primary ring-2 ring-primary/20 bg-background"
                     : "hover:border-primary/50 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
             )}
             title={mounted ? (tooltipText || resolvedHeaderText) : DEFAULT_APP_LOCATION.display}
         >
-            <MapPin aria-hidden="true" className="mr-1 h-4 w-4 text-primary shrink-0 transition-transform group-hover:scale-105" />
+            <MapPin aria-hidden="true" className="hidden lg:block mr-1 h-4 w-4 text-primary shrink-0 transition-transform group-hover:scale-105" />
 
             <Input
                 ref={inputRef}

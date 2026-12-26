@@ -19,11 +19,12 @@ describe("Admin Feedback Notify Helper Suite", () => {
         const listener = vi.fn();
         const unsubscribe = subscribeAdminPopupEvents(listener);
 
-        notify.success("Admin Operation Successful");
+        notify.success("Admin Operation Successful", { duration: 2500 });
 
         expect(listener).toHaveBeenCalledWith(
             expect.objectContaining({
                 type: "success",
+                duration: 2500,
                 title: "Success",
                 message: "Admin Operation Successful",
                 open: true,
@@ -37,11 +38,13 @@ describe("Admin Feedback Notify Helper Suite", () => {
         const listener = vi.fn();
         const unsubscribe = subscribeAdminPopupEvents(listener);
 
-        notify.error("Action failed", { title: "Custom Error" });
+        const onRetry = vi.fn();
+        notify.error("Action failed", { title: "Custom Error", onRetry });
 
         expect(listener).toHaveBeenCalledWith(
             expect.objectContaining({
                 type: "error",
+                actions: expect.arrayContaining([expect.objectContaining({ isRetry: true, action: onRetry })]),
                 title: "Custom Error",
                 message: "Action failed",
                 open: true,

@@ -1,6 +1,8 @@
 "use client";
 
 import * as RadixDialog from "@radix-ui/react-dialog";
+import { useDialogFocusRestore } from "../useDialogFocusRestore";
+import { Button } from "../../atoms/Button";
 import { X } from "lucide-react";
 
 import { popupTypeConfig, type RenderablePopup, usePopupDialogState } from "./popupDialog";
@@ -17,7 +19,12 @@ export function PopupDialogView({
   popup: RenderablePopup | null;
   onClose: () => void;
 }) {
-  const { active, actions, countdown } = usePopupDialogState(popup, onClose);
+  return popup?.open ? <PopupContent key={popup.id} popup={popup} onClose={onClose} /> : null;
+}
+
+function PopupContent({ popup, onClose }: { popup: RenderablePopup; onClose: () => void }) {
+  const { active, actions, countdown, routine, setPaused } = usePopupDialogState(popup, onClose);
+  const { handleOpenAutoFocus, handleCloseAutoFocus } = useDialogFocusRestore();
 
   if (!active) return null;
 
@@ -27,6 +34,30 @@ export function PopupDialogView({
   const titleMatchesMessage =
     active.title.trim().toLowerCase() === active.message.trim().toLowerCase();
 
+  if (routine) {
+    const showTitle = !titleMatchesMessage && active.title.toLowerCase() !== active.type;
+    return (
+      <RadixDialog.Root open>
+        <RadixDialog.Portal>
+          <div style={zIndexStyle("popupContent")}
+            className="fixed inset-x-4 top-[max(1rem,env(safe-area-inset-top))] mx-auto flex max-h-[40dvh] max-w-sm items-start gap-3 overflow-y-auto rounded-2xl border border-border bg-card py-2 pl-4 pr-2 text-foreground shadow-xl sm:left-auto sm:right-6 sm:w-full"
+            onMouseEnter={() => setPaused(true)} onMouseLeave={e => setPaused(e.currentTarget.contains(document.activeElement))}
+            onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+            <Icon aria-hidden="true" className={joinClasses("mt-3 size-5 shrink-0",
+              active.type === "success" ? "text-success-dark dark:text-success" : "text-primary")} />
+            <div role="status" aria-atomic="true" className="my-auto min-w-0 flex-1 py-2 text-body [overflow-wrap:anywhere]">
+              {showTitle && <strong className="block">{active.title}</strong>}
+              {active.message}{active.count && active.count > 1 ? ` (×${active.count})` : ""}
+            </div>
+            <Button type="button" variant="ghost" size="icon" className="shrink-0" aria-label="Dismiss notification" onClick={onClose}>
+              <X aria-hidden="true" className="size-4" />
+            </Button>
+          </div>
+        </RadixDialog.Portal>
+      </RadixDialog.Root>
+    );
+  }
+
   return (
     <RadixDialog.Root
       open={active.open}
@@ -34,11 +65,11 @@ export function PopupDialogView({
       modal={true}
     >
       <RadixDialog.Portal>
-        <RadixDialog.Overlay style={zIndexStyle("popupOverlay")} className="fixed inset-0 bg-black/40 backdrop-blur-[2px] animate-in fade-in duration-200" />
+        <RadixDialog.Overlay style={zIndexStyle("popupOverlay")} className="fixed inset-0 bg-black/40 backdrop-blur-[2px] motion-reduce:animate-none animate-in fade-in duration-200" />
         <RadixDialog.Content
           style={zIndexStyle("popupContent")}
           className={joinClasses(
-            "fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] max-w-md rounded-2xl border p-5 sm:p-6 shadow-2xl animate-in zoom-in-95 fade-in duration-200 outline-none",
+            "fixed left-1/2 top-[calc(var(--visual-viewport-offset-top,0px)+var(--visual-viewport-height,100dvh)/2)] -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] max-w-md rounded-2xl border p-5 sm:p-6 shadow-2xl motion-reduce:animate-none animate-in zoom-in-95 fade-in duration-200 outline-none",
             // F-A2: bound to the visual viewport (keyboard-aware) with an
             // internal scroll region — the previous overflow-hidden with no
             // max-height clipped action buttons irretrievably on short
@@ -48,9 +79,11 @@ export function PopupDialogView({
             "pb-[max(1.25rem,env(safe-area-inset-bottom))]",
             config.cardClass
           )}
-          onInteractOutside={() => onClose()}
+          onOpenAutoFocus={event => handleOpenAutoFocus(event)}
+          onCloseAutoFocus={event => handleCloseAutoFocus(event)}
+          onInteractOutside={event => event.preventDefault()}
         >
-          <div className="flex items-start gap-3.5" role="status" aria-live={active.type === "error" ? "assertive" : "polite"}>
+          <div className="flex items-start gap-3 [overflow-wrap:anywhere]">
             <div
               className={joinClasses(
                 "mt-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
@@ -77,56 +110,28 @@ export function PopupDialogView({
               type="button"
               onClick={onClose}
               // F-T1: 44px touch target (was h-8 w-8 = 32px)
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-foreground-subtle transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-foreground-subtle transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Dismiss notification"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="mt-5 pt-3 flex flex-wrap justify-end gap-2 border-t border-border/60">
-            {showActions ? (
-              actions.map((action, index) => {
-                const isThrottled = action.isRetry && countdown !== null && countdown > 0;
-                return (
-                  <button
-                    key={`${action.label}-${index}`}
-                    type="button"
-                    disabled={isThrottled}
-                    onClick={() => {
-                      if (isThrottled) return;
-                      action.action?.();
-                      onClose();
-                    }}
-                    className={joinClasses(
-                      // F-T2/F-T5: 44px min-height (was ~34px) + focus-visible
-                      "rounded-xl px-4 py-2 min-h-11 text-caption font-semibold transition-colors",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                      isThrottled
-                        ? "cursor-not-allowed bg-muted text-foreground-subtle"
-                        : index === 0
-                          ? config.buttonClass
-                          : "bg-muted text-foreground hover:bg-muted/80"
-                    )}
-                  >
-                    {isThrottled ? `Retry in ${countdown}s` : action.label}
-                  </button>
-                );
-              })
-            ) : (
-              <button
-                type="button"
-                onClick={onClose}
-                className={joinClasses(
-                  // F-T2/F-T5: 44px min-height + focus-visible
-                  "rounded-xl px-4 py-2 min-h-11 text-caption font-semibold transition-colors shadow-sm",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                  config.buttonClass
-                )}
-              >
-                Got it
-              </button>
-            )}
+          <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row-reverse sm:flex-wrap">
+            {showActions ? actions.map((action, index) => {
+              const throttled = action.isRetry && countdown !== null && countdown > 0;
+              return (
+                <Button key={action.label} type="button" disabled={throttled}
+                  variant={index === 0 ? "primary" : "outline"}
+                  className={joinClasses("h-auto min-h-11 [overflow-wrap:anywhere]", index === 0 && config.buttonClass)}
+                  onClick={() => {
+                    onClose();
+                    action.action?.();
+                  }}>
+                  {throttled ? `Retry in ${countdown}s` : action.label}
+                </Button>
+              );
+            }) : <Button type="button" onClick={onClose}>Got it</Button>}
           </div>
         </RadixDialog.Content>
       </RadixDialog.Portal>

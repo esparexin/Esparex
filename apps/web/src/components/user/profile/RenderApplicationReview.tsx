@@ -10,7 +10,7 @@ export function renderApplicationReview(applicationStatusState: NonNullable<Retu
     } = applicationStatusState;
     return (
         <div className="max-w-2xl space-y-2.5">
-            <WithdrawModal open={showWithdrawDialog} onOpenChange={setShowWithdrawDialog} onConfirm={confirmWithdraw} />
+            <WithdrawModal pending={isWithdrawing} open={showWithdrawDialog} onOpenChange={setShowWithdrawDialog} onConfirm={confirmWithdraw} />
             <StatusCard
                 Icon={Clock}
                 iconBgClass="bg-warning/10 text-warning"
