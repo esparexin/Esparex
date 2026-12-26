@@ -1,5 +1,4 @@
 "use client";
-import { focusSheetInput } from "@/hooks/useVisualViewport";
 
 import { useEffect, useRef, type RefObject } from "react";
 import LocationSelector from "@/components/location/LocationSelector";
@@ -73,9 +72,14 @@ export function LocationOverlayHost({
                 <SheetContent
                     side="bottom"
                     hideClose
-                    onOpenAutoFocus={focusSheetInput}
+                    onOpenAutoFocus={event => {
+                        event.preventDefault();
+                        if (event.target instanceof HTMLElement) {
+                            event.target.querySelector("button")?.focus({ preventScroll: true });
+                        }
+                    }}
                     data-keyboard-anchor="bottom"
-                    className="location-sheet transition-none !animate-none h-auto max-h-[min(480px,calc(var(--visual-viewport-height,100dvh)-1rem))] overflow-hidden rounded-t-2xl border-t-0 p-0 shadow-2xl mx-auto max-w-sm sm:max-w-lg w-full sm:max-h-[min(520px,calc(var(--visual-viewport-height,100dvh)-2rem))]"
+                    className="location-sheet transition-none !animate-none h-[var(--visual-viewport-height,100dvh)] w-full overflow-hidden rounded-none border-0 p-0 pt-[env(safe-area-inset-top)]"
                 >
                     <SheetTitle className="sr-only">Select Location</SheetTitle>
                     <SheetDescription className="sr-only">Choose your city</SheetDescription>

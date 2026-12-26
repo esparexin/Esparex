@@ -157,6 +157,8 @@ export async function installAuthenticatedUserApiMocks(page: Page) {
   // Playwright dispatches the last matching route first.
   await installEmptyHomeFeed(page);
 
+  await page.route("**/**/api/v1/locations/states**", route => fulfillJson(route, envelope([])));
+
   await page.route("**/**/api/v1/locations/log-event**", (route) =>
     fulfillJson(route, { success: true })
   );

@@ -89,6 +89,7 @@ const mockFindOneResult = (value: unknown) => {
 
 const mockFindChain = (value: unknown[] = []) => ({
     select: jest.fn().mockReturnValue({
+        skip: jest.fn().mockReturnThis(),
         sort: jest.fn().mockReturnThis(),
         limit: jest.fn().mockReturnThis(),
         lean: jest.fn().mockResolvedValue(value),

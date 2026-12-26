@@ -22,6 +22,7 @@ router.get("/", publicCacheControl(300, 3600), searchLimiter, locationController
 router.get("/pincode/:pincode", publicCacheControl(300, 3600), searchLimiter, locationController.lookupPincode);
 
 // Hierarchical selectors
+router.get("/regions", publicCacheControl(300, 3600), searchLimiter, locationController.getRegions);
 router.get("/states", publicCacheControl(300, 3600), searchLimiter, locationController.getStates);
 router.get("/cities", publicCacheControl(300, 3600), searchLimiter, locationController.getCities);
 router.get("/areas", publicCacheControl(300, 3600), searchLimiter, locationController.getAreas);

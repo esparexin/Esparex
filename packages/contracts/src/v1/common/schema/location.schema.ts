@@ -1,3 +1,4 @@
+import { objectIdSchema, paginationQuerySchema } from "./common.schemas";
 import { z } from "zod";
 import { coordinatesSchema } from "./coordinates.schema";
 
@@ -79,6 +80,15 @@ export const LocationResultSchema = LocationMetaSchema.extend({
     slug: z.string().optional(),
     displayName: z.string().optional(),
 }) satisfies z.ZodType<import("../dto/location").Location>;
+
+export const RegionQuerySchema = paginationQuerySchema.pick({ page: true }).extend({
+    parentId: objectIdSchema,
+}).strict();
+export const RegionPageSchema = z.object({
+    items: LocationResultSchema.array(),
+    hasMore: z.boolean(),
+});
+export const REGION_PAGE_SIZE = paginationQuerySchema.parse({}).limit;
 
 export type LocationMeta = z.infer<typeof LocationMetaSchema>;
 export type LogLocationEvent = z.infer<typeof LogLocationEventSchema>;

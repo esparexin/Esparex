@@ -176,19 +176,21 @@ describe("Location picker canonical selection", () => {
   });
 
   it("offers GPS only when the manual search is empty, including during pending requests", () => {
-    const panel = (query: string, isSearching: boolean) => (
-      <LocationSelectorPanel selectedIndex={-1} isDetecting={false} handlePanelDetect={vi.fn()}
+    const panel = (query: string, isSearching: boolean, active = false) => (
+      <LocationSelectorPanel active={active} selectedIndex={-1} isDetecting={false} handlePanelDetect={vi.fn()}
         query={query} setQuery={vi.fn()} isSearching={isSearching} handleClearQuery={vi.fn()}>
         <span>Results</span>
       </LocationSelectorPanel>
     );
     mount(panel("", false));
     expect(container.textContent).toContain("Use Current Location");
-    for (const query of ["g", "guntur"]) {
-      act(() => root?.render(panel(query, query === "guntur")));
+    for (const query of ["", "g", "guntur"]) {
+      act(() => root?.render(panel(query, query === "guntur", true)));
       expect(container.textContent).not.toContain("Use Current Location");
     }
-    act(() => root?.render(panel("", true)));
+    act(() => root?.render(panel("", true, true)));
+    expect(container.textContent).not.toContain("Use Current Location");
+    act(() => root?.render(panel("", false)));
     expect(container.textContent).toContain("Use Current Location");
   });
 

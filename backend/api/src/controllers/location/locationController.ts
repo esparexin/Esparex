@@ -4,23 +4,15 @@ import { logger } from "@esparex/core";
 import { sendErrorResponse } from "../../utils/errorResponse";
 import { respond } from "../../utils/respond";
 import { createLocationEvent } from '@esparex/core';
-import { LocationResultSchema, type Coordinates } from "@esparex/contracts";
-import { DEFAULT_NEARBY_RADIUS_KM, getNearbyLocations, getAreasByCityId, getCitiesByStateId, getStateLocations } from '@esparex/core';
+import { RegionQuerySchema, RegionPageSchema, LocationResultSchema, type Coordinates } from "@esparex/contracts";
+import { DEFAULT_NEARBY_RADIUS_KM, getNearbyLocations, getAreasByCityId, getCitiesByStateId, getStateLocations, getRegionChildren } from '@esparex/core';
 import { lookupLocationByPincode as lookupLocationByPincodeService, searchLocations as searchLocationsService } from '@esparex/core';
 import { touchLocationSearchAnalytics, logLocationEvent as logLocationAnalyticsEvent } from '@esparex/core/domains/analytics';
 import { formatLocationResponse as formatCanonicalLocationResponse } from '@esparex/core';
 import { getLocationConfig, type LocationLike } from './locationConfigResolver';
 
 export { ipLocate, getDefaultCenter, geocode } from './locationDetectionController';
-/* -------------------------------------------------------------------------- */
-/* LOCATION CONFIG & UTILS                                                    */
-/* -------------------------------------------------------------------------- */
 
-// P4: config + center parsing live in ./locationConfigResolver (see imports above).
-
-/* -------------------------------------------------------------------------- */
-/* CONTROLLER METHODS                                                         */
-/* -------------------------------------------------------------------------- */
 export const searchLocations = async (req: Request, res: Response) => {
     try {
         const config = await getLocationConfig();
@@ -107,6 +99,17 @@ export const lookupPincode = async (req: Request, res: Response) => {
     } catch (error: unknown) {
         logger.error("lookupPincode error", { error: error instanceof Error ? error.message : String(error) });
         return sendErrorResponse(req, res, 500, "Failed to resolve pincode");
+    }
+};
+
+export const getRegions = async (req: Request, res: Response) => {
+    const query = RegionQuerySchema.safeParse(req.query);
+    if (!query.success) return sendErrorResponse(req, res, 400, 'Invalid region or page');
+    try {
+        const data = await getRegionChildren(query.data.parentId, query.data.page);
+        return res.json(respond({ success: true, data: RegionPageSchema.parse(data) }));
+    } catch {
+        return sendErrorResponse(req, res, 500, 'Failed to load regions');
     }
 };
 

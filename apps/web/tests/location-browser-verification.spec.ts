@@ -1,5 +1,4 @@
 import { test, expect } from "@playwright/test";
-
 import { API_ROUTES, installPublicPageMocks, reviewResponse } from "./fixtures/userExperience";
 import { rotateWithKeyboard, simulateKeyboardPan, expectKeyboardCoverage, fulfillJson, installAuthenticatedUserApiMocks, smokeLocation, seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
 
@@ -72,7 +71,7 @@ test.describe("Location Subsystem Real Browser Verification", () => {
         await sheet.getByRole("button", { name: "Try Again" }).click();
         await expect(sheet.getByRole("option")).toHaveText(smokeLocation.display);
         await sheet.getByRole("button", { name: "Clear search" }).click();
-        await expect(gps).toBeVisible();
+        await expect(gps).toBeHidden();
         await expect(input).toHaveValue("");
         await input.press("Escape");
         await expect(trigger).toHaveAccessibleName(new RegExp(smokeLocation.city));
@@ -141,6 +140,7 @@ test.describe("Location Subsystem Real Browser Verification", () => {
     test("location search stays visible when the mobile keyboard pans the viewport", async ({ page }) => {
         const { trigger, sheet } = await openLocation(page);
         const input = sheet.getByRole("combobox");
+        await input.click();
         await expect(input).toBeFocused();
         await expect(sheet).toHaveCSS("animation-name", "none");
         expect(await input.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
@@ -182,7 +182,7 @@ test.describe("Location Subsystem Real Browser Verification", () => {
 
     test("closing a rotated picker restores focus to the visible location control", async ({ page }) => {
         const { sheet } = await openLocation(page, true);
-        await expect(sheet.getByRole("combobox")).toBeFocused();
+        await expect(sheet.getByRole("button", { name: "Close location selector" })).toBeFocused();
         await page.setViewportSize({ width: 844, height: 390 });
         await expect(sheet).toBeVisible();
         await sheet.getByRole("button", { name: "Close location selector" }).click();

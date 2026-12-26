@@ -10,6 +10,8 @@ import  {
     reverseGeocode
 } from './LocationService.fixtures';
 import { registerReverseGeocoding } from './LocationService.ReverseGeocoding';
+import { REGION_PAGE_SIZE } from '@esparex/contracts';
+import { getRegionChildren } from '../../domains/location/application/LocationHierarchyService';
 import { searchLocations } from '../../domains/location/application/LocationSearchService';
 import { registerHierarchy } from './LocationService.Hierarchy';
 
@@ -32,6 +34,25 @@ describe("locationService regression", () => {
     registerReverseGeocoding();
 
     registerHierarchy();
+
+    it('bounds direct public children and excludes the page lookahead row', async () => {
+        const parentId = '65f0a1b2c3d4e5f607182930';
+        const rows = Array.from({ length: REGION_PAGE_SIZE + 1 }, (_, i) => ({
+            _id: (i + 1).toString(16).padStart(24, '0'), name: `District ${i}`, level: 'district',
+            isActive: true, verificationStatus: 'verified', parentId
+        }));
+        const chain = mockFindChain(rows);
+        mockLocationModel.find.mockReturnValueOnce(chain);
+        const page = await getRegionChildren(parentId, 2);
+        expect(mockLocationModel.find).toHaveBeenCalledWith(expect.objectContaining({
+            ...publicCanonicalFilter, parentId: expect.anything()
+        }));
+        const cursor = chain.select.mock.results[0].value;
+        expect(cursor.skip).toHaveBeenCalledWith(REGION_PAGE_SIZE);
+        expect(cursor.limit).toHaveBeenCalledWith(REGION_PAGE_SIZE + 1);
+        expect(page.items).toHaveLength(REGION_PAGE_SIZE);
+        expect(page.hasMore).toBe(true);
+    });
 
     describe('ranked location suggestions', () => {
         const district = {
