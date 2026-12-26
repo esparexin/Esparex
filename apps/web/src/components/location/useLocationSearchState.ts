@@ -1,12 +1,14 @@
 import { readRecentLocations } from "@/context/hooks/locationStorage.helpers";
-import { useLocationData } from "@/context/LocationContext";
+import { skipToken, useQuery } from "@tanstack/react-query";
+import { queryKeys } from "@/hooks/queries/queryKeys";
+import { isLocationCacheExpired, LOCATION_CACHE_EXPIRY_MS } from "@/lib/locationCache";
 import { LocationFacade } from "@esparex/shared";
 import { NearbyLocationSchema } from "@esparex/contracts";
 import { nearbyLocations } from "@/lib/api/user/locations";
 import { MAX_DROPDOWN_RESULTS } from "./locationSelectorCore.helpers";
-import { useMemo, useEffect, useState, useRef } from "react";
+import { useMemo, useState, useRef } from "react";
 import { type Location } from "@/lib/api/user/locations";
-import { useLocationStatus, useLocationDispatch } from "@/context/LocationContext";
+import { useLocationData, useLocationStatus, useLocationDispatch } from "@/context/LocationContext";
 import { type LocationError } from "./locationSelectorCore.helpers";
 
 export function useLocationSearchState({
@@ -44,29 +46,23 @@ export function useLocationSearchState({
     const suggest = marketplace && (isPanel || isOpen) && !query.trim();
     const { location } = useLocationData();
     const recent = useMemo(() => suggest ? readRecentLocations() : [], [suggest]);
-    const request = useMemo(() => {
+    const origin = useMemo(() => {
         if (!suggest || location.source === "default" || location.source === "ip") return null;
-        const point = NearbyLocationSchema.safeParse(location.coordinates);
-        return point.success ? { origin: point.data, retryNonce } : null;
-    }, [suggest, location.source, location.coordinates, retryNonce]);
-    const [nearby, setNearby] = useState<{ request: typeof request; rows: Location[]; failed: boolean }>();
-    useEffect(() => {
-        if (!request) return;
-        const controller = new AbortController();
-        const { signal } = controller;
-        void nearbyLocations(request.origin, signal).then(rows => {
-            if (!signal.aborted) setNearby({ request, rows, failed: false });
-        }).catch(() => {
-            if (!signal.aborted) setNearby({ request, rows: [], failed: true });
-        });
-        return () => controller.abort();
-    }, [request]);
-
-    const result = request && nearby?.request === request ? nearby : undefined;
+        return NearbyLocationSchema.safeParse(location.coordinates).data ?? null;
+    }, [suggest, location.source, location.coordinates]);
+    const locationId = LocationFacade.resolveId(location);
+    const nearby = useQuery({
+        queryKey: queryKeys.locations.nearby(origin ? locationId : undefined, origin),
+        // Let a brief close/reopen share the pending read. Late replies update only their own key.
+        queryFn: origin ? () => nearbyLocations(origin) : skipToken,
+        retry: false,
+        gcTime: LOCATION_CACHE_EXPIRY_MS,
+    });
+    const rows = origin && !isLocationCacheExpired(nearby.dataUpdatedAt) ? nearby.data : undefined;
     const seen = new Set(recent.map(LocationFacade.resolveId));
-    seen.add(LocationFacade.resolveId(location));
+    seen.add(locationId);
     const choices: Location[] = [...recent];
-    for (const row of result?.rows ?? []) {
+    for (const row of rows ?? []) {
         const id = LocationFacade.resolveId(row);
         if (!id || seen.has(id) || !row.isActive || row.verificationStatus === "rejected") continue;
         seen.add(id);
@@ -74,14 +70,16 @@ export function useLocationSearchState({
         if (choices.length >= MAX_DROPDOWN_RESULTS) break;
     }
     const suggestions = suggest ? {
-        recentCount: recent.length, loading: Boolean(request && !result), failed: Boolean(result?.failed),
+        recentCount: recent.length,
+        loading: !rows && nearby.isFetching,
+        failed: !rows && nearby.isError,
     } : undefined;
 
     const isDetecting = globalDetecting;
     const detectFeedback = globalDetecting ? globalDetectFeedback : localDetectFeedback;
 
     return {
-        suggestions, choices, isOpen, isPanel, query, onApplySelection, onClose, detectLocation, locations, setLocations,
+        retryNearby: nearby.refetch, suggestions, choices, isOpen, isPanel, query, onApplySelection, onClose, detectLocation, locations, setLocations,
         isSearching, setIsSearching, searchError, setSearchError, showSkeleton, setShowSkeleton,
         setLocalDetectFeedback, successFeedback, setSuccessFeedback, retryCount, setRetryCount,
         retryNonce, setRetryNonce, abortControllerRef, isDetecting, detectFeedback,

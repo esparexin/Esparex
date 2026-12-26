@@ -6,7 +6,7 @@ export type { Location } from "@esparex/contracts";
 
 import { LocationResultSchema, type Location, type Coordinates } from "@esparex/contracts";
 
-export async function nearbyLocations(origin: Coordinates, signal: AbortSignal): Promise<Location[]> {
+export async function nearbyLocations(origin: Coordinates, signal?: AbortSignal): Promise<Location[]> {
     const { data, error } = await toApiResult<unknown>(
         apiClient.post(API_ROUTES.USER.LOCATIONS_NEARBY, origin, { signal, silent: true, skipHealthCheck: true })
     );

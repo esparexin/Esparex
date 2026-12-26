@@ -1,4 +1,5 @@
 // src/queries/queryKeys.ts
+import type { Coordinates } from "@esparex/contracts";
 import type { ListingFilters as AdFilters, HomeAdsRequestParams } from "@/lib/api/user/listings";
 
 const listingKeys = {
@@ -20,6 +21,10 @@ const businessKeys = {
 };
 
 export const queryKeys = {
+    locations: {
+        nearby: (id: string | undefined, point: Coordinates | null) =>
+            ['locations', 'nearby', id, point?.coordinates] as const,
+    },
     // Listings (Unified name for Ads, Services, Spare Parts in the future)
     listings: listingKeys,
     // Legacy alias for Ads

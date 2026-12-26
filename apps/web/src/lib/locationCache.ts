@@ -17,7 +17,12 @@ interface CacheEntry<T> {
  * Current version: v2 (upgraded from v1 when coordinates moved to GeoJSON Point)
  */
 const CACHE_VERSION = "v2";
-const CACHE_EXPIRY = 24 * 60 * 60 * 1000; // 24 hours
+export const LOCATION_CACHE_EXPIRY_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+export function isLocationCacheExpired(timestamp: number) {
+    return Date.now() - timestamp > LOCATION_CACHE_EXPIRY_MS;
+}
+
 const CACHE_KEY_PREFIX = "esparex_location_";
 const CACHE_TEST_KEY = "__location_cache_test__";
 
@@ -85,8 +90,7 @@ export function getCacheEntry<T>(key: string): T | null {
         }
 
         // Check expiration
-        const age = Date.now() - entry.timestamp;
-        if (age > CACHE_EXPIRY) {
+        if (isLocationCacheExpired(entry.timestamp)) {
             localStorage.removeItem(key);
             return null;
         }
