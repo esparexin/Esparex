@@ -15,28 +15,35 @@ export const businessPhoneSchema = z.string()
         'Invalid mobile number (must be a 10-digit Indian mobile starting with 6–9)'
     );
 
+export const businessAddressSchema = z.string()
+    .trim()
+    .min(15, 'Complete business address is required')
+    .max(TEXT_LIMITS.ADDRESS.MAX, 'Business address must be 300 characters or fewer')
+    .superRefine((val, ctx) => {
+        const hasSixDigitNumber = /\b\d{6}\b/.test(val);
+        const hasValidIndianPincode = FULL_ADDRESS_PINCODE_PATTERN.test(val);
+
+        if (!hasSixDigitNumber) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: 'Address must include a valid 6-digit pincode',
+            });
+        } else if (!hasValidIndianPincode) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: 'Please verify the pincode entered',
+            });
+        }
+    });
+
+const descriptionLimits = TEXT_LIMITS.DESCRIPTION_EXTENDED;
+export const businessDescriptionSchema = z.string().trim()
+    .min(descriptionLimits.MIN, descriptionLimits.ERROR_MIN)
+    .max(descriptionLimits.MAX, descriptionLimits.ERROR_MAX);
+
 export const businessLocationSchema = z.object({
     locationId: z.union([objectIdSchema, z.literal('')]).optional(),
-    address: z.string()
-        .trim()
-        .min(15, 'Complete business address is required')
-        .max(300, 'Business address must be 300 characters or fewer')
-        .superRefine((val, ctx) => {
-            const hasSixDigitNumber = /\b\d{6}\b/.test(val);
-            const hasValidIndianPincode = FULL_ADDRESS_PINCODE_PATTERN.test(val);
-
-            if (!hasSixDigitNumber) {
-                ctx.addIssue({
-                    code: z.ZodIssueCode.custom,
-                    message: 'Address must include a valid 6-digit pincode',
-                });
-            } else if (!hasValidIndianPincode) {
-                ctx.addIssue({
-                    code: z.ZodIssueCode.custom,
-                    message: 'Please verify the pincode entered',
-                });
-            }
-        }),
+    address: businessAddressSchema,
     display: z.union([z.string().trim().max(150), z.literal('')]).optional(),
     city: z.union([z.string().trim().max(50), z.literal('')]).optional(),
     state: z.union([z.string().trim().max(50), z.literal('')]).optional(),
@@ -65,7 +72,7 @@ export const BaseBusinessPayloadShape = {
         .trim()
         .min(TEXT_LIMITS.BUSINESS_NAME.MIN, TEXT_LIMITS.BUSINESS_NAME.ERROR_MIN)
         .max(TEXT_LIMITS.BUSINESS_NAME.MAX, TEXT_LIMITS.BUSINESS_NAME.ERROR_MAX),
-    description: optionalTrimmedString(z.string().trim().min(20, 'Description must be at least 20 characters').max(2000, 'Description must be 2000 characters or fewer')),
+    description: optionalTrimmedString(businessDescriptionSchema),
     businessTypes: z.array(z.string().trim().min(2).max(50)).min(1, 'Select at least one business type').optional(),
     location: businessLocationSchema,
     mobile: businessPhoneSchema.optional(),

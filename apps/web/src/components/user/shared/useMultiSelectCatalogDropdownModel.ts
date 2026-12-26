@@ -91,8 +91,13 @@ export function useMultiSelectCatalogDropdownModel({
         return value.includes(itemId);
     });
 
+    const summary = value.length ? `${value.length} selected` : placeholder;
+    const names = selectedItems.map(item => item.name).filter(Boolean).join(", ");
+
     return {
+        triggerLabel: disabled && names ? names : summary,
+        selectedItems: disabled ? [] : selectedItems,
         value, placeholder, disabled, error, id, open, setOpen, search, setSearch, containerRef,
-        triggerRef, searchRef, listId, activeId, handleKeyDown, setActiveIndex, listboxRef, filteredItems, handleToggleItem, handleRemoveChip, selectedItems,
+        triggerRef, searchRef, listId, activeId, handleKeyDown, setActiveIndex, listboxRef, filteredItems, handleToggleItem, handleRemoveChip,
     };
 }

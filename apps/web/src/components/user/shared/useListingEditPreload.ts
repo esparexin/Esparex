@@ -1,87 +1,42 @@
 "use client";
 
-import React from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getListingById } from "@/lib/api/user/listings";
 
-interface UseListingEditPreloadOptions<TPayload extends Record<string, unknown>> {
-    editId?: string;
-    enabled?: boolean;
-    onBeforeLoad?: () => void;
-    onPayload: (payload: TPayload) => Promise<void> | void;
-    onError?: (error: unknown) => void;
-    onLoadingChange?: (isLoading: boolean) => void;
-}
+type Listing = NonNullable<Awaited<ReturnType<typeof getListingById>>>;
+type Initialize = (listing: Listing) => void | Promise<void>;
 
-export function useListingEditPreload<TPayload extends Record<string, unknown>>({
-    editId,
-    enabled = true,
-    onBeforeLoad,
-    onPayload,
-    onError,
-    onLoadingChange,
-}: UseListingEditPreloadOptions<TPayload>) {
-    const [isFetchingData, setIsFetchingData] = React.useState(Boolean(editId && enabled));
-    const loadedIdRef = React.useRef<string | null>(null);
-    const callbacksRef = React.useRef({
-        onBeforeLoad,
-        onPayload,
-        onError,
-        onLoadingChange,
-    });
+/** Keep the editor closed until the current listing and its dependent fields are ready. */
+export function useListingEditPreload(editId: string | undefined, onPayload: Initialize) {
+    const initialize = useRef(onPayload);
+    useEffect(() => { initialize.current = onPayload; }, [onPayload]);
 
-    React.useEffect(() => {
-        callbacksRef.current = {
-            onBeforeLoad,
-            onPayload,
-            onError,
-            onLoadingChange,
-        };
-    }, [onBeforeLoad, onPayload, onError, onLoadingChange]);
+    const [attempt, setAttempt] = useState(0);
+    const request = useMemo(() => ({ editId, attempt }), [editId, attempt]);
+    const [settled, setSettled] = useState<{ request: typeof request; failed: boolean }>();
 
-    React.useEffect(() => {
-        if (!editId || !enabled) {
-            void (async () => {
-                setIsFetchingData(false);
-                callbacksRef.current.onLoadingChange?.(false);
-            })();
-            return;
-        }
-
-        let isActive = true;
-
-        const load = async () => {
-            setIsFetchingData(true);
-            callbacksRef.current.onLoadingChange?.(true);
-            callbacksRef.current.onBeforeLoad?.();
-
+    useEffect(() => {
+        const id = request.editId;
+        if (!id) return;
+        let active = true;
+        async function load(listingId: string) {
             try {
-                const payload = await getListingById(editId);
-                if (!isActive) return;
-                if (!payload) {
-                    throw new Error("Listing not found");
-                }
-                const rawPayload: unknown = payload;
-                await callbacksRef.current.onPayload(rawPayload as TPayload);
-            } catch (error) {
-                if (!isActive) return;
-                loadedIdRef.current = null;
-                callbacksRef.current.onError?.(error);
-            } finally {
-                if (isActive) {
-                    setIsFetchingData(false);
-                    callbacksRef.current.onLoadingChange?.(false);
-                }
+                const listing = await getListingById(listingId);
+                if (!active) return;
+                if (!listing) throw new Error("Listing unavailable");
+                await initialize.current(listing);
+                if (active) setSettled({ request, failed: false });
+            } catch {
+                if (active) setSettled({ request, failed: true });
             }
-        };
+        }
+        void load(id);
+        return () => { active = false; };
+    }, [request]);
 
-        void load();
-
-        return () => {
-            isActive = false;
-        };
-    }, [editId, enabled]);
-
+    const current = settled?.request === request;
     return {
-        isFetchingData,
+        isFetchingData: Boolean(editId && !current),
+        retryLoad: current && settled.failed ? () => setAttempt(value => value + 1) : undefined,
     };
 }

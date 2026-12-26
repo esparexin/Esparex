@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { smartAlertCriteriaBaseSchema, smartAlertBodyBaseSchema } from "@esparex/contracts";
+import { TEXT_LIMITS, smartAlertCriteriaBaseSchema, smartAlertBodyBaseSchema } from "@esparex/contracts";
 import { validateText, getValidationError } from "@esparex/shared";
 
 const criteriaShape = smartAlertCriteriaBaseSchema.shape;
@@ -13,7 +13,7 @@ export const smartAlertFormSchema = z
     ]).optional(),
     keywords: z
       .string()
-      .max(150, "Search keywords must be 150 characters or fewer.")
+      .max(TEXT_LIMITS.SMART_ALERT_KEYWORDS.MAX, TEXT_LIMITS.SMART_ALERT_KEYWORDS.ERROR_MAX)
       .optional()
       .default(""),
     category: z.string().min(1, "Category is required."),
@@ -47,7 +47,7 @@ export const smartAlertFormSchema = z
         checkGibberish: true,
         checkQuality: true,
         allowEmpty: true,
-        maxLength: 150,
+        maxLength: TEXT_LIMITS.SMART_ALERT_KEYWORDS.MAX,
         strictMode: true,
       });
       if (!result.isValid) {

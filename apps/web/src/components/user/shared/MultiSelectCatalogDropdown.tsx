@@ -6,7 +6,7 @@ export { type CatalogItem, type MultiSelectCatalogDropdownProps } from './useMul
 export function MultiSelectCatalogDropdown(...args: Parameters<typeof useMultiSelectCatalogDropdownModel>) {
     const field = useFieldContext();
     const {
-        value, placeholder, disabled, error, id, open, setOpen, search, setSearch, containerRef,
+        triggerLabel, value, placeholder, disabled, error, id, open, setOpen, search, setSearch, containerRef,
         triggerRef, searchRef, listId, activeId, handleKeyDown, setActiveIndex, listboxRef, filteredItems, handleToggleItem, handleRemoveChip, selectedItems,
     } = useMultiSelectCatalogDropdownModel(...args);
     return (
@@ -35,15 +35,13 @@ export function MultiSelectCatalogDropdown(...args: Parameters<typeof useMultiSe
                     "flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 text-left text-body-lg md:text-body font-normal text-foreground shadow-sm transition-all",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary",
                     error && "border-destructive ring-destructive/20",
-                    disabled && "cursor-not-allowed opacity-60"
+                    disabled && "h-auto min-h-11 cursor-not-allowed py-2 opacity-60"
                 )}
             >
-                <span className={cn("truncate", value.length === 0 && "text-foreground-secondary")}>
-                    {value.length === 0
-                        ? placeholder
-                        : `${value.length} selected (${selectedItems.map((i) => i.name).join(", ")})`}
+                <span className={cn("min-w-0 break-words", !value.length && "text-foreground-secondary")}>
+                    {triggerLabel}
                 </span>
-                <ChevronDown className={cn("h-4 w-4 shrink-0 text-foreground-subtle transition-transform duration-200", open && "rotate-180")} />
+                {!disabled && <ChevronDown className={cn("h-4 w-4 shrink-0 text-foreground-subtle transition-transform duration-200", open && "rotate-180")} />}
             </button>
             {selectedItems.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 pt-0.5">

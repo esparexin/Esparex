@@ -10,7 +10,7 @@ export function useListingFormOrchestration(...args: Parameters<typeof useListin
     const listingFormLoadState = useListingFormLoad(...args);
     const {
         config, form, editId, onSubmitted, isEditMode, images, setImages, addImages, removeImage,
-        isFetchingData, businessData,
+        isFetchingData, retryLoad, businessData,
     } = listingFormLoadState;
 
     const submitFn = React.useCallback(async (payload: Record<string, unknown>, options?: { idempotencyKey?: string }) => {
@@ -92,6 +92,7 @@ export function useListingFormOrchestration(...args: Parameters<typeof useListin
         addImages,
         removeImage,
         isFetchingData,
+        retryLoad,
         businessData,
         onValidSubmit,
         isSubmitting,

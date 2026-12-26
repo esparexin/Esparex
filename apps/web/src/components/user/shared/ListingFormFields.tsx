@@ -1,5 +1,5 @@
 "use client";
-import { Field, MapPin, FormError } from "@esparex/ui";
+import { Field, Input, FormError } from "@esparex/ui";
 import { cn } from "@/lib/utils";
 
 export { ListingTitleField, ListingDescriptionField } from './ListingTextFields';
@@ -8,48 +8,18 @@ export { ListingImagesField } from "./ListingImagesField";
 export { ListingPriceField } from "./ListingPriceField";
 
 interface ListingLocationFieldProps {
-    display: string;
-    placeholder?: string;
-    fixedLabel?: string;
+    display?: string;
     error?: string;
-    helperText?: string;
 }
 
-export function ListingLocationField({
-    display,
-    placeholder,
-    fixedLabel = "Fixed",
-    error,
-    helperText,
-}: ListingLocationFieldProps) {
+export function ListingLocationField({ display, error }: ListingLocationFieldProps) {
     return (
         <Field label="Listing Location" labelClassName="text-caption sm:text-small font-medium text-foreground-secondary" error={error}>
-            <div className="space-y-2">
-                {display ? (
-                    <div className="flex h-11 items-center gap-2 rounded-xl border border-border bg-muted/40 px-3 text-body text-foreground-secondary">
-                        <MapPin className="w-4 h-4 text-foreground-subtle shrink-0" />
-                        <span className="truncate">{display}</span>
-                        <span className="ml-auto shrink-0 rounded bg-muted px-2 py-0.5 text-tiny font-medium uppercase text-foreground-secondary">
-                            {fixedLabel}
-                        </span>
-                    </div>
-                ) : (
-                    placeholder
-                        ? (
-                            <div className="flex h-11 items-center gap-2 rounded-xl border border-border bg-muted/40 px-3 text-body text-foreground-secondary">
-                                <MapPin className="w-4 h-4 text-foreground-subtle shrink-0" />
-                                <span className="truncate">{placeholder}</span>
-                                <span className="ml-auto shrink-0 rounded bg-muted px-2 py-0.5 text-tiny font-medium uppercase text-foreground-secondary">
-                                    {fixedLabel}
-                                </span>
-                            </div>
-                        )
-                        : <div className="h-10 rounded-xl bg-muted animate-pulse" />
-                )}
-                {helperText && !error ? (
-                    <p className="text-caption text-muted-foreground">{helperText}</p>
-                ) : null}
-            </div>
+            {display ? (
+                <Input readOnly value={display} className="bg-muted/40 text-foreground-secondary" />
+            ) : !error && (
+                <p className="text-caption text-muted-foreground">Add a Business profile location in Business Hub before publishing.</p>
+            )}
         </Field>
     );
 }

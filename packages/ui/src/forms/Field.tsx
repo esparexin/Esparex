@@ -18,9 +18,19 @@ export function useFieldContext() {
     return React.useContext(FieldContext);
 }
 
-/**
- * @deprecated Use the new compositional Field API (`FieldRoot`, `FieldControl`, etc.) or `Controlled*` wrappers.
- */
+export function useFieldControlProps(props: React.AriaAttributes & { id?: string }) {
+    const field = useFieldContext();
+    const errorId = field?.hasError ? field.errorId : undefined;
+    const describedBy = [props["aria-describedby"], errorId].filter(Boolean).join(" ");
+    return {
+        id: props.id ?? field?.id,
+        "aria-invalid": props["aria-invalid"] ?? (field?.hasError || undefined),
+        "aria-required": props["aria-required"] ?? field?.required,
+        "aria-describedby": describedBy ? [...new Set(describedBy.split(/\s+/))].join(" ") : undefined,
+    };
+}
+
+/** Context for uncontrolled and non-RHF fields. Controller consumers use FieldRoot. */
 export function Field({
     id: customId,
     label,
@@ -32,7 +42,7 @@ export function Field({
     labelClassName,
 }: {
     id?: string;
-    label?: string;
+    label?: React.ReactNode;
     error?: string;
     required?: boolean;
     headerExtra?: React.ReactNode;
@@ -65,7 +75,7 @@ export function Field({
                             )}
                         >
                             {label}
-                            {required && <span className="text-destructive ml-1">*</span>}
+                            {required && <span aria-hidden="true" className="text-destructive ml-1">*</span>}
                         </label>
                         {headerExtra}
                     </div>

@@ -44,7 +44,7 @@ describe('PostAd Image Capture & Selection Parity', () => {
   it('renders StepImages and triggers Add Photo source alert dialog', () => {
     const alertSpy = jest.spyOn(Alert, 'alert');
 
-    const { getByLabelText, getByText } = render(
+    const { getByLabelText, getByText, queryByText } = render(
       <PostAdProvider>
         <StepImages />
       </PostAdProvider>
@@ -52,6 +52,8 @@ describe('PostAd Image Capture & Selection Parity', () => {
 
     expect(getByText('Add Photos')).toBeTruthy();
     expect(getByText('Upload at least 1 photo')).toBeTruthy();
+    expect(getByText(/primary cover photo/)).toBeTruthy();
+    expect(queryByText(/5x more responses/)).toBeNull();
 
     const addButton = getByLabelText('Add photo');
     fireEvent.press(addButton);

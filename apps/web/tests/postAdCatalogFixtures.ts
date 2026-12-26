@@ -182,7 +182,7 @@ export async function attachSmokeScreenshot(page: Page, testInfo: TestInfo, name
 
 export const smokePhoto = {
   name: "post-ad-smoke.png", mimeType: "image/png",
-  buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=", "base64"),
+  buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=", "base64"),
 };
 
 export async function preparePhotoPair(page: Page) {

@@ -2,7 +2,7 @@
 
 import { ListingForm } from "@/components/user/shared/ListingForm";
 import { Wrench } from "@esparex/ui";
-import { SERVICE_LIMITS, LISTING_TYPE, ServiceListingPayloadSchema } from "@esparex/contracts";
+import { SERVICE_LIMITS, LISTING_TYPE, TEXT_LIMITS, ServiceListingPayloadSchema } from "@esparex/contracts";
 import type { ListingFormConfig } from "@/components/user/shared/listingFormConfig";
 
 const serviceFormConfig: ListingFormConfig = {
@@ -21,13 +21,12 @@ const serviceFormConfig: ListingFormConfig = {
     titleProps: {
         label: "Service Title",
         placeholder: "e.g. iPhone Screen Replacement",
-        maxLength: 100,
+        maxLength: TEXT_LIMITS.TITLE_EXTENDED.MAX,
     },
     descriptionProps: {
         label: "Description & Supported Devices",
         placeholder: "Describe supported device models, turnaround time, warranty terms, and service scope...",
-        helperText: "List supported device models and what is included in your repair or servicing.",
-        maxLength: 2000,
+        maxLength: TEXT_LIMITS.DESCRIPTION_EXTENDED.MAX,
     },
     defaultValues: {
         title: "",
@@ -40,5 +39,5 @@ const serviceFormConfig: ListingFormConfig = {
 };
 
 export function PostServiceForm({ editServiceId }: { editServiceId?: string }) {
-    return <ListingForm config={serviceFormConfig} editId={editServiceId} />;
+    return <ListingForm key={editServiceId} config={serviceFormConfig} editId={editServiceId} />;
 }

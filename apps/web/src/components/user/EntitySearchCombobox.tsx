@@ -36,7 +36,7 @@ export function EntitySearchCombobox<T>(props: EntitySearchComboboxProps<T>) {
             className={cn("relative", className)}
             ref={containerRef}
         >
-            <div className="relative group">
+            <div className={cn("relative group", disabled && "[&_.lucide-chevron-down]:hidden")}>
                 {loading && (
                     <div className="absolute right-12 top-1/2 -translate-y-1/2 flex items-center pointer-events-none">
                         <Loader2 className="w-4 h-4 text-primary animate-spin" />

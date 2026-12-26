@@ -59,25 +59,8 @@ export function BusinessProfileWizard(props: BusinessProfileWizardProps) {
                 }}
                 noValidate
             >
-                {/* Step progress indicators */}
-                <div className="shrink-0 px-4 pt-3 sm:px-6 sm:pt-4 flex items-center justify-between border-b border-border/40 pb-2.5" aria-hidden="true">
-                    <span className="text-caption font-semibold uppercase tracking-wider text-primary">
-                        Step {safeCurrentStep + 1} of {steps.length} • {activeStep.label}
-                    </span>
-                    <div className="flex gap-1.5">
-                        {steps.map((_, idx) => (
-                            <div
-                                key={idx}
-                                className={`h-[theme(spacing[1.5])] rounded-full transition-all duration-300 ${
-                                    idx === safeCurrentStep
-                                        ? "w-8 bg-primary"
-                                        : idx < safeCurrentStep
-                                            ? "w-4 bg-success"
-                                            : "w-4 bg-border"
-                                }`}
-                            />
-                        ))}
-                    </div>
+                <div className="shrink-0 px-4 pt-3 sm:px-6 sm:pt-4 border-b border-border/40 pb-2.5 text-caption font-semibold uppercase tracking-wider text-primary">
+                    Step {safeCurrentStep + 1} of {steps.length} • {activeStep.label}
                 </div>
 
                 <ListingModalBody className="space-y-3.5">

@@ -35,7 +35,7 @@ test.describe("📝 EDIT AD - End-to-End Regression Suite", () => {
         await gotoEditPage(page);
 
         // Editing banner from EditAdWrapper
-        await expect(page.locator("text=Editing Listing:")).toBeVisible();
+        await expect(page.getByText(/changes to title.*may require re-approval/i)).toBeVisible();
 
         // Verify pre-populated form fields (Step 2 is active in edit mode)
         const titleInput = page.locator('input[name="title"]');

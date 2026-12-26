@@ -123,7 +123,7 @@ function PostAdWizardContent({ restored, navigateTo, onDismiss }: Pick<PostAdWiz
 }
 export function PostAdWizard(props: PostAdWizardProps) {
   const { user } = useAuth();
-  return <ListingSession key={user?.id} {...props} userId={user?.id} />;
+  return <ListingSession key={JSON.stringify([user?.id, props.editAdId])} {...props} userId={user?.id} />;
 }
 function ListingSession({ navigateTo, editAdId, onDismiss, userId }: PostAdWizardProps & { userId?: string }) {
   const formHook = usePostAdForm(!!editAdId, userId)
@@ -134,7 +134,7 @@ function ListingSession({ navigateTo, editAdId, onDismiss, userId }: PostAdWizar
         editAdId={editAdId}
       >
         {editAdId ? (
-          <EditAdWrapper>
+          <EditAdWrapper editId={editAdId}>
             <PostAdWizardContent navigateTo={navigateTo} />
           </EditAdWrapper>
         ) : (

@@ -2,6 +2,7 @@
 import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { ChevronDownIcon } from "lucide-react";
+import { useFieldControlProps } from "./Field";
 import { cn } from "../utils";
 import { Z_INDEX } from "../tokens/zIndex";
 import { SelectScrollUpButton, SelectItem, SelectLabel, SelectSeparator } from './SelectOptions';
@@ -27,8 +28,6 @@ function SelectValue({
 function SelectTrigger({
   className,
   size = "default",
-  id: customId,
-  "aria-describedby": customDescribedBy,
   children,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Trigger> & {
@@ -36,29 +35,22 @@ function SelectTrigger({
 }) {
   const reactId = React.useId().replace(/:/g, "");
 
-  // ID Resolution Order:
-  const resolvedId = customId ?? `select-trigger-${reactId}`;
-
-  // ARIA DescribedBy: merge existing custom descriptions with context error identifier
-  const resolvedDescribedBy = customDescribedBy;
-  // ARIA Invalid: dynamically set to "true" if an error is present, unless explicitly overridden
-  const isInvalid = props["aria-invalid"];
+  const control = useFieldControlProps(props);
   return (
     <SelectPrimitive.Trigger
-      id={resolvedId}
-      aria-describedby={resolvedDescribedBy}
-      aria-invalid={isInvalid}
+      {...props}
+      {...control}
+      id={control.id ?? 'select-trigger-' + reactId}
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "border-input data-[placeholder]:text-muted-foreground [&_svg:not([class*='text-'])]:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:bg-input/30 dark:hover:bg-input/50 flex w-full items-center justify-between gap-2 rounded-xl border bg-background px-3 text-body-lg md:text-body text-foreground whitespace-nowrap shadow-sm transition-[color,box-shadow,border-color,background-color] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-11 data-[size=sm]:h-9 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group/select border-input data-[placeholder]:text-muted-foreground [&_svg:not([class*='text-'])]:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:bg-input/30 dark:hover:bg-input/50 flex w-full items-center justify-between gap-2 rounded-xl border bg-background px-3 text-body-lg md:text-body text-foreground whitespace-nowrap shadow-sm transition-[color,box-shadow,border-color,background-color] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-11 data-[size=sm]:h-9 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
-      {...props}
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDownIcon className="size-4 opacity-50" />
+        <ChevronDownIcon className="size-4 opacity-50 group-disabled/select:hidden" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );

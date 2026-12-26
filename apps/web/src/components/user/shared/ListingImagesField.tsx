@@ -13,7 +13,7 @@ export function ListingImagesField(props: ListingImagesFieldProps) {
         <Stack gap="sm">
             <div className="flex justify-between items-center mb-1.5">
                 <span className="text-caption sm:text-small font-medium text-foreground-secondary">
-                    Photos (up to {maxImages})
+                    Photos
                 </span>
                 <span role="status" className="text-tiny font-medium text-muted-foreground">
                     {images.length}/{maxImages} selected
