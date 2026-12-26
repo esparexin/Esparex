@@ -113,10 +113,10 @@ test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
         await page.setViewportSize(devices["iPhone 13 Mini"].viewport);
         await page.goto("/");
 
-        const menu = page.getByRole("button", { name: "Open navigation drawer" });
+        const buttons = page.locator("[data-mobile-footer]").getByRole("button");
         const dismiss = page.getByRole("button", { name: "Dismiss cookie banner" });
         await expect(dismiss).toHaveCount(1);
-        for (const control of [menu, dismiss]) {
+        for (const control of [...await buttons.all(), dismiss]) {
             await expectTouchTarget(control);
         }
     });
@@ -124,7 +124,7 @@ test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
     test("sign-in dialog keeps keyboard focus and uses full-sized controls", async ({ page }) => {
         await page.goto("/");
 
-        const login = page.getByRole("button", { name: /^(?:login|log in to esparex)$/i });
+        const login = page.getByRole("button", { name: /^(?:login|account)$/i });
         await login.click();
         const dialog = page.getByRole("dialog", { name: "Authentication" });
         await expect(dialog.locator('input[name="mobile"]')).toBeFocused();
@@ -140,7 +140,7 @@ test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
     test("sign-in actions stay reachable when the visible height shrinks", async ({ page }) => {
         await page.setViewportSize({ width: 760, height: 700 });
         await page.goto("/");
-        await page.getByRole("button", { name: /^(?:login|log in to esparex)$/i }).click();
+        await page.getByRole("button", { name: /^(?:login|account)$/i }).click();
 
         const dialog = page.getByRole("dialog", { name: "Authentication" });
         await expect(dialog.locator('input[name="mobile"]')).toBeFocused();

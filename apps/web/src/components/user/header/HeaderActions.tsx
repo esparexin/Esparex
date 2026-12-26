@@ -2,7 +2,6 @@
 import { focusSheetTrigger } from "@/hooks/useVisualViewport";
 
 import { useMemo } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@esparex/ui";
 import type { User } from "@esparex/contracts";
 
@@ -11,7 +10,6 @@ import { HeaderAccountMenu } from "./HeaderAccountMenu";
 import { HeaderBusinessButton } from "./HeaderBusinessButton";
 import {
   getNavigationItems,
-  getNavigationSections,
   type ResolvedNavigationItem,
 } from "@/config/navigation";
 import { usePostAdNavigation } from "@/hooks/usePostAdNavigation";
@@ -54,7 +52,6 @@ export function HeaderActions({
   unreadCount,
   onRefreshNotifications,
 }: HeaderActionsProps) {
-  const router = useRouter();
 
   const businessStatus = normalizeBusinessStatus(user?.businessStatus, "none");
   const isBusinessLive = Boolean(user && isApprovedBusiness(user));
@@ -68,23 +65,13 @@ export function HeaderActions({
   const { isBackendUp, handlePostAdClick } = usePostAdNavigation({
     isLoggedIn,
     onShowLogin,
-    navigateTo: (path) => {
-      navigateTo(path as UserPage);
-    },
+    navigateTo,
   });
 
-  const { account: profileMenuItems } = getNavigationSections(
-    getNavigationItems("profile-dropdown", { isLoggedIn, user: user ?? null })
-  );
+  const profileMenuItems = getNavigationItems("profile-dropdown", { isLoggedIn, user });
 
   const handleMenuItemClick = (item: ResolvedNavigationItem) => {
-    if (item.href) {
-      void router.push(item.href);
-      return;
-    }
-    if (item.page) {
-      navigateTo(item.page);
-    }
+    navigateTo(item.page);
   };
 
   return (

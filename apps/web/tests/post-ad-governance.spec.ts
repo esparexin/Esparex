@@ -1,4 +1,4 @@
-import { holdResource, installUserExperienceFixtures, reviewListings } from "./fixtures/userExperience";
+import { holdResource, installUserExperienceFixtures, reviewConversation, reviewListings } from "./fixtures/userExperience";
 import { expectNoAxeViolations } from "./helpers/axeHelper";
 import { expect, test } from "@playwright/test";
 import {
@@ -18,6 +18,7 @@ test.describe("Mobile posting entry points", () => {
     test(`business shortcuts and keyboard visibility for ${status}`, async ({ page, context }) => {
       await installAuthenticatedUserApiMocks(page);
       if (status !== "guest") await seedAuthenticatedUserSession(context);
+      await page.route("**/api/v1/chat/list**", route => route.fulfill({ json: envelope([reviewConversation]) }));
       const user = { ...smokeUser, businessStatus: status, businessId: status === "none" ? undefined : smokeUser.id };
       await page.route("**/api/v1/users/me", route => status === "guest"
         ? route.fulfill({ status: 401, json: { success: false } })
@@ -26,12 +27,28 @@ test.describe("Mobile posting entry points", () => {
       const nav = page.getByRole("navigation", { name: "Mobile footer navigation" });
       const more = page.getByRole("button", { name: "More actions" });
       await expect(nav).toBeVisible();
+      await expect(page.getByRole("button", { name: "Open navigation drawer" })).toHaveCount(0);
+      const post = nav.getByRole("button", { name: "Create a new listing" });
+      const box = await post.boundingBox();
+      expect(box!.x + box!.width / 2).toBeCloseTo(page.viewportSize()!.width / 2, 0);
       if (status === "guest") {
+        await expect(page.locator("[data-mobile-footer]").getByRole("button")).toHaveCount(5);
+        for (const name of ["Chat", "Account"]) {
+          const trigger = nav.getByRole("button", { name, exact: true });
+          await trigger.tap();
+          const dialog = page.getByRole("dialog", { name: "Authentication" });
+          await expect(dialog).toBeVisible();
+          await page.keyboard.press("Escape");
+          await expect(trigger).toBeFocused();
+        }
         await page.getByRole("button", { name: /Business registration/ }).tap();
         await expect(page.getByRole("dialog", { name: "Authentication" })).toBeVisible();
         return;
       }
+      await expect(nav.getByRole("link", { name: `${reviewConversation.unreadBuyer} Chat` })).toHaveAttribute("href", "/account/messages");
+      await expect(nav.getByRole("link", { name: "Account" })).toHaveAttribute("href", "/account/profile");
       await more.tap();
+      await expect(page.getByRole("menuitem", { name: "Create Smart Alert" })).toBeVisible();
       const business = page.getByRole("menuitem", { name: /business/i });
       await expect(page.getByRole("menuitem", { name: "Post Service" })).toHaveCount(status === "active" ? 1 : 0);
       await expect(business).toHaveAttribute("href", status === "none" ? "/account/business/apply" : "/account/business");

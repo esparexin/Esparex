@@ -1,4 +1,5 @@
 "use client";
+import { chatBadge } from "@/hooks/useChatUnreadCount";
 import { BusinessStatusBanner } from "@/components/business/BusinessStatusBanner";
 import type { ProfileTabValue } from "@/config/navigation";
 import { useProfileSidebarState } from "./profile/useProfileSidebarState";
@@ -46,7 +47,7 @@ export function useProfileSidebar({
     if (value !== "messages" || chatUnreadCount <= 0) return null;
     return (
       <span className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-tiny font-bold text-primary-foreground">
-        {chatUnreadCount > 99 ? "99+" : chatUnreadCount}
+        {chatBadge(chatUnreadCount)}
       </span>
     );
   };

@@ -7,7 +7,7 @@ import { getPageRoute, type UserPage } from '@/lib/routeUtils';
 import { useCallback } from 'react';
 
 interface UsePostAdNavigationProps {
-    navigateTo?: (path: string) => void;
+    navigateTo?: (page: UserPage) => void;
     isLoggedIn?: boolean;
     onShowLogin?: (callbackUrl?: string) => void;
 }
@@ -31,7 +31,7 @@ export function usePostAdNavigation(
         }
 
         if (!isLoggedIn && onShowLogin) {
-            onShowLogin('/post-ad');
+            onShowLogin(getPageRoute('post-ad'));
             return;
         }
 
