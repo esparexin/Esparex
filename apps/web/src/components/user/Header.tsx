@@ -19,12 +19,16 @@ export function Header(props: HeaderProps) {
     const headerNavigationState = useHeaderNavigation(props);
     const {
         navigateTo, isLoggedIn, isAuthLoading, onShowLogin, isMounted,
-        chromePolicy, browseParams, stickySearchLabel, notificationsData, notifUnreadCount,
+        isHome, chromePolicy, browseParams, stickySearchLabel, notificationsData, notifUnreadCount,
         refetchNotifications, isMobile, showLocationSelector, locationDropdownRef, resolvedHeaderLocation,
         searchQuery, setSearchQuery, handleSearchSubmit, isMobileSearchEditing,
         setIsMobileSearchEditing, headerLocationQuery, searchApi, selectLocation, selectedIndex,
         openMobileLocationSelector, handleCloseLocationOverlay,
     } = headerNavigationState;
+
+  const notifications = isLoggedIn && (
+      <NotificationBellDropdown notificationsData={notificationsData} unreadCount={notifUnreadCount} onRefresh={refetchNotifications} variant="mobile" />
+  );
 
   return (
     <header
@@ -34,14 +38,17 @@ export function Header(props: HeaderProps) {
       {/* ── DESKTOP HEADER INNER (MD+) ───────────────────────────────────────────────────────────── */}
       <div className="md:mx-auto md:grid md:grid-cols-[minmax(0,1fr)_theme(spacing.11)] md:max-w-7xl md:items-center md:gap-2 md:px-3">
         {renderHeaderToolbar(headerNavigationState)}
-        <div className="flex md:hidden flex-col">
+        <div className="flex md:hidden flex-col overflow-clip">
           <HeaderTopBar
+            isHome={isHome}
             isMounted={isMounted}
             resolvedHeaderLocation={resolvedHeaderLocation}
             showLocation={chromePolicy.showMobileLocation}
             onNavigateHome={() => navigateTo("home")}
             onOpenLocationSelector={openMobileLocationSelector}
-          />
+          >
+            {isHome && notifications}
+          </HeaderTopBar>
           {chromePolicy.showMobileSearch && (
             <div className="flex items-center px-3 py-1 bg-background h-14 min-h-[56px] gap-2.5">
               {chromePolicy.showStickySearch && !isMobileSearchEditing ? (
@@ -107,9 +114,7 @@ export function Header(props: HeaderProps) {
                   <LogIn className="h-5 w-5" />
                 </Button>
               )}
-              {isLoggedIn && (
-                <NotificationBellDropdown notificationsData={notificationsData} unreadCount={notifUnreadCount} onRefresh={refetchNotifications} variant="mobile" />
-              )}
+              {!isHome && notifications}
             </div>
           )}
         </div>

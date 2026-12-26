@@ -6,6 +6,14 @@ test.beforeEach(installForensicRoutes);
 test('mobile home exposes every listing type and direct browsing without a footer search', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Go to Esparex Home' })).toHaveCount(0);
+    const location = page.getByRole('button', { name: /Current location:/ });
+    await expect(location).toBeInViewport();
+    await page.evaluate(() => window.scrollTo(0, 140));
+    await expect(location).not.toBeInViewport();
+    await expect(page.locator('#header-mobile-search')).toBeInViewport();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(location).toBeInViewport();
     const tabs = page.getByRole('tablist', { name: 'Listing type filter' });
     await expect(tabs.getByRole('tab')).toHaveCount(4);
     await page.evaluate(() => document.fonts.ready);
