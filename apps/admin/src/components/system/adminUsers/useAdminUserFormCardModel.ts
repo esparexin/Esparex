@@ -3,7 +3,7 @@ import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
-import { type LucideIcon } from "@esparex/ui";
+import { liveFieldValidation, type LucideIcon } from "@esparex/ui";
 import type { AdminCreateFormState, AdminEditFormState } from "@/components/system/adminUsers/adminUsers";
 import { adminCreateUserFormSchema, adminEditUserFormSchema, type AdminCreateUserFormValues, type AdminEditUserFormValues } from "@/schemas/admin.schemas";
 
@@ -78,6 +78,7 @@ export function useAdminUserFormCardModel(props: AdminUserFormCardProps) {
         reset,
         formState: { errors },
     } = useForm<AdminUserFormValues>({
+        ...liveFieldValidation,
         resolver: zodResolver(validationSchema),
         defaultValues: normalizedValues,
     });

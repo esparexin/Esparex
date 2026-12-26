@@ -1,3 +1,4 @@
+import { focusSheetTrigger } from '@/hooks/useVisualViewport';
 import { useBackendStatus } from '@/context/BackendStatusContext';
 import { usePostAdModal } from '@/context/PostAdModalContext';
 import { notify } from "@/lib/feedback";
@@ -18,7 +19,7 @@ export function usePostAdNavigation(
     const { openPostAd } = usePostAdModal();
     const router = useRouter();
 
-    const handlePostAdClick = useCallback((e?: React.MouseEvent) => {
+    const handlePostAdClick = useCallback((e?: React.MouseEvent<HTMLButtonElement>) => {
         if (e) {
             e.preventDefault();
             e.stopPropagation();
@@ -35,6 +36,7 @@ export function usePostAdNavigation(
         }
 
         if (openPostAd) {
+            if (e) focusSheetTrigger(e);
             openPostAd();
             return;
         }

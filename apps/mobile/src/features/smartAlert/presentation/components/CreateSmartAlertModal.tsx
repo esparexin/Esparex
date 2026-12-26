@@ -1,13 +1,15 @@
+import { alertPriceRange } from '../../application/mappers/CreateSmartAlertMapper';
 import { useState } from 'react';
 import { LocationSelectorModal } from '../../../listings/presentation/components/LocationSelectorModal';
 import { LocationField } from '../../../postAd/presentation/components/LocationField';
 import { View, ScrollView } from 'react-native';
-import { AppButton, AppInput, AppModalSheet } from '@esparex/mobile-ui';
+import { AppButton, AppInput, AppModalSheet, useFieldFeedback } from '@esparex/mobile-ui';
 import { useCreateSmartAlertModalModel } from './useCreateSmartAlertModalModel';
 
 export function CreateSmartAlertModal(...args: Parameters<typeof useCreateSmartAlertModalModel>) {
   const { visible, onClose, initialAlert, formState, setFormState, saveMutation, handleSubmit } = useCreateSmartAlertModalModel(...args);
 
+  const range = useFieldFeedback(alertPriceRange(formState).error, visible ? initialAlert?.id ?? '' : null);
   const [selecting, setSelecting] = useState(false);
   if (selecting) {
     return (
@@ -68,6 +70,7 @@ export function CreateSmartAlertModal(...args: Parameters<typeof useCreateSmartA
               label="Min Price (₹)"
               placeholder="Min"
               keyboardType="numeric"
+              onBlur={range.input.onBlur}
               value={formState.minPrice}
               onChangeText={(text) => setFormState((prev) => ({ ...prev, minPrice: text }))}
               accessibilityLabel="Minimum price input"
@@ -79,6 +82,7 @@ export function CreateSmartAlertModal(...args: Parameters<typeof useCreateSmartA
               label="Max Price (₹)"
               placeholder="Max"
               keyboardType="numeric"
+              {...range.input}
               value={formState.maxPrice}
               onChangeText={(text) => setFormState((prev) => ({ ...prev, maxPrice: text }))}
               accessibilityLabel="Maximum price input"

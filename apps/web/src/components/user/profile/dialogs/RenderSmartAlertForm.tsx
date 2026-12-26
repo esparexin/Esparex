@@ -43,6 +43,7 @@ export function renderSmartAlertForm(alertLocationState: NonNullable<ReturnType<
                 </div>
                 <Input
                     id="alert-keywords"
+                    onBlur={alertLocationState.onKeywordsBlur}
                     aria-invalid={Boolean(errors?.keywords)}
                     aria-describedby={errors?.keywords ? "alert-keywords-error" : undefined}
                     disabled={Boolean(formData.model)}

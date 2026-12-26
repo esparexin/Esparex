@@ -1,9 +1,10 @@
+import { useFormContext } from "react-hook-form";
 import { Field } from "@esparex/ui";
 import { Input } from "@esparex/ui";
 import { Textarea } from "@esparex/ui";
 import { TEXT_LIMITS, type User } from "@esparex/contracts";
 import { cn } from "@/lib/utils";
-import { type StepBaseProps } from "./types";
+import { type StepBaseProps, type StepData } from "./types";
 
 interface StepBasicDetailsProps extends StepBaseProps {
     user: User | null;
@@ -11,8 +12,8 @@ interface StepBasicDetailsProps extends StepBaseProps {
 
 export function StepBasicDetails({
     formData,
-    setFormData,
 }: StepBasicDetailsProps) {
+    const { register } = useFormContext<StepData>();
     return (
         <div className="space-y-3.5">
             <div className="grid gap-3 md:grid-cols-2">
@@ -29,8 +30,7 @@ export function StepBasicDetails({
                     className="space-y-1.5"
                 >
                     <Input
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        {...register("name")}
                         placeholder="e.g. Tech Repair Solutions"
                         maxLength={TEXT_LIMITS.BUSINESS_NAME.MAX}
                         className="h-11 rounded-xl text-body-lg md:text-body font-normal placeholder:text-foreground-subtle border-border bg-card shadow-sm focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary"
@@ -48,8 +48,7 @@ export function StepBasicDetails({
                     <Input
                         type="email"
                         autoComplete="email"
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        {...register("email")}
                         placeholder="business@example.com"
                         className="h-11 rounded-xl text-body-lg md:text-body font-normal placeholder:text-foreground-subtle border-border bg-card shadow-sm focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary"
                         aria-invalid={Boolean(formData.errors?.email)}
@@ -70,8 +69,7 @@ export function StepBasicDetails({
                 className="space-y-1.5"
             >
                 <Textarea
-                    value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value.slice(0, 2000) })}
+                    {...register("description")}
                     placeholder="Describe your business, specialties, and services..."
                     maxLength={2000}
                     className="min-h-[84px] sm:min-h-[92px] rounded-xl text-body-lg md:text-body font-normal leading-relaxed placeholder:text-foreground-subtle border-border bg-card shadow-sm focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary resize-none p-3"

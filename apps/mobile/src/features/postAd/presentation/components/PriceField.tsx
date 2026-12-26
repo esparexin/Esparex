@@ -1,9 +1,10 @@
 import React from 'react';
 import { View, TouchableOpacity, TextInput } from 'react-native';
-import { AppText, AppIcon } from '@esparex/mobile-ui';
+import { useFieldFeedback, InputError, AppText, AppIcon } from '@esparex/mobile-ui';
 import { base } from '@esparex/design-tokens';
 
 interface PriceFieldProps {
+  error?: string;
   value: number | undefined;
   isFree?: boolean;
   onChange: (price: number) => void;
@@ -11,11 +12,13 @@ interface PriceFieldProps {
 }
 
 export const PriceField = ({
+  error,
   value,
   isFree = false,
   onChange,
   onToggleFree,
 }: PriceFieldProps) => {
+  const { input } = useFieldFeedback(error);
   const handleChange = (text: string) => {
     const cleaned = text.replace(/[^0-9.]/g, '');
     const parsed = parseFloat(cleaned);
@@ -46,6 +49,8 @@ export const PriceField = ({
             ₹
           </AppText>
           <TextInput
+            onBlur={input.onBlur}
+            accessibilityHint={input.error}
             value={isFree ? '0' : value !== undefined && value > 0 ? String(value) : ''}
             onChangeText={handleChange}
             placeholder="0.00"
@@ -89,6 +94,7 @@ export const PriceField = ({
           </TouchableOpacity>
         )}
       </View>
+      <InputError error={input.error} />
     </View>
   );
 };

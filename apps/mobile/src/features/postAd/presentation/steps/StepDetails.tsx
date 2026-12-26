@@ -1,4 +1,6 @@
 import { ScrollView, View, StyleSheet } from 'react-native';
+import { PostAdValidator } from '../../application/PostAdValidator';
+import { WizardStep } from '../../domain/WizardStep';
 import { AppText } from '@esparex/mobile-ui';
 import { TitleField } from '../components/TitleField';
 import { PriceField } from '../components/PriceField';
@@ -24,6 +26,10 @@ export const StepDetails = () => {
         handleAutoDetectLocation, handleSelectLocation,
     } = stepDetailsState;
 
+  const validation = PostAdValidator.validate(WizardStep.DETAILS, draft);
+  const errorFor = (field: keyof typeof draft) =>
+    validation.valid ? undefined : validation.errors.find(issue => issue.field === field)?.message;
+
   return (
     <ScrollView
       className="flex-1"
@@ -41,6 +47,7 @@ export const StepDetails = () => {
       <View>
         {/* Title with AI Auto-fill */}
         <TitleField
+          error={errorFor('title')}
           value={draft.title}
           onChange={setTitle}
           onAiGenerate={handleGenerateTitle}
@@ -49,6 +56,7 @@ export const StepDetails = () => {
 
         {/* Description with AI Auto-fill */}
         <DescriptionField
+          error={errorFor('description')}
           value={draft.description}
           onChange={setDescription}
           onAiGenerate={handleGenerateDescription}
@@ -57,6 +65,7 @@ export const StepDetails = () => {
 
         {/* Side-by-Side Price & Free Toggle */}
         <PriceField
+          error={errorFor('price')}
           value={draft.price}
           isFree={draft.isFree}
           onChange={setPrice}

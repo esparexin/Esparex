@@ -7,6 +7,12 @@ import { useFormField, FormItem, FieldRoot } from './FormContext';
 
 const Form = FormProvider;
 
+// A field stays quiet until its first blur, then follows edits before and after submit.
+export const liveFieldValidation = {
+  mode: "onTouched",
+  reValidateMode: "onChange",
+} as const;
+
 const FieldLabel = React.forwardRef<
   HTMLLabelElement,
   React.LabelHTMLAttributes<HTMLLabelElement> & { required?: boolean }

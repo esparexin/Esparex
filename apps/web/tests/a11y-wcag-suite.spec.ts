@@ -11,7 +11,6 @@ test.describe('WCAG 2.2 AA Runtime Accessibility Suite', () => {
     await installAuthenticatedUserApiMocks(page);
     await seedAuthenticatedUserSession(context);
   });
-
   test.describe('Journey 1: Landing Page & Navigation', () => {
     test('Category links follow the native reverse Tab mode', async ({ page }) => {
       await page.setContent('<button>Before</button><a href="#probe">Link</a><button>After</button>');
@@ -62,7 +61,6 @@ test.describe('WCAG 2.2 AA Runtime Accessibility Suite', () => {
       expect(hasFocusIndicator).toBe(true);
     });
   });
-
   test.describe('Journey 2: Browse & Filters Discovery', () => {
     test('2.1 Filter Accordions have aria-expanded, aria-controls and keyboard toggles', async ({ page }) => {
       test.skip(test.info().project.name === 'mobile-chrome', 'Desktop facet accordions; mobile drawer is covered by ui-governance.');
@@ -97,7 +95,6 @@ test.describe('WCAG 2.2 AA Runtime Accessibility Suite', () => {
       });
     });
   });
-
   test.describe('Journey 3: Post-Ad Wizard & Form Controls', () => {
     test('3.1 Dialog focus trapping, aria-modal, and Escape key dismissal', async ({ page }) => {
       await page.goto('/');
@@ -167,7 +164,6 @@ test.describe('WCAG 2.2 AA Runtime Accessibility Suite', () => {
       }
     });
   });
-
   test.describe('Journey 4: Status Announcements & Live Regions', () => {
     test('4.1 Verify presence of aria-live region for dynamic feedback', async ({ page }) => {
       await page.goto('/');
@@ -211,7 +207,6 @@ test('Login restores header focus when pointer activation does not focus the tri
   await expect(dialog).toBeHidden();
   await expect(login).toBeFocused();
 });
-
 for (const isNewUser of [false, true]) {
   test(`Authentication follows the dialog heading hierarchy through OTP entry (new user ${isNewUser})`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
@@ -229,7 +224,12 @@ for (const isNewUser of [false, true]) {
       const name = dialog.getByRole('textbox', { name: 'Your Full Name' });
       await expect(name).toHaveAccessibleDescription(/before entering the verification code/);
       await expect(name).toBeFocused();
+      await name.fill('x');
+      await expect(name).not.toHaveAttribute('aria-invalid', 'true');
+      await name.blur();
+      await expect(name).toHaveAttribute('aria-invalid', 'true');
       await name.fill('Test User');
+      await expect(name).not.toHaveAttribute('aria-invalid', 'true');
       await name.press('Enter');
     }
     const otp = dialog.getByRole('textbox', { name: /digit verification code/ });

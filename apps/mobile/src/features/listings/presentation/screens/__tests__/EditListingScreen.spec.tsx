@@ -97,10 +97,15 @@ describe('EditListingScreen', () => {
     } as any);
     mockMutateAsync.mockResolvedValueOnce({ ...sampleListing, title: 'MacBook Pro M2 16"' });
 
-    const { getByDisplayValue, getByText } = render(<EditListingScreen />);
+    const { getByDisplayValue, getByText, queryByText } = render(<EditListingScreen />);
     const titleInput = getByDisplayValue('MacBook Pro M2');
+    fireEvent.changeText(titleInput, '');
+    expect(queryByText('Title is required.')).toBeNull();
+    fireEvent(titleInput, 'blur');
+    expect(getByText('Title is required.')).toBeTruthy();
     fireEvent.changeText(titleInput, 'MacBook Pro M2 16"');
 
+    expect(queryByText('Title is required.')).toBeNull();
     const saveButton = getByText('Save Changes');
     fireEvent.press(saveButton);
 

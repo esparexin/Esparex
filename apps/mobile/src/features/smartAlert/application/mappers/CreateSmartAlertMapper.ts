@@ -5,6 +5,14 @@ import {
 import { sanitizeMongoObjectId, toCanonicalGeoPoint } from '@esparex/shared';
 import { INITIAL_SMART_ALERT_FORM_STATE, type SmartAlertFormState } from '../../domain/SmartAlertFormState';
 
+export function alertPriceRange(state: SmartAlertFormState) {
+  const minPrice = state.minPrice.trim() ? Number(state.minPrice) : undefined;
+  const maxPrice = state.maxPrice.trim() ? Number(state.maxPrice) : undefined;
+  const error = minPrice !== undefined && maxPrice !== undefined && maxPrice < minPrice
+    ? 'Maximum price must be greater than or equal to minimum price.' : undefined;
+  return { minPrice, maxPrice, error };
+}
+
 function alertFields(state: SmartAlertFormState, original?: SmartAlertRecord) {
   const stored = original?.criteria;
   const location = state.selectedLocation;
@@ -13,11 +21,8 @@ function alertFields(state: SmartAlertFormState, original?: SmartAlertRecord) {
   if (stored && category !== stored.category && (stored.brand || stored.model || stored.brandId || stored.modelId)) {
     throw new Error('Change the category and its brand or model together on the web.');
   }
-  const minPrice = state.minPrice.trim() ? Number(state.minPrice) : undefined;
-  const maxPrice = state.maxPrice.trim() ? Number(state.maxPrice) : undefined;
-  if (minPrice !== undefined && maxPrice !== undefined && maxPrice < minPrice) {
-    throw new Error('Maximum price must be greater than or equal to minimum price.');
-  }
+  const { minPrice, maxPrice, error } = alertPriceRange(state);
+  if (error) throw new Error(error);
   const locationId = sanitizeMongoObjectId(location ? location.locationId : stored?.locationId);
   const unchanged = original && !location && category === stored?.category &&
     (state.keywords.trim() || undefined) === stored?.keywords &&

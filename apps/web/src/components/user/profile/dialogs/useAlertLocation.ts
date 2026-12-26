@@ -1,4 +1,5 @@
 "use client";
+import { smartAlertFormSchema } from "@/schemas/smartAlertForm.schema";
 import { useEffect, useState } from "react";
 import type { Category } from "@/lib/api/user/categories";
 import { getCategories } from "@/lib/api/user/categories";
@@ -20,6 +21,13 @@ export function useAlertLocation({
 }: CreateSmartAlertDialogProps) {
 
     const [selectedLocation, setSelectedLocation] = useState<SmartAlertLocationSelection | null>(null);
+    const [keywordsTouched, setKeywordsTouched] = useState(false);
+    if (!open && keywordsTouched) setKeywordsTouched(false);
+    if (open && errors?.keywords && !keywordsTouched) setKeywordsTouched(true);
+
+    const result = open && keywordsTouched ? smartAlertFormSchema.safeParse(formData) : undefined;
+    const keywordError = result?.error?.issues.find(issue => issue.path[0] === "keywords")?.message;
+
     // Catalog states
     const [categories, setCategories] = useState<Category[]>([]);
     const [brands, setBrands] = useState<Brand[]>([]);
@@ -72,7 +80,9 @@ export function useAlertLocation({
     }, [formData.category, categories]);
 
     return {
-        open, onOpenChange, formData, updateFormData, onSubmit, onCancel, isEditing, isMutating, errors,
+        open, onOpenChange, formData, updateFormData, onSubmit, onCancel, isEditing, isMutating,
+        errors: keywordError ? { ...errors, keywords: keywordError } : errors,
+        onKeywordsBlur: () => setKeywordsTouched(true),
         globalError, autoFocusCategory, selectedLocation, setSelectedLocation,
         categories, brands, models, setModels, isLoadingCategories, isLoadingBrands,
         isLoadingModels, setIsLoadingModels,

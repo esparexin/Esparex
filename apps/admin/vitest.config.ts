@@ -7,11 +7,13 @@ export default defineConfig({
     test: {
         setupFiles: [resolve("../../packages/ui/src/__tests__/nextFont.ts")],
         globals: true,
+        server: { deps: { inline: ["react-hook-form", "@radix-ui/react-label", "@radix-ui/react-primitive"] } },
         environment: "node",
         include: ["src/__tests__/**/*.{test,spec}.{ts,tsx}"],
         exclude: ["tests/**", "playwright-report/**", "test-results/**"],
     },
     resolve: {
+        dedupe: ["react", "react-dom"],
         alias: {
             "@": resolve("./src"),
             "@esparex/shared": resolve("../../shared/src"),

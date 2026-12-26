@@ -1,5 +1,6 @@
 "use client";
 
+import { liveFieldValidation } from "@esparex/ui";
 import { useFormDraftPersistence } from "./useFormDraftPersistence";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,7 +11,7 @@ export function usePostAdForm(isEditMode: boolean, userId?: string) {
     // Initialize Form
     const form = useForm<PostAdFormData>({
         resolver: zodResolver(isEditMode ? partialAdSchema : postAdSchema) as Resolver<PostAdFormData>,
-        mode: "all",
+        ...liveFieldValidation,
         shouldFocusError: true,
         defaultValues: {
             category: "",

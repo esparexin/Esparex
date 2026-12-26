@@ -1,5 +1,6 @@
 import React from 'react';
 import { act, render, fireEvent, waitFor } from '@testing-library/react-native';
+import { StepDetails } from '../steps/StepDetails';
 import { PostAdScreen } from '../PostAdScreen';
 import { PostAdProvider } from '../../PostAdProvider';
 import { Alert } from 'react-native';
@@ -73,6 +74,17 @@ describe('PostAdScreen (3-Step Wizard)', () => {
     await waitFor(() => expect(screen.queryByText('14')).toBeNull());
     expect(screen.queryByText('Air')).toBeNull();
     expect(catalog.getScreenSizes).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows title guidance on blur and clears it during correction', () => {
+    const view = render(<PostAdProvider><StepDetails /></PostAdProvider>);
+    const title = view.getByLabelText('Listing title');
+    fireEvent.changeText(title, 'x');
+    expect(view.queryByText(/Title must be at least/i)).toBeNull();
+    fireEvent(title, 'blur');
+    expect(view.getByText(/Title must be at least/i)).toBeTruthy();
+    fireEvent.changeText(title, 'MacBook with original charger');
+    expect(view.queryByText(/Title must be at least/i)).toBeNull();
   });
 
   afterEach(() => { jest.restoreAllMocks(); });
