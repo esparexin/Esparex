@@ -13,7 +13,7 @@ export function useLocationDetection(locationPersistenceState: ReturnType<typeof
         applyResolvedLocation, handleSuccess, handleError, handlePermissionBlocked,
     } = locationPersistenceState;
 
-    const { detect: unifiedDetect, isDetecting, feedback: detectFeedback } = useUnifiedLocationDetection({
+    const { detect: unifiedDetect, cancel, isDetecting, feedback: detectFeedback } = useUnifiedLocationDetection({
         onSuccess: handleSuccess,
         onError: handleError,
         onPermissionBlocked: handlePermissionBlocked,
@@ -64,7 +64,7 @@ export function useLocationDetection(locationPersistenceState: ReturnType<typeof
     }, [applyResolvedLocation]);
 
     const {
-        setManualLocation,
+        setManualLocation: applyManualLocation,
         clearLocation
     } = useLocationActionHandlers({
         setLocation,
@@ -76,6 +76,11 @@ export function useLocationDetection(locationPersistenceState: ReturnType<typeof
         logAnalytics,
         autoDetectedRef
     });
+
+    const setManualLocation = useCallback((...args: Parameters<typeof applyManualLocation>) => {
+        cancel();
+        applyManualLocation(...args);
+    }, [cancel, applyManualLocation]);
 
     // ── Auto-Heal: Reverse Geocode Imprecise Coordinates ──────────────────────
     useEffect(() => {

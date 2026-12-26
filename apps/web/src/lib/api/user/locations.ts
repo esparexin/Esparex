@@ -4,22 +4,35 @@ import { toApiResult } from "@/lib/api/result";
 import { API_ROUTES } from "@esparex/shared";
 export type { Location } from "@esparex/contracts";
 
-import { Location } from "@esparex/contracts";
+import { LocationResultSchema, type Location, type Coordinates } from "@esparex/contracts";
+
+export async function nearbyLocations(origin: Coordinates, signal?: AbortSignal): Promise<Location[]> {
+    const { data, error } = await toApiResult<unknown>(
+        apiClient.post(API_ROUTES.USER.LOCATIONS_NEARBY, origin, { signal, silent: true, skipHealthCheck: true })
+    );
+    if (error) throw error;
+    return LocationResultSchema.array().parse(data);
+}
+
 /* -------------------------------------------------------------------------- */
 /* SEARCH LOCATIONS (TEXT SEARCH)                                             */
 /* -------------------------------------------------------------------------- */
 
 export const searchLocations = async (
-    query: string
+    query: string, signal?: AbortSignal
 ): Promise<Location[]> => {
-    const { data: result } = await toApiResult<Location[]>(
+    const { data: result, error } = await toApiResult<Location[]>(
         apiClient.get(API_ROUTES.USER.LOCATIONS, {
             params: { q: query },
+            signal,
+            silent: true, // The picker displays the error and retry action inline.
             skipHealthCheck: true,
         })
     );
 
-    return Array.isArray(result) ? result : [];
+    if (error) throw error;
+    if (!Array.isArray(result)) throw new Error("Invalid location search response");
+    return result;
 };
 
 /* -------------------------------------------------------------------------- */

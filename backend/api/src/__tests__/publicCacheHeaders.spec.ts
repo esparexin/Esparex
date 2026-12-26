@@ -31,7 +31,7 @@ describe('Public HTTP Cache Control Headers (PR 3)', () => {
         });
     });
 
-    it('verifies /api/v1/locations/ip-locate is isolated from publicCacheControl and has privateNoCache', () => {
+    function expectPrivateRoute(path: string, method: string) {
         const routes = locationRouter.stack
             .filter((layer) => layer.route)
             .map((layer) => {
@@ -43,18 +43,18 @@ describe('Public HTTP Cache Control Headers (PR 3)', () => {
                 };
             });
 
-        const ipLocateRoute = routes.find((r) => r.path === '/ip-locate');
-        expect(ipLocateRoute).toBeDefined();
-        expect(ipLocateRoute?.methods).toContain('get');
+        const privateRoute = routes.find((r) => r.path === path);
+        expect(privateRoute).toBeDefined();
+        expect(privateRoute?.methods).toContain(method);
 
         // Execute route cache middleware layer on a mock res to verify Cache-Control header
-        const cacheMiddlewareLayer = ipLocateRoute!.stack[0];
+        const cacheMiddlewareLayer = privateRoute!.stack[0];
         expect(cacheMiddlewareLayer).toBeDefined();
 
         const mockRes = {
             setHeader: jest.fn(),
-        } as any;
-        const mockReq = { method: 'GET' } as any;
+        };
+        const mockReq = { method: method.toUpperCase() };
         const mockNext = jest.fn();
 
         cacheMiddlewareLayer.handle(mockReq, mockRes, mockNext);
@@ -70,6 +70,14 @@ describe('Public HTTP Cache Control Headers (PR 3)', () => {
             expect(call[1]).not.toContain('public');
         }
         expect(mockNext).toHaveBeenCalled();
+    }
+
+    it('verifies /api/v1/locations/ip-locate is isolated from publicCacheControl and has privateNoCache', () => {
+        expectPrivateRoute('/ip-locate', 'get');
+    });
+
+    it('keeps nearby location responses private', () => {
+        expectPrivateRoute('/nearby', 'post');
     });
 });
 

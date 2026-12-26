@@ -32,7 +32,14 @@ export function useUnifiedLocationDetection({
     const [isDetecting, setIsDetecting] = useState(false);
     const [phase, setPhase] = useState<DetectionPhase>("idle");
     const [feedback, setFeedback] = useState<string | null>(null);
-    const detectingRef = useRef(false);
+    const activeRequest = useRef<symbol | null>(null);
+    const cancel = useCallback(() => {
+        if (!activeRequest.current) return;
+        activeRequest.current = null;
+        setIsDetecting(false);
+        setPhase("idle");
+        setFeedback(null);
+    }, []);
 
     const detect = useCallback(async (options: { 
         persist?: boolean; 
@@ -40,9 +47,10 @@ export function useUnifiedLocationDetection({
         allowApproximate?: boolean;
         isAutoPrompt?: boolean;
     } = {}): Promise<LocationDetectResult | null> => {
-        if (detectingRef.current && !options.force) return null;
+        if (activeRequest.current && !options.force) return null;
 
-        detectingRef.current = true;
+        const request = Symbol();
+        activeRequest.current = request;
         setIsDetecting(true);
         setPhase("checking_permission");
         setFeedback(LOCATION_STATE_MESSAGES["checking_permission"]);
@@ -59,6 +67,7 @@ export function useUnifiedLocationDetection({
             
             while (true) {
                 const { value, done } = await generator.next();
+                if (activeRequest.current !== request) return null;
                 
                 if (done) {
                     finalResult = value as LocationDetectResult;
@@ -99,19 +108,22 @@ export function useUnifiedLocationDetection({
             }
             return result;
         } catch {
+            if (activeRequest.current !== request) return null;
             setPhase("network_error");
             const msg = LOCATION_STATE_MESSAGES["network_error"];
             onError?.(msg);
             setFeedback(msg);
             return null;
         } finally {
-            detectingRef.current = false;
-            setIsDetecting(false);
+            if (activeRequest.current === request) {
+                activeRequest.current = null;
+                setIsDetecting(false);
+            }
         }
     }, [onSuccess, onError, onPermissionBlocked, logAnalytics]);
 
     return {
-        detect,
+        detect, cancel,
         isDetecting,
         phase,
         feedback,

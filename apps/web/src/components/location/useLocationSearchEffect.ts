@@ -1,3 +1,4 @@
+import { EsparexError } from "@/lib/errorHandler";
 import { useEffect } from "react";
 import { searchLocations, type Location } from "@/lib/api/user/locations";
 import { getSearchCacheKey, getCacheEntry, setCacheEntry, isCacheAvailable } from "@/lib/locationCache";
@@ -7,15 +8,16 @@ import { useLocationSearchState } from './useLocationSearchState';
 export function useLocationSearchEffect(locationSearchStateState: ReturnType<typeof useLocationSearchState>) {
     const {
         isOpen, isPanel, query, setLocations, setIsSearching, setSearchError, setShowSkeleton,
-        setLocalDetectFeedback, retryNonce, abortControllerRef,
+        setLocalDetectFeedback, setRetryCount, retryNonce, abortControllerRef,
     } = locationSearchStateState;
 
-    // Search effect
+    useEffect(() => { setRetryCount(0); }, [isOpen, query, setRetryCount]);
     useEffect(() => {
         const interactionOpen = isPanel || isOpen;
         if (!interactionOpen) return;
 
-        if (query.length < 2) {
+        const term = query.trim();
+        if (term.length < 2) {
             void (async () => {
                 setLocations([]);
                 setIsSearching(false);
@@ -34,12 +36,13 @@ export function useLocationSearchEffect(locationSearchStateState: ReturnType<typ
         const signal = abortControllerRef.current.signal;
 
         void (async () => {
+            setLocations([]);
             setSearchError(null);
             setLocalDetectFeedback(null);
         })();
 
         if (isCacheAvailable()) {
-            const cached = getCacheEntry<Location[]>(getSearchCacheKey(query));
+            const cached = getCacheEntry<Location[]>(getSearchCacheKey(term));
             if (cached && !signal.aborted) {
                 void (async () => {
                     setLocations(cached);
@@ -64,15 +67,15 @@ export function useLocationSearchEffect(locationSearchStateState: ReturnType<typ
                     requestTimeoutId = setTimeout(() => reject(new Error("timeout")), 10000);
                 });
 
-                const backendResults = (await Promise.race([
-                    searchLocations(query),
+                const backendResults = await Promise.race([
+                    searchLocations(term, signal),
                     timeoutPromise,
-                ])) as Location[];
+                ]);
 
                 if (!signal.aborted) {
                     setLocations(backendResults);
                     if (isCacheAvailable() && backendResults.length > 0) {
-                        setCacheEntry(getSearchCacheKey(query), backendResults);
+                        setCacheEntry(getSearchCacheKey(term), backendResults);
                     }
                     if (backendResults.length === 0) {
                         setSearchError({
@@ -83,10 +86,10 @@ export function useLocationSearchEffect(locationSearchStateState: ReturnType<typ
                     }
                 }
             } catch (errorUnknown) {
-                const runtimeError = errorUnknown as Error;
+                const runtimeError = errorUnknown instanceof Error ? errorUnknown : new Error();
                 if (runtimeError.name !== "AbortError" && !signal.aborted) {
                     let errorType: ErrorType = "unknown";
-                    const errorStatus = (runtimeError as { response?: { status?: number } }).response?.status;
+                    const errorStatus = runtimeError instanceof EsparexError ? runtimeError.context?.statusCode : undefined;
                     if (runtimeError.message === "timeout") {
                         errorType = "timeout";
                     } else if (!navigator.onLine) {
@@ -102,7 +105,7 @@ export function useLocationSearchEffect(locationSearchStateState: ReturnType<typ
                     });
 
                     if (isCacheAvailable()) {
-                        const cached = getCacheEntry<Location[]>(getSearchCacheKey(query));
+                        const cached = getCacheEntry<Location[]>(getSearchCacheKey(term));
                         if (cached) setLocations(cached);
                         else setLocations([]);
                     } else {
@@ -112,8 +115,10 @@ export function useLocationSearchEffect(locationSearchStateState: ReturnType<typ
             } finally {
                 if (requestTimeoutId) clearTimeout(requestTimeoutId);
                 clearTimeout(skeletonTimer);
-                setIsSearching(false);
-                setShowSkeleton(false);
+                if (!signal.aborted) {
+                    setIsSearching(false);
+                    setShowSkeleton(false);
+                }
             }
         }, SEARCH_DEBOUNCE_MS);
 

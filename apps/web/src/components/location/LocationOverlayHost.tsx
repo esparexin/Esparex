@@ -1,40 +1,40 @@
 "use client";
 import { focusSheetInput } from "@/hooks/useVisualViewport";
 
-import { useState, useEffect, useRef, useCallback, type CSSProperties, type RefObject } from "react";
-import { useIsMobile } from "@/hooks/useMobile";
+import { useEffect, useRef, type RefObject } from "react";
 import LocationSelector from "@/components/location/LocationSelector";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, Z_INDEX } from "@esparex/ui";
+import { useDropdownPosition } from "@/hooks/useDropdownPosition";
 import { useDismissableLayer } from "@/hooks/useDismissableLayer";
 import { LocationResultsList } from "@/components/location/components/LocationResultsList";
-import { useLocationSearch } from "@/components/location/useLocationSearch";
-import { useLocationDispatch, useLocationData } from "@/context/LocationContext";
+import type { useLocationSearch } from "@/components/location/useLocationSearch";
+import { useLocationData } from "@/context/LocationContext";
 import { useBottomSheetManager } from "@/context/BottomSheetManagerContext";
 import type { Location } from "@/lib/api/user/locations";
 
 interface LocationOverlayHostProps {
+    isMobile: boolean;
     isOpen: boolean;
     onClose: () => void;
     /** Only used for desktop dropdown positioning */
     containerRef: RefObject<HTMLDivElement | null>;
     locationQuery?: string;
-    onLocationQueryChange?: (val: string) => void;
+    desktopSearchApi: ReturnType<typeof useLocationSearch>;
+    selectedIndex: number;
+    handleSelect: (loc: Location) => void;
 }
 
 /**
  * LocationOverlayHost: single overlay owner; mobile Sheet vs desktop dropdown share useLocationSearch + LocationResultsList parity.
  */
 export function LocationOverlayHost({
-    isOpen,
+    isOpen, isMobile,
     onClose,
     containerRef,
     locationQuery = "",
-    onLocationQueryChange,
+    desktopSearchApi, selectedIndex, handleSelect,
 }: LocationOverlayHostProps) {
-    // responsive-exception: dynamic sheet-vs-dropdown routing (layout itself is single-instance CSS).
-    const isMobile = useIsMobile(isOpen);
     const dropdownRef = useRef<HTMLDivElement>(null);
-    const { setManualLocation } = useLocationDispatch();
     const { location } = useLocationData();
     const { activeSheetId, registerSheet, unregisterSheet, openSheet, closeSheet } = useBottomSheetManager();
     const onCloseRef = useRef(onClose);
@@ -53,39 +53,7 @@ export function LocationOverlayHost({
         else closeSheet("location");
     }, [isMobile, isOpen, openSheet, closeSheet]);
 
-    // Anchor position for the desktop dropdown — anchored flush 2px below input bounds with matched width.
-    const [dropdownStyle, setDropdownStyle] = useState<CSSProperties>({});
-    useEffect(() => {
-        if (!isOpen || isMobile) return;
-        const rect = containerRef.current?.getBoundingClientRect();
-        if (rect) {
-            setDropdownStyle({
-                position: "fixed",
-                top: rect.bottom + 2,
-                left: rect.left,
-                width: rect.width,
-            });
-        }
-    }, [isOpen, isMobile, containerRef]);
-
-    // Handle selection from dropdown/sheet list
-    const handleSelect = useCallback((loc: Location) => {
-        setManualLocation(loc, {
-            persistProfile: false, logSelectionAnalytics: true, source: "manual",
-        });
-        if (onLocationQueryChange) onLocationQueryChange("");
-        if (isMobile) closeSheet("location");
-        onClose();
-    }, [setManualLocation, onLocationQueryChange, isMobile, closeSheet, onClose]);
-
-    // Desktop search hook instance
-    const desktopSearchApi = useLocationSearch({
-        isOpen: isOpen && !isMobile,
-        isPanel: false,
-        query: locationQuery,
-        onApplySelection: handleSelect,
-        onClose,
-    });
+    const dropdownStyle = useDropdownPosition(containerRef, isOpen && !isMobile);
 
     useDismissableLayer({
         isOpen: isOpen && !isMobile,
@@ -107,7 +75,7 @@ export function LocationOverlayHost({
                     hideClose
                     onOpenAutoFocus={focusSheetInput}
                     data-keyboard-anchor="bottom"
-                    className="location-sheet transition-none !animate-none h-[min(480px,calc(var(--visual-viewport-height,100dvh)-1rem))] max-h-[var(--visual-viewport-height,100dvh)] overflow-hidden rounded-t-2xl border-t-0 p-0 shadow-2xl mx-auto max-w-sm sm:max-w-lg w-full sm:h-[min(520px,calc(var(--visual-viewport-height,100dvh)-2rem))]"
+                    className="location-sheet transition-none !animate-none h-auto max-h-[min(480px,calc(var(--visual-viewport-height,100dvh)-1rem))] overflow-hidden rounded-t-2xl border-t-0 p-0 shadow-2xl mx-auto max-w-sm sm:max-w-lg w-full sm:max-h-[min(520px,calc(var(--visual-viewport-height,100dvh)-2rem))]"
                 >
                     <SheetTitle className="sr-only">Select Location</SheetTitle>
                     <SheetDescription className="sr-only">Choose your city</SheetDescription>
@@ -117,13 +85,13 @@ export function LocationOverlayHost({
         );
     }
 
-    // Desktop View: Pure city suggestions list dropdown anchored flush below header input
+    if (!dropdownStyle) return null;
     return (
         <div
             ref={dropdownRef}
             /* design-token-ignore: dynamic anchored dropdown positioning */
             style={{ zIndex: Z_INDEX.userHeaderDropdown, ...dropdownStyle }} /* design-token-ignore: dynamic anchored dropdown positioning */
-            className="max-h-[min(380px,65vh)] bg-popover border border-border rounded-xl shadow-md overflow-hidden flex flex-col overscroll-contain"
+            className="fixed max-h-[min(380px,65vh)] bg-popover border border-border rounded-xl shadow-md overflow-hidden flex flex-col overscroll-contain"
             onClick={(e) => e.stopPropagation()}
         >
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-1.5 focus:outline-none">
@@ -132,9 +100,10 @@ export function LocationOverlayHost({
                     showSkeleton={desktopSearchApi.showSkeleton}
                     searchError={desktopSearchApi.searchError}
                     retryCount={desktopSearchApi.retryCount}
+                    suggestions={desktopSearchApi.suggestions}
                     locations={desktopSearchApi.locations}
                     isSearching={desktopSearchApi.isSearching}
-                    selectedIndex={-1}
+                    selectedIndex={selectedIndex}
                     selectedLocation={location}
                     onRetry={desktopSearchApi.handleRetry}
                     onSelect={handleSelect}

@@ -17,9 +17,9 @@ export function Header(props: HeaderProps) {
     const {
         navigateTo, isLoggedIn, isAuthLoading, onShowLogin, isMounted, setIsMobileDrawerOpen,
         chromePolicy, browseParams, stickySearchLabel, notificationsData, notifUnreadCount,
-        refetchNotifications, showLocationSelector, locationDropdownRef, resolvedHeaderLocation,
+        refetchNotifications, isMobile, showLocationSelector, locationDropdownRef, resolvedHeaderLocation,
         searchQuery, setSearchQuery, handleSearchSubmit, isMobileSearchEditing,
-        setIsMobileSearchEditing, headerLocationQuery, setHeaderLocationQuery,
+        setIsMobileSearchEditing, headerLocationQuery, searchApi, selectLocation, selectedIndex,
         openMobileLocationSelector, handleCloseLocationOverlay,
     } = headerNavigationState;
 
@@ -111,11 +111,14 @@ export function Header(props: HeaderProps) {
       </div>
 
       <LocationOverlayHost
+        isMobile={isMobile}
         isOpen={showLocationSelector}
         onClose={handleCloseLocationOverlay}
         containerRef={locationDropdownRef}
         locationQuery={headerLocationQuery}
-        onLocationQueryChange={setHeaderLocationQuery}
+        desktopSearchApi={searchApi}
+        selectedIndex={selectedIndex}
+        handleSelect={selectLocation}
       />
     </header>
   );

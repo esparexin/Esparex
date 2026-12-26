@@ -91,6 +91,8 @@ export const getAreasByCityId = async (
     return mapLocationDocsToResponses(areas);
 };
 
+export const DEFAULT_NEARBY_RADIUS_KM = 10;
+
 export const getNearbyLocations = async (
     lat: number,
     lng: number,
@@ -106,16 +108,15 @@ export const getNearbyLocations = async (
         throw new AppError('Null-island coordinates are not allowed', 400, 'INVALID_COORDINATES');
     }
 
-    const safeRadiusKm = Math.min(Math.max(Number(radiusKm) || 10, 1), 500);
-    const nearby = await Location.find({
-        isActive: true,
+    const safeRadiusKm = Math.min(Math.max(Number(radiusKm) || DEFAULT_NEARBY_RADIUS_KM, 1), 500);
+    const nearby = await Location.find(withPublicCanonicalLocationFilter({
         coordinates: {
             $near: {
                 $geometry: { type: 'Point', coordinates: [lng, lat] },
                 $maxDistance: safeRadiusKm * 1000
             }
         }
-    })
+    }))
         .select('name country level coordinates isPopular isActive verificationStatus parentId path')
         .limit(50)
         .lean();

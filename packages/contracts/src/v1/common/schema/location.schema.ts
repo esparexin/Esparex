@@ -63,6 +63,23 @@ export const LocationMetaSchema = z.object({
     isSnapped: z.boolean().optional(),
 });
 
+export const NearbyLocationSchema = coordinatesSchema.strict();
+
+export const LocationResultSchema = LocationMetaSchema.extend({
+    id: z.string().trim().min(1),
+    name: z.string().trim().min(1),
+    display: z.string().trim().min(1),
+    city: z.string(),
+    state: z.string(),
+    country: z.string(),
+    level: LocationLevelSchema,
+    coordinates: coordinatesSchema,
+    isActive: z.boolean(),
+    isPopular: z.boolean(),
+    slug: z.string().optional(),
+    displayName: z.string().optional(),
+}) satisfies z.ZodType<import("../dto/location").Location>;
+
 export type LocationMeta = z.infer<typeof LocationMetaSchema>;
 export type LogLocationEvent = z.infer<typeof LogLocationEventSchema>;
 export type AppLocationSchemaValue = z.infer<typeof AppLocationSchema>;

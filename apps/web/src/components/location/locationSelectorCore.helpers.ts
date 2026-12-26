@@ -7,7 +7,7 @@ export interface LocationError {
     retryable: boolean;
 }
 
-export const MAX_DROPDOWN_RESULTS = 6;
+export { LOCATION_SUGGESTION_LIMIT as MAX_DROPDOWN_RESULTS } from "@esparex/contracts";
 export const SEARCH_DEBOUNCE_MS = 200;
 
 export const ERROR_MESSAGES: Record<ErrorType, string> = {
