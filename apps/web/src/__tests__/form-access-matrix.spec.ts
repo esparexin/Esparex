@@ -1,4 +1,5 @@
 import { readComponentSource } from './typographySources';
+import { getPageRoute } from "@/lib/routeUtils";
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -17,6 +18,7 @@ import path from "node:path";
 describe("Form Access Matrix Regression Suite", () => {
     const webSrc = path.resolve(__dirname, "..");
     const apiSrc = path.resolve(__dirname, "../../../../backend/api/src");
+    const businessPostPages = ["post-service", "post-spare-part-listing"] as const;
 
     const readWeb = (rel: string) => readComponentSource(path.join(webSrc, rel));
     const readApi = (rel: string) => fs.readFileSync(path.join(apiSrc, rel), "utf-8");
@@ -28,8 +30,10 @@ describe("Form Access Matrix Regression Suite", () => {
         expect(fab).toContain('status !== "authenticated"');
         // Service + spare items exist only inside the approved spread.
         expect(fab).toMatch(/isApproved \? \[[\s\S]*?Post Spare Part[\s\S]*?Post Service[\s\S]*?\] : \[\]/);
-        expect(fab).toContain('href: "/post-spare-part-listing"');
-        expect(fab).toContain('href: "/post-service"');
+        for (const page of businessPostPages) {
+            expect(fab).toContain(`href: getPageRoute("${page}")`);
+            expect(getPageRoute(page)).toBe(`/${page}`);
+        }
         // Smart Alert is unconditional for authenticated users.
         expect(fab).toContain("Create Smart Alert");
     });
@@ -49,7 +53,7 @@ describe("Form Access Matrix Regression Suite", () => {
     });
 
     it("double-guards the service and spare-part post pages (route guard + gate page)", () => {
-        for (const page of ["post-service", "post-spare-part-listing"]) {
+        for (const page of businessPostPages) {
             const content = readWeb(path.join("app", "(private)", page, "page.tsx"));
 
             expect(content).toContain("requireBusinessAuth");
