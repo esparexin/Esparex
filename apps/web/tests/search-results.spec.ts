@@ -3,6 +3,24 @@ import { installForensicRoutes } from './forensicRoutes';
 
 test.beforeEach(installForensicRoutes);
 
+test('mobile home exposes every listing type and direct browsing without a footer search', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto('/');
+    const tabs = page.getByRole('tablist', { name: 'Listing type filter' });
+    await expect(tabs.getByRole('tab')).toHaveCount(4);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 360, 375, 390, 430]) {
+        await page.setViewportSize({ width, height: 568 });
+        expect(await tabs.evaluate(row => row.scrollWidth - row.clientWidth)).toBe(0);
+    }
+    const parts = tabs.getByRole('tab', { name: 'Filter by spare parts' });
+    await tabs.getByRole('tab', { name: 'Filter by all listings' }).press('End');
+    await expect(parts).toBeFocused();
+    await expect(parts).toHaveAttribute('aria-selected', 'true');
+    await page.getByRole('button', { name: 'Browse all listings' }).click();
+    await expect(page).toHaveURL(/\/search$/);
+});
+
 test('listing images and locations stay visible when switching views and removing a budget', async ({ page, isMobile }) => {
     if (isMobile) await page.setViewportSize({ width: 320, height: 844 });
     await page.addInitScript(() => {

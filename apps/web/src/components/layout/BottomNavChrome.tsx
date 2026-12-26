@@ -52,8 +52,8 @@ export function BottomNavChrome({ isMobile }: { isMobile: boolean }) {
     return (
         <div
             data-mobile-footer
-            onClickCapture={(event) => {
-                // Keep the opener mounted for focus restoration, including WebKit taps.
+            onClickCapture={isLoggedIn ? undefined : (event) => {
+                // WebKit taps need a focused login opener. Authenticated posting handles its own focus.
                 if (event.target instanceof Element) event.target.closest("button")?.focus({ preventScroll: true });
             }}
             className={cn(
