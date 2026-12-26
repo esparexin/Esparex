@@ -22,6 +22,7 @@ export function renderHeaderToolbar(headerNavigationState: NonNullable<ReturnTyp
 
           <div className="relative" ref={locationDropdownRef}>
             <HeaderLocation
+              isSearching={searchApi.isSearching}
               isOpen={showLocationSelector}
               onOpenChange={(open) => {
                 if (open) setShowSearchDropdown(false);

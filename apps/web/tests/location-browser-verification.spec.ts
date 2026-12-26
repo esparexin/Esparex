@@ -39,6 +39,10 @@ test.describe("Location Subsystem Real Browser Verification", () => {
         await input.fill("Hyd");
         const options = page.getByRole("option");
         await expect(options).toHaveText([district.display, smokeLocation.display]);
+        await expect(options.first().locator("strong")).toHaveText("Hyd");
+        await page.getByRole("button", { name: "Clear search" }).click();
+        await expect(input).toBeFocused();
+        await input.fill("Hyd");
         await expect(options.last()).toHaveAttribute("aria-selected", "true");
         await input.press("ArrowDown");
         await expect(input).toHaveAttribute("aria-activedescendant", "location-option-0");

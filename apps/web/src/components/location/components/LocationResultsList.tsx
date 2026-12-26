@@ -52,7 +52,7 @@ export function LocationResultsList(props: {
                 props.isSearching && !showSkeleton ? (
                     <span role="status" className="sr-only">Searching locations</span>
                 ) : showSkeleton ? (
-                    <LocationSkeleton count={4} />
+                    <LocationSkeleton count={1} />
                 ) : searchError ? (
                     renderLocationOptions(useLocationResultsViewState)
                 ) : !hasResults && (

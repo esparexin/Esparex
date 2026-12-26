@@ -64,11 +64,13 @@ export function LocationSelectorPanel({
 
                 {/* 1. Crisp Search Field (On Top) */}
                 <div className="relative landscape:min-w-0 landscape:flex-1">
-                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
+                        {isSearching ? <Spinner size="sm" label="Searching locations" /> : <Search className="size-4 text-muted-foreground" />}
+                    </span>
                     <Input
                         id="location-selector-search-input"
                         placeholder="Search city, area or district..."
-                        className="h-11 rounded-xl pl-9 pr-20 text-body-lg bg-background border border-border shadow-sm hover:border-primary/50 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
+                        className="h-11 rounded-xl pl-9 pr-12 text-body-lg bg-background border border-border shadow-sm hover:border-primary/50 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         role="combobox"
@@ -79,12 +81,6 @@ export function LocationSelectorPanel({
                         aria-activedescendant={selectedIndex >= 0 && query.trim().length !== 1 && !isSearching ? `location-option-${selectedIndex}` : undefined}
                         disabled={disabled}
                     />
-                    {isSearching ? (
-                        <Spinner
-                            size="sm"
-                            className="absolute right-12 top-1/2 -translate-y-1/2"
-                        />
-                    ) : null}
                     {query ? (
                         <button onClick={handleClearQuery} className="absolute right-0 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer grid size-11 place-items-center rounded-md" type="button" aria-label="Clear search">
                             <X className="size-[theme(spacing[3.5])]" />

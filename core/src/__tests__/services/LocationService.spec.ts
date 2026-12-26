@@ -10,6 +10,7 @@ import  {
     reverseGeocode
 } from './LocationService.fixtures';
 import { registerReverseGeocoding } from './LocationService.ReverseGeocoding';
+import { searchLocations } from '../../domains/location/application/LocationSearchService';
 import { registerHierarchy } from './LocationService.Hierarchy';
 
 describe("locationService regression", () => {
@@ -31,6 +32,45 @@ describe("locationService regression", () => {
     registerReverseGeocoding();
 
     registerHierarchy();
+
+    describe('ranked location suggestions', () => {
+        const district = {
+            _id: '65f0a1b2c3d4e5f607182930', name: 'Guntur', normalizedName: 'guntur',
+            level: 'district', isPopular: true, matchRank: 0, isActive: true, verificationStatus: 'verified'
+        };
+        const city = { ...district, _id: '65f0a1b2c3d4e5f607182931', level: 'city', isPopular: false };
+        const areas = ['Old Guntur', 'Anantavarappadu', 'Arundelpet', 'Bandarupalle', 'Brodipet']
+            .map((name, i) => ({
+                ...city, _id: '65f0a1b2c3d4e5f60718294' + i, name, level: 'area', parentId: district._id,
+                normalizedName: name.toLowerCase().replace(' ', ''), matchRank: i === 0 ? 1 : 3
+            }));
+
+        it('keeps the second exact place visible after verified direct areas without duplicates', async () => {
+            mockLocationModel.aggregate.mockResolvedValueOnce([district, city, areas[0]]).mockResolvedValueOnce(areas);
+            const rows = await searchLocations(' GUNTUR ');
+            expect(rows.map(row => row.id)).toEqual([district, ...areas.slice(0, 4), city].map(row => row._id));
+            expect(mockLocationModel.aggregate.mock.calls[0][0]).toContainEqual({
+                $sort: expect.objectContaining({ matchRank: 1, isPopular: -1 })
+            });
+            expect(mockLocationModel.aggregate.mock.calls[1][0][0].$match).toMatchObject({
+                parentId: district._id, level: 'area', verificationStatus: 'verified', isActive: true
+            });
+        });
+
+        it('merges indexed whole words before partial matches without expanding a partial place', async () => {
+            const partial = { ...city, name: 'Gunturpalli', normalizedName: 'gunturpalli', matchRank: 2 };
+            mockLocationModel.aggregate.mockResolvedValueOnce([]).mockResolvedValueOnce([partial])
+                .mockResolvedValueOnce([areas[0], partial]);
+            expect((await searchLocations('guntur')).map(row => row.name)).toEqual(['Old Guntur', 'Gunturpalli']);
+            expect(mockLocationModel.aggregate).toHaveBeenCalledTimes(3);
+        });
+
+        it('retains prefix results when Mongo has no text index', async () => {
+            mockLocationModel.aggregate.mockResolvedValueOnce([]).mockResolvedValueOnce([{ ...city, matchRank: 2 }])
+                .mockRejectedValueOnce(Object.assign(new Error('missing text index'), { code: 27 }));
+            expect((await searchLocations('gunt')).map(row => row.name)).toEqual(['Guntur']);
+        });
+    });
 
     it("lookupLocationByPincode only searches verified canonical locations before fallback", async () => {
         mockLocationModel.find.mockReturnValueOnce(

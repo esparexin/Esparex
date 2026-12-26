@@ -30,7 +30,7 @@ const CACHE_TEST_KEY = "__location_cache_test__";
  * Cache keys
  */
 const CACHE_KEYS = {
-    SEARCH_PREFIX: `${CACHE_KEY_PREFIX}search_`,
+    SEARCH_PREFIX: `${CACHE_KEY_PREFIX}search_v2_`,
 } as const;
 
 const hasLocalStorage = (): boolean =>

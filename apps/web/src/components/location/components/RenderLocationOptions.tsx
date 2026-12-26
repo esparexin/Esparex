@@ -1,6 +1,7 @@
 "use client";
 import { AlertCircle, Check, MapPin, RefreshCw } from "@esparex/ui";
 import { Button } from "@esparex/ui";
+import { escapeRegex } from "@esparex/shared";
 import { cn } from "@/lib/utils";
 import { useLocationResultsView } from './useLocationResultsView';
 
@@ -41,6 +42,8 @@ export function renderLocationOptions(useLocationResultsViewState: NonNullable<R
 
 export function renderResultRows(state: ReturnType<typeof useLocationResultsView>, limit: number, cached = false, start = 0) {
     const { locations, selectedIndex, isCurrentLocation, onSelect } = state;
+    const query = state.query.trim();
+    const match = query && new RegExp(`(${escapeRegex(query)})`, "gi");
     return locations.slice(start, limit).map((loc, offset) => {
         const index = start + offset;
         const isSelected = isCurrentLocation(loc);
@@ -60,8 +63,10 @@ export function renderResultRows(state: ReturnType<typeof useLocationResultsView
             >
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                     <MapPin className={cn("h-4 w-4 shrink-0", isHighlighted ? "text-primary" : "text-muted-foreground")} />
-                    <span className="min-w-0 flex-1 break-words text-body font-medium text-foreground">
-                        {loc.display}
+                    <span className="min-w-0 flex-1 break-words text-body font-normal text-foreground">
+                        {match ? loc.display.split(match).map((part, i) =>
+                            i % 2 ? <strong key={i}>{part}</strong> : part
+                        ) : loc.display}
                     </span>
                 </div>
                 {isSelected && <Check className="h-4 w-4 text-primary shrink-0" />}

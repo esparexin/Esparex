@@ -1,5 +1,5 @@
 "use client";
-import { ChevronDown, MapPin, Target } from "@esparex/ui";
+import { ChevronDown, MapPin, Target, X } from "@esparex/ui";
 import { Input, Spinner } from "@esparex/ui";
 import { DEFAULT_APP_LOCATION } from "@/types/location";
 import { cn } from "@/lib/utils";
@@ -8,7 +8,7 @@ import { useHeaderLocationModel } from './useHeaderLocationModel';
 export function HeaderLocation(...args: Parameters<typeof useHeaderLocationModel>) {
     const headerLocationModelState = useHeaderLocationModel(...args);
     const {
-        activeOption, isOpen, onOpenChange, onQueryChange, isDetecting, mounted, inputRef, tooltipText,
+        editing, isSearching, activeOption, isOpen, onOpenChange, onQueryChange, isDetecting, mounted, inputRef, tooltipText,
         resolvedHeaderText, handleActionClick, handleFocus, handleBlur,
         handleContainerClick, handleKeyDown, displayValue,
     } = headerLocationModelState;
@@ -24,7 +24,11 @@ export function HeaderLocation(...args: Parameters<typeof useHeaderLocationModel
             )}
             title={mounted ? (tooltipText || resolvedHeaderText) : DEFAULT_APP_LOCATION.display}
         >
-            <MapPin aria-hidden="true" className="hidden lg:block mr-1 h-4 w-4 text-primary shrink-0 transition-transform group-hover:scale-105" />
+            <span className={cn("mr-1 shrink-0 items-center", editing ? "flex" : "hidden lg:flex")}>
+                {editing && isSearching ? <Spinner size="sm" label="Searching locations" /> : (
+                    <MapPin aria-hidden="true" className="size-4 text-primary" />
+                )}
+            </span>
 
             <Input
                 ref={inputRef}
@@ -48,35 +52,52 @@ export function HeaderLocation(...args: Parameters<typeof useHeaderLocationModel
                 aria-controls={isOpen ? "location-results-listbox" : undefined}
             />
 
-            {/* GPS action has one consistent purpose. */}
-            <button
-                type="button"
-                onClick={handleActionClick}
-                disabled={isDetecting}
-                title="Detect current location using GPS"
-                aria-label="Detect current location using GPS"
-                className="flex items-center justify-center size-11 rounded-lg hover:bg-muted text-muted-foreground hover:text-primary transition-colors shrink-0 cursor-pointer p-0.5"
-            >
-                {isDetecting ? (
-                    <Spinner size="sm" className="size-[theme(spacing[3.5])] text-primary" />
-                ) : (
-                    <Target className="h-4 w-4 text-primary shrink-0" />
-                )}
-            </button>
+            {editing ? (
+                <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={(event) => {
+                        event.stopPropagation();
+                        onQueryChange?.("");
+                        inputRef.current?.focus({ preventScroll: true });
+                    }}
+                    className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                    <X className="size-4" />
+                </button>
+            ) : (
+                <>
+                    {/* GPS action has one consistent purpose. */}
+                    <button
+                        type="button"
+                        onClick={handleActionClick}
+                        disabled={isDetecting}
+                        title="Detect current location using GPS"
+                        aria-label="Detect current location using GPS"
+                        className="flex items-center justify-center size-11 rounded-lg hover:bg-muted text-muted-foreground hover:text-primary transition-colors shrink-0 cursor-pointer p-0.5"
+                    >
+                        {isDetecting ? (
+                            <Spinner size="sm" className="size-[theme(spacing[3.5])] text-primary" />
+                        ) : (
+                            <Target className="h-4 w-4 text-primary shrink-0" />
+                        )}
+                    </button>
 
-            {/* Dropdown Chevron */}
-            <button
-                type="button"
-                onClick={(e) => {
-                    e.stopPropagation();
-                    if (onOpenChange) onOpenChange(!isOpen);
-                }}
-                id="header-location-toggle"
-                aria-label={isOpen ? "Close location dropdown" : "Open location dropdown"}
-                className="flex items-center justify-center size-11 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
-            >
-                <ChevronDown className={cn("size-[theme(spacing[3.5])] transition-transform duration-200", isOpen && "rotate-180")} />
-            </button>
+                    {/* Dropdown Chevron */}
+                    <button
+                        type="button"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            if (onOpenChange) onOpenChange(!isOpen);
+                        }}
+                        id="header-location-toggle"
+                        aria-label={isOpen ? "Close location dropdown" : "Open location dropdown"}
+                        className="flex items-center justify-center size-11 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
+                    >
+                        <ChevronDown className={cn("size-[theme(spacing[3.5])] transition-transform duration-200", isOpen && "rotate-180")} />
+                    </button>
+                </>
+            )}
         </div>
     );
 }

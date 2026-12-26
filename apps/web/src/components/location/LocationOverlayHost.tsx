@@ -1,9 +1,10 @@
 "use client";
 import { focusSheetInput } from "@/hooks/useVisualViewport";
 
-import { useState, useEffect, useRef, type CSSProperties, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import LocationSelector from "@/components/location/LocationSelector";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, Z_INDEX } from "@esparex/ui";
+import { useDropdownPosition } from "@/hooks/useDropdownPosition";
 import { useDismissableLayer } from "@/hooks/useDismissableLayer";
 import { LocationResultsList } from "@/components/location/components/LocationResultsList";
 import type { useLocationSearch } from "@/components/location/useLocationSearch";
@@ -52,20 +53,7 @@ export function LocationOverlayHost({
         else closeSheet("location");
     }, [isMobile, isOpen, openSheet, closeSheet]);
 
-    // Anchor position for the desktop dropdown — anchored flush 2px below input bounds with matched width.
-    const [dropdownStyle, setDropdownStyle] = useState<CSSProperties>({});
-    useEffect(() => {
-        if (!isOpen || isMobile) return;
-        const rect = containerRef.current?.getBoundingClientRect();
-        if (rect) {
-            setDropdownStyle({
-                position: "fixed",
-                top: rect.bottom + 2,
-                left: rect.left,
-                width: rect.width,
-            });
-        }
-    }, [isOpen, isMobile, containerRef]);
+    const dropdownStyle = useDropdownPosition(containerRef, isOpen && !isMobile);
 
     useDismissableLayer({
         isOpen: isOpen && !isMobile,
@@ -97,13 +85,13 @@ export function LocationOverlayHost({
         );
     }
 
-    // Desktop View: Pure city suggestions list dropdown anchored flush below header input
+    if (!dropdownStyle) return null;
     return (
         <div
             ref={dropdownRef}
             /* design-token-ignore: dynamic anchored dropdown positioning */
             style={{ zIndex: Z_INDEX.userHeaderDropdown, ...dropdownStyle }} /* design-token-ignore: dynamic anchored dropdown positioning */
-            className="max-h-[min(380px,65vh)] bg-popover border border-border rounded-xl shadow-md overflow-hidden flex flex-col overscroll-contain"
+            className="fixed max-h-[min(380px,65vh)] bg-popover border border-border rounded-xl shadow-md overflow-hidden flex flex-col overscroll-contain"
             onClick={(e) => e.stopPropagation()}
         >
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-1.5 focus:outline-none">

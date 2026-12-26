@@ -89,6 +89,22 @@ describe("Location Popup Mobile Viewport & Focus Governance", () => {
 
 
 describe("Location picker canonical selection", () => {
+  it("highlights literal matches while preserving the full label and selected identity", () => {
+    const area = { ...selected, display: "Old Guntur, Guntur, Andhra Pradesh" };
+    const onSelect = vi.fn();
+    mount(<LocationResultsList {...resultsProps} locations={[area]} query="GuNtUr" onSelect={onSelect} />);
+    const option = container.querySelector<HTMLButtonElement>('[role="option"]')!;
+    expect(option.textContent).toBe(area.display);
+    expect(Array.from(option.querySelectorAll("strong"), node => node.textContent)).toEqual(["Guntur", "Guntur"]);
+    act(() => option.click());
+    expect(onSelect).toHaveBeenCalledWith(area);
+  });
+
+  it("does not interpret search punctuation as a regular expression", () => {
+    mount(<LocationResultsList {...resultsProps} query="C.n" />);
+    expect(container.querySelector("strong")).toBeNull();
+  });
+
   it("retains five real choices by canonical identity and expires manual history", () => {
     clearRecentLocations();
     const now = Date.now();
