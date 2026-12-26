@@ -81,8 +81,9 @@ export function useLocationNavigation(locationPickerState: ReturnType<typeof use
 
     const handlePanelDetect = useCallback(() => { void searchApi.handleDetect(); }, [searchApi]);
 
-    const renderResults = () => (
+    const renderResults = (flat = false) => (
         <LocationResultsList
+            flat={flat}
             query={query}
             showSkeleton={searchApi.showSkeleton}
             searchError={searchApi.searchError}

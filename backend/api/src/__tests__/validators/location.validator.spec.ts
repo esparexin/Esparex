@@ -3,9 +3,17 @@ import {
     logLocationEventSchema,
 } from "@esparex/core";
 
-import { NearbyLocationSchema, LocationResultSchema } from "@esparex/contracts";
+import { RegionQuerySchema, NearbyLocationSchema, LocationResultSchema } from "@esparex/contracts";
 
 describe("location.validator", () => {
+    it("requires a canonical region ID and a positive page without client limit overrides", () => {
+        const parentId = "65f0a1b2c3d4e5f607182930";
+        expect(RegionQuerySchema.parse({ parentId, page: "2" })).toEqual({ parentId, page: 2 });
+        for (const query of [{}, { parentId: "wrong" }, { parentId, page: 0 }, { parentId, limit: 1000 }]) {
+            expect(RegionQuerySchema.safeParse(query).success).toBe(false);
+        }
+    });
+
     it("accepts only a bounded GeoJSON origin and rejects radius overrides or invalid results", () => {
         const point = { type: "Point", coordinates: [78.4867, 17.385] };
         expect(NearbyLocationSchema.safeParse(point).success).toBe(true);

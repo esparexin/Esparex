@@ -9,9 +9,18 @@ import { nearbyLocations } from "@/lib/api/user/locations";
 import { LOCATION_CACHE_EXPIRY_MS } from "@/lib/locationCache";
 import { queryKeys } from "@/hooks/queries/queryKeys";
 
+import { DEFAULT_APP_LOCATION } from "@/types/location";
 import { parseStoredAppLocation } from "@/context/hooks/locationStorage.helpers";
 
 describe("parseStoredAppLocation", () => {
+    it("restores All India without trusting a previous ID or coordinates and expires the selection", () => {
+        const now = Date.now();
+        const raw = JSON.stringify({ ...DEFAULT_APP_LOCATION, detectedAt: now, locationId: city.id, coordinates: city.coordinates });
+        expect(parseStoredAppLocation(raw, now)).toEqual(DEFAULT_APP_LOCATION);
+        expect(parseStoredAppLocation(raw, now - 1)).toBeNull();
+        expect(parseStoredAppLocation(raw, now + 31 * 86400000)).toBeNull();
+    });
+
     it("returns the stored location when the payload is valid and fresh", () => {
         const now = Date.UTC(2026, 3, 21);
         const stored = JSON.stringify({

@@ -1,7 +1,7 @@
 import { LocationResultSchema, type Location } from "@esparex/contracts";
 import { LocationFacade } from "@esparex/shared";
 import { appLocationSchema } from "@/schemas/location.schema";
-import type { AppLocation } from "@/types/location";
+import { DEFAULT_APP_LOCATION, type AppLocation } from "@/types/location";
 import logger from "@/lib/logger";
 
 const TTL_MANUAL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -15,6 +15,11 @@ export function parseStoredAppLocation(
 
     try {
         const parsedJson = JSON.parse(raw);
+        // All India has no city or state. Restore only the canonical default, never stored coordinates.
+        if (parsedJson?.source === DEFAULT_APP_LOCATION.source && parsedJson.city === "" && parsedJson.state === "") {
+            const age = now - parsedJson.detectedAt;
+            return Number.isFinite(parsedJson.detectedAt) && age >= 0 && age <= TTL_MANUAL_MS ? DEFAULT_APP_LOCATION : null;
+        }
         const parsed = appLocationSchema.safeParse(parsedJson);
         if (!parsed.success) {
             logger.warn("Stale location data cleared from storage", { error: parsed.error.flatten() });

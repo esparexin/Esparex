@@ -4,7 +4,7 @@ import { queryKeys } from "@/hooks/queries/queryKeys";
 import { isLocationCacheExpired, LOCATION_CACHE_EXPIRY_MS } from "@/lib/locationCache";
 import { LocationFacade } from "@esparex/shared";
 import { NearbyLocationSchema } from "@esparex/contracts";
-import { nearbyLocations } from "@/lib/api/user/locations";
+import { locationRegions, nearbyLocations } from "@/lib/api/user/locations";
 import { MAX_DROPDOWN_RESULTS } from "./locationSelectorCore.helpers";
 import { useMemo, useState, useRef } from "react";
 import { type Location } from "@/lib/api/user/locations";
@@ -69,9 +69,17 @@ export function useLocationSearchState({
         choices.push(row);
         if (choices.length >= MAX_DROPDOWN_RESULTS) break;
     }
+    const needStates = isPanel && isOpen && suggest && !choices.length && !nearby.isFetching && !nearby.isError;
+    const states = useQuery({
+        queryKey: queryKeys.locations.regions(),
+        queryFn: needStates ? ({ signal }) => locationRegions(undefined, 1, signal) : skipToken,
+        retry: false,
+    });
+    if (needStates) choices.push(...(states.data?.items ?? []).slice(0, MAX_DROPDOWN_RESULTS));
     const suggestions = suggest ? {
         recentCount: recent.length,
         loading: !rows && nearby.isFetching,
+        statesLoading: needStates && states.isFetching,
         failed: !rows && nearby.isError,
     } : undefined;
 

@@ -6,6 +6,7 @@ import { useLocationResultsView } from './useLocationResultsView';
 import { renderLocationOptions, renderResultRows } from './RenderLocationOptions';
 
 export function LocationResultsList(props: {
+    flat?: boolean;
     query: string;
     suggestions?: ReturnType<typeof import("../useLocationSearch").useLocationSearch>["suggestions"];
     showSkeleton: boolean;
@@ -34,17 +35,17 @@ export function LocationResultsList(props: {
     const length = query.trim().length;
     const searching = length >= 2;
     const hasResults = searching && !props.isSearching && !searchError && !showSkeleton && locations.length > 0;
-    const busy = searching ? props.isSearching : suggestions?.loading;
+    const busy = searching ? props.isSearching : suggestions?.loading || suggestions?.statesLoading;
     return (
         <>
             <div className="flex flex-col" aria-busy={busy} role="listbox" id="location-results-listbox" aria-label="Location search results">
                 {hasResults && renderResultRows(useLocationResultsViewState, MAX_DROPDOWN_RESULTS)}
-                {suggestions && (
+                {suggestions && (props.flat ? renderResultRows(useLocationResultsViewState, MAX_DROPDOWN_RESULTS) : (
                     <>
                         {group("Recent Locations", 0, recent)}
                         {group("Nearby Locations", recent, locations.length)}
                     </>
-                )}
+                ))}
             </div>
             {length === 1 ? (
                 <p className="p-3 text-center text-foreground-subtle text-caption">Type at least 2 characters to search...</p>
@@ -58,6 +59,8 @@ export function LocationResultsList(props: {
                 ) : !hasResults && (
                     <p className="p-4 text-center text-foreground-subtle text-caption">No locations found.</p>
                 )
+            ) : suggestions?.statesLoading ? (
+                <p role="status" className="p-2 text-caption">Loading regions…</p>
             ) : suggestions?.loading ? (
                 <p role="status" className="p-2 text-caption text-muted-foreground">Finding nearby locations…</p>
             ) : suggestions?.failed ? (

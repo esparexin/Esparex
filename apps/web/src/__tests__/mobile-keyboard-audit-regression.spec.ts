@@ -87,10 +87,11 @@ describe("Mobile Keyboard Audit & Viewport Governance Regression Suite", () => {
         const fileContent = fs.readFileSync(hostPath, "utf-8");
 
         expect(fileContent).toContain("onOpenAutoFocus");
-        expect(fileContent).toContain("onOpenAutoFocus={focusSheetInput}");
+        expect(fileContent).toContain('querySelector("button")?.focus({ preventScroll: true })');
+        expect(fileContent).not.toContain('onOpenAutoFocus={focusSheetInput}');
         expect(fileContent).not.toContain("setTimeout");
         expect(fileContent).toContain('data-keyboard-anchor="bottom"');
-        expect(fileContent).toContain("h-[min(480px,calc(var(--visual-viewport-height,100dvh)-1rem))]");
+        expect(fileContent).toContain("h-[var(--visual-viewport-height,100dvh)]");
     });
 
     it("ensures EntitySearchCombobox mobile drawer uses Sheet with preventScroll focus", () => {

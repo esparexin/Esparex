@@ -44,7 +44,7 @@ export function useLocationActionHandlers({
     logAnalytics,
     autoDetectedRef
 }: UseLocationActionHandlersProps) {
-    const setManualLocation = useCallback((location: Location, options?: {
+    const setManualLocation = useCallback((location: Location | null, options?: {
         silent?: boolean;
         persistProfile?: boolean;
         logSelectionAnalytics?: boolean;
@@ -52,10 +52,7 @@ export function useLocationActionHandlers({
     }) => {
         const targetSource = options?.source || "manual";
 
-        const normalized = normalizeLocation(
-            location,
-            targetSource
-        );
+        const normalized = location ? normalizeLocation(location, targetSource) : DEFAULT_APP_LOCATION;
 
         if (!normalized) return;
 
@@ -66,6 +63,7 @@ export function useLocationActionHandlers({
         persistPromptDismissed(true);
 
         writeStoredLocation(normalized);
+        if (!location) return;
         if (targetSource === "manual" && options?.logSelectionAnalytics && !options.persistProfile) {
             rememberLocation(location);
         }
