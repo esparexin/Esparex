@@ -1,3 +1,4 @@
+import { focusFormControl } from "@/lib/formHelpers";
 import { FormError } from "@esparex/ui";
 import { Input } from "@esparex/ui";
 import { Label } from "@esparex/ui";
@@ -9,19 +10,25 @@ import { DELETE_ACCOUNT_REASONS } from "../types";
 import { useDeletionForm } from './useDeletionForm';
 import { DELETE_REASON_LABELS } from './deleteAccountDialogSupport';
 
+// The visual viewport may shrink after focus when a software keyboard opens.
+function keepFieldVisible(body: HTMLDivElement | null) {
+    if (!body || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+        focusFormControl(body.querySelector<HTMLElement>("input:focus, textarea:focus"));
+    });
+    observer.observe(body);
+    return () => observer.disconnect();
+}
+
 export function renderDeleteReasons(deletionFormState: NonNullable<ReturnType<typeof useDeletionForm>>) {
     const {
         deleteConfirmText, setDeleteConfirmText, deleteReason, setDeleteReason, deleteFeedback,
         setDeleteFeedback, deleteAccountErrors, deleteAccountGlobalError, isLocked,
     } = deletionFormState;
     return (
-        <div className="max-h-[min(60vh,calc(var(--visual-viewport-height,100dvh)-12rem),500px)] overflow-y-auto px-4 py-3.5 sm:px-5 sm:py-4 space-y-3">
-            {/* Compact Notice */}
-            <div className="rounded-xl border border-destructive/20 bg-destructive/5 px-3 py-2 text-tiny text-destructive/90 flex items-start gap-2">
-                <span className="font-bold text-destructive shrink-0">Notice:</span>
-                <span>Removes access to your active listings, chats, and saved activity permanently.</span>
-            </div>
-
+        <div ref={keepFieldVisible} onFocus={event => {
+            if (event.target.matches("input, textarea")) focusFormControl(event.target);
+        }} className="min-h-0 scroll-pb-4 overflow-y-auto overscroll-contain px-4 py-3.5 sm:px-5 sm:py-4 space-y-3 [&_[aria-invalid=true]]:border-destructive">
             {/* Reason Dropdown */}
             <div className="space-y-1">
                 <Label htmlFor="delete-account-reason" className="text-body font-semibold text-foreground-secondary">
@@ -34,6 +41,7 @@ export function renderDeleteReasons(deletionFormState: NonNullable<ReturnType<ty
                 >
                     <SelectTrigger
                         id="delete-account-reason"
+                        aria-describedby={deleteAccountErrors?.reason ? "delete-reason-error" : undefined}
                         aria-invalid={!!deleteAccountErrors?.reason}
                         className="h-11 rounded-xl text-body-lg md:text-body font-normal border-border bg-card shadow-sm"
                     >
@@ -47,7 +55,7 @@ export function renderDeleteReasons(deletionFormState: NonNullable<ReturnType<ty
                         ))}
                     </SelectContent>
                 </Select>
-                <FormError message={deleteAccountErrors?.reason} />
+                <FormError id="delete-reason-error" message={deleteAccountErrors?.reason} />
             </div>
 
             {/* Optional Feedback */}
@@ -62,6 +70,7 @@ export function renderDeleteReasons(deletionFormState: NonNullable<ReturnType<ty
                 </div>
                 <Textarea
                     id="delete-account-feedback"
+                    aria-describedby={deleteAccountErrors?.feedback ? "delete-feedback-error" : undefined}
                     value={deleteFeedback}
                     onChange={(e) => setDeleteFeedback(e.target.value.slice(0, 500))}
                     placeholder="How could we have improved?"
@@ -71,17 +80,17 @@ export function renderDeleteReasons(deletionFormState: NonNullable<ReturnType<ty
                     className="min-h-[72px] rounded-xl text-body-lg md:text-body font-normal border-border bg-card shadow-sm resize-none p-2.5 leading-snug focus-visible:ring-1 focus-visible:ring-primary/20 focus-visible:border-primary"
                     aria-invalid={!!deleteAccountErrors?.feedback}
                 />
-                <FormError message={deleteAccountErrors?.feedback} />
+                <FormError id="delete-feedback-error" message={deleteAccountErrors?.feedback} />
             </div>
 
             {/* Confirmation input */}
             <div className="space-y-1">
                 <Label htmlFor="delete-account-confirm" className="text-body font-semibold text-foreground-secondary">
-                    Type <span className="font-bold text-destructive">delete</span> to confirm
+                    Type <span className="font-bold text-foreground">delete</span> to confirm
                 </Label>
                 <Input
                     id="delete-account-confirm"
-                    placeholder="Type 'delete' to confirm"
+                    placeholder="Enter delete"
                     value={deleteConfirmText}
                     onChange={(e) => setDeleteConfirmText(e.target.value)}
                     disabled={isLocked}

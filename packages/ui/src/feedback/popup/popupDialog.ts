@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { AlertTriangle, CheckCircle2, Info, TriangleAlert, type LucideIcon } from "lucide-react";
 
 import type { PopupAction, PopupState, PopupType } from "@esparex/shared";
@@ -59,32 +59,29 @@ export function usePopupDialogState(
 ) {
   const active = popup?.open ? popup : null;
 
+  const routine = !!active && (active.type === "success" || active.type === "info")
+    && !active.actions?.length && !active.retryAfter;
+  const [paused, setPaused] = useState(false);
+  const close = useEffectEvent(onClose);
+  const duration = active?.duration;
   useEffect(() => {
-    if (!active) return;
-    if (active.type !== "success" && active.type !== "info") return;
-
-    const timer = setTimeout(() => onClose(), 4000);
+    if (!routine || paused) return;
+    const timeout = duration && duration > 0 && Number.isFinite(duration) ? duration : 4000;
+    const timer = setTimeout(() => close(), timeout);
     return () => clearTimeout(timer);
-  }, [active, onClose]);
+  }, [active?.id, duration, paused, routine]);
 
-  const [countdown, setCountdown] = useState<number | null>(() => active?.retryAfter ?? null);
-
+  const [countdown, setCountdown] = useState<number | null>(null);
   useEffect(() => {
-    if (!active?.retryAfter) return;
-
+    const seconds = active?.retryAfter;
+    if (!seconds || seconds <= 0) return;
+    const deadline = Date.now() + seconds * 1000;
     const interval = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev === null || prev <= 1) {
-          clearInterval(interval);
-          return 0;
-        }
-        return prev - 1;
-      });
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setCountdown(remaining);
+      if (!remaining) clearInterval(interval);
     }, 1000);
-
-    return () => {
-      clearInterval(interval);
-    };
+    return () => clearInterval(interval);
   }, [active?.id, active?.retryAfter]);
 
   const actions: PopupAction[] = active?.actions && active.actions.length > 0
@@ -92,13 +89,15 @@ export function usePopupDialogState(
     : active?.type === "confirm"
       ? [
         { label: "Confirm" },
-        { label: "Cancel", action: onClose },
+        { label: "Cancel" },
       ]
       : [];
 
   return {
     active,
     actions,
-    countdown,
+    countdown: countdown ?? active?.retryAfter ?? null,
+    routine,
+    setPaused,
   };
 }

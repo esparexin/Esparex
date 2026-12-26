@@ -46,7 +46,7 @@ export const isBrowserPushSupported = () =>
     "Notification" in window &&
     "serviceWorker" in navigator;
 
-export const isBrowserPushConfigured = () => getFirebaseWebConfig() !== undefined;
+export const isBrowserPushConfigured = () => getFirebaseWebConfig() !== null;
 
 export const waitForServiceWorkerReady = async (timeoutMs = 5000): Promise<ServiceWorkerRegistration | null> => {
     if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) {

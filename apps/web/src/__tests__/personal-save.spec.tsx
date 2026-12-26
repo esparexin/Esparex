@@ -6,6 +6,8 @@ import { MOBILE_VISIBILITY } from "@esparex/contracts";
 import { getDevUser } from "@/context/auth/authHelpers";
 import { apiClient } from "@/lib/api/client";
 import { PersonalTab } from "@/components/user/profile/tabs/PersonalTab";
+import { isBrowserPushConfigured } from "@/lib/notifications/webPush";
+import { SettingsTab } from "@/components/user/profile/tabs/SettingsTab";
 
 vi.mock("@/lib/api/client", () => ({ apiClient: { patch: vi.fn() } }));
 vi.mock("@/lib/api/auth", () => ({ authApi: {} }));
@@ -70,5 +72,57 @@ it.each([
     expect(revoke).toHaveBeenCalledWith("blob:preview");
   } finally {
     act(() => root.unmount());
+  }
+});
+
+const changed = { ...user, notificationSettings: { enabled: false } };
+
+it.each([
+  ["missing settings", { success: true, data: user }],
+  ["null response", { success: true, data: null }],
+  ["unchanged switch", { success: true, data: { ...user, notificationSettings: { enabled: true } } }],
+  ["malformed switch", { success: true, data: { ...user, notificationSettings: { enabled: "false" } } }],
+  ["wrong owner", { success: true, data: { ...changed, id: "other" } }],
+  ["denied update", { success: false, data: changed }],
+])("rejects %s and retains the requested setting for retry", async (_, response) => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  const update = vi.fn();
+  const patch = vi.mocked(apiClient.patch);
+  patch.mockResolvedValueOnce(response).mockResolvedValueOnce({ success: true, data: changed });
+  try {
+    await act(async () => root.render(<SettingsTab user={user} onUpdateUser={update} setShowDeleteDialog={vi.fn()} />));
+    const toggle = host.querySelector<HTMLButtonElement>('[role="switch"]')!;
+    await act(async () => {
+      toggle.click();
+      toggle.click();
+    });
+    expect(patch).toHaveBeenCalledTimes(1);
+    expect(update).not.toHaveBeenCalled();
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain("Couldn’t turn off notifications.");
+    expect(host.querySelector('[role="status"]')?.textContent).toBe("");
+    const retry = host.querySelector<HTMLButtonElement>("section button:not([role=switch])")!;
+    await act(async () => retry.click());
+    expect(patch).toHaveBeenCalledTimes(2);
+    for (const [, body, options] of patch.mock.calls) {
+      expect(body).toStrictEqual({ notificationSettings: { enabled: false } });
+      expect(options).toMatchObject({ silent: true, maxRetries: 0 });
+    }
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    expect(host.querySelector('[role="status"]')?.textContent).toBe("Notifications turned off.");
+  } finally {
+    act(() => root.unmount());
+  }
+});
+
+it("does not offer browser registration with incomplete push configuration", () => {
+  vi.stubEnv("NEXT_PUBLIC_FIREBASE_VAPID_KEY", "");
+  try {
+    expect(isBrowserPushConfigured()).toBe(false);
+  } finally {
+    vi.unstubAllEnvs();
   }
 });

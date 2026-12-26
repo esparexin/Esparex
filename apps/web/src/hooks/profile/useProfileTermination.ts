@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { assertDeletionConfirmed } from "@/lib/api/result";
 import { apiClient } from "@/lib/api/client";
 import { API_ROUTES } from "@/lib/api/routes";
 import { notify } from "@/lib/feedback";
@@ -99,7 +100,7 @@ export function useProfileTermination({
         parsedDeleteAccount.error.issues,
       );
       setDeleteAccountErrors(fieldErrors);
-      setDeleteAccountGlobalError(globalError ?? "Please correct the highlighted fields.");
+      setDeleteAccountGlobalError(globalError);
       return;
     }
 
@@ -113,10 +114,11 @@ export function useProfileTermination({
     setIsDeleting(true);
 
     try {
-      await apiClient.delete(API_ROUTES.USER.USERS_ME, {
+      const response = await apiClient.delete(API_ROUTES.USER.USERS_ME, {
         data: payload,
-        silent: true,
+        silent: true, maxRetries: 0,
       });
+      assertDeletionConfirmed(response);
       notify.success("Account deleted successfully");
       localStorage.removeItem("esparex_user_session");
       setShowDeleteDialog(false);

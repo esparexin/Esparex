@@ -87,10 +87,11 @@ describe("Mobile Keyboard Audit & Viewport Governance Regression Suite", () => {
         const fileContent = fs.readFileSync(hostPath, "utf-8");
 
         expect(fileContent).toContain("onOpenAutoFocus");
-        expect(fileContent).toContain("onOpenAutoFocus={focusSheetInput}");
+        expect(fileContent).toContain('querySelector("button")?.focus({ preventScroll: true })');
+        expect(fileContent).not.toContain('onOpenAutoFocus={focusSheetInput}');
         expect(fileContent).not.toContain("setTimeout");
         expect(fileContent).toContain('data-keyboard-anchor="bottom"');
-        expect(fileContent).toContain("h-[min(480px,calc(var(--visual-viewport-height,100dvh)-1rem))]");
+        expect(fileContent).toContain("h-[var(--visual-viewport-height,100dvh)]");
     });
 
     it("ensures EntitySearchCombobox mobile drawer uses Sheet with preventScroll focus", () => {
@@ -114,9 +115,15 @@ describe("Mobile Keyboard Audit & Viewport Governance Regression Suite", () => {
 
     it("ensures DeleteAccountDialog body max-height adapts to visual viewport height", () => {
         const dialogPath = path.join(webSrc, "components", "user", "profile", "dialogs", "DeleteAccountDialog.tsx");
-        const fileContent = readComponentSource(dialogPath);
+        const dialog = fs.readFileSync(dialogPath, "utf-8");
+        const content = fs.readFileSync(path.join(packagesUiSrc, "feedback", "DialogContent.tsx"), "utf-8");
+        const body = fs.readFileSync(path.join(path.dirname(dialogPath), "RenderDeleteReasons.tsx"), "utf-8");
 
-        expect(fileContent).toContain("var(--visual-viewport-height,100dvh)");
+        expect(dialog).toContain("<DialogContent");
+        expect(dialog).toContain("renderDeleteReasons(deletionFormState)");
+        expect(content).toContain("max-h-[min(100%,calc(var(--visual-viewport-height,100dvh)");
+        expect(body).toContain("min-h-0");
+        expect(body).toContain("overflow-y-auto");
     });
 
     it("ensures SheetContent passes onOpenAutoFocus to Radix primitive", () => {

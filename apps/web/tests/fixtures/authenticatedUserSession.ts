@@ -157,6 +157,8 @@ export async function installAuthenticatedUserApiMocks(page: Page) {
   // Playwright dispatches the last matching route first.
   await installEmptyHomeFeed(page);
 
+  await page.route("**/**/api/v1/locations/states**", route => fulfillJson(route, envelope([])));
+
   await page.route("**/**/api/v1/locations/log-event**", (route) =>
     fulfillJson(route, { success: true })
   );
@@ -232,4 +234,14 @@ export async function expectKeyboardAccess(page: Page, controls: Locator[]) {
         return top >= viewport.offsetTop && bottom <= viewport.offsetTop + viewport.height;
       })).toBe(true);
     }
+}
+
+export async function expectKeyboardCoverage(sheet: Locator) {
+    await expect.poll(() => sheet.evaluate(el => {
+        const viewport = window.visualViewport!;
+        const toolbarY = viewport.offsetTop + viewport.height + 1;
+        return el.getBoundingClientRect().bottom >= document.documentElement.clientHeight &&
+            el.contains(document.elementFromPoint(document.documentElement.clientWidth / 2, toolbarY));
+    })).toBe(true);
+    await expect.poll(() => sheet.locator(".location-panel").evaluate(sheetMeetsKeyboard)).toBe(true);
 }

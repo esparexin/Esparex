@@ -1,3 +1,4 @@
+import { notify } from "@/lib/feedback";
 import { useState } from "react";
 import { type Business } from "@/lib/api/user/businesses";
 import { type UserPage } from "@/lib/routeUtils";
@@ -28,34 +29,31 @@ export function useBusinessTabModel({
 
     const [showDeactivateDialog, setShowDeactivateDialog] = useState(false);
     const [showCloseDialog, setShowCloseDialog] = useState(false);
-    const [isDeactivating, setIsDeactivating] = useState(false);
-    const [isClosing, setIsClosing] = useState(false);
+    const [pending, setPending] = useState<"deactivate" | "close" | "reactivate" | null>(null);
 
-    const handleConfirmDeactivate = async () => {
-        if (!onDeactivate) return;
-        setIsDeactivating(true);
+    const changeStatus = async (
+        action: NonNullable<typeof pending>, submit: (() => Promise<void>) | undefined, message: string
+    ) => {
+        if (!submit || pending) return;
+        setPending(action);
         try {
-            await onDeactivate();
+            await submit();
             setShowDeactivateDialog(false);
-        } finally {
-            setIsDeactivating(false);
-        }
-    };
-
-    const handleConfirmClose = async () => {
-        if (!onClose) return;
-        setIsClosing(true);
-        try {
-            await onClose();
             setShowCloseDialog(false);
+            notify.success(message);
+        } catch {
+            notify.error(`Couldn’t ${action} your business. Try again.`);
         } finally {
-            setIsClosing(false);
+            setPending(null);
         }
     };
 
     return {
-        businessData, isLoading, isFetched, navigateTo, onDeactivate, onReactivate, onClose, onRenew,
+        businessData, isLoading, isFetched, navigateTo, onDeactivate, onClose, onRenew,
         showDeactivateDialog, setShowDeactivateDialog, showCloseDialog, setShowCloseDialog,
-        isDeactivating, isClosing, handleConfirmDeactivate, handleConfirmClose,
+        isDeactivating: pending === "deactivate", isClosing: pending === "close",
+        handleConfirmDeactivate: () => changeStatus("deactivate", onDeactivate, "Business deactivated"),
+        handleConfirmClose: () => changeStatus("close", onClose, "Business closed"),
+        onReactivate: onReactivate && (() => changeStatus("reactivate", onReactivate, "Business reactivated")),
     };
 }

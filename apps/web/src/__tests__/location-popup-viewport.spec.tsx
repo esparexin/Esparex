@@ -2,9 +2,12 @@
 import { afterAll, beforeAll, afterEach, describe, it, expect, vi } from "vitest";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import * as locationService from "@/lib/location/locationService";
+import { useUnifiedLocationDetection } from "@/hooks/useUnifiedLocationDetection";
 import type { Location } from "@esparex/contracts";
 import { LocationSelectorPanel } from "@/components/location/components/LocationSelectorPanel";
 import { LocationResultsList } from "@/components/location/components/LocationResultsList";
+import { clearRecentLocations, readRecentLocations, rememberLocation } from "@/context/hooks/locationStorage.helpers";
 import { useLocationActionHandlers } from "@/context/hooks/useLocationActionHandlers";
 import { useLocationNavigation } from "@/components/location/UseLocationNavigation";
 import type { useLocationPicker } from "@/components/location/useLocationPicker";
@@ -86,6 +89,37 @@ describe("Location Popup Mobile Viewport & Focus Governance", () => {
 
 
 describe("Location picker canonical selection", () => {
+  it("highlights literal matches while preserving the full label and selected identity", () => {
+    const area = { ...selected, display: "Old Guntur, Guntur, Andhra Pradesh" };
+    const onSelect = vi.fn();
+    mount(<LocationResultsList {...resultsProps} locations={[area]} query="GuNtUr" onSelect={onSelect} />);
+    const option = container.querySelector<HTMLButtonElement>('[role="option"]')!;
+    expect(option.textContent).toBe(area.display);
+    expect(Array.from(option.querySelectorAll("strong"), node => node.textContent)).toEqual(["Guntur", "Guntur"]);
+    act(() => option.click());
+    expect(onSelect).toHaveBeenCalledWith(area);
+  });
+
+  it("does not interpret search punctuation as a regular expression", () => {
+    mount(<LocationResultsList {...resultsProps} query="C.n" />);
+    expect(container.querySelector("strong")).toBeNull();
+  });
+
+  it("retains five real choices by canonical identity and expires manual history", () => {
+    clearRecentLocations();
+    const now = Date.now();
+    const place = (index: number) => ({ ...selected, locationId: selected.id.slice(0, -1) + index });
+    for (let index = 0; index < 6; index++) rememberLocation(place(index), now);
+    rememberLocation({ ...place(2), display: "Central, State Two" }, now);
+    rememberLocation({ ...place(0), isActive: false }, now);
+    const recent = readRecentLocations(now);
+    expect(recent.map(item => item.locationId)).toEqual([2, 5, 4, 3, 1].map(index => place(index).locationId));
+    expect(recent[0]?.display).toBe("Central, State Two");
+    expect(readRecentLocations(now + 31 * 86400000)).toEqual([]);
+    clearRecentLocations();
+    expect(readRecentLocations(now)).toEqual([]);
+  });
+
   it("offers no hardcoded city buttons before a search", () => {
     mount(<LocationResultsList {...resultsProps} query="" />);
     expect(container.querySelectorAll('[role="option"]')).toHaveLength(0);
@@ -121,6 +155,45 @@ describe("Location picker canonical selection", () => {
     expect(dependencies.writeStoredLocation).toHaveBeenCalledWith(expect.objectContaining({ display: selected.display }));
   });
 
+  it("discards a delayed GPS result once manual selection cancels detection", async () => {
+    const onSuccess = vi.fn();
+    const result = { location: { ...selectionState, source: "auto" as const }, source: "auto" as const };
+    vi.spyOn(locationService, "detectPreciseLocationGenerator").mockImplementation(async function* () {
+      yield "requesting_gps" as const;
+      return result;
+    });
+    function DetectionHarness() {
+      const { detect, cancel } = useUnifiedLocationDetection({ onSuccess });
+      return <button onClick={() => {
+        void detect();
+        cancel();
+      }}>Choose manually</button>;
+    }
+    mount(<DetectionHarness />);
+    await act(async () => { container.querySelector("button")?.click(); });
+    expect(locationService.detectPreciseLocationGenerator).toHaveBeenCalledOnce();
+    expect(onSuccess).not.toHaveBeenCalled();
+  });
+
+  it("offers GPS only when the manual search is empty, including during pending requests", () => {
+    const panel = (query: string, isSearching: boolean, active = false) => (
+      <LocationSelectorPanel active={active} selectedIndex={-1} isDetecting={false} handlePanelDetect={vi.fn()}
+        query={query} setQuery={vi.fn()} isSearching={isSearching} handleClearQuery={vi.fn()}>
+        <span>Results</span>
+      </LocationSelectorPanel>
+    );
+    mount(panel("", false));
+    expect(container.textContent).toContain("Use Current Location");
+    for (const query of ["", "g", "guntur"]) {
+      act(() => root?.render(panel(query, query === "guntur", true)));
+      expect(container.textContent).not.toContain("Use Current Location");
+    }
+    act(() => root?.render(panel("", true, true)));
+    expect(container.textContent).not.toContain("Use Current Location");
+    act(() => root?.render(panel("", false)));
+    expect(container.textContent).toContain("Use Current Location");
+  });
+
   it("handles panel keyboard events once and names the search input", () => {
     const onKeyDown = vi.fn();
     mount(<LocationSelectorPanel selectedIndex={-1} isDetecting={false} handlePanelDetect={vi.fn()}
@@ -144,7 +217,7 @@ describe("Location picker canonical selection", () => {
       selectedLabel: "", setSelectedLabel: vi.fn(), setHasSelection: vi.fn(),
       setQuery: vi.fn(), setIsOpen: vi.fn(), inputRef: { current: null }, manuallyClearedRef: { current: false },
       searchApi: {
-        locations: [], setLocations: vi.fn(), isSearching: false, setIsSearching: vi.fn(),
+        suggestions: undefined, locations: [], setLocations: vi.fn(), isSearching: false, setIsSearching: vi.fn(),
         searchError: null, setSearchError: vi.fn(), showSkeleton: false, isDetecting: false,
         detectFeedback: null, setDetectFeedback: vi.fn(), successFeedback: null,
         retryCount: 0, handleRetry: vi.fn(), handleDetect: vi.fn(async () => undefined), clearSearchSession: vi.fn(),

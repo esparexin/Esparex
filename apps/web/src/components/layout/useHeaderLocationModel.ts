@@ -7,18 +7,21 @@ import { DEFAULT_APP_LOCATION } from "@/types/location";
 
 interface HeaderLocationProps {
     isOpen?: boolean;
+    isSearching?: boolean;
     onOpenChange?: (open: boolean) => void;
     query?: string;
     onQueryChange?: (val: string) => void;
+    activeOption?: string;
+    onOptionKey?: React.KeyboardEventHandler<HTMLInputElement>;
     onClick?: () => void;
 }
 
 export function useHeaderLocationModel({
-    isOpen = false,
+    isOpen = false, isSearching,
     onOpenChange,
     query = "",
     onQueryChange,
-    onClick,
+    onClick, activeOption, onOptionKey,
 }: HeaderLocationProps) {
 
     const { location } = useLocationData();
@@ -57,6 +60,7 @@ export function useHeaderLocationModel({
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (isOpen) onOptionKey?.(e);
         if (e.key === "Escape") {
             setIsFocused(false);
             if (onQueryChange) onQueryChange("");
@@ -68,7 +72,7 @@ export function useHeaderLocationModel({
     const displayValue = isFocused || (isOpen && query) ? query : resolvedHeaderText;
 
     return {
-        isOpen, onOpenChange, onQueryChange, isDetecting, mounted, inputRef, tooltipText,
+        editing: Boolean(isOpen && query), isSearching, activeOption, isOpen, onOpenChange, onQueryChange, isDetecting, mounted, inputRef, tooltipText,
         resolvedHeaderText, handleActionClick, handleFocus, handleBlur,
         handleContainerClick, handleKeyDown, displayValue,
     };

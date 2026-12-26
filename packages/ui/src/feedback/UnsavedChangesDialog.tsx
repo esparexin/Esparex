@@ -1,15 +1,6 @@
 "use client";
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "./AlertDialog";
+import { ConfirmationDialog } from "./ConfirmationDialog";
 
 export interface UnsavedChangesDialogProps {
   open: boolean;
@@ -43,31 +34,7 @@ export function UnsavedChangesDialog({
   };
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="max-w-xs sm:max-w-sm rounded-2xl bg-card p-5 shadow-2xl border border-border">
-        <AlertDialogHeader className="text-left">
-          <AlertDialogTitle className="text-body sm:text-small-title font-bold text-foreground tracking-tight">
-            {title}
-          </AlertDialogTitle>
-          <AlertDialogDescription className="text-caption text-muted-foreground mt-1 leading-relaxed">
-            {description}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter className="flex flex-col-reverse sm:flex-row gap-2 pt-3 sm:justify-end">
-          <AlertDialogCancel
-            onClick={handleCancel}
-            className="h-9 text-caption font-semibold rounded-xl border-border px-4 transition-colors"
-          >
-            {cancelLabel}
-          </AlertDialogCancel>
-          <AlertDialogAction
-            onClick={handleConfirm}
-            className="h-9 text-caption font-semibold rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90 px-4 transition-colors active:scale-[0.98]"
-          >
-            {confirmLabel}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmationDialog open={open} title={title} description={description} destructive
+      confirmLabel={confirmLabel} cancelLabel={cancelLabel} onCancel={handleCancel} onConfirm={handleConfirm} />
   );
 }

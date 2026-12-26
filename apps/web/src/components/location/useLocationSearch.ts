@@ -7,12 +7,13 @@ export function useLocationSearch(...args: Parameters<typeof useLocationSearchSt
     const locationSearchStateState = useLocationSearchState(...args);
     useLocationSearchEffect(locationSearchStateState);
     const {
-        isPanel, onApplySelection, onClose, detectLocation, locations, setLocations, isSearching,
+        retryNearby, suggestions, choices, isPanel, onApplySelection, onClose, detectLocation, locations, setLocations, isSearching,
         setIsSearching, searchError, setSearchError, showSkeleton, setShowSkeleton,
         setLocalDetectFeedback, successFeedback, setSuccessFeedback, retryCount, setRetryCount,
         setRetryNonce, abortControllerRef, isDetecting, detectFeedback,
     } = locationSearchStateState;
 
+    const nearbyFailed = suggestions?.failed;
     const handleRetry = useCallback(() => {
         if (retryCount >= 3) {
             setSearchError({
@@ -24,8 +25,9 @@ export function useLocationSearch(...args: Parameters<typeof useLocationSearchSt
         }
         setRetryCount((prev) => prev + 1);
         setSearchError(null);
-        setRetryNonce((prev) => prev + 1);
-    }, [setRetryCount, setRetryNonce, setSearchError, retryCount]);
+        if (nearbyFailed) void retryNearby({ cancelRefetch: false });
+        else setRetryNonce((prev) => prev + 1);
+    }, [setRetryCount, setRetryNonce, setSearchError, retryCount, nearbyFailed, retryNearby]);
 
     const handleDetect = async (onDone?: () => void) => {
         setLocalDetectFeedback(null);
@@ -62,7 +64,7 @@ export function useLocationSearch(...args: Parameters<typeof useLocationSearchSt
     }, [abortControllerRef, setIsSearching, setRetryCount, setSearchError, setShowSkeleton, setOptions]);
 
     return {
-        locations, setLocations: setOptions,
+        suggestions, locations: suggestions ? choices : locations, setLocations: setOptions,
         isSearching, setIsSearching,
         searchError, setSearchError,
         showSkeleton,

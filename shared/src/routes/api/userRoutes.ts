@@ -48,11 +48,13 @@ export const USER_ROUTES = {
   // Locations
   LOCATIONS: "locations",
   LOCATIONS_PINCODE: (pincode: string) => `locations/pincode/${encodeURIComponent(String(pincode))}`,
+  LOCATIONS_REGIONS: "locations/regions",
   LOCATIONS_STATES: "locations/states",
   LOCATIONS_CITIES: "locations/cities",
   LOCATIONS_AREAS: "locations/areas",
   LOCATIONS_DEFAULT_CENTER: "locations/default-center",
   LOCATIONS_IP_LOCATE: "locations/ip-locate",
+  LOCATIONS_NEARBY: "locations/nearby",
   LOCATIONS_GEOCODE: "locations/geocode",
   LOG_LOCATION_EVENT: "locations/log-event",
 

@@ -1,4 +1,5 @@
 "use client";
+import { LocationRegions } from "./components/LocationRegions";
 import { LocationSelectorPanel } from "./components/LocationSelectorPanel";
 import { LocationSelectorDropdown } from "./components/LocationSelectorDropdown";
 import { type LocationSelectorProps, useLocationPicker } from './useLocationPicker';
@@ -9,7 +10,7 @@ export default function LocationSelector(props: LocationSelectorProps) {
     const locationNavigationState = useLocationNavigation(locationPickerState);
     const {
         error, disabled, className, onClose, isPanel, location, query, setQuery, isOpen, setIsOpen,
-        selectedIndex, selectedLabel, hasSelection, inputRef, searchApi,
+        selectedIndex, selectedLabel, hasSelection, inputRef, searchApi, handleSelect,
     } = locationPickerState;
     const {
         handleKeyDown, handleClear, handleSelectedFieldActivate, handleClearQuery, handlePanelDetect,
@@ -19,6 +20,8 @@ export default function LocationSelector(props: LocationSelectorProps) {
     if (isPanel) {
         return (
             <LocationSelectorPanel
+                active={isOpen}
+                onActiveChange={setIsOpen}
                 className={className}
                 onClose={onClose}
                 isDetecting={searchApi.isDetecting}
@@ -34,7 +37,11 @@ export default function LocationSelector(props: LocationSelectorProps) {
                 handleClearQuery={handleClearQuery}
                 onKeyDown={handleKeyDown}
             >
-                {renderResults()}
+                {isOpen ? renderResults(true) : (
+                    <LocationRegions onSelect={handleSelect} onClose={onClose}>
+                        {renderResults()}
+                    </LocationRegions>
+                )}
             </LocationSelectorPanel>
         );
     }

@@ -64,7 +64,7 @@ export function useUserListingManagement<T extends { id: string; status: string 
         mutationFn: (id: string) => activateApi ? activateApi(id) : Promise.reject(new Error('Activate not supported')),
         onSuccess: () => {
             invalidateAll();
-            notify.success(`${entityLabel} reactivated — under review`);
+            notify.success(`${entityLabel} reactivated`);
         },
         onError: (error) => {
             logger.error(`Activate ${type} error:`, error);

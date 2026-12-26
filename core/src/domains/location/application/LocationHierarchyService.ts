@@ -1,3 +1,4 @@
+import { REGION_PAGE_SIZE } from '@esparex/contracts';
 import type mongoose from 'mongoose';
 import { parseHexObjectId, requireObjectId } from '../../../utils/idUtils';
 import {
@@ -16,13 +17,24 @@ import type {
 } from './_shared/locationServiceBase';
 export { normalizeGeoPoint, normalizeCoordinates } from './_shared/locationServiceBase';
 
-/** Fetch city+state for a 6-digit Indian pincode via Nominatim (used as fallback) */
+const regionFields = 'name country level coordinates isPopular isActive verificationStatus parentId path';
+
+export async function getRegionChildren(parentId: string, page: number) {
+    const parent = parseHexObjectId(parentId);
+    if (!parent || !Number.isSafeInteger(page) || page < 1) throw new AppError('Invalid region', 400);
+    const children = await Location.find(withPublicCanonicalLocationFilter({ parentId: parent }))
+        .select(regionFields).sort({ level: -1, name: 1, _id: 1 })
+        .skip((page - 1) * REGION_PAGE_SIZE).limit(REGION_PAGE_SIZE + 1).lean();
+    const items = await mapLocationDocsToResponses(children.slice(0, REGION_PAGE_SIZE));
+    return { items, hasMore: children.length > REGION_PAGE_SIZE };
+}
+
 export const getStateLocations = async (): Promise<NormalizedLocationResponse[]> => {
     // Sprint 3: query by level='state' directly — no longer uses deprecated state field
     const stateAnchors = await Location.find(withPublicCanonicalLocationFilter({
         level: 'state' as const,
     }))
-        .select('name country level coordinates isPopular isActive verificationStatus parentId path')
+        .select(regionFields)
         .sort({ isPopular: -1, priority: -1, name: 1 })
         .lean();
 
@@ -45,7 +57,6 @@ export const getCitiesByStateId = async (
 
     if (!stateAnchorDoc) return [];
 
-    // Sprint 3: query entirely via parentId/path hierarchy — no deprecated city/state fields
     const cities = await Location.find(withPublicCanonicalLocationFilter({
         level: 'city' as const,
         $or: [
@@ -53,7 +64,7 @@ export const getCitiesByStateId = async (
             { path: stateAnchorDoc._id }
         ]
     }))
-        .select('name country level coordinates isPopular isActive verificationStatus parentId path')
+        .select(regionFields)
         .sort({ isPopular: -1, priority: -1, name: 1 })
         .lean();
 
@@ -76,7 +87,6 @@ export const getAreasByCityId = async (
 
     if (!cityAnchorDoc) return [];
 
-    // Sprint 3: query entirely via parentId/path hierarchy — no deprecated city/state fields
     const areas = await Location.find(withPublicCanonicalLocationFilter({
         level: 'area' as const,
         $or: [
@@ -84,12 +94,14 @@ export const getAreasByCityId = async (
             { path: cityAnchorDoc._id }
         ]
     }))
-        .select('name country level coordinates isPopular isActive verificationStatus parentId path')
+        .select(regionFields)
         .sort({ isPopular: -1, priority: -1, name: 1 })
         .lean();
 
     return mapLocationDocsToResponses(areas);
 };
+
+export const DEFAULT_NEARBY_RADIUS_KM = 10;
 
 export const getNearbyLocations = async (
     lat: number,
@@ -106,17 +118,16 @@ export const getNearbyLocations = async (
         throw new AppError('Null-island coordinates are not allowed', 400, 'INVALID_COORDINATES');
     }
 
-    const safeRadiusKm = Math.min(Math.max(Number(radiusKm) || 10, 1), 500);
-    const nearby = await Location.find({
-        isActive: true,
+    const safeRadiusKm = Math.min(Math.max(Number(radiusKm) || DEFAULT_NEARBY_RADIUS_KM, 1), 500);
+    const nearby = await Location.find(withPublicCanonicalLocationFilter({
         coordinates: {
             $near: {
                 $geometry: { type: 'Point', coordinates: [lng, lat] },
                 $maxDistance: safeRadiusKm * 1000
             }
         }
-    })
-        .select('name country level coordinates isPopular isActive verificationStatus parentId path')
+    }))
+        .select(regionFields)
         .limit(50)
         .lean();
 
@@ -161,7 +172,7 @@ export const getHierarchy = async (
     }
 
     const hierarchyItems = await Location.find(query)
-        .select('name country level coordinates isPopular isActive verificationStatus parentId path')
+        .select(regionFields)
         .sort({ isPopular: -1, priority: -1, name: 1 })
         .limit(200)
         .lean();

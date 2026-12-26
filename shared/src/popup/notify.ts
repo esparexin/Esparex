@@ -1,3 +1,4 @@
+import { retryActions } from "./popupEvents";
 import type { PopupState } from "./popupCore";
 
 /**
@@ -62,6 +63,13 @@ function isOptionsObject(
   );
 }
 
+function presentation(options?: NotifyChannelOptions) {
+  return {
+    ...(options?.onRetry && { actions: retryActions(options.onRetry) }),
+    ...(options?.duration !== undefined && { duration: options.duration }),
+  };
+}
+
 /**
  * Builds the single shared `notify` facade bound to an app's popup bus.
  * Behavior contract (union of both legacy forks):
@@ -82,6 +90,7 @@ export function createNotify({
       if (typeof window === "undefined") return;
       log?.info("[SUCCESS]", message);
       show({
+        ...presentation(options),
         type: "success",
         title: options?.title ?? "Success",
         message,
@@ -113,6 +122,7 @@ export function createNotify({
       if (typeof window === "undefined") return;
       log?.error("[ERROR]", message);
       show({
+        ...presentation(asOptions ?? options),
         type: "error",
         title,
         message: message || "An unexpected error occurred.",
@@ -123,6 +133,7 @@ export function createNotify({
       if (typeof window === "undefined") return;
       log?.info("[INFO]", message);
       show({
+        ...presentation(options),
         type: "info",
         title: options?.title ?? "Info",
         message,
@@ -133,6 +144,7 @@ export function createNotify({
       if (typeof window === "undefined") return;
       log?.warn("[WARNING]", message);
       show({
+        ...presentation(options),
         type: "warning",
         title: options?.title ?? "Warning",
         message,

@@ -1,5 +1,6 @@
 "use client";
 
+import { clearRecentLocations, rememberLocation } from "./locationStorage.helpers";
 import type { Location } from "@esparex/contracts";
 import { useCallback } from "react";
 import { apiClient } from "@/lib/api/client";
@@ -43,7 +44,7 @@ export function useLocationActionHandlers({
     logAnalytics,
     autoDetectedRef
 }: UseLocationActionHandlersProps) {
-    const setManualLocation = useCallback((location: Location, options?: {
+    const setManualLocation = useCallback((location: Location | null, options?: {
         silent?: boolean;
         persistProfile?: boolean;
         logSelectionAnalytics?: boolean;
@@ -51,10 +52,7 @@ export function useLocationActionHandlers({
     }) => {
         const targetSource = options?.source || "manual";
 
-        const normalized = normalizeLocation(
-            location,
-            targetSource
-        );
+        const normalized = location ? normalizeLocation(location, targetSource) : DEFAULT_APP_LOCATION;
 
         if (!normalized) return;
 
@@ -65,6 +63,10 @@ export function useLocationActionHandlers({
         persistPromptDismissed(true);
 
         writeStoredLocation(normalized);
+        if (!location) return;
+        if (targetSource === "manual" && options?.logSelectionAnalytics && !options.persistProfile) {
+            rememberLocation(location);
+        }
 
         if (options?.persistProfile) {
             void apiClient
@@ -97,6 +99,7 @@ export function useLocationActionHandlers({
 
         clearStoredLocation();
         if (typeof window !== "undefined") {
+            clearRecentLocations();
             sessionStorage.removeItem("esparex_geo_detected");
         }
     }, [setLocation, setStatus, setDetectError, autoDetectedRef, clearStoredLocation]);

@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import type { UserListing } from "@/lib/api/user/listings";
 import type { ListingActionHandlers } from "./MyListingsConfig";
 import type { MyListingsDialogsProps } from "./MyListingsDialogs";
@@ -18,6 +19,19 @@ export function useMyListingsModals(...args: Parameters<typeof useListingDialogS
         isSparesSoldOpen, setIsSparesSoldOpen, sparesSoldReason, setSparesSoldReason, isSpareSelling,
         setIsSpareSelling, boostAd, setBoostAd, isBoostOpen, setIsBoostOpen,
     } = listingDialogStateState;
+
+  const [pending, setPending] = useState(false);
+  const runDecision = async (action: () => Promise<void>) => {
+    if (pending) return;
+    setPending(true);
+    try {
+      await action();
+    } catch {
+      // useUserListingManagement publishes the error. Keep the selection for retry.
+    } finally {
+      setPending(false);
+    }
+  };
 
   const confirmDeleteAd = async () => {
     if (!adToDelete) return;
@@ -86,18 +100,19 @@ export function useMyListingsModals(...args: Parameters<typeof useListingDialogS
   };
 
   const dialogProps: MyListingsDialogsProps = {
+    pending,
     adToDelete,
     isDeleteAdOpen,
     setIsDeleteAdOpen,
-    confirmDeleteAd,
+    confirmDeleteAd: () => runDecision(confirmDeleteAd),
     adToDeactivate,
     isDeactivateOpen,
     setIsDeactivateOpen,
-    confirmDeactivate,
+    confirmDeactivate: () => runDecision(confirmDeactivate),
     adToActivate,
     isActivateOpen,
     setIsActivateOpen,
-    confirmActivate,
+    confirmActivate: () => runDecision(confirmActivate),
     isSoldOpen,
     setIsSoldOpen,
     soldReason,
