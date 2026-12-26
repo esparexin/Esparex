@@ -1,4 +1,5 @@
 "use client";
+import { Label } from "@esparex/ui";
 import { Controller } from "react-hook-form";
 import { type PlanType } from "./PlanFormHelpers";
 import { usePlanEditor } from './usePlanEditor';
@@ -7,12 +8,13 @@ export function renderPlanType(planEditorState: NonNullable<ReturnType<typeof us
     const { isEdit, setValue, control, isDefault, inputCls, labelCls } = planEditorState;
     return (
         <div>
-          <label className={labelCls}>Plan Type</label>
+          <Label htmlFor="plan-type" className={labelCls}>Plan Type</Label>
           <Controller
             name="type"
             control={control}
             render={({ field }) => (
               <select
+                id="plan-type"
                 {...field}
                 disabled={isEdit}
                 className={inputCls + " font-medium" + (isEdit ? " cursor-not-allowed opacity-60" : " cursor-pointer")}
@@ -28,15 +30,14 @@ export function renderPlanType(planEditorState: NonNullable<ReturnType<typeof us
                   }
                 }}
               >
-                <option value="FREE_DEFAULT">🆓 Free Plan (Default)</option>
-                <option value="AD_PACK">📦 Ad Pack</option>
-                <option value="BOOST_AD">⚡ Boost Ad</option>
+                <option value="FREE_DEFAULT">Free Plan (Default)</option>
+                <option value="AD_PACK">Ad Pack</option>
+                <option value="BOOST_AD">Boost Ad</option>
                 <option value="SPOTLIGHT">Spotlight</option>
-                <option value="SMART_ALERT">🔔 Smart Alert</option>
+                <option value="SMART_ALERT">Smart Alert</option>
               </select>
             )}
           />
-          {isEdit && <p className="mt-1 text-tiny text-foreground-subtle">Plan Type cannot be changed after creation.</p>}
         </div>
     );
 }

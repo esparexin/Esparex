@@ -2,7 +2,7 @@
 import { scrollToFirstError } from "@/lib/formHelpers";
 import { SafeImage } from "@/components/common/SafeImage";
 import { useEffect, useRef } from "react";
-import { Button, Card, CheckCircle2, FormError, Input, Label, Lock, User } from "@esparex/ui";
+import { Button, Card, CheckCircle2, FormError, Input, Field, User } from "@esparex/ui";
 import { PROFILE_PHOTO_ACCEPT } from "@/lib/uploads/profilePhotoUpload";
 import { PersonalProfileEmailSection } from "./PersonalProfileEmailSection";
 import { PersonalProfileGstSection } from "./PersonalProfileGstSection";
@@ -79,21 +79,14 @@ export function PersonalTab(props: PersonalTabProps) {
 
                     {/* 3-Column Responsive Form Grid */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                        <div className="flex flex-col gap-1.5 scroll-mt-[calc(6rem+env(safe-area-inset-top,0px))]">
-                            <Label htmlFor="profile-name" className="text-body font-semibold text-foreground-secondary">
-                                Full name <span className="text-destructive ml-0.5">*</span>
-                            </Label>
-                            <Input id="profile-name" aria-invalid={!!nameError} aria-describedby={nameError ? "profile-name-error" : undefined} type="text" placeholder="Enter your full name" className="h-11 text-body-lg md:text-body rounded-xl border-border bg-card px-3.5 font-normal text-foreground placeholder:text-body-lg md:placeholder:text-body placeholder:text-foreground-subtle focus-visible:ring-2 focus-visible:ring-primary" {...form.register("name")} />
-                            <FormError id="profile-name-error" message={nameError} />
-                        </div>
+                        <Field id="profile-name" label="Full name" required error={nameError}
+                            labelClassName="text-body font-semibold text-foreground-secondary">
+                            <Input autoComplete="name" type="text" placeholder="Enter your full name" className="h-11 text-body-lg md:text-body rounded-xl border-border bg-card px-3.5 font-normal text-foreground placeholder:text-body-lg md:placeholder:text-body placeholder:text-foreground-subtle focus-visible:ring-2 focus-visible:ring-primary scroll-mt-[calc(7.5rem+env(safe-area-inset-top,0px))]" {...form.register("name")} />
+                        </Field>
 
-                        <div className="flex flex-col gap-1.5 scroll-mt-[calc(6rem+env(safe-area-inset-top,0px))]">
-                            <Label htmlFor="profile-mobile" className="text-body font-semibold text-foreground-secondary">Mobile number</Label>
-                            <div className="relative">
-                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 size-[theme(spacing[3.5])] text-foreground-subtle pointer-events-none" />
-                                <Input id="profile-mobile" type="tel" value={formattedMobile} readOnly tabIndex={-1} className="h-11 text-body-lg md:text-body pl-10 pr-3.5 rounded-xl border-border bg-muted/40 text-foreground-secondary font-normal cursor-not-allowed select-none" />
-                            </div>
-                        </div>
+                        <Field id="profile-mobile" label="Mobile number" labelClassName="text-body font-semibold text-foreground-secondary">
+                            <Input type="tel" value={formattedMobile} readOnly tabIndex={-1} className="h-11 text-body-lg md:text-body rounded-xl border-border bg-muted/40 text-foreground-secondary font-normal cursor-not-allowed select-none scroll-mt-[calc(7.5rem+env(safe-area-inset-top,0px))]" />
+                        </Field>
 
                         <PersonalProfileMobileVisibilitySection control={form.control} />
 

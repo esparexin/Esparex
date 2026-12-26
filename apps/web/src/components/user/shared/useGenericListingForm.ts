@@ -1,7 +1,6 @@
 "use client";
 
 import { FieldValues, UseFormReturn } from "react-hook-form";
-import logger from "@/lib/logger";
 import { 
     createRemoteListingImages,
 } from "./listingFormShared";
@@ -37,23 +36,14 @@ export function useGenericListingForm<T extends FieldValues>({
     } = useListingImages({
         maxImages,
     });
-    const { isFetchingData } = useListingEditPreload<Record<string, unknown>>({
-        editId,
-        onPayload: async (payload) => {
-            if (Array.isArray(payload.images) && payload.images.length > 0) {
-                setImages(createRemoteListingImages(payload.images));
-            }
-
-            if (onDataLoaded) {
-                await onDataLoaded(payload);
-                return;
-            }
-
-            form.reset(buildGenericListingEditResetValues(payload) as Parameters<typeof form.reset>[0]);
-        },
-        onError: (error) => {
-            logger.error("Failed to load listing", error);
-        },
+    const editLoad = useListingEditPreload(editId, async listing => {
+        setImages(createRemoteListingImages(listing.images));
+        const payload = { ...listing };
+        if (onDataLoaded) {
+            await onDataLoaded(payload);
+            return;
+        }
+        form.reset(buildGenericListingEditResetValues(payload) as Parameters<typeof form.reset>[0]);
     });
 
     return {
@@ -61,7 +51,7 @@ export function useGenericListingForm<T extends FieldValues>({
         setImages,
         addImages,
         removeImage,
-        isFetchingData,
+        ...editLoad,
         businessData,
     };
 }

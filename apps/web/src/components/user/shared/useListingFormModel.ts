@@ -68,7 +68,7 @@ export function useListingFormModel({ config, editId }: { config: ListingFormCon
         }
     }, [isService, serviceCatalog, sparePartCatalog]);
 
-    const { images, addImages, removeImage, isFetchingData, businessData, onValidSubmit, isSubmitting } = useListingFormOrchestration({
+    const { images, addImages, removeImage, isFetchingData, retryLoad, businessData, onValidSubmit, isSubmitting } = useListingFormOrchestration({
         config,
         form,
         editId,
@@ -105,7 +105,7 @@ export function useListingFormModel({ config, editId }: { config: ListingFormCon
         void loadCatalogItems(selectedCategoryId);
     };
 
-    const sharedProps = useListingFormProps({
+    const formProps = useListingFormProps({
         form,
         images,
         onImageUpload: addImages,
@@ -115,6 +115,7 @@ export function useListingFormModel({ config, editId }: { config: ListingFormCon
         onValidSubmit,
         businessData,
     });
+    const sharedProps = { ...formProps, retryLoad };
 
     return {
         config, isEditMode, router, submitted, register, setValue, errors, categoryId, brandId,

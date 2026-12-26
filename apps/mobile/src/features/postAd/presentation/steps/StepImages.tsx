@@ -1,7 +1,6 @@
 import React, { useCallback, useMemo } from 'react';
 import { View, ScrollView, Alert, StyleSheet } from 'react-native';
-import { AppText, Center, AppIcon } from '@esparex/mobile-ui';
-import { base } from '@esparex/design-tokens';
+import { AppText } from '@esparex/mobile-ui';
 import { MAX_AD_IMAGES } from '@esparex/contracts';
 import { usePostAdDraft } from '../../usePostAdDraft';
 import { ImageGrid, AddPhotoButton } from '../components/ImagePickerComponents';
@@ -12,8 +11,8 @@ import { services } from '../../../../bootstrap';
  *
  * Responsibilities:
  * - Read current localImages/pickedImages from draft
- * - Pick photos up to MAX_AD_IMAGES (5 photos)
- * - Show Cover badge on the primary photo
+ * - Pick photos up to MAX_AD_IMAGES
+ * - Explain cover order
  * - Remove individual images
  */
 export const StepImages = () => {
@@ -88,8 +87,8 @@ export const StepImages = () => {
       <AppText variant="h3" className="text-foreground font-bold mb-1">
         Add Photos
       </AppText>
-      <AppText variant="caption" className="text-foreground-secondary mb-5">
-        Listings with clear photos get up to 5x more responses. Add up to {MAX_AD_IMAGES} photos.
+      <AppText variant="caption" className="text-foreground-secondary mb-4">
+        {images.length ? `${images.length} of ${MAX_AD_IMAGES} photos added` : `Add up to ${MAX_AD_IMAGES} photos.`}
       </AppText>
 
       {/* Thumbnail grid + add button */}
@@ -98,25 +97,14 @@ export const StepImages = () => {
         {canAddMore && <AddPhotoButton onPress={handleAdd} />}
       </View>
 
-      {/* Guidance when no images added yet */}
-      {images.length === 0 && (
-        <Center className="py-8 bg-muted rounded-2xl border border-dashed border-border my-4">
-          <AppIcon name="ImagePlus" size={40} color={base.slate[500]} />
-          <AppText variant="body" className="text-foreground font-semibold mt-3 text-center">
-            Upload at least 1 photo
-          </AppText>
-          <AppText variant="caption" className="text-foreground-secondary text-center mt-1 px-6">
-            The first photo will be shown as the primary cover photo for your ad.
-          </AppText>
-        </Center>
-      )}
-
-      {/* Count indicator */}
-      {images.length > 0 && (
-        <AppText variant="caption" className="text-foreground-secondary text-center font-medium mt-2">
-          {images.length} of {MAX_AD_IMAGES} photos added (First image is Cover)
+      {!images.length && (
+        <AppText variant="body" className="text-foreground font-semibold">
+          Upload at least 1 photo
         </AppText>
       )}
+      <AppText variant="caption" className="text-foreground-secondary mt-1">
+        The first photo will be shown as the primary cover photo for your ad.
+      </AppText>
     </ScrollView>
   );
 };

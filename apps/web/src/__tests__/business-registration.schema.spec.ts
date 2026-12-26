@@ -50,6 +50,20 @@ describe("businessRegistrationSchema", () => {
         }
     });
 
+    it("keeps registered and edited descriptions within the same wire bounds", () => {
+        const { MIN, MAX } = TEXT_LIMITS.DESCRIPTION_EXTENDED;
+        for (const { shape } of [businessRegistrationSchema, businessEditSchema]) {
+            for (const size of [MIN - 1, MIN, MAX, MAX + 1]) {
+                const description = "A".repeat(size);
+                const valid = size >= MIN && size <= MAX;
+                expect(shape.description.safeParse(description).success).toBe(valid);
+                expect(UpdateBusinessPayloadSchema.safeParse({ description }).success).toBe(valid);
+            }
+            expect(shape.address.safeParse("Shop 4, Main Road 000000").success).toBe(false);
+            expect(shape.address.safeParse(validRegistrationPayload.address).success).toBe(true);
+        }
+    });
+
     it("requires current location proof before submission", () => {
         const result = businessRegistrationSchema.safeParse({
             ...validRegistrationPayload,
@@ -70,7 +84,7 @@ describe("businessRegistrationSchema", () => {
 
         expect(result.success).toBe(false);
         expect(result.error?.flatten().fieldErrors.address).toContain(
-            "Enter full address including 6-digit pincode",
+            "Address must include a valid 6-digit pincode",
         );
     });
 

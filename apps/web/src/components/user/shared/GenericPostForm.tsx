@@ -51,9 +51,7 @@ export function GenericPostForm<TFormValues extends GenericPostFormValues>({
 }: GenericPostFormProps<TFormValues>) {
     const imagesError = getFirstFormErrorMessage((form.formState.errors as Record<string, unknown>).images);
     const locationError = getFirstFormErrorMessage((form.formState.errors as Record<string, unknown>).location);
-    const locationHelperText = locationDisplay
-        ? undefined
-        : "Add a Business profile location in Business Hub before publishing.";
+    const locationField = <ListingLocationField display={locationDisplay} error={locationError} />;
 
     return (
         <FormProvider {...form}>
@@ -76,21 +74,9 @@ export function GenericPostForm<TFormValues extends GenericPostFormValues>({
                                 {priceSlot ? (
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
                                         {priceSlot}
-                                        <ListingLocationField 
-                                            display={locationDisplay || ''} 
-                                            fixedLabel="Fixed" 
-                                            error={locationError}
-                                            helperText={locationHelperText}
-                                        />
+                                        {locationField}
                                     </div>
-                                ) : (
-                                    <ListingLocationField 
-                                        display={locationDisplay || ''} 
-                                        fixedLabel="Fixed" 
-                                        error={locationError}
-                                        helperText={locationHelperText}
-                                    />
-                                )}
+                                ) : locationField}
                             </div>
                         </ListingModalBody>
 

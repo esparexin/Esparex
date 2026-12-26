@@ -2,7 +2,7 @@
 
 import { ListingForm } from "@/components/user/shared/ListingForm";
 import { CircuitBoard } from "@esparex/ui";
-import { SPARE_PART_LIMITS, LISTING_TYPE, PostSparePartFormSchema } from "@esparex/contracts";
+import { SPARE_PART_LIMITS, LISTING_TYPE, TEXT_LIMITS, PostSparePartFormSchema } from "@esparex/contracts";
 import type { ListingFormConfig } from "@/components/user/shared/listingFormConfig";
 
 const sparePartFormConfig: ListingFormConfig = {
@@ -25,8 +25,7 @@ const sparePartFormConfig: ListingFormConfig = {
     descriptionProps: {
         label: "Description & Supported Models",
         placeholder: "List compatible device models (e.g. MacBook Pro A2338, iPhone 14 Pro), part condition, warranty, or specifications...",
-        helperText: "Specify all compatible models, part numbers, and condition to help buyers find your part.",
-        maxLength: 2000,
+        maxLength: TEXT_LIMITS.DESCRIPTION_EXTENDED.MAX,
     },
     defaultValues: {
         title: "",
@@ -39,5 +38,5 @@ const sparePartFormConfig: ListingFormConfig = {
 };
 
 export default function PostSparePartForm({ editSparePartId }: { editSparePartId?: string }) {
-    return <ListingForm config={sparePartFormConfig} editId={editSparePartId} />;
+    return <ListingForm key={editSparePartId} config={sparePartFormConfig} editId={editSparePartId} />;
 }
