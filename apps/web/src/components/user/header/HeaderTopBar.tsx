@@ -32,7 +32,7 @@ export function HeaderTopBar({
     : DEFAULT_APP_LOCATION.display;
 
   return (
-    <div className="flex items-center px-3.5 h-12 bg-muted/40 border-b border-border/50 text-caption text-foreground-secondary gap-2">
+    <div className="flex items-center px-3 h-12 bg-background text-caption text-foreground-secondary gap-2">
       <button
         type="button"
         data-focus-fallback="header-home"
@@ -57,11 +57,11 @@ export function HeaderTopBar({
           onClickCapture={focusSheetTrigger}
           data-focus-fallback="header-location-toggle"
           onClick={onOpenLocationSelector}
-          className="ml-auto flex items-center justify-end gap-1.5 flex-1 min-w-0 max-w-[220px] sm:max-w-[260px] h-full text-right hover:text-primary transition-colors cursor-pointer group rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="ml-auto flex items-center justify-end gap-1.5 flex-1 min-w-0 max-w-fit h-full text-right hover:text-primary transition-colors cursor-pointer group rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={`Current location: ${displayLocation}. Tap to change location.`}
         >
-          <MapPin className="h-4 w-4 text-primary shrink-0 group-hover:scale-105 transition-transform" />
-          <span className="truncate block min-w-0 flex-1 text-left text-caption font-medium text-foreground">
+          <MapPin className="h-4 w-4 text-success-dark dark:text-success shrink-0 group-hover:scale-105 transition-transform" />
+          <span className="truncate block min-w-0 flex-1 text-left text-caption font-semibold text-foreground">
             {displayLocation}
           </span>
           <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0 ml-0.5" />

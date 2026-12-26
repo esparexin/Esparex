@@ -87,23 +87,23 @@ export function BottomNavChrome({ isMobile }: { isMobile: boolean }) {
                         disabled={!canPost}
                         aria-label="Create a new listing"
                         className={cn(
-                            "flex h-[54px] w-[58px] shrink-0 flex-col items-center justify-start gap-0.5 rounded-xl px-1 pt-0.5 text-center transition-transform active:scale-95",
+                            "flex h-16 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-safe:transition-transform motion-safe:active:scale-95",
                             !canPost && "cursor-not-allowed opacity-50"
                         )}
                     >
                         <div
                             className={cn(
-                                "flex h-9 w-9 items-center justify-center rounded-full shadow-md transition-transform",
+                                "-mt-3 flex size-11 shrink-0 items-center justify-center rounded-full ring-4 ring-background",
                                 canPost
-                                    ? "bg-primary text-primary-foreground shadow-primary/20"
+                                    ? "bg-primary text-primary-foreground"
                                     : "bg-muted text-muted-foreground"
                             )}
                         >
-                            <PlusCircle className="h-5 w-5" />
+                            <PlusCircle className="size-6" aria-hidden="true" />
                         </div>
                         <span
                             className={cn(
-                                "text-tiny font-normal leading-tight",
+                                "text-tiny font-semibold leading-none",
                                 canPost ? "text-link" : "text-muted-foreground"
                             )}
                         >

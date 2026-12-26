@@ -12,12 +12,12 @@ export function HomeFeedClient(...args: Parameters<typeof useHomeFeedClientModel
     const homeFeedClientModelState = useHomeFeedClientModel(...args);
     const {
         setCursor, nextCursor, selectedType, setSelectedType, isPlaceholderData, isLoading, isFetching, isError, refetch,
-        displayedAds, canLoadMore,
+        displayedAds, canLoadMore, refreshingEmptyPage,
     } = homeFeedClientModelState;
     const feed = useRef<HTMLElement>(null);
     const [reserveFeedHeight, setReserveFeedHeight] = useState(false);
     const results = useRef<HTMLDivElement>(null);
-    const loadingGrid = !isError && (isLoading || isFetching) && displayedAds.length === 0;
+    const loadingGrid = !isError && (isLoading || (isFetching && !refreshingEmptyPage)) && displayedAds.length === 0;
     const pendingTab = loadingGrid && isPlaceholderData;
 
     useLayoutEffect(() => {
@@ -70,19 +70,19 @@ export function HomeFeedClient(...args: Parameters<typeof useHomeFeedClientModel
             ref={feed} role="region"
             aria-label="Explore listings"
             aria-labelledby="home-feed-heading"
-            className="flex flex-auto flex-col pt-2 pb-8 md:pt-3 md:pb-12"
+            className="flex flex-auto flex-col pb-8 md:pt-3 md:pb-12"
         >
             <div className={cn(
-                "mx-auto flex w-full max-w-7xl flex-auto flex-col px-4 sm:px-6 lg:px-8",
+                "mx-auto flex w-full max-w-7xl flex-auto flex-col px-3 sm:px-6 lg:px-8",
                 reserveFeedHeight && "min-h-[var(--home-height)]"
             )}>
-                <div className="mb-2 space-y-1">
-                    <div className="flex items-center justify-between gap-2">
+                <div className="mb-3 md:space-y-1">
+                    <div className="sr-only md:not-sr-only md:flex md:items-center md:justify-between md:gap-2">
                         <h2 id="home-feed-heading" className="text-h4 font-semibold tracking-tight text-foreground">
                             Explore listings
                         </h2>
                         <span role="status" className="text-caption text-foreground-secondary">
-                            {loadingGrid ? "Loading listings" : isFetching && displayedAds.length > 0 ? "Updating…" : ""}
+                            {loadingGrid ? "Loading listings" : isFetching ? "Updating…" : ""}
                         </span>
                     </div>
                     <ListingTypeTabs activeType={selectedType} onTypeChange={changeType} />
@@ -100,7 +100,7 @@ export function HomeFeedClient(...args: Parameters<typeof useHomeFeedClientModel
                                 <>
                                     <div aria-busy={isFetching} className={cn(gridCardLayout.grid, "transition-opacity duration-200", isFetching && "opacity-80")}>
                                         {displayedAds.map((ad, index) => (
-                                            <AdCardGrid key={ad.id} showBusinessBadge={false}
+                                            <AdCardGrid key={ad.id} showBusinessBadge={false} className={gridCardLayout.homeCard}
                                                 ad={ad}
                                                 href={buildPublicListingDetailRoute({
                                                     id: ad.id,

@@ -80,8 +80,8 @@ export function Header(props: HeaderProps) {
                     onKeyDown={(event) => {
                       if (event.key === "Escape" && !event.nativeEvent.isComposing) event.currentTarget.blur();
                     }}
-                    className="w-full pl-11 h-11 bg-muted border-transparent focus-visible:bg-background focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-all rounded-xl text-body-lg md:text-body placeholder:text-foreground-subtle"
-                    placeholder="Search devices, parts, services"
+                    className="w-full pl-11 h-11 bg-background border-foreground-secondary focus-visible:bg-background focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-all rounded-xl text-body-lg md:text-body placeholder:text-foreground-subtle"
+                    placeholder="Search model or part"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onBlur={() => { if (!searchQuery.trim() && chromePolicy.showStickySearch) setIsMobileSearchEditing(false); }}
@@ -96,22 +96,20 @@ export function Header(props: HeaderProps) {
                   </button>
                 </form>
               )}
-              <div className="flex items-center gap-1">
-                {!chromePolicy.showMobileBottomNav && !isLoggedIn && !isAuthLoading && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-11 w-11 rounded-xl text-foreground hover:bg-muted cursor-pointer"
-                    onClickCapture={focusSheetTrigger} onClick={onShowLogin}
-                    aria-label="Log in to Esparex"
-                  >
-                    <LogIn className="h-5 w-5" />
-                  </Button>
-                )}
-                {isLoggedIn && (
-                  <NotificationBellDropdown notificationsData={notificationsData} unreadCount={notifUnreadCount} onRefresh={refetchNotifications} variant="mobile" />
-                )}
-              </div>
+              {!chromePolicy.showMobileBottomNav && !isLoggedIn && !isAuthLoading && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-11 w-11 rounded-xl text-foreground hover:bg-muted cursor-pointer"
+                  onClickCapture={focusSheetTrigger} onClick={onShowLogin}
+                  aria-label="Log in to Esparex"
+                >
+                  <LogIn className="h-5 w-5" />
+                </Button>
+              )}
+              {isLoggedIn && (
+                <NotificationBellDropdown notificationsData={notificationsData} unreadCount={notifUnreadCount} onRefresh={refetchNotifications} variant="mobile" />
+              )}
             </div>
           )}
         </div>

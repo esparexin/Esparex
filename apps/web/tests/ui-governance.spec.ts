@@ -237,7 +237,7 @@ test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
         const trigger = page.getByRole("button", { name: "More actions" });
         await trigger.press("Enter");
         const create = page.getByRole("menuitem", { name: "Create Smart Alert" });
-        await page.keyboard.press("End");
+        await page.keyboard.press("Home");
         await expect(create).toBeFocused();
         await page.keyboard.press("Enter");
         const dialog = page.getByRole("dialog", { name: "Create Smart Alert" });
