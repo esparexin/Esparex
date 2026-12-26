@@ -3,6 +3,7 @@ import { test, expect } from "@playwright/test";
 import { API_ROUTES, installPublicPageMocks, reviewResponse } from "./fixtures/userExperience";
 import { rotateWithKeyboard, simulateKeyboardPan, expectKeyboardCoverage, fulfillJson, installAuthenticatedUserApiMocks, smokeLocation, seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
 
+const searchUrl = `**/api/v1/${API_ROUTES.USER.LOCATIONS}?*`;
 const nearbyUrl = `**/api/v1/${API_ROUTES.USER.LOCATIONS_NEARBY}`;
 const city = { ...smokeLocation, level: "city", isActive: true, isPopular: false };
 
@@ -10,14 +11,14 @@ async function openLocation(page: import("@playwright/test").Page, touch = false
     await page.setViewportSize({ width: 390, height: 844 });
     await seedAuthenticatedUserSession(page.context());
     await installAuthenticatedUserApiMocks(page);
-    await page.route(`**/api/v1/${API_ROUTES.USER.LOCATIONS}?*`, route => fulfillJson(route, reviewResponse(route.request().url())));
+    await page.route(searchUrl, route => fulfillJson(route, reviewResponse(route.request().url())));
     await page.route(nearbyUrl, route => fulfillJson(route, { success: true, data: [] }));
     await page.goto("/");
     const trigger = page.getByRole("button", { name: /^Current location:/ });
     await expect(trigger).toHaveAccessibleName(new RegExp(smokeLocation.city));
     if (touch) await trigger.click();
     else await trigger.press("Enter");
-    return trigger;
+    return { trigger, sheet: page.getByRole("dialog", { name: "Select Location" }) };
 }
 
 test.describe("Location Subsystem Real Browser Verification", () => {
@@ -28,19 +29,21 @@ test.describe("Location Subsystem Real Browser Verification", () => {
             ...city, id: "64b0000000000000000000bc", locationId: "64b0000000000000000000bc",
             level: "district", display: "Hyderabad District, Telangana",
         };
-        await page.route(`**/api/v1/${API_ROUTES.USER.LOCATIONS}?*`, route =>
-            fulfillJson(route, { success: true, data: [district, smokeLocation] }));
+        await page.route(searchUrl, route => fulfillJson(route, { success: true, data: [district, smokeLocation] }));
         await page.route(nearbyUrl, route => fulfillJson(route, { success: true, data: [city, district, district] }));
         await page.goto("/");
         const input = page.getByRole("combobox", { name: "Location search and selection" });
         await expect(input).toHaveValue(new RegExp(smokeLocation.city));
         await input.click();
         await expect(page.getByRole("group", { name: "Nearby Locations" }).getByRole("option")).toHaveText([district.display]);
+        const gps = page.getByRole("button", { name: "Detect current location using GPS" });
         await input.fill("Hyd");
+        await expect(gps).toBeHidden();
         const options = page.getByRole("option");
         await expect(options).toHaveText([district.display, smokeLocation.display]);
         await expect(options.first().locator("strong")).toHaveText("Hyd");
         await page.getByRole("button", { name: "Clear search" }).click();
+        await expect(gps).toBeVisible();
         await expect(input).toBeFocused();
         await input.fill("Hyd");
         await expect(options.last()).toHaveAttribute("aria-selected", "true");
@@ -57,18 +60,19 @@ test.describe("Location Subsystem Real Browser Verification", () => {
     });
 
     test("typing hides stale rows and a failed search can be retried without changing the selection", async ({ page }) => {
-        const trigger = await openLocation(page);
-        const sheet = page.getByRole("dialog", { name: "Select Location" });
+        const { trigger, sheet } = await openLocation(page);
         const input = sheet.getByRole("combobox");
+        const gps = sheet.getByRole("button", { name: "Use Current Location" });
         await input.fill("Hyd");
+        await expect(gps).toBeHidden();
         await expect(sheet.getByRole("option")).toHaveText(smokeLocation.display);
-        await page.route(`**/api/v1/${API_ROUTES.USER.LOCATIONS}?*`, route =>
-            fulfillJson(route, { success: false, error: "Search failed" }, 400), { times: 1 });
+        await page.route(searchUrl, route => fulfillJson(route, { success: false, error: "Search failed" }, 400), { times: 1 });
         await input.fill(smokeLocation.city);
         expect(await sheet.getByRole("option").count()).toBe(0);
         await sheet.getByRole("button", { name: "Try Again" }).click();
         await expect(sheet.getByRole("option")).toHaveText(smokeLocation.display);
         await sheet.getByRole("button", { name: "Clear search" }).click();
+        await expect(gps).toBeVisible();
         await expect(input).toHaveValue("");
         await input.press("Escape");
         await expect(trigger).toHaveAccessibleName(new RegExp(smokeLocation.city));
@@ -92,18 +96,18 @@ test.describe("Location Subsystem Real Browser Verification", () => {
     });
 
     test("six visible choices remain reachable with the mobile keyboard open", async ({ page }) => {
-        await openLocation(page);
-        const sheet = page.getByRole("dialog", { name: "Select Location" });
+        const { sheet } = await openLocation(page);
         const input = sheet.getByRole("combobox");
         const choices = Array.from({ length: 8 }, (_, index) => {
             const id = (index + 1).toString(16).padStart(24, "0");
             return { ...smokeLocation, id, locationId: id, display: `${smokeLocation.city}, District ${index + 1}, ${smokeLocation.state}` };
         });
-        await page.route(`**/api/v1/${API_ROUTES.USER.LOCATIONS}?*`, route => fulfillJson(route, { success: true, data: choices }));
+        await page.route(searchUrl, route => fulfillJson(route, { success: true, data: choices }));
         await simulateKeyboardPan(page);
         await input.fill("Hyd");
         const options = sheet.getByRole("option");
         await expect(options).toHaveText(choices.slice(0, 6).map(choice => choice.display));
+        await expect(sheet.getByRole("button", { name: "Use Current Location" })).toBeHidden();
         await input.press("End");
         await expect(input).toHaveAttribute("aria-activedescendant", "location-option-5");
         await expect(options.last()).toBeInViewport();
@@ -135,8 +139,7 @@ test.describe("Location Subsystem Real Browser Verification", () => {
     });
 
     test("location search stays visible when the mobile keyboard pans the viewport", async ({ page }) => {
-        const trigger = await openLocation(page);
-        const sheet = page.getByRole("dialog", { name: "Select Location" });
+        const { trigger, sheet } = await openLocation(page);
         const input = sheet.getByRole("combobox");
         await expect(input).toBeFocused();
         await expect(sheet).toHaveCSS("animation-name", "none");
@@ -157,8 +160,7 @@ test.describe("Location Subsystem Real Browser Verification", () => {
     });
 
     test("rotating a location sheet retains the query, result and keyboard state", async ({ page }) => {
-        const trigger = await openLocation(page, true);
-        const sheet = page.getByRole("dialog", { name: "Select Location" });
+        const { trigger, sheet } = await openLocation(page, true);
         const input = sheet.getByRole("combobox", { name: "Search city, area or district" });
         await input.fill(smokeLocation.city);
         const result = sheet.getByRole("option").first();
@@ -179,8 +181,7 @@ test.describe("Location Subsystem Real Browser Verification", () => {
     });
 
     test("closing a rotated picker restores focus to the visible location control", async ({ page }) => {
-        await openLocation(page, true);
-        const sheet = page.getByRole("dialog", { name: "Select Location" });
+        const { sheet } = await openLocation(page, true);
         await expect(sheet.getByRole("combobox")).toBeFocused();
         await page.setViewportSize({ width: 844, height: 390 });
         await expect(sheet).toBeVisible();
@@ -217,16 +218,15 @@ test.describe("Location Subsystem Real Browser Verification", () => {
     });
 
     test("2. Verifies location storage persistence in real browser localStorage & cookie boundary", async ({ page }) => {
-        const trigger = await openLocation(page, true);
+        const { trigger, sheet } = await openLocation(page, true);
         const id = "64b0000000000000000000bc";
         const area = { ...city, id, locationId: id, level: "area", display: "Central, Hyderabad" };
         await page.route(nearbyUrl, route => {
             expect(route.request().postDataJSON()).toEqual(city.coordinates);
             return fulfillJson(route, { success: true, data: [city, area, area] });
         });
-        await page.route(`**/api/v1/${API_ROUTES.USER.LOCATIONS}?*`, route =>
-            fulfillJson(route, { success: true, data: [city] }));
-        const input = page.getByRole("dialog").getByRole("combobox");
+        await page.route(searchUrl, route => fulfillJson(route, { success: true, data: [city] }));
+        const input = sheet.getByRole("combobox");
         const recent = page.getByRole("group", { name: "Recent Locations" });
         await expect(recent).toHaveCount(0);
         await input.fill("Hyderabad");

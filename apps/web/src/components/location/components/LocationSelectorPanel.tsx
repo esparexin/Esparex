@@ -88,34 +88,35 @@ export function LocationSelectorPanel({
                     ) : null}
                 </div>
 
-                {/* 2. Auto-Detect / GPS Tile (Directly Below Search) */}
-                <Button
-                    type="button"
-                    variant="outline"
-                    className={cn(
-                        "h-auto min-h-11 w-full landscape:w-auto landscape:max-w-[40%] justify-between rounded-xl border-primary/25 bg-primary/5 px-3 py-2 text-body font-medium text-primary hover:bg-primary/10 transition-colors cursor-pointer",
-                        isDetecting && "border-primary/50 bg-primary/10"
-                    )}
-                    disabled={disabled || isDetecting || !!successFeedback}
-                    onClick={handlePanelDetect}
-                >
-                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                        {successFeedback ? (
-                            <Target className="h-4 w-4 shrink-0 text-success-dark dark:text-success" />
-                        ) : (
-                            <Target className={cn("h-4 w-4 shrink-0 text-primary", isDetecting && "animate-spin")} />
+                {!query && (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        className={cn(
+                            "h-auto min-h-11 w-full landscape:w-auto landscape:max-w-[40%] justify-between rounded-xl border-primary/25 bg-primary/5 px-3 py-2 text-body font-medium text-primary hover:bg-primary/10 transition-colors cursor-pointer",
+                            isDetecting && "border-primary/50 bg-primary/10"
                         )}
-                        <div className="flex flex-col items-start leading-tight min-w-0 flex-1 text-left">
+                        disabled={disabled || isDetecting || !!successFeedback}
+                        onClick={handlePanelDetect}
+                    >
+                        <div className="flex min-w-0 flex-1 items-center gap-2.5">
                             {successFeedback ? (
-                                <span className="text-success-dark dark:text-success font-semibold truncate w-full text-body">{successFeedback}</span>
-                            ) : isDetecting ? (
-                                <span className="truncate w-full text-caption text-primary">{detectFeedback || "Detecting location..."}</span>
+                                <Target className="h-4 w-4 shrink-0 text-success-dark dark:text-success" />
                             ) : (
-                                <span className="truncate w-full font-semibold text-foreground text-body">Use Current Location</span>
+                                <Target className={cn("h-4 w-4 shrink-0 text-primary", isDetecting && "animate-spin")} />
                             )}
+                            <div className="flex flex-col items-start leading-tight min-w-0 flex-1 text-left">
+                                {successFeedback ? (
+                                    <span className="text-success-dark dark:text-success font-semibold truncate w-full text-body">{successFeedback}</span>
+                                ) : isDetecting ? (
+                                    <span className="truncate w-full text-caption text-primary">{detectFeedback || "Detecting location..."}</span>
+                                ) : (
+                                    <span className="truncate w-full font-semibold text-foreground text-body">Use Current Location</span>
+                                )}
+                            </div>
                         </div>
-                    </div>
-                </Button>
+                    </Button>
+                )}
 
                 {/* Error Feedback */}
                 {detectFeedback && !isDetecting && (
