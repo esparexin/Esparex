@@ -187,7 +187,7 @@ test('Login restores header focus when pointer activation does not focus the tri
     localStorage.setItem('esparex_cookie_consent', 'declined');
   });
   await page.goto('/');
-  const login = page.getByRole('button', { name: /^(Login|Log in to Esparex)$/ });
+  const login = page.getByRole('button', { name: /^(Login|Account)$/ });
   const dialog = page.getByRole('dialog', { name: 'Authentication' });
   await expect(login).toBeVisible();
   // Match WebKit tap behavior even in browsers that focus buttons on mouse down.

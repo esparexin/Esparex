@@ -1,4 +1,6 @@
 "use client";
+import { useRouter } from "next/navigation";
+import { PUBLIC_BROWSE_PATH } from "@/lib/browseParameters";
 import { useRef } from "react";
 import { focusSheetTrigger } from "@/hooks/useVisualViewport";
 import { Search, LogIn, Button, Input, zIndexStyle } from "@esparex/ui";
@@ -12,10 +14,11 @@ import { renderHeaderToolbar } from './RenderHeaderToolbar';
 
 export { type HeaderProps } from './useHeaderNavigation';
 export function Header(props: HeaderProps) {
+    const router = useRouter();
     const mobileSearch = useRef<HTMLInputElement>(null);
     const headerNavigationState = useHeaderNavigation(props);
     const {
-        navigateTo, isLoggedIn, isAuthLoading, onShowLogin, isMounted, setIsMobileDrawerOpen,
+        navigateTo, isLoggedIn, isAuthLoading, onShowLogin, isMounted,
         chromePolicy, browseParams, stickySearchLabel, notificationsData, notifUnreadCount,
         refetchNotifications, isMobile, showLocationSelector, locationDropdownRef, resolvedHeaderLocation,
         searchQuery, setSearchQuery, handleSearchSubmit, isMobileSearchEditing,
@@ -38,7 +41,6 @@ export function Header(props: HeaderProps) {
             showLocation={chromePolicy.showMobileLocation}
             onNavigateHome={() => navigateTo("home")}
             onOpenLocationSelector={openMobileLocationSelector}
-            onOpenMobileDrawer={() => setIsMobileDrawerOpen(true)}
           />
           {chromePolicy.showMobileSearch && (
             <div className="flex items-center px-3 py-1 bg-background h-14 min-h-[56px] gap-2.5">
@@ -65,10 +67,11 @@ export function Header(props: HeaderProps) {
               ) : (
                 <form className="flex-1 min-w-0 relative" onSubmit={(e) => {
                   mobileSearch.current?.blur();
-                  handleSearchSubmit(e);
+                  e.preventDefault();
+                  if (searchQuery.trim()) handleSearchSubmit();
+                  else router.push(PUBLIC_BROWSE_PATH);
                   setIsMobileSearchEditing(false);
                 }}>
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground-subtle pointer-events-none" />
                   <Input
                     ref={mobileSearch}
                     id="header-mobile-search"
@@ -77,37 +80,42 @@ export function Header(props: HeaderProps) {
                     onKeyDown={(event) => {
                       if (event.key === "Escape" && !event.nativeEvent.isComposing) event.currentTarget.blur();
                     }}
-                    className="w-full pl-9 h-11 bg-muted border-transparent focus-visible:bg-background focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-all rounded-xl text-body-lg md:text-body placeholder:text-foreground-subtle"
-                    placeholder="Search devices, parts, services"
+                    className="w-full pl-11 h-11 bg-background border-foreground-secondary focus-visible:bg-background focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 transition-all rounded-xl text-body-lg md:text-body placeholder:text-foreground-subtle"
+                    placeholder="Search model or part"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onBlur={() => { if (!searchQuery.trim() && chromePolicy.showStickySearch) setIsMobileSearchEditing(false); }}
                     aria-label="Search listings"
                   />
+                  <button
+                    type="submit"
+                    className="absolute inset-y-0 left-0 grid size-11 place-items-center rounded-xl text-foreground-secondary focus-visible:ring-2 focus-visible:ring-ring"
+                    aria-label={searchQuery.trim() ? "Submit search" : "Browse all listings"}
+                  >
+                    <Search className="size-5" aria-hidden="true" />
+                  </button>
                 </form>
               )}
-              <div className="flex items-center gap-1">
-                {!isLoggedIn && !isAuthLoading && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-11 w-11 rounded-xl text-foreground hover:bg-muted cursor-pointer"
-                    onClickCapture={focusSheetTrigger} onClick={onShowLogin}
-                    aria-label="Log in to Esparex"
-                  >
-                    <LogIn className="h-5 w-5" />
-                  </Button>
-                )}
-                {isLoggedIn && (
-                  <NotificationBellDropdown notificationsData={notificationsData} unreadCount={notifUnreadCount} onRefresh={refetchNotifications} variant="mobile" />
-                )}
-              </div>
+              {!chromePolicy.showMobileBottomNav && !isLoggedIn && !isAuthLoading && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-11 w-11 rounded-xl text-foreground hover:bg-muted cursor-pointer"
+                  onClickCapture={focusSheetTrigger} onClick={onShowLogin}
+                  aria-label="Log in to Esparex"
+                >
+                  <LogIn className="h-5 w-5" />
+                </Button>
+              )}
+              {isLoggedIn && (
+                <NotificationBellDropdown notificationsData={notificationsData} unreadCount={notifUnreadCount} onRefresh={refetchNotifications} variant="mobile" />
+              )}
             </div>
           )}
         </div>
 
         {/* The second desktop track reserves the optional More trigger during session restore. */}
-        <BottomNavChrome />
+        <BottomNavChrome isMobile={isMobile} />
       </div>
 
       <LocationOverlayHost

@@ -1,5 +1,6 @@
 "use client";
 
+import { chatBadge } from "@/hooks/useChatUnreadCount";
 import { useMemo } from "react";
 import { BottomNavigation, MoreHorizontal } from "@esparex/ui";
 import {
@@ -44,12 +45,7 @@ export function AccountTabBar({
                   : (found?.label ?? val),
             href: `#${val}`,
             icon: found?.icon ?? MoreHorizontal,
-            badge:
-              val === "messages" && unreadCount > 0
-                ? unreadCount > 99
-                  ? "99+"
-                  : unreadCount
-                : undefined,
+            badge: val === "messages" ? chatBadge(unreadCount) : undefined,
           };
         }),
         { id: "more", label: "More", href: "#more", icon: MoreHorizontal },

@@ -1,7 +1,6 @@
 import type { LucideIcon } from "@esparex/ui";
 import { Bell, Building2, MessageSquare, User as UserIcon, Heart, Package, Settings, CreditCard, ShoppingBag } from "@esparex/ui";
 import { type UserPage } from "@/lib/routeUtils";
-import { isProtectedPath, isProtectedUserPage } from "@/config/protectedRoutes";
 import type { User as AppUser } from "@esparex/contracts";
 import { normalizeBusinessStatus, isBusinessActiveStatus } from "@/lib/status/statusNormalization";
 import { canRegisterBusiness } from "@/guards/businessGuards";
@@ -13,10 +12,7 @@ interface NavigationContext {
   user: AppUser | null;
 }
 
-export interface ResolvedNavigationItem extends WebNavigationItem {
-  page?: UserPage;
-  href?: string;
-}
+export type ResolvedNavigationItem = WebNavigationItem;
 
 export type ProfileTabValue =
   | "personal"
@@ -99,49 +95,26 @@ function resolveBusinessItem(
   return { ...item, label: "Business Hub", page: "business-entry" };
 }
 
-function resolveItem(
-  item: WebNavigationItem,
-  context: NavigationContext
-): ResolvedNavigationItem {
-  if (item.id === "business-hub") {
-    return resolveBusinessItem(item, context.user);
-  }
-  return { ...item };
-}
-
 export function getNavigationItems(
   surface: NavigationSurface,
   context: NavigationContext
 ): ResolvedNavigationItem[] {
   const role = getNavigationRole(context.user);
+  const footer = surface === "mobile-bottom-nav";
+  if (!footer && (!context.isLoggedIn || !context.user)) return [];
 
-  return BASE_NAVIGATION.filter(
-    (item) => {
-      const protectedItem =
-        isProtectedUserPage(item.page) ||
-        (typeof item.href === "string" && isProtectedPath(item.href));
-
-      return (
-        item.showIn.includes(surface) &&
-        item.roles.includes(role) &&
-        (!protectedItem || context.isLoggedIn) &&
-        (context.isLoggedIn || item.roles.includes("guest"))
-      );
-    }
-  ).map((item) => resolveItem(item, context));
-}
-
-export function getNavigationSections(items: ResolvedNavigationItem[]) {
-  return {
-    main: items.filter((item) => item.section === "main"),
-    account: items.filter((item) => item.section === "account"),
-  };
+  // Only the footer exposes guest login triggers for private pages.
+  return BASE_NAVIGATION.filter(item =>
+    item.showIn.includes(surface) && item.roles.includes(role)
+  ).map(item => {
+    if (item.id === "business-hub") return resolveBusinessItem(item, context.user);
+    if (footer && item.page === "messages") return { ...item, label: "Chat" };
+    return item;
+  });
 }
 
 /**
- * Primary tabs shown in the mobile account bottom navigation (P1-1).
- * Moved here from the deprecated `MobileAccountBottomNav` so the tab set is
- * part of the navigation SSOT.
+ * Primary tabs shown in the mobile account bottom navigation.
  */
 export const PRIMARY_PROFILE_TABS: ProfileTabValue[] = ["personal", "mylistings", "messages", "smartalerts"];
 

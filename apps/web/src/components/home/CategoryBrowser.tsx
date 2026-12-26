@@ -1,7 +1,4 @@
-"use client";
-
 import { getCategoryVisual } from "@/config/categoryVisuals";
-import type { CategoryVisual } from "@/config/categoryVisuals";
 import Link from "next/link";
 import type { Category } from "@/lib/api/user/categories";
 import { buildCategoryBrowseRoute } from "@/lib/publicBrowseRoutes";
@@ -30,13 +27,9 @@ export function CategoryBrowser({ categories }: CategoryBrowserProps) {
                     </h2>
                 </div>
 
-                <div className="flex items-start gap-1 overflow-x-auto snap-x scrollbar-hide p-1 sm:flex-wrap sm:gap-3">
+                <div className="flex items-start gap-1 overflow-x-auto snap-x scroll-px-1 scrollbar-hide p-1 sm:flex-wrap sm:gap-3">
                     {displayCategories.map((cat) => {
-                        const slug = cat.slug?.toLowerCase();
-
-                        const config: CategoryVisual = getCategoryVisual(slug || cat.name || "");
-
-                        const Icon = config.icon;
+                        const { icon: Icon, bg, color } = getCategoryVisual(cat.slug || cat.name);
 
                         return (
                             <Link
@@ -47,20 +40,17 @@ export function CategoryBrowser({ categories }: CategoryBrowserProps) {
                                     group flex flex-col items-center justify-center gap-1.5
                                     py-1 md:py-2 px-0 sm:px-1.5 rounded-xl hover:bg-muted/80
                                     transition-colors focus-visible:ring-2 focus-visible:ring-ring
-                                    min-w-16 max-w-24 w-max sm:w-24 shrink-0 snap-start cursor-pointer
+                                    min-w-[max(4rem,21%)] max-w-24 w-max sm:min-w-0 sm:w-24 shrink-0 snap-start cursor-pointer
                                 "
                             >
                                 <div
                                     className={cn(
-                                        "flex size-9 md:size-10 items-center justify-center rounded-xl border border-border/60",
-                                        config.bg || "bg-muted/40"
+                                        "flex h-12 w-14 md:size-10 items-center justify-center rounded-2xl md:rounded-xl",
+                                        bg
                                     )}
                                 >
                                     <Icon
-                                        className={cn(
-                                            "size-5",
-                                            config.color || "text-foreground-subtle"
-                                        )}
+                                        className={cn("size-6 md:size-5", color)}
                                         aria-hidden="true"
                                         focusable="false"
                                     />

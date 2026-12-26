@@ -12,7 +12,7 @@ export function ListingTypeTabs(...args: Parameters<typeof useListingTypeTabsMod
       role="tablist"
       aria-label="Listing type filter"
       className={cn(
-        "flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-hide scroll-smooth py-1 touch-pan-x",
+        "flex items-center justify-between overflow-x-auto scrollbar-hide border-b border-border motion-safe:scroll-smooth md:justify-start md:gap-2 md:border-0 md:py-1",
         className
       )}
     >
@@ -37,14 +37,14 @@ export function ListingTypeTabs(...args: Parameters<typeof useListingTypeTabsMod
             onClick={() => onTypeChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, index)}
             className={cn(
-              "inline-flex items-center justify-center rounded-full border transition-colors duration-150 shrink-0 select-none whitespace-nowrap cursor-pointer",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+              "inline-flex items-center justify-center min-w-11 border-b-2 md:rounded-full md:border transition-colors duration-150 shrink-0 select-none whitespace-nowrap cursor-pointer",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
               compact
-                ? "h-11 md:h-[30px] px-2.5 text-tiny font-semibold"
-                : "h-11 md:h-[34px] px-3 sm:px-3.5 text-caption font-medium",
+                ? "h-11 md:h-[30px] px-1 md:px-2.5 text-tiny font-semibold"
+                : "h-11 md:h-[34px] px-1 md:px-3.5 text-caption font-semibold sm:text-body md:text-caption",
               isActive
-                ? "border-primary bg-primary text-primary-foreground shadow-sm font-semibold"
-                : "border-border/80 bg-card text-foreground hover:bg-muted hover:text-primary"
+                ? "border-primary text-link md:bg-primary md:text-primary-foreground md:shadow-sm"
+                : "border-transparent text-foreground-secondary hover:bg-muted hover:text-link md:border-border/80 md:bg-card md:text-foreground"
             )}
           >
             {showIcons && (
@@ -57,7 +57,8 @@ export function ListingTypeTabs(...args: Parameters<typeof useListingTypeTabsMod
                 aria-hidden="true"
               />
             )}
-            <span>{tab.label}</span>
+            {tab.shortLabel && <span className="md:hidden">{tab.shortLabel}</span>}
+            <span className={tab.shortLabel ? "hidden md:inline" : undefined}>{tab.label}</span>
             {typeof count === "number" && count > 0 && (
               <span
                 className={cn(

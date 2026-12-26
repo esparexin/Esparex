@@ -23,11 +23,10 @@ export function CookieConsentBanner() {
                     : "bottom-0 md:bottom-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:pb-0"
             )}
         >
-            <div className="pointer-events-auto bg-card/90 backdrop-blur-xl border border-border/80 rounded-2xl shadow-xl shadow-black/8 p-3 md:py-2.5 md:px-4 animate-in fade-in slide-in-from-bottom-3 duration-200">
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 md:gap-4">
-                    {/* Content area: Cookie icon + Text + Learn more link */}
+            <div className="pointer-events-auto bg-card/90 backdrop-blur-xl border border-border/80 rounded-2xl shadow-xl shadow-black/8 p-2 md:py-2.5 md:px-4 animate-in fade-in slide-in-from-bottom-3 duration-200">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-1 md:gap-4">
                     <div className="flex items-start md:items-center gap-2.5 min-w-0 flex-1">
-                        <span className="text-body-lg select-none shrink-0 mt-0.5 md:mt-0" role="img" aria-label="Cookie">
+                        <span className="hidden md:block text-body-lg select-none shrink-0" role="img" aria-label="Cookie">
                             🍪
                         </span>
                         <p className="text-caption sm:text-small text-foreground/90 leading-snug md:leading-normal">
@@ -43,12 +42,12 @@ export function CookieConsentBanner() {
                     </div>
 
                     {/* Action buttons */}
-                    <div className="flex items-center gap-2.5 shrink-0 w-full md:w-auto">
+                    <div className="flex items-center gap-1 md:gap-2.5 shrink-0 w-full md:w-auto">
                         <Button
                             type="button"
                             variant="outline"
                             onClick={handleDecline}
-                            className="flex-1 md:flex-none px-3 text-body font-medium rounded-xl border-border bg-card hover:bg-muted/60 text-foreground transition-all shadow-sm active:scale-[0.98]"
+                            className="flex-1 md:flex-none px-2 md:px-3 text-body font-medium rounded-xl border-border bg-card hover:bg-muted/60 text-foreground transition-all shadow-sm active:scale-[0.98]"
                         >
                             Essential
                         </Button>
@@ -56,7 +55,7 @@ export function CookieConsentBanner() {
                             type="button"
                             variant="primary"
                             onClick={handleAccept}
-                            className="flex-1 md:flex-none px-3 text-body font-semibold rounded-xl transition-all shadow-sm active:scale-[0.98]"
+                            className="flex-1 md:flex-none px-2 md:px-3 text-body font-semibold rounded-xl transition-all shadow-sm active:scale-[0.98]"
                         >
                             Accept All
                         </Button>

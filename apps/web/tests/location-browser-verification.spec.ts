@@ -204,7 +204,7 @@ test.describe("Location Subsystem Real Browser Verification", () => {
             });
         });
         await page.goto("/");
-        await page.getByRole("button", { name: /^(?:login|log in to esparex)$/i }).click();
+        await page.getByRole("button", { name: /^(?:login|account)$/i }).click();
         const phone = page.locator('input[name="mobile"]');
         await expect(phone).toBeFocused();
         await page.evaluate(() => window.dispatchEvent(new Event("deny-position")));
