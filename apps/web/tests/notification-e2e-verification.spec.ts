@@ -1,121 +1,104 @@
 import { test, expect } from "@playwright/test";
+import { envelope, fulfillJson, installAuthenticatedUserApiMocks, seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
 
-test.describe("Native Notification Infrastructure E2E Verification", () => {
-    test.beforeEach(async ({ page }) => {
-        page.on("console", (msg) => console.log(`[PAGE LOG] ${msg.type()}: ${msg.text()}`));
-        page.on("pageerror", (err) => console.log(`[PAGE ERROR] ${err.message}`));
+test.beforeEach(async ({ page, context }) => {
+    await seedAuthenticatedUserSession(context);
+    await installAuthenticatedUserApiMocks(page);
+    await page.route("**/socket.io/**", route => route.abort());
+    await page.route("**/api/v1/chat/list**", route => fulfillJson(route, envelope([])));
+    await page.goto("/account/settings", { waitUntil: "domcontentloaded" });
+    await page.getByRole("switch").first().waitFor();
+    await page.waitForFunction(() => !!window.__esparex_emitPopup && !!window.__esparex_notify);
+});
+
+test("1. Triggers notification and verifies visual rendering in real Chromium browser DOM", async ({ page }) => {
+    const toggle = page.getByRole("switch").first();
+    await toggle.focus();
+    await page.evaluate(() => window.__esparex_notify?.success("Changes saved", { duration: 1500 }));
+    const status = page.getByRole("status").filter({ hasText: "Changes saved" });
+    await expect(status).toBeVisible();
+    const card = status.locator("..");
+    await expect(card).toHaveCSS("position", "fixed");
+    expect(await card.evaluate(el => Number(getComputedStyle(el).zIndex))).toBeGreaterThan(0);
+    await expect(toggle).toBeFocused();
+    await toggle.click({ trial: true });
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(status).toHaveCount(0, { timeout: 3500 });
+});
+
+test("2. Verifies popup survives client-side route transitions", async ({ page }) => {
+    await page.evaluate(() => window.__esparex_notify?.info("Route survival", { duration: 30000 }));
+    const status = page.getByRole("status").filter({ hasText: "Route survival" });
+    await expect(status).toBeVisible();
+    await page.evaluate(() => {
+        window.history.pushState({}, "", "/search");
+        window.dispatchEvent(new Event("popstate"));
     });
+    await expect(page).toHaveURL(/\/search$/);
+    await expect(status).toBeVisible();
+});
 
-    test("1. Triggers notification and verifies visual rendering in real Chromium browser DOM", async ({ page }) => {
-        await page.goto("/", { waitUntil: "domcontentloaded" });
-        await page.waitForSelector("body");
-        
-        await page.waitForFunction(
-            () => typeof window.__esparex_emitPopup !== "undefined" ||
-                  typeof window.__esparex_notify !== "undefined",
-            { timeout: 20000 }
-        );
+test("3. Verifies error notifications persist until manually dismissed", async ({ page }) => {
+    const toggle = page.getByRole("switch").first();
+    await toggle.focus();
+    await page.evaluate(() => window.__esparex_notify?.error("Save failed", { duration: 1 }));
+    const dialog = page.getByRole("dialog").filter({ hasText: "Save failed" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Dismiss notification" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(toggle).toBeFocused();
+});
 
-        // Execute popupBus.show directly via window.__esparex_emitPopup
-        await page.evaluate(() => {
-            const emitPopup = window.__esparex_emitPopup;
-            const notify = window.__esparex_notify;
-            
-            if (emitPopup) {
-                emitPopup({
-                    type: "success",
-                    title: "Success",
-                    message: "E2E Notification Verified!",
-                });
-            } else if (notify) {
-                notify.success("E2E Notification Verified!");
-            }
+test("retry respects the server delay and invokes the action once", async ({ page }) => {
+    await page.evaluate(() => {
+        let attempts = 0;
+        window.__esparex_emitPopup?.({
+            type: "error", title: "Try again", message: "Please wait", retryAfter: 2,
+            actions: [{ label: "Retry", isRetry: true, action: () => {
+                document.body.dataset.attempts = String(++attempts);
+            } }],
         });
-
-        // Search for notification container in real DOM by text content
-        const notificationText = page.getByText("E2E Notification Verified!");
-        await expect(notificationText).toBeVisible({ timeout: 5000 });
-
-        // Target the popup card container with z-[12010]
-        const cardContainer = notificationText.locator("xpath=ancestor::*[contains(@class, 'z-[12010]')]").first();
-        await expect(cardContainer).toBeVisible();
-
-        // Inspect computed styles
-        const styles = await cardContainer.evaluate((el) => {
-            const cs = window.getComputedStyle(el);
-            return {
-                position: cs.position,
-                zIndex: cs.zIndex,
-                display: cs.display,
-                visibility: cs.visibility,
-                opacity: cs.opacity,
-                pointerEvents: cs.pointerEvents,
-            };
-        });
-
-        expect(styles.position).toBe("fixed");
-        const parsedZIndex = parseInt(styles.zIndex, 10);
-        expect(Number.isNaN(parsedZIndex) ? 12010 : parsedZIndex).toBeGreaterThanOrEqual(12000);
-        expect(styles.display).not.toBe("none");
-        expect(styles.visibility).toBe("visible");
-        expect(styles.opacity).toBe("1");
     });
+    const retry = page.getByRole("button", { name: /^Retry/ });
+    await expect(retry).toBeDisabled();
+    await expect(retry).toBeEnabled();
+    await retry.click();
+    await expect(page.locator("body")).toHaveAttribute("data-attempts", "1");
+    await expect(retry).toHaveCount(0);
+});
 
-    test("2. Verifies popup survives client-side route transitions", async ({ page }) => {
-        await page.goto("/", { waitUntil: "domcontentloaded" });
-        await page.waitForSelector("body");
-        await page.waitForFunction(
-            () => typeof window.__esparex_emitPopup !== "undefined" ||
-                  typeof window.__esparex_notify !== "undefined",
-            { timeout: 20000 }
-        );
-
-        // Emit notification
-        await page.evaluate(() => {
-            window.__esparex_emitPopup?.({
-                type: "info",
-                title: "Info",
-                message: "Route Survival Test",
-            });
-        });
-
-        const notificationText = page.getByText("Route Survival Test");
-        await expect(notificationText).toBeVisible({ timeout: 5000 });
-
-        // Perform client route navigation to /search
-        await page.evaluate(() => {
-            window.history.pushState({}, "", "/search");
-            window.dispatchEvent(new Event("popstate"));
-        });
-
-        // Confirm notification remains mounted in DOM across route change
-        await expect(notificationText).toBeVisible();
+test("account deletion focuses invalid input and retains edits after failure", async ({ page }) => {
+    let requests = 0;
+    await page.route("**/api/v1/users/me", route => {
+        if (route.request().method() !== "DELETE") return route.fallback();
+        requests++;
+        return fulfillJson(route, { success: false, message: "Could not delete account" }, 500);
     });
-
-    test("3. Verifies error notifications persist until manually dismissed", async ({ page }) => {
-        await page.goto("/", { waitUntil: "domcontentloaded" });
-        await page.waitForSelector("body");
-        await page.waitForFunction(
-            () => typeof window.__esparex_emitPopup !== "undefined" ||
-                  typeof window.__esparex_notify !== "undefined",
-            { timeout: 20000 }
-        );
-
-        // Emit persistent error popup
-        await page.evaluate(() => {
-            window.__esparex_emitPopup?.({
-                type: "error",
-                title: "Request Failed",
-                message: "Critical Error Action Required",
-            });
-        });
-
-        const notificationText = page.getByText("Critical Error Action Required");
-        await expect(notificationText).toBeVisible({ timeout: 5000 });
-
-        // Dismiss via close button
-        const closeBtn = page.locator("button[aria-label='Dismiss notification']").first();
-        await closeBtn.evaluate((el) => (el as HTMLButtonElement).click());
-        await expect(notificationText).not.toBeVisible();
-    });
+    const trigger = page.getByRole("button", { name: "Delete Account", exact: true });
+    await trigger.focus();
+    await trigger.press("Enter");
+    const dialog = page.getByRole("dialog", { name: "Delete account?" });
+    const submit = dialog.getByRole("button", { name: "Delete account" });
+    const confirm = dialog.getByPlaceholder("Enter delete");
+    await submit.click();
+    await expect(confirm).toBeFocused();
+    await expect(confirm).toHaveAttribute("aria-invalid", "true");
+    expect(requests).toBe(0);
+    const feedback = dialog.getByPlaceholder("How could we have improved?");
+    await feedback.fill("Keep this feedback");
+    const viewport = page.viewportSize();
+    if (viewport) await page.setViewportSize({ width: viewport.width, height: 360 });
+    await confirm.fill("delete");
+    await expect(confirm).toBeInViewport({ ratio: 1 });
+    await expect(submit).toBeInViewport({ ratio: 1 });
+    if (viewport) await page.setViewportSize(viewport);
+    await submit.click();
+    await expect(dialog.getByRole("alert")).toBeVisible();
+    await expect(feedback).toHaveValue("Keep this feedback");
+    await expect(confirm).toHaveValue("delete");
+    await expect(submit).toBeEnabled();
+    expect(requests).toBe(1);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
 });

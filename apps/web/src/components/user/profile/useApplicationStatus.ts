@@ -18,10 +18,11 @@ export function useApplicationStatus({
     const category = businessData?.businessType ?? businessData?.businessTypes?.[0];
 
     const confirmWithdraw = async () => {
+        if (isWithdrawing) return;
         setIsWithdrawing(true);
-        setShowWithdrawDialog(false);
         try {
             await withdrawBusiness();
+            setShowWithdrawDialog(false);
             notify.success("Business application withdrawn successfully");
             onWithdraw?.();
         } catch {

@@ -114,9 +114,15 @@ describe("Mobile Keyboard Audit & Viewport Governance Regression Suite", () => {
 
     it("ensures DeleteAccountDialog body max-height adapts to visual viewport height", () => {
         const dialogPath = path.join(webSrc, "components", "user", "profile", "dialogs", "DeleteAccountDialog.tsx");
-        const fileContent = readComponentSource(dialogPath);
+        const dialog = fs.readFileSync(dialogPath, "utf-8");
+        const content = fs.readFileSync(path.join(packagesUiSrc, "feedback", "DialogContent.tsx"), "utf-8");
+        const body = fs.readFileSync(path.join(path.dirname(dialogPath), "RenderDeleteReasons.tsx"), "utf-8");
 
-        expect(fileContent).toContain("var(--visual-viewport-height,100dvh)");
+        expect(dialog).toContain("<DialogContent");
+        expect(dialog).toContain("renderDeleteReasons(deletionFormState)");
+        expect(content).toContain("max-h-[min(100%,calc(var(--visual-viewport-height,100dvh)");
+        expect(body).toContain("min-h-0");
+        expect(body).toContain("overflow-y-auto");
     });
 
     it("ensures SheetContent passes onOpenAutoFocus to Radix primitive", () => {

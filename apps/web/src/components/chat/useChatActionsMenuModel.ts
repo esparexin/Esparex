@@ -36,6 +36,7 @@ export function useChatActionsMenuModel({ conversationId, isArchived = false, on
       setModal(null);
       onActionComplete('block');
     } catch {
+      setModal(null);
       setFeedback('Failed to block. Please try again.');
     } finally {
       setIsSubmitting(false);
@@ -67,6 +68,7 @@ export function useChatActionsMenuModel({ conversationId, isArchived = false, on
       setModal(null);
       onActionComplete('hide');
     } catch {
+      setModal(null);
       setFeedback('Failed to hide. Please try again.');
     } finally {
       setIsSubmitting(false);

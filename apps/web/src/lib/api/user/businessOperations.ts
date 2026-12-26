@@ -1,3 +1,4 @@
+import { compatibleSuccessSchema } from '@esparex/contracts';
 import { apiClient, type EsparexRequestConfig } from '@/lib/api/client';
 import { toApiResult } from '@/lib/api/result';
 import { API_ROUTES } from '@esparex/shared';
@@ -100,57 +101,29 @@ export const getBusinessAds = (id: string, options?: BusinessRequestOptions): Pr
 export const getBusinessSpareParts = (id: string, options?: BusinessRequestOptions): Promise<Ad[]> =>
     getBusinessListings(id, 'spare_part', options);
 
-/**
- * Withdraw/cancel a pending business application.
- * Only works when business status is 'pending'.
- */
-export const withdrawBusiness = async (): Promise<boolean> => {
-    try {
-        await toApiResult<{ message: string }>(
-            apiClient.delete(API_ROUTES.USER.BUSINESS_ME)
-        );
-        return true;
-    } catch (e) {
-        logger.error('Failed to withdraw business application', e);
-        throw e;
-    }
-};
+// Lifecycle endpoints may return just a success message, without a data field.
+const lifecycleSuccess = compatibleSuccessSchema.partial({ data: true });
+const lifecycleOptions = { silent: true, maxRetries: 0 };
 
-export const deactivateBusiness = async (): Promise<boolean> => {
-    try {
-        await toApiResult<{ message: string }>(
-            apiClient.post(API_ROUTES.USER.BUSINESS_DEACTIVATE)
-        );
-        return true;
-    } catch (e) {
-        logger.error('Failed to deactivate business', e);
-        throw e;
+async function confirmBusinessChange(request: Promise<unknown>): Promise<boolean> {
+    const result = lifecycleSuccess.safeParse(await request);
+    if (!result.success || result.data.data === false) {
+        throw new Error("Business change could not be confirmed.");
     }
-};
+    return true;
+}
 
-export const reactivateBusiness = async (): Promise<boolean> => {
-    try {
-        await toApiResult<{ message: string }>(
-            apiClient.post(API_ROUTES.USER.BUSINESS_REACTIVATE)
-        );
-        return true;
-    } catch (e) {
-        logger.error('Failed to reactivate business', e);
-        throw e;
-    }
-};
+export const withdrawBusiness = () =>
+    confirmBusinessChange(apiClient.delete(API_ROUTES.USER.BUSINESS_ME, lifecycleOptions));
 
-export const closeBusiness = async (): Promise<boolean> => {
-    try {
-        await toApiResult<{ message: string }>(
-            apiClient.post(API_ROUTES.USER.BUSINESS_CLOSE)
-        );
-        return true;
-    } catch (e) {
-        logger.error('Failed to close business', e);
-        throw e;
-    }
-};
+export const deactivateBusiness = () =>
+    confirmBusinessChange(apiClient.post(API_ROUTES.USER.BUSINESS_DEACTIVATE, undefined, lifecycleOptions));
+
+export const reactivateBusiness = () =>
+    confirmBusinessChange(apiClient.post(API_ROUTES.USER.BUSINESS_REACTIVATE, undefined, lifecycleOptions));
+
+export const closeBusiness = () =>
+    confirmBusinessChange(apiClient.post(API_ROUTES.USER.BUSINESS_CLOSE, undefined, lifecycleOptions));
 
 export const renewBusiness = async (id: string): Promise<Business | null> => {
     try {

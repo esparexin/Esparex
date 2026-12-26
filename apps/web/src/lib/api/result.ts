@@ -119,3 +119,12 @@ export const toPaginatedApiResult = async <T>(
     return createApiErrorResult(error);
   }
 };
+
+// DELETE returns 204 with an empty body. Older clients also receive an explicit success envelope.
+export function assertDeletionConfirmed(response: unknown) {
+  if (response === "" || response === undefined) return;
+  const result = compatibleSuccessSchema.safeParse(response);
+  if (!result.success || (result.data.data !== null && result.data.data !== true)) {
+    throw new Error("Deletion could not be confirmed.");
+  }
+}

@@ -1,8 +1,9 @@
+import { extractId } from "./listingIdNormalizer";
 import { apiClient } from "@/lib/api/client";
 import { API_ROUTES } from '../../routes';
-import { toApiResult } from '@/lib/api/result';
+import { assertDeletionConfirmed, toApiResult } from '@/lib/api/result';
 import logger from "@/lib/logger";
-import { LISTING_TYPE, ListingTypeValue } from "@esparex/contracts";
+import { LISTING_STATUS, LISTING_TYPE, ListingTypeValue } from "@esparex/contracts";
 import { normalizeListing, stripEmptyObjectIdFields, type UserListing } from './normalizer';
 
 function getDeleteListingEndpoint(id: string | number): string {
@@ -78,16 +79,9 @@ export const deleteListing = async (
     id: string | number,
     _listingType: ListingTypeValue = LISTING_TYPE.AD
 ): Promise<boolean> => {
-    try {
-        const api = await toApiResult<{ success?: boolean }>(
-            apiClient.delete(getDeleteListingEndpoint(id), { silent: true })
-        );
-        if (api.error) throw api.error;
-        return api.data?.success !== false;
-    } catch (e) {
-        logger.error('Failed to delete listing', e);
-        throw e;
-    }
+    const response = await apiClient.delete(getDeleteListingEndpoint(id), { silent: true, maxRetries: 0 });
+    assertDeletionConfirmed(response);
+    return true;
 };
 
 /**
@@ -111,37 +105,24 @@ export const markListingAsSold = async (
     }
 };
 
-/**
- * Deactivates a live listing.
- */
-export const deactivateListing = async (id: string | number): Promise<boolean> => {
-    try {
-        const { data: result, error } = await toApiResult<unknown>(
-            apiClient.patch(API_ROUTES.USER.LISTING_DEACTIVATE(id), undefined, { silent: true })
-        );
-        if (error) throw error;
-        return !!result;
-    } catch (e) {
-        logger.error('Failed to deactivate listing', e);
-        throw e;
+async function changeListingStatus(id: string | number, endpoint: string, expected: string): Promise<boolean> {
+    const { data, error } = await toApiResult<unknown>(
+        apiClient.patch(endpoint, undefined, { silent: true, maxRetries: 0 })
+    );
+    if (error) throw error;
+    if (!data || typeof data !== "object" || !("status" in data) ||
+        data.status !== expected || extractId(data) !== String(id)) {
+        throw new Error("Listing change could not be confirmed.");
     }
-};
+    return true;
+}
 
-/**
- * Reactivates a deactivated listing (DEACTIVATED → LIVE).
- */
-export const activateListing = async (id: string | number): Promise<boolean> => {
-    try {
-        const { data: result, error } = await toApiResult<unknown>(
-            apiClient.patch(API_ROUTES.USER.LISTING_ACTIVATE(id), undefined, { silent: true })
-        );
-        if (error) throw error;
-        return !!result;
-    } catch (e) {
-        logger.error('Failed to activate listing', e);
-        throw e;
-    }
-};
+export const deactivateListing = (id: string | number) =>
+    changeListingStatus(id, API_ROUTES.USER.LISTING_DEACTIVATE(id), LISTING_STATUS.DEACTIVATED);
+
+export const activateListing = (id: string | number) =>
+    changeListingStatus(id, API_ROUTES.USER.LISTING_ACTIVATE(id), LISTING_STATUS.LIVE);
+
 /**
  * Reposts an expired listing.
  */

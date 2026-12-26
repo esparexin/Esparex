@@ -1,10 +1,12 @@
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@esparex/ui";
+import { ConfirmationDialog } from "@esparex/ui";
+import { DeleteListingDialog } from "../../shared/DeleteListingDialog";
 import { MarkAsSoldDialog } from "@/components/user/shared/MarkAsSoldDialog";
 import { BoostPlanDialog } from "@/components/user/BoostPlanDialog";
 import { type MyListingsDialogsProps } from './listingDialogsProps';
 
 export { type MyListingsDialogsProps } from './listingDialogsProps';
 export function MyListingsDialogs({
+  pending,
   adToDelete,
   isDeleteAdOpen,
   setIsDeleteAdOpen,
@@ -36,56 +38,16 @@ export function MyListingsDialogs({
 }: MyListingsDialogsProps) {
   return (
     <>
-      <AlertDialog open={isDeleteAdOpen} onOpenChange={setIsDeleteAdOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete this listing?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will archive &ldquo;<strong>{adToDelete?.title}</strong>&rdquo;. It will no longer be visible to buyers.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDeleteAd} className="bg-destructive hover:bg-destructive/90 text-destructive-foreground">
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      <AlertDialog open={isDeactivateOpen} onOpenChange={setIsDeactivateOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Deactivate listing?</AlertDialogTitle>
-            <AlertDialogDescription>
-              &ldquo;<strong>{adToDeactivate?.title}</strong>&rdquo; will be hidden from the public. You can reactivate it later.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDeactivate} className="bg-warning-dark hover:brightness-95 text-white">
-              Deactivate
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      <AlertDialog open={isActivateOpen} onOpenChange={setIsActivateOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Reactivate listing?</AlertDialogTitle>
-            <AlertDialogDescription>
-              &ldquo;<strong>{adToActivate?.title}</strong>&rdquo; will be sent back to moderation for review before becoming live.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmActivate} className="bg-primary hover:bg-primary/90 text-primary-foreground">
-              Reactivate
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DeleteListingDialog open={isDeleteAdOpen} title={adToDelete?.title} status={adToDelete?.status} pending={pending}
+        onCancel={() => setIsDeleteAdOpen(false)} onConfirm={confirmDeleteAd} />
+      <ConfirmationDialog open={isDeactivateOpen} title="Deactivate listing?"
+        description={<><strong>{adToDeactivate?.title}</strong> will be hidden from buyers. You can reactivate it later.</>}
+        confirmLabel="Deactivate" pendingLabel="Deactivating…" pending={pending}
+        onCancel={() => setIsDeactivateOpen(false)} onConfirm={confirmDeactivate} />
+      <ConfirmationDialog open={isActivateOpen} title="Reactivate listing?"
+        description={<><strong>{adToActivate?.title}</strong> will be visible to buyers again.</>}
+        confirmLabel="Reactivate" pendingLabel="Reactivating…" pending={pending}
+        onCancel={() => setIsActivateOpen(false)} onConfirm={confirmActivate} />
 
       <MarkAsSoldDialog
         open={isSoldOpen}

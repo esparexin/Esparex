@@ -111,7 +111,7 @@ export function useListingManagementActions({
     };
 
     const handleDeleteConfirm = async () => {
-        if (!ad) return;
+        if (!ad || isDeleting) return;
         setIsDeleting(true);
         try {
             await deleteListing(ad.id);
@@ -127,7 +127,7 @@ export function useListingManagementActions({
                 handleListingUnavailable();
                 return;
             }
-            notify.error(deleteError instanceof Error ? deleteError.message : "Failed to delete ad");
+            notify.error("Couldn’t delete the listing. Please try again.");
         } finally {
             setIsDeleting(false);
         }
