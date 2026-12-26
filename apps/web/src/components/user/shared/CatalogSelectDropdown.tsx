@@ -55,7 +55,6 @@ export function CatalogSelectDropdown({
                     <SelectTrigger
                         id={resolvedId}
                         aria-invalid={Boolean(error)}
-                        aria-describedby={field?.hasError ? field.errorId : undefined}
                         className={cn(
                             "h-11 rounded-xl text-body-lg md:text-body font-normal border-border bg-background shadow-sm focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary",
                             error && "border-destructive ring-destructive/20",

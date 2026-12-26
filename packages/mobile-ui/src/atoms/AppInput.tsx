@@ -66,6 +66,7 @@ export const AppInput = forwardRef<TextInput, AppInputProps>(({
       <View className={`${containerBase} ${borderState}`}>
         {leftIcon && <View className="mr-2">{leftIcon}</View>}
         <TextInput
+          {...props}
           ref={ref}
           className={`${baseInput} ${className}`}
           placeholderTextColor={props.placeholderTextColor || mobileSemanticColors.light['muted-foreground']}
@@ -73,11 +74,10 @@ export const AppInput = forwardRef<TextInput, AppInputProps>(({
           accessibilityRole="text"
           accessibilityLabel={props.accessibilityLabel || label || props.placeholder}
           accessibilityState={{
-            disabled: props.editable === false,
-            ...(props.accessibilityState || {}),
+            ...props.accessibilityState,
+            disabled: props.editable === false || props.accessibilityState?.disabled === true,
           }}
-          accessibilityHint={props.accessibilityHint || error}
-          {...props}
+          accessibilityHint={[error, props.accessibilityHint].filter(Boolean).join(". ") || undefined}
         />
         {rightIcon && <View className="ml-2">{rightIcon}</View>}
       </View>

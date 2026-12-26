@@ -38,8 +38,8 @@ export const useFormField = () => {
   const formState = formContext?.formState;
 
   return {
-    id,
     name: fieldContext.name,
+    ...itemContext,
     formItemId: `${id}-form-item`,
     formDescriptionId: `${id}-form-item-description`,
     formMessageId: `${id}-form-item-message`,
@@ -61,6 +61,12 @@ export const useFormField = () => {
 
 type FormItemContextValue = {
   id: string;
+  required?: boolean;
+  setRequired: (value?: boolean) => void;
+  descriptionId?: string;
+  setDescriptionId: (value?: string) => void;
+  messageId?: string;
+  setMessageId: (value?: string) => void;
 };
 
 const FormItemContext = React.createContext<FormItemContextValue>({} as FormItemContextValue);
@@ -70,9 +76,12 @@ export const FormItem = React.forwardRef<
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => {
   const id = React.useId();
+  const [required, setRequired] = React.useState<boolean>();
+  const [descriptionId, setDescriptionId] = React.useState<string>();
+  const [messageId, setMessageId] = React.useState<string>();
 
   return (
-    <FormItemContext.Provider value={{ id }}>
+    <FormItemContext.Provider value={{ id, required, setRequired, descriptionId, setDescriptionId, messageId, setMessageId }}>
       <Stack gap="sm" ref={ref} className={className} {...props} />
     </FormItemContext.Provider>
   );

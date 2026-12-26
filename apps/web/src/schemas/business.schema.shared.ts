@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BaseBusinessPayloadSchema, businessPhoneSchema, BUSINESS_LIMITS, emailSchema } from "@esparex/contracts";
+import { BaseBusinessPayloadSchema, businessPhoneSchema, businessDescriptionSchema, businessAddressSchema, BUSINESS_LIMITS, emailSchema } from "@esparex/contracts";
 import {
     SHOP_PHOTO_LIMIT,
     businessImageFileValidator,
@@ -26,38 +26,14 @@ const requiredBusinessFields = {
     name: BaseBusinessPayloadSchema.shape.name
         .refine(sanitizedBusinessText, "Business name contains invalid characters"),
 
-    description: z
-        .string()
-        .trim()
-        .min(20, "Description must be at least 20 characters")
-        .max(2000, "Description must be less than 2000 characters")
+    description: businessDescriptionSchema
         .refine(sanitizedBusinessText, "Description contains invalid characters"),
 
     mobile: businessPhoneSchema,
 
     email: emailSchema,
 
-    address: z
-        .string()
-        .trim()
-        .min(15, "Enter the complete business address")
-        .max(300, "Business address must be less than 300 characters")
-        .superRefine((val, ctx) => {
-            const hasSixDigitNumber = /\b\d{6}\b/.test(val);
-            const hasValidIndianPincode = /\b[1-9]\d{5}\b/.test(val);
-
-            if (!hasSixDigitNumber) {
-                ctx.addIssue({
-                    code: z.ZodIssueCode.custom,
-                    message: "Enter full address including 6-digit pincode",
-                });
-            } else if (!hasValidIndianPincode) {
-                ctx.addIssue({
-                    code: z.ZodIssueCode.custom,
-                    message: "Please verify the pincode entered",
-                });
-            }
-        }),
+    address: businessAddressSchema,
 
     currentLocationDisplay: z
         .string()

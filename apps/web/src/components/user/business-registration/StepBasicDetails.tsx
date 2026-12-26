@@ -34,7 +34,6 @@ export function StepBasicDetails({
                         placeholder="e.g. Tech Repair Solutions"
                         maxLength={TEXT_LIMITS.BUSINESS_NAME.MAX}
                         className="h-11 rounded-xl text-body-lg md:text-body font-normal placeholder:text-foreground-subtle border-border bg-card shadow-sm focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary"
-                        aria-invalid={Boolean(formData.errors?.name)}
                     />
                 </Field>
 
@@ -51,7 +50,6 @@ export function StepBasicDetails({
                         {...register("email")}
                         placeholder="business@example.com"
                         className="h-11 rounded-xl text-body-lg md:text-body font-normal placeholder:text-foreground-subtle border-border bg-card shadow-sm focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary"
-                        aria-invalid={Boolean(formData.errors?.email)}
                     />
                 </Field>
             </div>
@@ -62,8 +60,8 @@ export function StepBasicDetails({
                 required
                 error={formData.errors?.description}
                 headerExtra={
-                    <span className={cn("text-tiny font-normal tabular-nums", formData.description.length > 2000 ? "text-destructive" : "text-foreground-subtle")}>
-                        {formData.description.length}/2000
+                    <span className={cn("text-tiny font-normal tabular-nums", formData.description.length > TEXT_LIMITS.DESCRIPTION_EXTENDED.MAX ? "text-destructive" : "text-foreground-subtle")}>
+                        {formData.description.length}/{TEXT_LIMITS.DESCRIPTION_EXTENDED.MAX}
                     </span>
                 }
                 className="space-y-1.5"
@@ -71,9 +69,8 @@ export function StepBasicDetails({
                 <Textarea
                     {...register("description")}
                     placeholder="Describe your business, specialties, and services..."
-                    maxLength={2000}
+                    maxLength={TEXT_LIMITS.DESCRIPTION_EXTENDED.MAX}
                     className="min-h-[84px] sm:min-h-[92px] rounded-xl text-body-lg md:text-body font-normal leading-relaxed placeholder:text-foreground-subtle border-border bg-card shadow-sm focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary resize-none p-3"
-                    aria-invalid={Boolean(formData.errors?.description)}
                 />
             </Field>
         </div>

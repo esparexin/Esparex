@@ -17,7 +17,11 @@ const FieldLabel = React.forwardRef<
   HTMLLabelElement,
   React.LabelHTMLAttributes<HTMLLabelElement> & { required?: boolean }
 >(({ className, required, children, ...props }, ref) => {
-  const { formItemId } = useFormField();
+  const { formItemId, setRequired } = useFormField();
+  React.useEffect(() => {
+    setRequired(required);
+    return () => setRequired(undefined);
+  }, [required, setRequired]);
 
   return (
     <label
@@ -41,19 +45,16 @@ const FieldControl = React.forwardRef<
   React.ElementRef<typeof Slot>,
   React.ComponentPropsWithoutRef<typeof Slot> & { animateOnError?: boolean }
 >(({ animateOnError, className, ...props }, ref) => {
-  const { error, formItemId, formDescriptionId, formMessageId } = useFormField();
+  const { error, formItemId, descriptionId, messageId, required } = useFormField();
 
   return (
     <Slot
       ref={ref}
       id={formItemId}
-      aria-describedby={
-        !error
-          ? `${formDescriptionId}`
-          : `${formDescriptionId} ${formMessageId}`
-      }
+      aria-describedby={[descriptionId, messageId].filter(Boolean).join(" ") || undefined}
+      aria-required={required}
       aria-invalid={!!error}
-      aria-errormessage={error ? formMessageId : undefined}
+      aria-errormessage={error ? messageId : undefined}
       className={cn(className, error && animateOnError && "animate-[shake_0.28s_ease-in-out]")}
       {...props}
     />
@@ -66,7 +67,12 @@ const FieldDescription = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, ...props }, ref) => {
-  const { formDescriptionId } = useFormField();
+  const { formDescriptionId, setDescriptionId } = useFormField();
+  const id = props.id ?? formDescriptionId;
+  React.useEffect(() => {
+    setDescriptionId(id);
+    return () => setDescriptionId(undefined);
+  }, [id, setDescriptionId]);
 
   return (
     <p
@@ -82,17 +88,19 @@ FieldDescription.displayName = "FieldDescription";
 
 const FieldHint = FieldDescription;
 
-// Alias for description
 const FieldMessage = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, children, ...props }, ref) => {
-  const { error, formMessageId } = useFormField();
-  const body = error ? String(error?.message) : children;
+  const { error, formMessageId, setMessageId } = useFormField();
+  const body = error?.message || children;
+  const id = body ? props.id ?? formMessageId : undefined;
+  React.useEffect(() => {
+    setMessageId(id);
+    return () => setMessageId(undefined);
+  }, [id, setMessageId]);
 
-  if (!body) {
-    return null;
-  }
+  if (!body) return null;
 
   return (
     <p
@@ -131,10 +139,7 @@ const FieldCounter = React.forwardRef<
 FieldCounter.displayName = "FieldCounter";
 
 export {
-  useFormField,
-  Form,
-  FormItem,
-  FieldRoot,
+  useFormField, Form, FormItem, FieldRoot,
   FieldLabel,
   FieldControl,
   FieldDescription,

@@ -72,6 +72,11 @@ export const TEXT_LIMITS = {
         ERROR_MAX: 'Business name must be 120 characters or fewer',
     },
 
+    SMART_ALERT_KEYWORDS: {
+        MAX: 150,
+        ERROR_MAX: 'Search keywords must be 150 characters or fewer.',
+    },
+
     // Search queries
     SEARCH_QUERY: {
         MIN: 0,

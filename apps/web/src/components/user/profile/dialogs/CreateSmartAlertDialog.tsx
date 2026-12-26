@@ -2,7 +2,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@esparex/ui";
 import { Button } from "@esparex/ui";
 import { scrollToFirstError } from "@/lib/formHelpers";
-import { Bell, Check } from "@esparex/ui";
 import { type CreateSmartAlertDialogProps } from './alertDialogProps';
 import { useAlertLocation } from './useAlertLocation';
 import { useAlertLocationHandlers } from './useAlertLocationHandlers';
@@ -21,11 +20,8 @@ export function CreateSmartAlertDialog(props: CreateSmartAlertDialogProps) {
             >
                 {/* Fixed Header */}
                 <DialogHeader className="space-y-1 text-left pb-3 border-b border-border shrink-0">
-                    <DialogTitle className="flex items-center gap-2.5 text-body-lg sm:text-h4 font-bold">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
-                            <Bell className="h-4 w-4" />
-                        </div>
-                        <span>{isEditing ? "Edit Smart Alert" : "Create Smart Alert"}</span>
+                    <DialogTitle className="text-body-lg sm:text-h4 font-bold">
+                        {isEditing ? "Edit Smart Alert" : "Create Smart Alert"}
                     </DialogTitle>
                     <DialogDescription className="sr-only">
                         Set search criteria to receive real-time notifications for matching ads.
@@ -64,14 +60,7 @@ export function CreateSmartAlertDialog(props: CreateSmartAlertDialogProps) {
                             disabled={isMutating}
                             className="flex-1 font-bold shadow-md cursor-pointer"
                         >
-                            {isMutating ? (
-                                "Saving..."
-                            ) : (
-                                <>
-                                    <Check className="mr-1.5 h-4 w-4" />
-                                    {isEditing ? "Save Changes" : "Create Alert"}
-                                </>
-                            )}
+                            {isMutating ? "Saving..." : isEditing ? "Save Changes" : "Create Alert"}
                         </Button>
                     </DialogFooter>
                 </form>

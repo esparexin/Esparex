@@ -336,6 +336,10 @@ jobs:
         run: npx playwright test tests/edit-listing.spec.ts --project=chromium --workers=1
         working-directory: apps/web
 
+      - name: Verify listing edit recovery
+        run: npx playwright test tests/listing-edit-recovery.spec.ts --project=chromium --workers=1
+        working-directory: apps/web
+
       - name: Check user Web navigation, keyboard focus and mobile layout
         run: npx playwright test tests/ui-governance.spec.ts --project=chromium --workers=1
         working-directory: apps/web
