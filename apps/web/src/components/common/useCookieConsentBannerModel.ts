@@ -77,5 +77,5 @@ export function useCookieConsentBannerModel() {
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [visible, handleDismiss]);
 
-    return { hasAnyBottomNav, visible, handleAccept, handleDecline, handleDismiss };
+    return { analyticsAccepted: consent === "accepted", hasAnyBottomNav, visible, handleAccept, handleDecline, handleDismiss };
 }
