@@ -13,9 +13,11 @@ describe("mobile chrome policy", () => {
         expect(getMobileChromePolicy("/ads/example").showFooter).toBe(true);
     });
     it("enables the listing action bar across all listing detail route families", () => {
-        expect(getMobileChromePolicy("/ads/iphone-15-123").showContextActionBar).toBe(true);
-        expect(getMobileChromePolicy("/services/board-repair-123").showContextActionBar).toBe(true);
-        expect(getMobileChromePolicy("/spare-part-listings/display-123").showContextActionBar).toBe(true);
+        for (const path of ["/ads/iphone-15-123", "/services/board-repair-123", "/spare-part-listings/display-123", "/listings/example"]) {
+            expect(getMobileChromePolicy(path)).toMatchObject({
+                showContextActionBar: true, showMobileBottomNav: false, showMobileSearch: false, showMobileLocation: true,
+            });
+        }
     });
 
     it("suppresses bottom mobile chrome on chat routes", () => {

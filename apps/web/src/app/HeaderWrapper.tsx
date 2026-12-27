@@ -17,8 +17,6 @@ import { PUBLIC_BROWSE_PATH } from "@/lib/browseParameters";
 import { buildPublicBrowseRoute, parsePublicBrowseParams, buildPublicBrowseRouteFromPathname } from "@/lib/publicBrowseRoutes";
 import { isWizardPathname } from "@/lib/routeUtils";
 
-import { MobileNavDrawerProvider } from "@/components/mobile/MobileNavDrawerProvider";
-import { MobileNavDrawer } from "@/components/mobile/MobileNavDrawer";
 import { useAppNavigation } from "@/hooks/useAppNavigation";
 import logger from "@/lib/logger";
 
@@ -75,26 +73,15 @@ export function HeaderWrapper() {
     if (isAdminRoute || isWizardRoute) return null;
 
     return (
-        <MobileNavDrawerProvider>
-            <Header
-                currentPage={pathname}
-                navigateTo={navigateTo}
-                isLoggedIn={isLoggedIn}
-                isAuthLoading={isAuthLoading}
-                onLogout={handleLogout}
-                user={user}
-                onShowLogin={handleShowLogin}
-                onSearch={handleSearch}
-            />
-
-            <MobileNavDrawer
-                isLoggedIn={isLoggedIn}
-                isAuthLoading={isAuthLoading}
-                user={user}
-                onShowLogin={handleShowLogin}
-                onLogout={handleLogout}
-                navigateTo={navigateTo}
-            />
-        </MobileNavDrawerProvider>
+        <Header
+            currentPage={pathname}
+            navigateTo={navigateTo}
+            isLoggedIn={isLoggedIn}
+            isAuthLoading={isAuthLoading}
+            onLogout={handleLogout}
+            user={user}
+            onShowLogin={handleShowLogin}
+            onSearch={handleSearch}
+        />
     );
 }

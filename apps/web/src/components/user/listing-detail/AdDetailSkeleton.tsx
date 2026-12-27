@@ -36,8 +36,8 @@ export function AdDetailSkeleton() {
                     {/* Main Content Skeleton */}
                     <div className="lg:col-span-2 space-y-4">
                         {/* Image Slider Skeleton */}
-                        <Card className="rounded-none md:rounded-lg overflow-hidden border-0 md:border">
-                            <Skeleton className="aspect-[4/3] md:aspect-[16/10] w-full" />
+                        <Card className="-mx-4 sm:-mx-6 md:mx-0 rounded-none md:rounded-lg overflow-hidden border-0 md:border">
+                            <Skeleton className="aspect-[4/3] sm:aspect-[16/10] max-h-[440px] w-full" />
                             {/* Thumbnails */}
                             <div className="hidden md:flex gap-2 p-3 bg-card">
                                 <Skeleton className="w-20 h-20 rounded-xl" />

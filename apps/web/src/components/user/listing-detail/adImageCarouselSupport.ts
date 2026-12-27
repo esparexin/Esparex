@@ -5,6 +5,7 @@ export interface AdImageCarouselProps {
     title: string;
     isFavorited: boolean;
     onFavorite: () => void;
+    onBack: () => void;
     onShare: () => void;
     showActionButtons?: boolean;
 }

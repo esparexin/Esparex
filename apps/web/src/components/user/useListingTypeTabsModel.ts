@@ -6,6 +6,7 @@ import type { PublicBrowseType } from "@/lib/publicBrowseRoutes";
 export interface ListingTypeTabItem {
   id: PublicBrowseType;
   label: string;
+  shortLabel?: string;
   icon: typeof Sparkles;
   ariaLabel: string;
 }
@@ -14,6 +15,7 @@ export const LISTING_TYPE_TABS: readonly ListingTypeTabItem[] = [
   {
     id: "all",
     label: "All Listings",
+    shortLabel: "All",
     icon: Sparkles,
     ariaLabel: "Filter by all listings",
   },

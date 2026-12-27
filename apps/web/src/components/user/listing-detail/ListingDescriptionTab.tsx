@@ -1,13 +1,12 @@
 "use client";
 import { CheckCircle2, CircuitBoard, XCircle } from "@esparex/ui";
 import { prepareDescription } from './prepareDescription';
-import { renderDescriptionAttributes } from './RenderDescriptionAttributes';
 import { type ListingDescriptionTabProps } from './listingDescriptionTabTypes';
 
 export function ListingDescriptionTab(props: ListingDescriptionTabProps) {
     const prepareDescriptionState = prepareDescription(props);
     const {
-        ad, description, id, ariaLabelledBy, isService, isSparePart, hasAttributes, resolvedSpareParts,
+        ad, description, id, ariaLabelledBy, isService, isSparePart, resolvedSpareParts,
         sparePartsCount,
     } = prepareDescriptionState;
 
@@ -19,11 +18,6 @@ export function ListingDescriptionTab(props: ListingDescriptionTabProps) {
             tabIndex={0}
             className="space-y-5 pt-3.5 sm:pt-4 focus-visible:outline-none"
         >
-            {/* Specifications & Highlights Grid */}
-            {hasAttributes && (
-                renderDescriptionAttributes(prepareDescriptionState)
-            )}
-
             {/* Working Spare Parts Highlights (for Classified Ads) */}
             {!isService && !isSparePart && sparePartsCount > 0 && (
                 <div className="space-y-2.5 pb-3 border-b border-border/60">

@@ -8,7 +8,7 @@ export function useCarouselNavigation({
     title,
     isFavorited,
     onFavorite,
-    onShare,
+    onBack, onShare,
     showActionButtons = true,
 }: AdImageCarouselProps) {
 
@@ -30,7 +30,7 @@ export function useCarouselNavigation({
     const gallery = usePhotoGesture(nextImage, prevImage, () => setIsLightboxOpen(true));
 
     return {
-        title, isFavorited, onFavorite, onShare, showActionButtons, currentImageIndex,
+        title, isFavorited, onFavorite, onBack, onShare, showActionButtons, currentImageIndex,
         setCurrentImageIndex, isLightboxOpen, setIsLightboxOpen, safeImages, nextImage, prevImage,
         triggerRef, openGallery: gallery.onClick, handleTouchStart: gallery.onTouchStart, handleTouchEnd: gallery.onTouchEnd,
     };

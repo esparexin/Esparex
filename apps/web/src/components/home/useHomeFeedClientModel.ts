@@ -102,10 +102,13 @@ export function useHomeFeedClientModel({ initialData }: HomeFeedProps) {
     const displayedAds = !cursor && !isPlaceholderData && data && !data.failed && !data.aborted
         ? data.ads
         : feedAds;
+    // A saved location can replace an empty server page before the first interaction.
+    // Keep its height while refreshing. Explicit tab switches still reserve their grid.
+    const refreshingEmptyPage = selectedType === "all" && isPlaceholderData && data?.ads.length === 0;
     const canLoadMore = hasMore && Boolean(nextCursor?.createdAt);
 
     return {
         setCursor, nextCursor, selectedType, setSelectedType, isPlaceholderData, isLoading, isFetching, isError, refetch,
-        displayedAds, canLoadMore,
+        displayedAds, canLoadMore, refreshingEmptyPage,
     };
 }

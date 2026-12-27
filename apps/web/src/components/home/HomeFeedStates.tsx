@@ -1,6 +1,7 @@
 "use client";
 import { useLayoutEffect, useRef } from "react";
 import { Button, EmptyState, PackageOpen } from "@esparex/ui";
+import { cn } from "@/lib/utils";
 import { AdCardSkeleton } from "@/components/user/ad-card";
 import { gridCardLayout } from "@/components/user/ad-card/AdCardSkeleton";
 import type { PublicBrowseType } from "@/lib/publicBrowseRoutes";
@@ -25,7 +26,7 @@ export function FeedSkeletonGrid({ pendingTab }: { pendingTab: boolean }) {
     return (
         <div ref={grid} aria-hidden="true" className={gridCardLayout.grid}>
             {Array.from({ length: HOME_FEED_PAGE_SIZE }).map((_, index) => (
-                <AdCardSkeleton key={index} className="[&_*]:animate-none" />
+                <AdCardSkeleton key={index} className={cn(gridCardLayout.homeCard, "[&_*]:animate-none")} />
             ))}
         </div>
     );

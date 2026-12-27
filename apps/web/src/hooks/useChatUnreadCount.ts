@@ -1,11 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { chatApi } from '@/lib/api/chatApi';
 import { CHAT_INBOX_UPDATED_EVENT } from '@/lib/chatEvents';
 import type { IConversationDTO } from "@esparex/contracts";
 
 const POLL_INTERVAL_MS = 30_000;
+
+export function chatBadge(count: number) {
+  if (count <= 0) return undefined;
+  return count > 99 ? "99+" : count;
+}
 
 function getUnreadCount(conversations: IConversationDTO[], currentUserId?: string | null): number {
   if (!currentUserId) return 0;
@@ -18,12 +23,7 @@ function getUnreadCount(conversations: IConversationDTO[], currentUserId?: strin
 }
 
 export function useChatUnreadCount(currentUserId?: string | null, enabled = true): number {
-  const [rawCount, setRawCount] = useState(0);
-  const currentUserIdRef = useRef(currentUserId);
-
-  useEffect(() => {
-    currentUserIdRef.current = currentUserId;
-  }, [currentUserId]);
+  const [inbox, setInbox] = useState<{ owner: string; count: number }>();
 
   useEffect(() => {
     if (!enabled || !currentUserId) {
@@ -36,11 +36,11 @@ export function useChatUnreadCount(currentUserId?: string | null, enabled = true
       try {
         const response = await chatApi.list(undefined, 'active');
         if (!cancelled) {
-          setRawCount(getUnreadCount(response.data ?? [], currentUserIdRef.current));
+          setInbox({ owner: currentUserId, count: getUnreadCount(response.data ?? [], currentUserId) });
         }
       } catch {
         if (!cancelled) {
-          setRawCount(0);
+          setInbox(undefined);
         }
       }
     };
@@ -67,5 +67,5 @@ export function useChatUnreadCount(currentUserId?: string | null, enabled = true
   }, [currentUserId, enabled]);
 
   // Return 0 when disabled or not logged in — avoids setState-in-effect for the reset case.
-  return enabled && currentUserId ? rawCount : 0;
+  return enabled && inbox && inbox.owner === currentUserId ? inbox.count : 0;
 }
