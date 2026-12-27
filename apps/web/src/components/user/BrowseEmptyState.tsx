@@ -1,7 +1,6 @@
 "use client";
 
-import { SearchX, Bell } from "@esparex/ui";
-import { Button, EmptyState } from "@esparex/ui";
+import { SearchX, Bell, Button, EmptyState } from "@esparex/ui";
 import Link from "next/link";
 
 export interface BrowseEmptyStateProps {
@@ -37,7 +36,7 @@ export function BrowseEmptyState({
           variant="outline"
           size="sm"
           onClick={onResetFilters}
-          className="h-11 md:h-9 px-3.5 rounded-xl text-small font-medium border-border hover:bg-muted"
+          className="min-h-11 px-3.5 rounded-xl text-small font-medium border-border hover:bg-muted"
         >
           Clear Filters
         </Button>
@@ -47,7 +46,7 @@ export function BrowseEmptyState({
           asChild
           variant="outline"
           size="sm"
-          className="gap-1.5 h-11 md:h-9 px-3.5 rounded-xl text-small font-medium border-border hover:bg-muted"
+          className="gap-1.5 min-h-11 px-3.5 rounded-xl text-small font-medium border-border hover:bg-muted"
         >
           <Link href="/account/alerts">
             <Bell className="size-[theme(spacing[3.5])] text-primary" />

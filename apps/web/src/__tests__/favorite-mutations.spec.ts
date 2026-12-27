@@ -5,14 +5,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { expect, it, vi } from 'vitest';
 import { useFavoriteAd } from '@/hooks/listings/useFavoriteAd';
 import { queryKeys } from '@/hooks/queries/queryKeys';
-import { saveAd, unsaveAd } from '@/lib/api/user/users';
+import { getSavedAds, saveAd, unsaveAd } from '@/lib/api/user/users';
 
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ status: 'authenticated', user: { id: 'buyer' } }),
   useAuthStatus: () => ({ status: 'authenticated' }),
 }));
 vi.mock('@/context/AuthModalContext', () => ({ useAuthModal: () => ({ showLogin: vi.fn() }) }));
-vi.mock('@/lib/api/user/users', () => ({ saveAd: vi.fn(), unsaveAd: vi.fn() }));
+vi.mock('@/lib/api/user/users', () => ({ getSavedAds: vi.fn(), saveAd: vi.fn(), unsaveAd: vi.fn() }));
 vi.mock('@/lib/feedback', () => ({ notify: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/lib/haptics', () => ({ haptics: { toggle: vi.fn() } }));
 
@@ -35,6 +35,7 @@ it.each([true, false])('serializes favorite taps and allows retry after failure,
   try {
     await act(async () => root.render(createElement(QueryClientProvider, { client }, createElement(Cards))));
     await act(async () => { await Promise.all([first.toggleSave('42'), second.toggleSave(42)]); });
+    expect(getSavedAds).not.toHaveBeenCalled();
     expect(request).toHaveBeenCalledTimes(1);
     expect(client.getQueryData(queryKeys.ads.saved())).toEqual(original);
     await act(async () => first.toggleSave('42'));

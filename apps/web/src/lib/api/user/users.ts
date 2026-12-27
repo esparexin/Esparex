@@ -34,8 +34,9 @@ export type SavedAd = Ad & { _savedAt?: string };
  * discards it (normalizeAd maps to the Zod Ad schema which does not include it).
  */
 export const getSavedAds = async (): Promise<SavedAd[]> => {
-    const { data: result } = await toApiResult<unknown[]>(apiClient.get(API_ROUTES.USER.USERS_SAVED_ADS));
-    if (!Array.isArray(result)) return [];
+    const { data: result, error } = await toApiResult<unknown[]>(apiClient.get(API_ROUTES.USER.USERS_SAVED_ADS, { silent: true }));
+    if (error) throw error;
+    if (!Array.isArray(result)) throw new Error("Invalid saved listings response");
     return result.map((raw) => {
         const rawRecord = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
         const savedAt = typeof rawRecord._savedAt === 'string' ? rawRecord._savedAt : undefined;

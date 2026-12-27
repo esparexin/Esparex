@@ -45,6 +45,21 @@ test.describe('Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite
     await expect(page.getByRole('button', { name: 'Upgrade Plan', exact: true })).toHaveCount(0);
   });
 
+  test('failed usage requests never appear as an empty ledger', async ({ page }) => {
+    let offline = true;
+    await page.route('**/payments/credits/history**', route => offline
+      ? route.fulfill({ status: 503, json: { success: false, message: 'Unavailable' } })
+      : route.fallback());
+    await page.goto(walletUrl);
+    await page.getByRole('tab', { name: 'My Usage' }).click();
+    const ledger = page.getByRole('tabpanel', { name: 'My Usage' });
+    await expect(ledger.getByRole('alert')).toContainText('Failed to load');
+    await expect(ledger.getByText('No activity found')).toHaveCount(0);
+    offline = false;
+    await ledger.getByRole('button', { name: 'Retry' }).click();
+    await expect(ledger.getByText('No activity found')).toBeVisible();
+  });
+
   test('retries a failed wallet read once and recovers on manual retry', async ({ page }) => {
     let reads = 0;
     await page.route('**/api/v1/payments/account/plans-wallet', async route => {

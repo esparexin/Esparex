@@ -1,6 +1,6 @@
 import React from 'react';
 import { downloadInvoiceFile } from '@/lib/api/user/payments';
-import { Eye, Download, FileText, Button, Card, EmptyState } from "@esparex/ui";
+import { Eye, Download, FileText, Button, EmptyState } from "@esparex/ui";
 import { InvoicePreviewDialog } from '../dialogs/InvoicePreviewDialog';
 import { formatStableNumber } from '@/lib/formatters';
 import { type RecentPaymentsCardProps, formatInvoiceDate, formatOrderDescription } from './paymentLabels';
@@ -15,24 +15,22 @@ export const RecentPaymentsCard: React.FC<RecentPaymentsCardProps> = (...args: P
 
   if (validPayments.length === 0) {
     return (
-      <Card className="rounded-2xl border border-border/80 bg-card shadow-sm">
-        <EmptyState
-          icon={FileText}
-          title="No Payment Receipts Yet"
-          description="Receipts for plan purchases and spotlight promotions will appear here."
-          action={
-            onBrowsePlans ? (
-              <Button
-                type="button"
-                onClick={onBrowsePlans}
-                className="min-h-11 rounded-xl px-6 font-semibold text-body shadow-sm cursor-pointer"
-              >
-                Browse Plans
-              </Button>
-            ) : undefined
-          }
-        />
-      </Card>
+      <EmptyState variant="simple"
+        icon={FileText}
+        title="No Payment Receipts Yet"
+        description="Receipts for plan purchases and spotlight promotions will appear here."
+        action={
+          onBrowsePlans ? (
+            <Button
+              type="button"
+              onClick={onBrowsePlans}
+              className="min-h-11 px-6"
+            >
+              Browse Plans
+            </Button>
+          ) : undefined
+        }
+      />
     );
   }
 

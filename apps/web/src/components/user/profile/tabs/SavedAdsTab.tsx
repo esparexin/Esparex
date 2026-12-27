@@ -4,11 +4,11 @@ import { AdCardGrid } from "../../ad-card";
 import { gridCardLayout } from "../../ad-card/AdCardSkeleton";
 import { BrowseGridSkeleton } from "../../BrowseGridSkeleton";
 import { buildPublicListingDetailRoute } from "@/lib/publicListingRoutes";
-import { Button, Card, EmptyState, Heart } from "@esparex/ui";
+import { Button, EmptyState, Heart } from "@esparex/ui";
 import { useSavedAdsTabModel } from './useSavedAdsTabModel';
 
 export function SavedAdsTab(...args: Parameters<typeof useSavedAdsTabModel>) {
-  const { navigateTo, savedAds, isLoading, isError, removingId, handleUnsave, message } = useSavedAdsTabModel(...args);
+  const { navigateTo, savedAds, isLoading, isError, isFetching, refetch, removingId, handleUnsave, message } = useSavedAdsTabModel(...args);
 
   const region = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef<{ index: number; trigger: Element } | null>(null);
@@ -24,12 +24,11 @@ export function SavedAdsTab(...args: Parameters<typeof useSavedAdsTabModel>) {
 
   if (isLoading) return <BrowseGridSkeleton className={gridCardLayout.grid} />;
 
-  if (isError) {
+  if (isError && !savedAds.length) {
     return (
-      <Card className="rounded-2xl border border-destructive/20 bg-destructive/10 p-6 text-center shadow-sm">
-        <p className="text-body font-semibold text-destructive">Failed to load saved ads</p>
-        <p className="text-caption text-destructive/80 mt-1">Please try refreshing the page.</p>
-      </Card>
+      <EmptyState variant="simple" role="alert" title="Couldn’t load saved ads"
+        description="Check your connection and try again."
+        action={<Button type="button" disabled={isFetching} onClick={() => void refetch()} className="min-h-11">Retry</Button>} />
     );
   }
 
@@ -38,22 +37,20 @@ export function SavedAdsTab(...args: Parameters<typeof useSavedAdsTabModel>) {
       <span className="sr-only" role="status">{message}</span>
       {/* Empty State */}
       {savedAds.length === 0 ? (
-        <Card className="rounded-2xl border border-border/80 bg-card shadow-sm">
-          <EmptyState
-            icon={Heart}
-            title="No saved ads yet"
-            description="Ads you bookmark while browsing will appear here."
-            action={
-              <Button
-                type="button"
-                onClick={() => navigateTo("browse")}
-                className="h-11 rounded-xl px-6 font-semibold text-body shadow-sm cursor-pointer"
-              >
-                Explore Marketplace
-              </Button>
-            }
-          />
-        </Card>
+        <EmptyState variant="simple"
+          icon={Heart}
+          title="No saved ads yet"
+          description="Tap the heart on a listing to save it here."
+          action={
+            <Button
+              type="button"
+              onClick={() => navigateTo("browse")}
+              className="min-h-11 px-6"
+            >
+              Explore Marketplace
+            </Button>
+          }
+        />
       ) : (
         <div className={gridCardLayout.grid}>
           {savedAds.map((ad, index) => (

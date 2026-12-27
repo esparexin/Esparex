@@ -17,33 +17,33 @@ export function LegalGrievanceCard() {
                 <p className="text-foreground-secondary font-medium">{LEGAL_COMPANY_NAME}</p>
                 <p className="text-foreground-subtle">{LEGAL_COMPANY_LOCATION}</p>
             </div>
-            <div className="flex flex-col gap-2">
-                <p className="flex items-center min-h-[32px] sm:min-h-auto">
+            <div className="flex min-w-0 flex-col gap-2">
+                <p className="flex flex-wrap items-center">
                     <strong className="mr-1 text-foreground">Grievance Email:</strong>{" "}
                     <a
                         href={`mailto:${LEGAL_GRIEVANCE_EMAIL}`}
                         aria-label={`Send grievance email to ${LEGAL_GRIEVANCE_EMAIL}`}
-                        className="text-primary hover:underline font-semibold focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none rounded-sm"
+                        className="inline-flex min-h-11 items-center break-all text-primary hover:underline font-semibold focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none rounded-sm"
                     >
                         {LEGAL_GRIEVANCE_EMAIL}
                     </a>
                 </p>
-                <p className="flex items-center min-h-[32px] sm:min-h-auto">
+                <p className="flex flex-wrap items-center">
                     <strong className="mr-1 text-foreground">Support Email:</strong>{" "}
                     <a
                         href={`mailto:${LEGAL_SUPPORT_EMAIL}`}
                         aria-label={`Send support email to ${LEGAL_SUPPORT_EMAIL}`}
-                        className="text-primary hover:underline font-semibold focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none rounded-sm"
+                        className="inline-flex min-h-11 items-center break-all text-primary hover:underline font-semibold focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none rounded-sm"
                     >
                         {LEGAL_SUPPORT_EMAIL}
                     </a>
                 </p>
-                <p className="flex items-center min-h-[32px] sm:min-h-auto">
+                <p className="flex flex-wrap items-center">
                     <strong className="mr-1 text-foreground">Phone Helpline:</strong>{" "}
                     <a
                         href={`tel:${LEGAL_SUPPORT_PHONE.replace(/\s+/g, '')}`}
                         aria-label={`Call customer helpline at ${LEGAL_SUPPORT_PHONE}`}
-                        className="text-primary hover:underline font-semibold focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none rounded-sm"
+                        className="inline-flex min-h-11 items-center break-all text-primary hover:underline font-semibold focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none rounded-sm"
                     >
                         {LEGAL_SUPPORT_PHONE}
                     </a>
