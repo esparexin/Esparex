@@ -94,7 +94,7 @@ export const ActiveSubscriptionCard: React.FC<ActiveSubscriptionCardProps> = ({
           <button
             type="button"
             onClick={onBrowsePlans}
-            className="inline-flex items-center justify-center h-9 px-4 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-body font-semibold transition-colors shadow-sm whitespace-nowrap w-full sm:w-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex items-center justify-center min-h-11 px-4 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-body font-semibold transition-colors shadow-sm whitespace-nowrap w-full sm:w-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             Upgrade Plan
           </button>

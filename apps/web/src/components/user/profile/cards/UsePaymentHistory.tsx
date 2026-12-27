@@ -25,12 +25,12 @@ export function usePaymentHistory({ payments, onBrowsePlans }: RecentPaymentsCar
     const isFailed = status === 'FAILED';
     return (
       <span
-        className={`inline-flex items-center px-2 py-0.5 rounded text-tiny font-bold ${
+        className={`inline-flex items-center gap-1.5 text-caption font-semibold text-foreground before:size-2 before:rounded-full ${
           isPaid
-            ? 'bg-success/10 text-success-dark'
+            ? 'before:bg-success'
             : isFailed
-            ? 'bg-destructive/10 text-destructive'
-            : 'bg-warning/10 text-warning'
+            ? 'before:bg-destructive'
+            : 'before:bg-warning'
         }`}
       >
         {isPaid ? 'PAID' : status}

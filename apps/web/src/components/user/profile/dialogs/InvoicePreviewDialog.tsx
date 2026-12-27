@@ -14,24 +14,24 @@ export function InvoicePreviewDialog(...args: Parameters<typeof useInvoicePrevie
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent
-                className="max-w-4xl w-[94vw] h-[88vh] max-h-[850px] p-0 flex flex-col rounded-2xl overflow-hidden bg-card border-border shadow-2xl"
+                className="max-w-4xl w-[94vw] h-[88dvh] max-h-[850px] p-0 flex flex-col rounded-2xl overflow-hidden bg-card border-border shadow-2xl"
                 aria-labelledby="invoice-preview-title"
                 aria-describedby="invoice-preview-desc"
             >
                 {/* Header Bar */}
-                <DialogHeader className="px-4 py-3 sm:px-6 sm:py-4 border-b border-border bg-muted/30 flex flex-row items-center justify-between shrink-0">
-                    <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-success/10 border border-success/30 flex items-center justify-center text-success-dark dark:text-success">
+                <DialogHeader className="px-4 py-3 sm:px-6 sm:py-4 border-b border-border bg-muted/30 flex flex-wrap flex-row items-center gap-2 justify-between shrink-0">
+                    <div className="flex min-w-0 items-center gap-3 pr-8">
+                        <div className="hidden sm:flex w-9 h-9 rounded-xl bg-success/10 border border-success/30 items-center justify-center text-success-dark dark:text-success">
                             <FileText className="w-5 h-5" />
                         </div>
-                        <div>
-                            <DialogTitle id="invoice-preview-title" className="text-body sm:text-body-lg font-bold text-foreground flex items-center gap-2">
+                        <div className="min-w-0">
+                            <DialogTitle id="invoice-preview-title" className="text-body sm:text-body-lg font-bold text-foreground flex flex-wrap items-center gap-2">
                                 Invoice #{orderId.slice(-8).toUpperCase()}
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-tiny font-bold bg-success/20 text-success-dark dark:text-success border border-success/30">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-tiny font-bold bg-success/20 text-foreground border border-success/30">
                                     <CheckCircle2 className="w-3 h-3" /> PAID
                                 </span>
                             </DialogTitle>
-                            <DialogDescription id="invoice-preview-desc" className="text-caption text-foreground-subtle truncate max-w-xs sm:max-w-md">
+                            <DialogDescription id="invoice-preview-desc" className="text-caption text-foreground-secondary break-words">
                                 {description || "Tax Invoice & Receipt"} {typeof amount === "number" ? `• ₹${formatStableNumber(amount)}` : ""}
                             </DialogDescription>
                         </div>
@@ -45,7 +45,7 @@ export function InvoicePreviewDialog(...args: Parameters<typeof useInvoicePrevie
                             size="sm"
                             onClick={handlePrint}
                             disabled={loading || !html}
-                            className="h-8 sm:h-9 px-2.5 sm:px-3 text-caption rounded-lg gap-1.5"
+                            className="min-h-11 min-w-11 px-2.5 sm:px-3 text-caption rounded-lg gap-1.5"
                             aria-label="Print Invoice"
                         >
                             <Printer className="size-[theme(spacing[3.5])]" />
@@ -55,8 +55,8 @@ export function InvoicePreviewDialog(...args: Parameters<typeof useInvoicePrevie
                             type="button"
                             size="sm"
                             onClick={handleDownload}
-                            className="h-8 sm:h-9 px-3 sm:px-4 text-caption bg-success-dark hover:brightness-95 text-white rounded-lg gap-1.5 font-semibold"
-                            aria-label="Download Invoice PDF"
+                            className="min-h-11 min-w-11 px-3 sm:px-4 text-caption rounded-lg gap-1.5 font-semibold"
+                            aria-label="Download invoice file"
                         >
                             <Download className="size-[theme(spacing[3.5])]" />
                             <span>Download</span>

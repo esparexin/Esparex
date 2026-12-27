@@ -24,7 +24,7 @@ export const WalletOverviewCard: React.FC<WalletOverviewCardProps> = (...args: P
             <button
               type="button"
               onClick={() => onNavigateToHistory()}
-              className="text-caption font-semibold text-primary hover:underline cursor-pointer flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-2 py-1"
+              className="text-caption font-semibold text-primary hover:underline cursor-pointer flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-2 py-1 min-h-11"
             >
               View My Usage <ArrowRight className="size-[theme(spacing[3.5])]" />
             </button>

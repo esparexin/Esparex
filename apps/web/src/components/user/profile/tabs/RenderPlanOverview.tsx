@@ -1,53 +1,37 @@
-import { usePlanDashboard } from './usePlanDashboard';
+import type { usePlanDashboard } from './usePlanDashboard';
 
-export function renderPlanOverview(planDashboardState: NonNullable<ReturnType<typeof usePlanDashboard>>) {
-    const { activeTab, handleTabSwitch } = planDashboardState;
-    return (
-        <div className="flex gap-4 sm:gap-6 border-b border-border overflow-x-auto scrollbar-hide pb-px mb-1" role="tablist" aria-label="Wallet Navigation">
-          <button
-            id="tab-overview"
-            role="tab"
-            aria-selected={activeTab === 'OVERVIEW'}
-            aria-controls="panel-overview"
-            onClick={() => handleTabSwitch('OVERVIEW')}
-            className={`pb-2.5 sm:pb-3 text-small sm:text-body font-semibold border-b-2 transition-colors -mb-px whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-              activeTab === 'OVERVIEW'
-                ? 'border-primary text-primary'
-                : 'border-transparent text-foreground-secondary hover:text-primary'
-            }`}
-          >
-            <span>Wallet & Balances</span>
-          </button>
+const tabs = [
+  { value: 'OVERVIEW', id: 'overview', label: 'Wallet & Balances' },
+  { value: 'CREDIT_HISTORY', id: 'credit-history', label: 'My Usage' },
+  { value: 'INVOICES', id: 'invoices', label: 'Invoices' },
+] as const;
 
-          <button
-            id="tab-credit-history"
-            role="tab"
-            aria-selected={activeTab === 'CREDIT_HISTORY'}
-            aria-controls="panel-credit-history"
-            onClick={() => handleTabSwitch('CREDIT_HISTORY')}
-            className={`pb-2.5 sm:pb-3 text-small sm:text-body font-semibold border-b-2 transition-colors -mb-px whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-              activeTab === 'CREDIT_HISTORY'
-                ? 'border-primary text-primary'
-                : 'border-transparent text-foreground-secondary hover:text-primary'
-            }`}
-          >
-            <span>My Usage</span>
+export function renderPlanOverview({ activeTab, handleTabSwitch }: ReturnType<typeof usePlanDashboard>) {
+  return (
+    <div role="tablist" aria-label="Wallet Navigation"
+      className="flex items-stretch gap-1 rounded-xl bg-muted p-1">
+      {tabs.map(({ value, id, label }, index) => {
+        const selected = activeTab === value;
+        return (
+          <button key={id} id={`tab-${id}`} type="button" role="tab"
+            aria-selected={selected} aria-controls={`panel-${id}`}
+            tabIndex={selected || (activeTab === 'BUY_PLANS' && index === 0) ? 0 : -1}
+            onClick={() => handleTabSwitch(value)}
+            onKeyDown={event => {
+              const next = { Home: 0, End: tabs.length - 1, ArrowRight: (index + 1) % tabs.length,
+                ArrowLeft: (index + tabs.length - 1) % tabs.length }[event.key];
+              if (next === undefined) return;
+              event.preventDefault();
+              const target = tabs[next];
+              if (!target) return;
+              document.getElementById(`tab-${target.id}`)?.focus();
+              handleTabSwitch(target.value);
+            }}
+            className="min-h-11 min-w-0 grow rounded-lg px-1 text-small font-medium text-foreground-secondary transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-selected:bg-card aria-selected:font-bold aria-selected:text-foreground aria-selected:shadow-sm sm:text-body">
+            {label}
           </button>
-
-          <button
-            id="tab-invoices"
-            role="tab"
-            aria-selected={activeTab === 'INVOICES'}
-            aria-controls="panel-invoices"
-            onClick={() => handleTabSwitch('INVOICES')}
-            className={`pb-2.5 sm:pb-3 text-small sm:text-body font-semibold border-b-2 transition-colors -mb-px whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-              activeTab === 'INVOICES'
-                ? 'border-primary text-primary'
-                : 'border-transparent text-foreground-secondary hover:text-primary'
-            }`}
-          >
-            <span>Invoices</span>
-          </button>
-        </div>
-    );
+        );
+      })}
+    </div>
+  );
 }
