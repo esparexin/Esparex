@@ -5,7 +5,7 @@ import { mockListing } from '../editListingFixtures';
 import { smokeCategory, CATEGORY_ID, BRAND_ID, MODEL_ID, installPostAdCatalogMocks } from '../postAdCatalogFixtures';
 import { smokePostingBalance, smokeUser, smokeLocation, envelope, fulfillJson, installEmptyHomeFeed, installAuthenticatedUserApiMocks } from './authenticatedUserSession';
 const { SMART_ALERT_MATCH_PAGE, SmartAlertQuotaEnvelopeSchema, SmartAlertMatchesEnvelopeSchema } = createRequire(import.meta.url)('@esparex/contracts') as typeof import('@esparex/contracts');
-export const { API_ROUTES } = createRequire(import.meta.url)('@esparex/shared') as typeof import('@esparex/shared');
+export const { API_ROUTES, API_V1_BASE_PATH } = createRequire(import.meta.url)('@esparex/shared') as typeof import('@esparex/shared');
 export const reviewApi = new URL(`http://127.0.0.1:${process.env.UI_FIXTURE_PORT || 3101}`);
 const photos = process.env.UI_REVIEW_PHOTOS?.split(',').filter(Boolean);
 export const reviewUser = { ...smokeUser, name: 'UI Review Seller', businessStatus: 'live', businessId: '64b0000000000000000000cc' };
@@ -39,15 +39,16 @@ export const reviewConversation: IConversationDTO = {
 };
 export function reviewResponse(rawPath: string): unknown | undefined {
   const url = new URL(rawPath, 'http://fixture.test');
-  const path = url.pathname.replace(/^\/api\/v1\//, '');
+  const path = url.pathname.startsWith(API_V1_BASE_PATH + '/')
+    ? url.pathname.slice(API_V1_BASE_PATH.length + 1).replace(/\/$/, '') : url.pathname;
   const type = url.searchParams.get('listingType');
   const listings = type ? reviewListings.filter(item => item.listingType === type) : reviewListings;
   const page = { items: listings, pagination: { page: 1, limit: 20, total: listings.length, hasMore: false } };
-  if (path === 'health') return { success: true, status: 'ok', mode: 'synthetic-ui-review' };
-  if (path === 'csrf-token' || path === 'auth/csrf') return { csrfToken: 'synthetic-ui-review' };
+  if (path === API_ROUTES.USER.HEALTH) return { success: true, status: 'ok', mode: 'synthetic-ui-review' };
+  if (path === API_ROUTES.USER.CSRF_TOKEN || path === 'auth/csrf') return { csrfToken: 'synthetic-ui-review' };
   if (path === 'auth/me') return { success: true, user: reviewUser };
   if (path === API_ROUTES.USER.USERS_POSTING_BALANCE) return envelope(smokePostingBalance);
-  if (path === 'users/me') return envelope(reviewUser);
+  if (path === API_ROUTES.USER.USERS_ME) return envelope(reviewUser);
   if (path === 'listings/home') return envelope({ ads: listings, hasMore: false, nextCursor: null });
   if (path === 'listings' || path === 'listings/mine' || path === 'listings/my') return envelope(page);
   if (/listings\/my\/status-counts/.test(path)) return envelope({ live: 3, pending: 0, expired: 0 });
@@ -122,10 +123,13 @@ export async function checkPendingSwipe(page: Page) {
   await expect(page.locator('[data-scroll-reserve]')).toHaveCount(0);
 }
 
+export const apiPath = (endpoint: string) => API_V1_BASE_PATH + '/' + endpoint;
+
 export async function installPublicPageMocks(page: Page) {
-  await page.route(/\/api\/v1\/health\/?$/, (route) =>
-      fulfillJson(route, { success: true, status: "ok", mode: "ui-governance" })
-  );
+  for (const endpoint of [API_ROUTES.USER.HEALTH, API_ROUTES.USER.CSRF_TOKEN]) {
+    await page.route(url => url.pathname.replace(/\/$/, '') === apiPath(endpoint),
+      route => route.fulfill({ json: reviewResponse(route.request().url()) }));
+  }
   await page.route(/\/api\/v1\/catalog\/categories(\?.*)?$/, route => fulfillJson(route, envelope([smokeCategory])));
   await installEmptyHomeFeed(page);
   await page.route(/\/api\/v1\/listings(\?.*)?$/, (route) =>
@@ -160,56 +164,6 @@ export async function installUserExperienceFixtures(page: Page) {
     const body = reviewResponse(route.request().url());
     if (body === undefined) return route.fallback();
     await route.fulfill({ json: body });
-  });
-}
-
-export async function observeReviewPerformance(page: Page) {
-  await page.addInitScript(() => {
-    const metrics = { cls: 0, lcp: 0, lcpTag: '', imageEnd: 0, longTasks: 0 };
-    Object.assign(window, { __uiReviewMetrics: metrics });
-    new PerformanceObserver(list => list.getEntries().forEach(entry => {
-      const shift = entry as PerformanceEntry & { hadRecentInput: boolean; value: number };
-      if (!shift.hadRecentInput) metrics.cls += shift.value;
-    })).observe({ type: 'layout-shift', buffered: true });
-    new PerformanceObserver(list => list.getEntries().forEach(entry => {
-      const paint = entry as LargestContentfulPaint;
-      metrics.lcp = paint.startTime;
-      metrics.lcpTag = paint.element?.tagName ?? '';
-      metrics.imageEnd = paint.loadTime;
-    }))
-      .observe({ type: 'largest-contentful-paint', buffered: true });
-    new PerformanceObserver(list => { metrics.longTasks += list.getEntries().length; })
-      .observe({ type: 'longtask', buffered: true });
-  });
-}
-
-export async function captureReviewMetrics(page: Page) {
-  return page.evaluate(async () => {
-    const images = Array.from(document.images).filter(img => img.clientWidth && img.getBoundingClientRect().top < innerHeight);
-    await Promise.allSettled(images.map(img => img.decode()));
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
-    return {
-        ttfb: navigation.responseStart,
-        firstContentfulPaint: performance.getEntriesByName('first-contentful-paint')[0]?.startTime,
-        stylesheetEnd: Math.max(0, ...performance.getEntriesByType('resource')
-          .filter(entry => new URL(entry.name).pathname.endsWith('.css')).map(entry => entry.startTime + entry.duration)),
-        resources: performance.getEntriesByType('resource').filter(r => r.name.includes('/_next/image')).map(entry => {
-          const r = entry as PerformanceResourceTiming;
-          return { url: r.name, bytes: r.encodedBodySize, duration: r.duration };
-        }),
-        url: location.pathname, title: document.title, width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
-        headings: Array.from(document.querySelectorAll('h1,h2,h3')).map(el => el.textContent?.trim()),
-        text: document.body.innerText.slice(0, 1800),
-        performance: (window as Window & { __uiReviewMetrics?: unknown }).__uiReviewMetrics,
-        images: images.map(img => {
-          const candidates = img.srcset.split(',').map(part => Number(part.trim().split(' ').pop()?.replace(/w$/, '')));
-          return {
-            alt: img.alt, sizes: img.sizes, width: img.clientWidth, sourceWidth: img.naturalWidth, src: img.currentSrc,
-            candidate: candidates.find(w => w >= img.clientWidth * devicePixelRatio),
-          };
-        }),
-    };
   });
 }
 

@@ -3,9 +3,9 @@ import sharp from 'sharp';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fulfillJson, installAuthenticatedUserApiMocks, seedAuthenticatedUserSession } from './fixtures/authenticatedUserSession';
-import { observeReviewPerformance, captureReviewMetrics, installUserExperienceFixtures, reviewListings, reviewUser, reviewBusiness } from './fixtures/userExperience';
+import { installUserExperienceFixtures, reviewListings, reviewUser, reviewBusiness } from './fixtures/userExperience';
 import { BRAND_ID, MODEL_ID } from './postAdCatalogFixtures';
-
+import { observeReviewPerformance, captureReviewMetrics } from './helpers/reviewPerformance';
 const phase = process.env.UI_CAPTURE_PHASE ?? 'review';
 // Hide only the Next development indicator in evidence images. Keep app overlays visible.
 const captureOptions = { caret: 'initial', style: 'nextjs-portal { visibility: hidden !important }' } as const;
@@ -225,7 +225,7 @@ test('mobile browse grid, navigation and scroll diagnostics', async ({ page, con
       expect((await more.boundingBox())!.x).toBeGreaterThanOrEqual(nav!.x + nav!.width - 1);
     }
     const times = await page.evaluate(async () => {
-      const frames = [];
+      const frames: number[] = [];
       for (let i = 0; i <= 30; i++) {
         frames.push(await new Promise<number>(resolve => requestAnimationFrame(resolve)));
         window.scrollTo(0, i * 10);
@@ -245,6 +245,6 @@ test('Home category label stays on one line after rotation', async ({ page }) =>
   for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
     await page.setViewportSize(viewport);
     await page.evaluate(() => document.fonts.ready);
-    expect(await label.evaluate(el => el.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)))).toBe(true);
+    expect(await label.evaluate(el => el instanceof HTMLElement && el.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)))).toBe(true);
   }
 });

@@ -2,7 +2,7 @@ import { devices, test, expect, type Locator } from "@playwright/test";
 import { expectNoAxeViolations } from "./helpers/axeHelper";
 import { checkListingNavigation, checkPendingSwipe, holdResource, installPublicPageMocks, rowTransitionResponse } from "./fixtures/userExperience";
 import { rotateWithKeyboard, envelope, fulfillJson, installAuthenticatedUserApiMocks, seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
-
+import { checkPublicBoot } from "./helpers/reviewPerformance";
 async function expectTouchTarget(control: Locator) {
     // Wait for actionability and stable bounds without activating the control.
     await control.click({ trial: true });
@@ -13,7 +13,7 @@ async function expectTouchTarget(control: Locator) {
 
 test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
     test.beforeEach(async ({ page }) => installPublicPageMocks(page));
-
+    test("home renders while health is pending", ({ page }) => checkPublicBoot(page, "hold-health"));
     test("detail breadcrumbs clear the header and saved controls retain focus", async ({ page, context }) => {
         test.skip(!process.env.UI_UX_EVIDENCE_DIR, "Requires the local SSR listing fixtures");
         await seedAuthenticatedUserSession(context);

@@ -194,7 +194,10 @@ export async function installAuthenticatedUserApiMocks(page: Page) {
   await page.route("**/**/api/v1/entitlements/posting**", (route) =>
     fulfillJson(route, envelope({ canPost: true, freeAdsRemaining: 5, planName: "Free" }))
   );
+  await installPlacementMock(page);
+}
 
+export async function installPlacementMock(page: Page) {
   await page.route("**/**/api/v1/monetization/resolve**", (route) =>
     fulfillJson(route, envelope([]))
   );
