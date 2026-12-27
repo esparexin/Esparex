@@ -1,12 +1,12 @@
 import { shouldDisplayCategoryBadge, isSpotlightAd } from "@/components/user/ad-card/shared";
-import { Badge } from "@esparex/ui";
+import { renderDescriptionAttributes } from "./RenderDescriptionAttributes";
 import { formatPrice, getListingPricePresentation } from "@/lib/formatters";
-import { resolveListingLocationLabel } from "@/lib/listings/listingPresentation";
-import { type Ad } from "@/schemas/ad.schema";
-import { MapPin, Clock } from "@esparex/ui";
+import { resolveListingLocationLabel, resolveListingTypeBadge } from "@/lib/listings/listingPresentation";
+import type { UserListing } from "@/lib/api/user/listings";
+import { Badge, MapPin } from "@esparex/ui";
 
 interface AdTitlePriceCardProps {
-    ad: Ad;
+    ad: UserListing;
     categoryLabel: string;
 }
 
@@ -17,64 +17,41 @@ export function AdTitlePriceCard({
     const price = getListingPricePresentation(ad);
     const locationLabel = resolveListingLocationLabel(ad.location, "full");
     const isService = ad.listingType === "service";
-    const isSparePart = ad.listingType === "spare_part";
-    const isActiveSpotlight = isSpotlightAd(ad);
-
+    const typeLabel = resolveListingTypeBadge(ad)?.label;
     return (
-        <div className="space-y-3 pb-4 border-b border-border">
-            <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
-                {/* Category Badge */}
-                {shouldDisplayCategoryBadge(categoryLabel, ad) && (
-                    <Badge variant="outline" className="flex-shrink-0 font-medium border-border text-foreground-subtle rounded-lg bg-muted px-2.5 py-0.5 text-tiny">
-                        {categoryLabel}
-                    </Badge>
+        <div className="space-y-3 pb-4 border-b border-border [overflow-wrap:anywhere]">
+            <div className="flex flex-wrap items-center gap-2 text-caption font-semibold">
+                {typeLabel && <span className="text-link">{typeLabel}</span>}
+                {categoryLabel !== typeLabel && shouldDisplayCategoryBadge(categoryLabel, ad) && (
+                    <span className="text-foreground-secondary">{categoryLabel}</span>
                 )}
-
-                {isActiveSpotlight && (
-                    <Badge className="flex-shrink-0 text-caption md:text-tiny font-bold px-2.5 py-0.5 bg-warning-dark text-white rounded-lg md:rounded-full border-none shadow-sm flex items-center gap-1">
-                        Spotlight
-                    </Badge>
+                {isSpotlightAd(ad) && (
+                    <Badge className="bg-warning-dark text-white">Spotlight</Badge>
                 )}
-
+                {ad.time && <span className="ml-auto font-medium text-foreground-secondary">{ad.time}</span>}
             </div>
-
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h1 className="text-body-lg sm:text-h4 md:text-h3 font-bold text-foreground leading-snug tracking-tight">
-                    {ad.title || "Ad Title"}
-                </h1>
-                {ad.id ? (
-                    <span className="text-tiny font-mono font-semibold text-foreground-secondary shrink-0">
-                        {isService ? "Service" : isSparePart ? "Part" : "Device"} ID: #{String(ad.id).slice(-8)}
+            <h1 className="text-h4 md:text-h3 font-bold text-foreground leading-snug tracking-tight">
+                {ad.title}
+            </h1>
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className={price.badge
+                    ? "rounded-xl bg-primary/10 px-3 py-1 text-body font-bold text-link"
+                    : "text-h2 font-bold tracking-tight text-success-dark dark:text-success tabular-nums"}>
+                    {price.label}
+                </span>
+                {isService && typeof ad.diagnosticFee === "number" && ad.diagnosticFee > 0 && (
+                    <span className="text-caption text-foreground-secondary font-medium">
+                        +{formatPrice(ad.diagnosticFee)} Diagnostic Fee
                     </span>
-                ) : null}
+                )}
             </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
-                <div className="flex flex-col">
-                    <span className={price.badge
-                        ? "inline-flex items-center gap-1.5 bg-primary/10 border border-primary/20 text-primary rounded-xl px-3 py-1 text-caption font-bold uppercase tracking-wide"
-                        : "text-h3 md:text-h2 font-bold text-foreground tracking-tight"}>
-                        {price.label}
-                    </span>
-                    {isService && typeof ad.diagnosticFee === "number" && ad.diagnosticFee > 0 && (
-                        <span className="text-tiny text-foreground-secondary font-medium">
-                            +{formatPrice(ad.diagnosticFee)} Diagnostic Fee
-                        </span>
-                    )}
+            {locationLabel && (
+                <div className="flex items-start gap-1.5 text-caption text-foreground-secondary font-medium">
+                    <MapPin aria-hidden="true" className="size-4 shrink-0" />
+                    <span>{locationLabel}</span>
                 </div>
-
-                <div className="flex items-center gap-3 text-caption text-foreground-subtle">
-                    <div className="flex items-center gap-1 text-foreground-secondary font-medium">
-                        <MapPin className="size-[theme(spacing[3.5])] text-foreground-subtle flex-shrink-0" />
-                        <span className="truncate max-w-[140px] sm:max-w-[180px]">{locationLabel}</span>
-                    </div>
-                    <span>•</span>
-                    <div className="flex items-center gap-1 text-foreground-secondary font-medium">
-                        <Clock className="size-[theme(spacing[3.5])] text-foreground-subtle flex-shrink-0" />
-                        <span className="truncate">{ad.time}</span>
-                    </div>
-                </div>
-            </div>
+            )}
+            {renderDescriptionAttributes(ad)}
         </div>
     );
 }

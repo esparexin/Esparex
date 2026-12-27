@@ -25,33 +25,12 @@ export function useBusinessShortcuts() {
     if (!policy.showMobileBottomNav) return null;
     if (status !== "authenticated" || !user) return null;
 
-    const business = getNavigationItems("mobile-drawer", { isLoggedIn: true, user })
-        .find(item => item.id === "business-hub");
+    const shortcuts = getNavigationItems("listing-shortcuts", { isLoggedIn: true, user });
 
     const isApproved = isApprovedBusiness(user);
 
     // Dynamic actions based on role and business verification status
     const actions = [
-        ...(business?.page ? [{
-            id: business.id,
-            label: business.label,
-            icon: business.icon,
-            href: getPageRoute(business.page),
-        }] : []),
-        ...(isApproved ? [
-            {
-                id: "spare-part",
-                label: "Post Spare Part",
-                href: "/post-spare-part-listing",
-                icon: CircuitBoard,
-            },
-            {
-                id: "service",
-                label: "Post Service",
-                href: "/post-service",
-                icon: Wrench,
-            },
-        ] : []),
         {
             id: "smart-alert",
             label: "Create Smart Alert",
@@ -60,6 +39,21 @@ export function useBusinessShortcuts() {
                 openSmartAlertModal({ autoFocusCategory: true });
             },
         },
+        ...shortcuts.map(({ id, label, icon, page }) => ({ id, label, icon, href: getPageRoute(page) })),
+        ...(isApproved ? [
+            {
+                id: "spare-part",
+                label: "Post Spare Part",
+                href: getPageRoute("post-spare-part-listing"),
+                icon: CircuitBoard,
+            },
+            {
+                id: "service",
+                label: "Post Service",
+                href: getPageRoute("post-service"),
+                icon: Wrench,
+            },
+        ] : []),
     ];
 
     return { isOpen, setIsOpen, actions };

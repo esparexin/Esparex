@@ -96,6 +96,7 @@ describe("Listing gallery input and focus", () => {
   it("keeps swipes, zoom, Escape and the photo trigger independent", async () => {
     const { act } = await import("react");
     const { createRoot } = await import("react-dom/client");
+    const onBack = vi.fn();
     const { AdImageCarousel } = await import("@/components/user/listing-detail/AdImageCarousel");
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     const host = document.createElement("div");
@@ -103,10 +104,12 @@ describe("Listing gallery input and focus", () => {
     const root = createRoot(host);
     try {
       await act(async () => root.render(
-        <AdImageCarousel images={["/ui-review/one.jpg", "/ui-review/two.jpg"]} title="Fixture"
+        <AdImageCarousel onBack={onBack} images={["/ui-review/one.jpg", "/ui-review/two.jpg"]} title="Fixture"
           isFavorited={false} onFavorite={vi.fn()} onShare={vi.fn()} />
       ));
       const trigger = host.querySelector<HTMLButtonElement>('button[aria-label^="View fullscreen"]')!;
+      act(() => host.querySelector<HTMLButtonElement>('button[aria-label="Go back"]')!.click());
+      expect(onBack).toHaveBeenCalledOnce();
       expect(trigger.querySelector('button')).toBeNull();
       expect(trigger.querySelectorAll('img')).toHaveLength(1);
       trigger.focus();

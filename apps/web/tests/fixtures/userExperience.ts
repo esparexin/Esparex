@@ -53,7 +53,6 @@ export function reviewResponse(rawPath: string, saved = reviewListings): unknown
   if (path === 'listings' || path === 'listings/mine' || path === 'listings/my') return envelope(page);
   if (/listings\/my\/status-counts/.test(path)) return envelope({ live: 3, pending: 0, expired: 0 });
   if (/^listings\/[^/]+$/.test(path)) return envelope(reviewListings.find(item => item.id === path.split('/').pop()) ?? reviewListings[0]);
-  if (path === API_ROUTES.USER.USERS_SAVED_ADS) return envelope(saved);
   if (/^users\/[^/]+\/profile$/.test(path)) return envelope({ user: reviewUser, ads: reviewListings });
   if (path === 'catalog/categories') return envelope([smokeCategory]);
   if (path === `catalog/categories/${CATEGORY_ID}`) return envelope(smokeCategory);
@@ -126,15 +125,10 @@ export async function checkPendingSwipe(page: Page) {
 export const apiPath = (endpoint: string) => API_V1_BASE_PATH + '/' + endpoint;
 
 export async function installPublicPageMocks(page: Page) {
-  for (const endpoint of [API_ROUTES.USER.HEALTH, API_ROUTES.USER.CSRF_TOKEN]) {
-    await page.route(url => url.pathname.replace(/\/$/, '') === apiPath(endpoint),
-      route => route.fulfill({ json: reviewResponse(route.request().url()) }));
-  }
+
   await page.route(/\/api\/v1\/catalog\/categories(\?.*)?$/, route => fulfillJson(route, envelope([smokeCategory])));
   await installEmptyHomeFeed(page);
-  await page.route(/\/api\/v1\/listings(\?.*)?$/, (route) =>
-      fulfillJson(route, { success: true, data: { items: [], total: 0 } })
-  );
+  await page.route(/\/api\/v1\/listings(\?.*)?$/, route => fulfillJson(route, envelope({ items: [], total: 0 })));
 }
 
 // Synthetic Home filters for the multi-row, single-row and empty transitions.
@@ -186,6 +180,7 @@ export async function checkListingNavigation(page: Page) {
     for (const width of [320, 390, 768]) {
       await page.setViewportSize({ width, height: 844 });
       const header = await page.locator('header').first().boundingBox();
+      if (width < 768) await expect(page.getByRole('button', { name: 'Go back', exact: true })).toBeVisible();
       await expect(page.getByRole('contentinfo')).not.toBeInViewport();
       const links = await trail.getByRole('link').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
       expect(links).toHaveLength(3);

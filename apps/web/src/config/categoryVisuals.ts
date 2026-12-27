@@ -33,10 +33,14 @@ const DEFAULT_CATEGORY_VISUAL: CategoryVisual = {
     bg: "bg-muted"
 };
 
+const phoneVisual = { icon: Smartphone, color: "text-link", bg: "bg-primary/10" };
+const watchVisual = { icon: Watch, color: "text-success", bg: "bg-success/10" };
+
 const CATEGORY_VISUALS: Record<string, CategoryVisual> = {
-    mobiles: { icon: Smartphone, color: "text-link", bg: "bg-primary/10" },
-    "mobile-phones": { icon: Smartphone, color: "text-link", bg: "bg-primary/10" },
-    smartphone: { icon: Smartphone, color: "text-link", bg: "bg-primary/10" },
+    mobiles: phoneVisual,
+    "mobile-phones": phoneVisual,
+    smartphone: phoneVisual,
+    smartphones: phoneVisual,
 
     vehicles: { icon: Car, color: "text-destructive", bg: "bg-destructive/10" },
     cars: { icon: Car, color: "text-destructive", bg: "bg-destructive/10" },
@@ -76,9 +80,11 @@ const CATEGORY_VISUALS: Record<string, CategoryVisual> = {
     tablets: { icon: Tablet, color: "text-primary", bg: "bg-primary/10" },
     tablet: { icon: Tablet, color: "text-primary", bg: "bg-primary/10" },
 
-    accessories: { icon: Watch, color: "text-success", bg: "bg-success/10" },
-    watch: { icon: Watch, color: "text-success", bg: "bg-success/10" },
-    smartwatch: { icon: Watch, color: "text-success", bg: "bg-success/10" },
+    accessories: watchVisual,
+    watch: watchVisual,
+    smartwatch: watchVisual,
+    "smart-watches": watchVisual,
+    smartwatches: watchVisual,
 
     components: { icon: HardDrive, color: "text-foreground-tertiary", bg: "bg-muted" },
     cameras: { icon: Camera, color: "text-warning", bg: "bg-warning/10" },
@@ -96,6 +102,6 @@ const CATEGORY_VISUALS: Record<string, CategoryVisual> = {
 };
 
 export function getCategoryVisual(slugOrName?: string): CategoryVisual {
-    const key = slugOrName?.toLowerCase();
-    return CATEGORY_VISUALS[key || ""] || DEFAULT_CATEGORY_VISUAL;
+    const key = slugOrName?.trim().toLowerCase().replace(/\s+/g, "-") ?? "";
+    return CATEGORY_VISUALS[key] ?? DEFAULT_CATEGORY_VISUAL;
 }

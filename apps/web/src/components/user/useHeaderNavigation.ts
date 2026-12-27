@@ -6,9 +6,8 @@ import { useLocationSearch } from "../location/useLocationSearch";
 import { handleLocationOptionKey } from "../location/UseLocationNavigation";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { User } from "@esparex/contracts";
-import { useMobileNavDrawer } from "@/components/mobile/MobileNavDrawerProvider";
 import { useMounted } from "@esparex/shared";
-import type { UserPage } from "@/lib/routeUtils";
+import { getPageRoute, ROUTES, type UserPage } from "@/lib/routeUtils";
 import { getMobileChromePolicy } from "@/lib/mobile/chromePolicy";
 import { useSharedHeaderLogic } from "@/components/user/hooks/useSharedHeaderLogic";
 import { parsePublicBrowseParams } from "@/lib/publicBrowseRoutes";
@@ -31,7 +30,6 @@ export function useHeaderNavigation({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const isMounted = useMounted();
-  const { setIsOpen: setIsMobileDrawerOpen } = useMobileNavDrawer();
 
   const chromePolicy = getMobileChromePolicy(pathname);
   const browseParams = useMemo(() => parsePublicBrowseParams(searchParams), [searchParams]);
@@ -116,7 +114,7 @@ export function useHeaderNavigation({
 
     return {
         navigateTo, isLoggedIn, isAuthLoading, onLogout, user, onShowLogin, isMounted,
-        setIsMobileDrawerOpen, chromePolicy, browseParams, stickySearchLabel, notificationsData,
+        isHome: pathname === getPageRoute(ROUTES.HOME), chromePolicy, browseParams, stickySearchLabel, notificationsData,
         notifUnreadCount, refetchNotifications, showLocationSelector, setShowLocationSelector,
         locationDropdownRef, resolvedHeaderLocation, searchQuery, setSearchQuery, showSearchDropdown,
         setShowSearchDropdown, searchRef, handleSearch, handleSearchSubmit, handleSearchFocus,
