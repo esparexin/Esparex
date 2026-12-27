@@ -8,7 +8,6 @@ export type UseListingDetailActionsProps = {
     user: User | undefined;
     isAuthResolved: boolean;
     isOwner: boolean;
-    isFavorited: boolean;
     adStatus: { isSold: boolean };
     categoryLabel: string;
     navigateTo: (page: UserPage, adId?: string | number, category?: string, sellerIdOrBusinessId?: string, serviceId?: string, sellerId?: string, sellerType?: "business" | "individual") => void;

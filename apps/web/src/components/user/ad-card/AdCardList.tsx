@@ -30,7 +30,7 @@ export interface AdCardListProps {
 
 export const AdCardList = memo(function AdCardList({
   ad,
-  isSaved = false,
+  isSaved,
   onToggleSave,
   onClick,
   href,

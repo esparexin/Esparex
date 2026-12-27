@@ -7,8 +7,24 @@ import { useSavedAdsQuery, useSavedAdMutation } from "@/hooks/queries/useListing
 import { notify } from "@/lib/feedback";
 import { haptics } from "@/lib/haptics";
 
+export type FavoriteStatus = boolean | "loading" | "unavailable";
+
+export function useFavoriteStatus(adId: string | number | undefined, enabled: boolean, explicit?: boolean) {
+  const { data, isError, isFetching, refetch } = useSavedAdsQuery({
+    enabled: enabled && adId !== undefined && explicit === undefined,
+  });
+  const isSaved = useMemo<FavoriteStatus>(() => {
+    if (explicit !== undefined) return explicit;
+    if (!enabled || adId === undefined) return false;
+    if (isError || !data) return isFetching ? "loading" : "unavailable";
+    return data.some(item => String(item.id) === String(adId));
+  }, [adId, data, enabled, explicit, isError, isFetching]);
+  const retry = useCallback(() => refetch({ cancelRefetch: false }), [refetch]);
+  return { isSaved, retry };
+}
+
 export interface UseFavoriteAdReturn {
-  isSaved: boolean;
+  isSaved: FavoriteStatus;
   toggleSave: (adId: string | number, e?: React.MouseEvent) => Promise<void>;
   isLoading: boolean;
 }
@@ -25,16 +41,7 @@ export function useFavoriteAd(
   const { showLogin } = useAuthModal();
   const isAuthenticated = status === "authenticated" && Boolean(user);
 
-  const { data: savedAds = [], isLoading } = useSavedAdsQuery({
-    enabled: isAuthenticated && explicitIsSaved === undefined,
-  });
-
-  const isSaved = useMemo(() => {
-    if (explicitIsSaved !== undefined) return explicitIsSaved;
-    if (!isAuthenticated) return false;
-    const targetIdStr = String(adId);
-    return savedAds.some((saved) => String(saved.id) === targetIdStr);
-  }, [explicitIsSaved, isAuthenticated, savedAds, adId]);
+  const { isSaved, retry } = useFavoriteStatus(adId, isAuthenticated, explicitIsSaved);
 
   const toggleSave = useCallback(
     async (_id: string | number, e?: React.MouseEvent) => {
@@ -49,6 +56,10 @@ export function useFavoriteAd(
         return;
       }
 
+      if (typeof isSaved !== "boolean") {
+        if (isSaved === "unavailable") await retry();
+        return;
+      }
       try {
         if (await changeSaved({ id: adId, remove: isSaved })) {
           notify.success(isSaved ? "Removed from favorites" : "Saved to favorites");
@@ -57,13 +68,13 @@ export function useFavoriteAd(
         notify.error("Failed to update favorite status");
       }
     },
-    [adId, isSaved, isAuthenticated, showLogin, changeSaved]
+    [adId, isSaved, isAuthenticated, showLogin, changeSaved, retry]
   );
 
   const saving = isPending && String(variables?.id) === String(adId);
   return {
     isSaved: saving ? !variables?.remove : isSaved,
     toggleSave,
-    isLoading: isLoading || saving,
+    isLoading: isSaved === "loading" || saving,
   };
 }
