@@ -60,9 +60,12 @@ describe('ListingCard Component Performance & Memoization', () => {
     );
 
     const heartBtn = getByLabelText('Save Samsung Galaxy S23 Ultra');
-    expect(heartBtn).toBeTruthy();
     fireEvent.press(heartBtn);
     expect(onToggleSaveMock).toHaveBeenCalledWith('ad-memo-1');
+    expect(onPressMock).not.toHaveBeenCalled();
+    fireEvent.press(getByLabelText(/Samsung Galaxy S23 Ultra, ₹75,000, Verified seller/));
+    expect(onPressMock).toHaveBeenCalledWith(sampleListing.id);
+    expect(onToggleSaveMock).toHaveBeenCalledTimes(1);
   });
 
   it('renders correct accessibility label when isSaved is true', () => {

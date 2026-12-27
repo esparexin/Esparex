@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
-import { Card, AppText, AppIcon } from '@esparex/mobile-ui';
+import { AppText, AppIcon } from '@esparex/mobile-ui';
 import type { IconName } from '@esparex/mobile-ui';
 import { base } from '@esparex/design-tokens';
 
@@ -20,20 +20,21 @@ interface ProfileMenuSectionProps {
 export const ProfileMenuSection = ({ title, items }: ProfileMenuSectionProps) => {
   return (
     <View className="mb-4">
-      <AppText variant="caption" className="font-bold text-foreground-secondary uppercase tracking-wider px-1 mb-2">
+      <AppText accessibilityRole="header" variant="caption" className="font-bold text-foreground-secondary uppercase tracking-wider px-1 mb-2">
         {title}
       </AppText>
-      <Card className="p-0 overflow-hidden divide-y divide-border">
+      <View>
         {items.map((item) => (
           <TouchableOpacity
             key={item.id}
             onPress={item.onPress}
-            className="flex-row items-center justify-between p-4"
+            className="flex-row items-center justify-between min-h-[44px] px-1 py-3 border-b border-border"
             accessibilityRole="button"
             accessibilityLabel={item.label}
+            accessibilityHint={item.subtitle}
           >
             <View className="flex-row items-center flex-1 mr-3">
-              <View className="w-9 h-9 rounded-xl bg-muted items-center justify-center mr-3">
+              <View className="mr-3">
                 <AppIcon name={item.icon} size={18} color={base.brand[600]} />
               </View>
               <View className="flex-1">
@@ -50,7 +51,7 @@ export const ProfileMenuSection = ({ title, items }: ProfileMenuSectionProps) =>
             <AppIcon name="ChevronRight" size={16} color={base.slate[400]} />
           </TouchableOpacity>
         ))}
-      </Card>
+      </View>
     </View>
   );
 };
