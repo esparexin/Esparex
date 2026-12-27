@@ -12,7 +12,7 @@ export interface HeaderTopBarProps {
   isMounted: boolean;
   resolvedHeaderLocation: string;
   showLocation?: boolean;
-  onNavigateHome: () => void;
+  onNavigateHome?: () => void;
   onOpenLocationSelector: () => void;
 }
 
@@ -55,7 +55,7 @@ export function HeaderTopBar({
 
   return (
     <div ref={row} className="flex items-center px-3 h-12 data-[collapsed]:-mt-12 data-[collapsed]:focus-within:mt-0 bg-background text-caption text-foreground-secondary gap-2">
-      {!isHome && (
+      {onNavigateHome && (
         <button
           type="button"
           data-focus-fallback="header-home"
@@ -91,7 +91,7 @@ export function HeaderTopBar({
           <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0 ml-0.5" />
         </button>
       )}
-      {children && <div className="ml-auto shrink-0">{children}</div>}
+      <div className="ml-auto shrink-0 empty:hidden">{children}</div>
     </div>
   );
 }

@@ -7,6 +7,7 @@ test('mobile home exposes every listing type and direct browsing without a foote
     await page.setViewportSize({ width: 320, height: 568 });
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Go to Esparex Home' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Create a new listing' })).toBeEnabled();
     const location = page.getByRole('button', { name: /Current location:/ });
     await expect(location).toBeInViewport();
     await page.evaluate(() => window.scrollTo(0, 140));

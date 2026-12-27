@@ -26,6 +26,7 @@ export function Header(props: HeaderProps) {
         openMobileLocationSelector, handleCloseLocationOverlay,
     } = headerNavigationState;
 
+  const topActions = isHome || chromePolicy.showContextActionBar;
   const notifications = isLoggedIn && (
       <NotificationBellDropdown notificationsData={notificationsData} unreadCount={notifUnreadCount} onRefresh={refetchNotifications} variant="mobile" />
   );
@@ -44,10 +45,21 @@ export function Header(props: HeaderProps) {
             isMounted={isMounted}
             resolvedHeaderLocation={resolvedHeaderLocation}
             showLocation={chromePolicy.showMobileLocation}
-            onNavigateHome={() => navigateTo("home")}
+            onNavigateHome={topActions ? undefined : () => navigateTo("home")}
             onOpenLocationSelector={openMobileLocationSelector}
           >
-            {isHome && notifications}
+            {topActions && notifications}
+            {chromePolicy.showContextActionBar && !isLoggedIn && !isAuthLoading && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-11 w-11 rounded-xl text-foreground hover:bg-muted cursor-pointer"
+                onClickCapture={focusSheetTrigger} onClick={onShowLogin}
+                aria-label="Log in to Esparex"
+              >
+                <LogIn className="h-5 w-5" />
+              </Button>
+            )}
           </HeaderTopBar>
           {chromePolicy.showMobileSearch && (
             <div className="flex items-center px-3 py-1 bg-background h-14 min-h-[56px] gap-2.5">
@@ -103,18 +115,7 @@ export function Header(props: HeaderProps) {
                   </button>
                 </form>
               )}
-              {!chromePolicy.showMobileBottomNav && !isLoggedIn && !isAuthLoading && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-11 w-11 rounded-xl text-foreground hover:bg-muted cursor-pointer"
-                  onClickCapture={focusSheetTrigger} onClick={onShowLogin}
-                  aria-label="Log in to Esparex"
-                >
-                  <LogIn className="h-5 w-5" />
-                </Button>
-              )}
-              {!isHome && notifications}
+              {!topActions && notifications}
             </div>
           )}
         </div>

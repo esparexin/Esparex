@@ -68,7 +68,7 @@ export function getMobileChromePolicy(pathname?: string | null): MobileChromePol
       showBottomActionsBar: true,
       showContextActionBar: true,
       showStickySearch: false,
-      showMobileSearch: true,
+      showMobileSearch: false,
       showMobileLocation: true,
       hasAnyBottomNav: true,
     };

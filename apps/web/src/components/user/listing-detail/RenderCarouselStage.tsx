@@ -1,18 +1,18 @@
 "use client";
 import { SafeImage } from "@/components/common/SafeImage";
-import { Button } from "@esparex/ui";
-import { Share2, Heart, ChevronLeft, ChevronRight } from "@esparex/ui";
+import { ArrowLeft, Button, Share2, Heart, ChevronLeft, ChevronRight } from "@esparex/ui";
 import { DETAIL_IMAGE_SIZES } from "@/lib/imageSizes";
 import { useCarouselNavigation } from './useCarouselNavigation';
 
 export function renderCarouselStage(carouselNavigationState: NonNullable<ReturnType<typeof useCarouselNavigation>>) {
     const {
-        title, isFavorited, onFavorite, onShare, showActionButtons, currentImageIndex,
+        title, isFavorited, onFavorite, onBack, onShare, showActionButtons, currentImageIndex,
         triggerRef, openGallery, safeImages, nextImage, prevImage, handleTouchStart, handleTouchEnd,
     } = carouselNavigationState;
+    const actionClass = "h-11 w-11 rounded-full bg-white/90 dark:bg-black/75 backdrop-blur-md hover:bg-white dark:hover:bg-black shadow-sm border border-border/40 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none";
     return (
         <div
-            className="relative w-full aspect-[4/3] sm:aspect-[16/10] max-h-[440px] bg-muted/60 dark:bg-card/80 rounded-2xl overflow-hidden group/main cursor-pointer flex items-center justify-center border border-border/80 shadow-sm select-none"
+            className="relative w-full aspect-[4/3] sm:aspect-[16/10] max-h-[440px] bg-muted/60 dark:bg-card/80 md:rounded-2xl overflow-hidden group/main cursor-pointer flex items-center justify-center md:border border-border/80 md:shadow-sm select-none"
         >
             <button
                 type="button"
@@ -33,13 +33,17 @@ export function renderCarouselStage(carouselNavigationState: NonNullable<ReturnT
                 />
             </button>
 
-            {/* Top Action Buttons (Share & Favorite) */}
+            <div className="absolute top-2.5 left-2.5 z-10 md:hidden">
+                <Button size="icon" variant="secondary" className={actionClass} onClick={onBack} aria-label="Go back">
+                    <ArrowLeft className="size-5" />
+                </Button>
+            </div>
             {showActionButtons && (
                 <div className="absolute top-2.5 right-2.5 z-10 flex gap-1.5">
                     <Button
                         size="icon"
                         variant="secondary"
-                        className="h-11 w-11 rounded-full bg-white/90 dark:bg-black/75 backdrop-blur-md hover:bg-white dark:hover:bg-black shadow-sm border border-border/40 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                        className={actionClass}
                         onClick={onShare}
                         aria-label="Share this listing"
                     >
@@ -48,7 +52,7 @@ export function renderCarouselStage(carouselNavigationState: NonNullable<ReturnT
                     <Button
                         size="icon"
                         variant="secondary"
-                        className="h-11 w-11 rounded-full bg-white/90 dark:bg-black/75 backdrop-blur-md hover:bg-white dark:hover:bg-black shadow-sm border border-border/40 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                        className={actionClass}
                         onClick={onFavorite}
                         aria-label={isFavorited ? "Remove from saved ads" : "Save this listing"}
                     >
@@ -61,14 +65,11 @@ export function renderCarouselStage(carouselNavigationState: NonNullable<ReturnT
                 </div>
             )}
 
-            {/* Counter & Swipe Dots Overlay */}
-            <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 bg-black/60 backdrop-blur-md text-white text-tiny px-3 py-1 rounded-full font-medium pointer-events-none">
-                <span>{currentImageIndex + 1} / {safeImages.length}</span>
-            </div>
-
-            {/* Persistent Navigation Chevrons */}
             {safeImages.length > 1 && (
                 <>
+                    <span aria-live="polite" className="absolute bottom-6 right-3 md:bottom-3 rounded-full bg-black/75 text-white text-caption px-3 py-1 font-medium pointer-events-none">
+                        {currentImageIndex + 1} / {safeImages.length}
+                    </span>
                     <button
                         type="button"
                         className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-black/40 hover:bg-black/65 active:bg-black/80 text-white backdrop-blur-md flex items-center justify-center transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"

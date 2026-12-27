@@ -101,7 +101,7 @@ export function useListingView({
   const images = ad?.images || [];
 
     return {
-        navigateTo, ad, refetch, isLoading, error, showReportDialog, showBoostDialog, showSoldDialog,
+        navigateTo, navigateBack, ad, refetch, isLoading, error, showReportDialog, showBoostDialog, showSoldDialog,
         setShowReportDialog, setShowBoostDialog, setShowSoldDialog, categoryLabel, categoryRoute,
         isAuthResolved, isService, isSparePart, adStatus, revealedPhone, phoneMessage,
         isPhoneLoading, handleRevealPhone, showAnalyticsDialog, setShowAnalyticsDialog,

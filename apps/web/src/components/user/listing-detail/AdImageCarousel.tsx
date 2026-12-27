@@ -5,7 +5,6 @@ import { useCarouselNavigation } from './useCarouselNavigation';
 import { renderCarouselStage } from './RenderCarouselStage';
 import { type AdImageCarouselProps } from './adImageCarouselSupport';
 
-// px
 export function AdImageCarousel(props: AdImageCarouselProps) {
     const carouselNavigationState = useCarouselNavigation(props);
     const {
@@ -14,12 +13,12 @@ export function AdImageCarousel(props: AdImageCarouselProps) {
     } = carouselNavigationState;
 
     return (
-        <section aria-label="Listing image gallery" className="w-full space-y-2.5">
+        <section aria-label="Listing image gallery" className="-mx-4 sm:-mx-6 md:mx-0 md:space-y-2.5">
             {renderCarouselStage(carouselNavigationState)}
 
             {/* Thumbnail Carousel Row */}
             {safeImages.length > 1 && (
-                <div className="flex gap-2 overflow-x-auto py-1 scrollbar-hide" role="group" aria-label="Photo thumbnails">
+                <div className="hidden md:flex gap-2 overflow-x-auto py-1 scrollbar-hide" role="group" aria-label="Photo thumbnails">
                     {safeImages.map((image: string, index: number) => (
                         <button
                             key={index}

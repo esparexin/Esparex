@@ -11,7 +11,7 @@ import { useListingView } from './useListingView';
 
 export function renderListingBody(listingViewState: NonNullable<ReturnType<typeof useListingView>>) {
     const {
-        navigateTo, ad, categoryLabel, isService, isSparePart, adStatus, revealedPhone,
+        navigateTo, navigateBack, ad, categoryLabel, isService, isSparePart, adStatus, revealedPhone,
         phoneMessage, isPhoneLoading, handleRevealPhone, isFavorited, isAuthResolved, isOwner, isPendingOwner,
         isActiveSpotlight, sellerDisplayName, handleEdit, handleMarkSoldClick, handlePromote,
         handleDeleteClick, handleChatWithSeller, handleFavorite, handleShare, handleReport, images,
@@ -23,6 +23,10 @@ export function renderListingBody(listingViewState: NonNullable<ReturnType<typeo
             <div className="flex flex-col lg:grid lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-4 sm:gap-6 lg:gap-8 items-start">
               <div className="lg:col-span-7 xl:col-span-8 w-full flex flex-col gap-4 sm:gap-6">
                 <AdImageCarousel
+                  onBack={() => {
+                    if (navigateBack && window.history.length > 1) navigateBack();
+                    else navigateTo("home");
+                  }}
                   images={images}
                   title={ad.title}
                   isFavorited={isFavorited}
