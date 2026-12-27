@@ -25,7 +25,7 @@ export function AccountHeader({ activeTab, onBackToMenu, rightElement, className
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </Button>
         )}
-        <h1 className="truncate text-body-lg font-semibold md:text-h3">{title}</h1>
+        <h1 className="break-words text-h4 font-semibold md:text-h3">{title}</h1>
       </div>
       {rightElement && <div className="shrink-0">{rightElement}</div>}
     </header>

@@ -25,7 +25,7 @@ export function AccountSidebar({
 }: AccountSidebarProps) {
   return (
     <aside className="hidden md:block space-y-1" aria-label="Account navigation">
-      <div className="rounded-xl border border-border bg-card p-2 shadow-sm">
+      <div className="rounded-xl border border-border bg-card p-2">
         <AccountNavItemList
           items={items}
           activeTab={activeTab}
@@ -50,7 +50,7 @@ export function AccountSidebar({
               type="button"
               onClick={() => onTabChange("buyplans")}
               size="sm"
-              className="h-8 px-3 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-caption font-semibold shadow-sm"
+              className="min-h-11 px-3 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-caption font-semibold shadow-sm"
             >
               Upgrade
             </Button>

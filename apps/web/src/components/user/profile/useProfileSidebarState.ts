@@ -84,38 +84,39 @@ export function useProfileSidebarState({
   } = useProfileSettings({ user, onLogout });
 
   useEffect(() => {
-    if (initialTab) {
-      const normalizedTab = initialTab as ProfileTabValue;
-      void (async () => {
-        setActiveTab(normalizedTab);
-      })();
-    }
+    const restore = () => {
+      if (window.location.hash === "#more") setActiveTab("more");
+      else setActiveTab((initialTab as ProfileTabValue) || "personal");
+    };
+    restore();
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
   }, [initialTab]);
+
+  const selectTab = (value: ProfileTabValue) => {
+    if (value === "more" && activeTab !== "more") {
+      window.history.pushState({ accountFocus: activeTab }, "", "#more");
+    } else if (activeTab === "more" && value !== "more") {
+      window.history.replaceState({ accountFocus: value }, "", "#more");
+    }
+    // Let the destination route mount its own form once. A premature swap loses early edits.
+    if (value === "more" || value === initialTab) setActiveTab(value);
+    const targetPage = PROFILE_TAB_PAGE_ROUTES[value];
+    if (targetPage) navigateTo(targetPage);
+  };
 
   const handleTabChange = (value: ProfileTabValue) => {
     if (activeTab === "personal" && isPersonalTabDirty && value !== "personal") {
       setPendingTabChange(value);
       setShowUnsavedModal(true);
-      return;
-    }
-    setActiveTab(value);
-    const targetPage = PROFILE_TAB_PAGE_ROUTES[value];
-    if (targetPage) {
-      navigateTo(targetPage);
-    }
+    } else selectTab(value);
   };
 
   const handleConfirmDiscard = () => {
     setIsPersonalTabDirty(false);
     setShowUnsavedModal(false);
-    if (pendingTabChange) {
-      setActiveTab(pendingTabChange);
-      const targetPage = PROFILE_TAB_PAGE_ROUTES[pendingTabChange];
-      if (targetPage) {
-        navigateTo(targetPage);
-      }
-      setPendingTabChange(null);
-    }
+    if (pendingTabChange) selectTab(pendingTabChange);
+    setPendingTabChange(null);
   };
 
   const visibleProfileTabItems = PROFILE_TAB_ITEMS.filter((item) => {

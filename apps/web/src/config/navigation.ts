@@ -28,6 +28,7 @@ export type ProfileTabValue =
   | "more";
 
 export interface ProfileTabItem {
+  description?: string;
   value: ProfileTabValue;
   label: string;
   icon: LucideIcon;
@@ -37,14 +38,14 @@ export interface ProfileTabItem {
 
 export const PROFILE_TAB_ITEMS: ProfileTabItem[] = [
     { value: "personal", label: "Account", icon: UserIcon },
-    { value: "mylistings", label: "My Listings", icon: Package },
+    { value: "mylistings", description: "Manage ads, services and spare parts", label: "My Listings", icon: Package },
     { value: "messages", label: "Messages", icon: MessageSquare },
-    { value: "saved", label: "Saved Ads", icon: Heart },
+    { value: "saved", description: "Revisit listings you saved", label: "Saved Ads", icon: Heart },
     { value: "business", label: "Business", icon: Building2 },
-    { value: "smartalerts", label: "Smart Alerts", icon: Bell },
-    { value: "plans", label: "Wallet", icon: CreditCard },
-    { value: "buyplans", label: "Plans", icon: ShoppingBag },
-    { value: "settings", label: "Settings", icon: Settings },
+    { value: "smartalerts", description: "Alerts and saved searches", label: "Smart Alerts", icon: Bell },
+    { value: "plans", description: "Credits, usage and invoices", label: "Wallet", icon: CreditCard },
+    { value: "buyplans", description: "Compare plans and top up credits", label: "Plans", icon: ShoppingBag },
+    { value: "settings", description: "Notifications and account controls", label: "Settings", icon: Settings },
   ];
 
 // SSOT: /account/wallet, /account/plans, /account/purchases all render the
