@@ -1,9 +1,11 @@
+import { createRequire } from 'node:module';
 import { expect, test, type Page, type Response } from '@playwright/test';
 import { installPlacementMock } from '../fixtures/authenticatedUserSession';
 import { API_ROUTES, API_V1_BASE_PATH, apiPath, holdResource } from '../fixtures/userExperience';
 
-const { HEALTH, CSRF_TOKEN, USERS_ME, CATEGORIES, HOME_FEED, LISTINGS } = API_ROUTES.USER;
-const bootPaths = [HEALTH, CSRF_TOKEN, USERS_ME, CATEGORIES, HOME_FEED, LISTINGS].map(apiPath);
+const { LogLocationEventSchema } = createRequire(import.meta.url)('@esparex/contracts') as typeof import('@esparex/contracts');
+const { HEALTH, CSRF_TOKEN, USERS_ME, CATEGORIES, HOME_FEED, LISTINGS, LOG_LOCATION_EVENT } = API_ROUTES.USER;
+const bootPaths = [HEALTH, CSRF_TOKEN, USERS_ME, CATEGORIES, HOME_FEED, LISTINGS, LOG_LOCATION_EVENT].map(apiPath);
 
 export async function observeReviewPerformance(page: Page) {
   await page.addInitScript(() => {
@@ -29,8 +31,7 @@ export async function observeReviewPerformance(page: Page) {
       metrics.lcp = paint.startTime;
       metrics.lcpTag = paint.element?.tagName ?? '';
       metrics.imageEnd = paint.loadTime;
-    }))
-      .observe({ type: 'largest-contentful-paint', buffered: true });
+    })).observe({ type: 'largest-contentful-paint', buffered: true });
     new PerformanceObserver(list => { metrics.longTasks += list.getEntries().length; })
       .observe({ type: 'longtask', buffered: true });
   });
@@ -67,10 +68,7 @@ async function captureDelivery(page: Page) {
   return page.evaluate(paths => {
     const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
     const resources = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
-    const js = resources.filter(r => {
-      const { pathname } = new URL(r.name);
-      return pathname.startsWith('/_next/static/') && pathname.endsWith('.js');
-    });
+    const js = resources.filter(r => /^\/_next\/static\/.*\.js$/.test(new URL(r.name).pathname));
     const flight = resources.filter(r => new URL(r.name).searchParams.has('_rsc'));
     const summarize = (entries: PerformanceResourceTiming[]) => ({
       requests: entries.length,
@@ -100,11 +98,16 @@ async function captureDelivery(page: Page) {
 
 export async function checkPublicBoot(page: Page, mode: 'live' | 'hold-health') {
   await observeReviewPerformance(page);
+  const locationEvents: string[] = [];
   const counts = new Map<string, number>();
   const isApi = (url: string) => new URL(url).pathname.startsWith(API_V1_BASE_PATH + '/');
   page.on('request', request => {
     if (!isApi(request.url()) || request.method() === 'OPTIONS') return;
     const path = new URL(request.url()).pathname.replace(/\/$/, '');
+    if (path === apiPath(LOG_LOCATION_EVENT) && request.method() === 'POST') {
+      const event = LogLocationEventSchema.safeParse(request.postDataJSON());
+      if (event.success && event.data.eventType) locationEvents.push(event.data.eventType);
+    }
     counts.set(path, (counts.get(path) ?? 0) + 1);
   });
   let rateLimited = false;
@@ -118,8 +121,11 @@ export async function checkPublicBoot(page: Page, mode: 'live' | 'hold-health') 
     const release = await holdResource(page, health);
     let response: Promise<Response>;
     try {
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
-      await expect.poll(() => counts.has(apiPath(HEALTH))).toBe(true);
+      await Promise.all([
+        page.waitForRequest(health),
+        page.waitForRequest('**' + apiPath(CSRF_TOKEN)),
+        page.goto('/', { waitUntil: 'domcontentloaded' }),
+      ]);
       await expect(page.locator('#home-feed-heading')).toBeVisible();
       response = page.waitForResponse(health);
     } finally {
@@ -131,9 +137,10 @@ export async function checkPublicBoot(page: Page, mode: 'live' | 'hold-health') 
   }
   await page.waitForLoadState('networkidle');
   const metrics = await captureDelivery(page);
-  await test.info().attach('public-boot', { body: JSON.stringify(metrics), contentType: 'application/json' });
+  await test.info().attach('public-boot', { body: JSON.stringify({ ...metrics, locationEvents }), contentType: 'application/json' });
   expect(metrics.js.requests).toBeGreaterThan(0);
   expect(metrics.repeatedScriptTransfers).toBe(0);
+  expect(new Set(locationEvents).size).toBe(locationEvents.length);
   expect(rateLimited).toBe(false);
   const single = [HEALTH, CSRF_TOKEN, USERS_ME].map(apiPath);
   for (const [path, count] of counts) {

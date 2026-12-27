@@ -1,4 +1,5 @@
 import axios, { type AxiosInstance } from 'axios';
+import { AVAILABILITY_MEDIA_TYPE, availabilitySchema } from '@esparex/contracts';
 import logger from "@/lib/logger";
 import { normalizeError } from './normalizeError';
 import { APIError } from './APIError';
@@ -7,6 +8,7 @@ import { BASE_URL } from './ApiBase';
 import { type EsparexRequestConfig } from './RequestPolicy';
 
 export class ApiTransport {
+    private readonly probeTimeoutMs = 5_000;
     protected isBackendHealthy = true;
     protected healthCheckPromise: Promise<boolean> | null = null;
     protected healthCheckTimestamp = 0;
@@ -25,19 +27,16 @@ export class ApiTransport {
     }
 
     public async getCsrfToken(forceRefresh = false): Promise<string | null> {
-        if (!forceRefresh && this.csrfToken) {
-            return this.csrfToken;
-        }
-
         if (this.csrfTokenPromise) {
             return this.csrfTokenPromise;
         }
 
+        if (!forceRefresh && this.csrfToken) return this.csrfToken;
+
         this.csrfTokenPromise = axios
             .get<{ csrfToken?: unknown }>(`${BASE_URL}${API_ROUTES.USER.CSRF_TOKEN}`, {
                 withCredentials: true,
-                timeout: 5000,
-                headers: { 'Content-Type': 'application/json' }
+                timeout: this.probeTimeoutMs
             })
             .then((response) => {
                 const token = response.data?.csrfToken;
@@ -78,10 +77,12 @@ export class ApiTransport {
         });
     }
 
+    protected get recentlyFailed(): boolean {
+        return !this.isBackendHealthy && Date.now() - this.healthCheckTimestamp < this.healthCacheMs;
+    }
+
     protected triggerBackendHealthProbe(): void {
-        // Do not fan out another probe for each request rejected by the same outage.
-        const recentlyFailed = !this.isBackendHealthy && Date.now() - this.healthCheckTimestamp < this.healthCacheMs;
-        if (this.healthCheckPromise || recentlyFailed) {
+        if (this.healthCheckPromise || this.recentlyFailed) {
             return;
         }
 
@@ -97,18 +98,14 @@ export class ApiTransport {
 
         const promise = this.client
             .get(API_ROUTES.USER.HEALTH, {
-                timeout: 5000,
+                timeout: this.probeTimeoutMs,
                 skipHealthCheck: true,
                 maxRetries: 0,
-                // ✅ No custom headers = no CORS preflight
+                headers: { Accept: AVAILABILITY_MEDIA_TYPE },
                 silent: true // 🤫 Silence expected network errors
             } as EsparexRequestConfig)
             .then((res) => {
-                 const ok =
-                     res.status === 200 &&
-                     res.data?.success === true;
-
-                 if (!ok) logger.warn('[API Client] Health check returned non-ok:', res.data);
+                 const ok = res.status === 200 && availabilitySchema.parse(res.data).success;
                  this.isBackendHealthy = ok;
                  this.healthCheckTimestamp = Date.now();
                  return ok;
@@ -124,8 +121,7 @@ export class ApiTransport {
         this.healthCheckPromise = promise;
 
         try {
-            const result = await promise;
-            return result;
+            return await promise;
         } finally {
             // Clear reference when settled
             this.healthCheckPromise = null;

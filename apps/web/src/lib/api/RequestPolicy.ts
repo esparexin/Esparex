@@ -1,5 +1,5 @@
 import { API_ROUTES } from './routes';
-import { AxiosRequestConfig } from 'axios';
+import { CanceledError, type AxiosRequestConfig } from 'axios';
 
 export interface EsparexRequestConfig extends AxiosRequestConfig {
     skipHealthCheck?: boolean;
@@ -25,6 +25,28 @@ function normalizeRequestPath(url?: string): string {
             .replace(/[?#].*$/, '')
             .replace(/\/+$/, '');
     }
+}
+
+const discoveryReads = new Set<string>([
+    API_ROUTES.USER.LISTINGS, API_ROUTES.USER.HOME_FEED, API_ROUTES.USER.LISTINGS_TRENDING,
+    API_ROUTES.USER.LISTINGS_NEARBY, API_ROUTES.USER.LISTINGS_SUGGESTIONS,
+    API_ROUTES.USER.CATEGORIES, API_ROUTES.USER.BRANDS_BASE, API_ROUTES.USER.MODELS_BASE,
+    API_ROUTES.USER.SERVICE_TYPES, API_ROUTES.USER.SPARE_PARTS_BASE, API_ROUTES.USER.SCREEN_SIZES,
+]);
+
+export function isDiscoveryRead(config: EsparexRequestConfig): boolean {
+    return config.method === 'get' && discoveryReads.has(normalizeRequestPath(config.url));
+}
+
+// Detach only the cancelled subscriber. Other callers may still need the shared operation.
+export function waitForRequest<T>(operation: Promise<T>, signal: AxiosRequestConfig['signal']): Promise<T> {
+    if (!signal) return operation;
+    return new Promise<T>((resolve, reject) => {
+        const cancel = () => reject(new CanceledError());
+        if (signal.aborted) cancel();
+        else signal.addEventListener?.('abort', cancel, { once: true });
+        operation.then(resolve, reject).finally(() => signal.removeEventListener?.('abort', cancel));
+    });
 }
 
 export function isListingDetailRequest(url?: string, method?: string): boolean {

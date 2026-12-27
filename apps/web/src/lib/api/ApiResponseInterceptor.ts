@@ -1,21 +1,17 @@
-import { AxiosInstance, AxiosRequestConfig, AxiosHeaders } from 'axios';
+import { AxiosInstance, AxiosRequestConfig, AxiosHeaders, isCancel } from 'axios';
 import logger from "@/lib/logger";
 import { normalizeError } from './normalizeError';
 import { APIError } from './APIError';
 import { notify } from '@/lib/feedback';
 import { API_ROUTES } from "@/lib/api/routes";
-import { type EsparexRequestConfig, isSendOtpRequest, isAuthMutationRequest, shouldSuppressPopupForApiError } from './RequestPolicy';
+import { type EsparexRequestConfig, waitForRequest, isAuthMutationRequest, shouldSuppressPopupForApiError } from './RequestPolicy';
 
 export function registerResponseInterceptor(client: AxiosInstance, health: {
-    markHealthy(): void;
     refreshToken(): Promise<string | null>;
     probe(): void;
 }) {
     client.interceptors.response.use(
         (response) => {
-            // ✅ Mark backend healthy upon receiving any valid HTTP response
-            health.markHealthy();
-
             const ct = String(response.headers['content-type'] || '');
             const responseType = response.config?.responseType;
             const isPrintableHtml =
@@ -51,7 +47,8 @@ export function registerResponseInterceptor(client: AxiosInstance, health: {
             return response;
         },
         async (rawError: unknown) => {
-            let normalized = normalizeError(rawError);
+            if (isCancel(rawError) || rawError instanceof APIError) throw rawError;
+            const normalized = normalizeError(rawError);
 
             const getResponseMessage = (current: typeof normalized) => {
                 const data = current.response?.data;
@@ -71,11 +68,12 @@ export function registerResponseInterceptor(client: AxiosInstance, health: {
                 return typeof code === 'string' && code.trim().length > 0 ? code : undefined;
             };
 
-            let responseMessage = getResponseMessage(normalized);
-            let responseCode = getResponseCode(normalized);
+            const responseMessage = getResponseMessage(normalized);
+            const responseCode = getResponseCode(normalized);
 
             const requestConfig = (rawError as { config?: AxiosRequestConfig })?.config as EsparexRequestConfig | undefined;
 
+            if (requestConfig?.signal?.aborted) throw rawError;
             const requestUrl = requestConfig?.url?.toString();
             const status = normalized.response?.status;
             const isCsrfError = status === 403 && /csrf/i.test(responseMessage || '');
@@ -83,7 +81,7 @@ export function registerResponseInterceptor(client: AxiosInstance, health: {
             const isHealthEndpoint = requestUrl?.endsWith(API_ROUTES.USER.HEALTH);
 
             if (isCsrfError && requestConfig && !requestConfig._csrfRetry && !isCsrfEndpoint) {
-                const csrfToken = await health.refreshToken();
+                const csrfToken = await waitForRequest(health.refreshToken(), requestConfig.signal);
                 if (csrfToken) {
                     const retryHeaders = new AxiosHeaders(requestConfig.headers as Record<string, string>);
                     retryHeaders.set('x-csrf-token', csrfToken);
@@ -94,13 +92,7 @@ export function registerResponseInterceptor(client: AxiosInstance, health: {
                         _csrfRetry: true
                     };
 
-                    try {
-                        return await client.request(retryConfig);
-                    } catch (retryError: unknown) {
-                        normalized = normalizeError(retryError);
-                        responseMessage = getResponseMessage(normalized);
-                        responseCode = getResponseCode(normalized);
-                    }
+                    return client.request(retryConfig);
                 }
             }
 
@@ -136,43 +128,30 @@ export function registerResponseInterceptor(client: AxiosInstance, health: {
             const maxRetries = requestConfig?.maxRetries ?? 1;
             const currentRetryCount = requestConfig?._retryCount ?? 0;
 
-            const isSendOtp = isSendOtpRequest(requestUrl);
-            const isAuthMutation = isAuthMutationRequest(requestUrl);
-
-            const isTransientError =
-                (latestStatus === 0 || // Network error
-                latestStatus === 408 || // Timeout
-                latestStatus >= 500) && // Server error
-                latestStatus !== 429 && // Exclude 429 from auto-retries
-                !isSendOtp &&
-                !isAuthMutation;
+            const safeRead = requestConfig?.method === 'get' || requestConfig?.method === 'head';
+            const transient = latestStatus === 0 || latestStatus === 408 || latestStatus >= 500;
 
             const normalizedMessage = normalized.message.toLowerCase();
             const isAbortLikeNetworkError =
                 normalizedMessage.includes('abort') ||
                 normalizedMessage.includes('cancel');
 
-            // 🚀 TRIGGER HEALTH PROBE IMMEDIATELY IF BACKEND IS DOWN OR NETWORK FAILS
-            // This must happen BEFORE the retry delay so that the subsequent retry
-            // hits the request interceptor and correctly awaits the health check promise.
-            if (!isHealthEndpoint) {
-                if (source === 'network' && !isAbortLikeNetworkError) {
-                    health.probe();
-                } else if (latestStatus === 503 || latestStatus === 502) {
-                    health.probe();
-                }
+            if (source === 'network' && isAbortLikeNetworkError) throw rawError;
+            if (!isHealthEndpoint && (source === 'network' || latestStatus === 503 || latestStatus === 502)) {
+                health.probe();
             }
 
-            if (isTransientError && requestConfig && currentRetryCount < maxRetries) {
+            if (safeRead && transient && !isAuthMutationRequest(requestUrl) && currentRetryCount < maxRetries) {
                 const delay = Math.pow(2, currentRetryCount) * 1000;
                 logger.warn(`[API Client] Transient failure (${latestStatus}). Retrying in ${delay}ms... (Attempt ${currentRetryCount + 1}/${maxRetries})`);
 
-                await new Promise(resolve => setTimeout(resolve, delay));
+                let timer: ReturnType<typeof setTimeout>;
+                const backoff = new Promise<void>(resolve => { timer = setTimeout(resolve, delay); });
+                await waitForRequest(backoff, requestConfig.signal).finally(() => clearTimeout(timer));
 
                 const retryConfig: EsparexRequestConfig = {
                     ...requestConfig,
-                    _retryCount: currentRetryCount + 1,
-                    skipHealthCheck: true
+                    _retryCount: currentRetryCount + 1
                 };
                 return client.request(retryConfig);
             }

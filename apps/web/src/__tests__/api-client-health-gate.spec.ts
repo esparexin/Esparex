@@ -1,3 +1,6 @@
+import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
+import { AVAILABILITY_MEDIA_TYPE } from "@esparex/contracts";
+import { API_ROUTES } from "@/lib/api/routes";
 import { BASE_URL } from "@/lib/api/ApiBase";
 import { resolveRuntimeApiOrigin } from "@/lib/api/runtimeApiBase";
 import { NextRequest } from "next/server";
@@ -125,4 +128,118 @@ it("shares simultaneous checks and backs off automatic probes without blocking m
     adapter.mockResolvedValueOnce({ status: 200, statusText: "OK", headers: {}, config: {}, data: { success: true } });
     expect(await client.checkHealth()).toBe(true);
     expect(adapter).toHaveBeenCalledTimes(2);
+});
+
+describe("availability and request sequencing", () => {
+    const routes = API_ROUTES.USER;
+    class TestClient extends APIClient {
+        readonly calls: InternalAxiosRequestConfig[] = [];
+        health: Promise<unknown> = Promise.resolve({ success: true, readiness: "ready" });
+        statuses: number[] = [];
+        constructor() {
+            super();
+            this.client.defaults.adapter = async config => {
+                this.calls.push(config);
+                const probe = config.url === routes.HEALTH;
+                const data = probe ? await this.health : { success: true };
+                const status = probe ? 200 : this.statuses.shift() ?? 200;
+                const response = { config, data, status, statusText: "", headers: {} };
+                if (status === 403) response.data = { error: "CSRF token invalid" };
+                if (status >= 400) throw new AxiosError("failed", undefined, config, {}, response);
+                return response;
+            };
+        }
+        expire() { this.healthCheckTimestamp -= this.healthCacheMs + 1; }
+    }
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.useRealTimers();
+    });
+
+    it("overlaps one bootstrap with readiness and keeps private reads and writes gated", async () => {
+        const client = new TestClient();
+        const csrf = vi.spyOn(axios, "get").mockResolvedValue({ data: { csrfToken: "first" } });
+        let release!: () => void;
+        client.health = new Promise(resolve => { release = () => resolve({ success: true }); });
+        const ready = client.checkHealth();
+        const cancel = new AbortController();
+        const discarded = client.post(routes.USERS_SAVED_ADS, {}, { signal: cancel.signal });
+        const post = client.post(routes.USERS_SAVED_ADS);
+        const privateRead = client.get(routes.MY_LISTINGS);
+        await client.get(routes.HOME_FEED + "?limit=1");
+        expect(client.calls.map(c => c.url)).toEqual([routes.HEALTH, routes.HOME_FEED + "?limit=1"]);
+        expect(client.calls[0]?.headers.get("Accept")).toBe(AVAILABILITY_MEDIA_TYPE);
+        expect(csrf).toHaveBeenCalledTimes(1);
+        cancel.abort();
+        await expect(discarded).rejects.toMatchObject({ code: "ERR_CANCELED" });
+        release();
+        await Promise.all([ready, post, privateRead]);
+        expect(client.calls).toHaveLength(4);
+        expect(client.calls.find(c => c.method === "post")?.headers.get("x-csrf-token")).toBe("first");
+    });
+
+    it.each(["unavailable", "degraded"])("keeps %s backoff through public reads and recovers with CSRF", async readiness => {
+        const client = new TestClient();
+        client.health = Promise.resolve({ success: false, readiness });
+        expect(await client.checkHealth()).toBe(false);
+        await client.get(routes.CATEGORIES);
+        await expect(client.post(routes.USERS_SAVED_ADS)).rejects.toMatchObject({ source: "health-gate" });
+        client.expire();
+        client.health = Promise.resolve({ success: true });
+        vi.spyOn(axios, "get").mockResolvedValue({ data: { csrfToken: "recovered" } });
+        await Promise.all([client.post(routes.USERS_SAVED_ADS), client.get(routes.USERS_ME)]);
+        expect(client.calls.filter(c => c.url === routes.HEALTH)).toHaveLength(2);
+        const headers = client.calls.find(c => c.method === "post")?.headers;
+        expect(headers?.get("x-csrf-token")).toBe("recovered");
+        expect(headers?.has("x-correlation-id")).toBe(true);
+    });
+
+    it("rejects pending writes on outage and never retries rate-limited reads", async () => {
+        const client = new TestClient();
+        client.health = Promise.resolve({ success: false });
+        vi.spyOn(axios, "get").mockResolvedValue({ data: { csrfToken: "pending" } });
+        const ready = client.checkHealth();
+        await expect(client.post(routes.USERS_SAVED_ADS)).rejects.toMatchObject({ source: "health-gate" });
+        expect(await ready).toBe(false);
+        client.statuses = [429];
+        await expect(client.get(routes.CATEGORIES, { silent: true })).rejects.toMatchObject({ status: 429 });
+        expect(client.calls.map(c => c.url)).toEqual([routes.HEALTH, routes.CATEGORIES]);
+    });
+
+    it("never replays a failed write after a single CSRF refresh", async () => {
+        const client = new TestClient();
+        client.statuses = [403, 500];
+        vi.spyOn(axios, "get").mockResolvedValueOnce({ data: { csrfToken: "old" } })
+            .mockResolvedValueOnce({ data: { csrfToken: "new" } });
+        await expect(client.post(routes.USERS_SAVED_ADS, {}, { silent: true })).rejects.toMatchObject({ status: 500 });
+        expect(client.calls.map(c => c.headers.get("x-csrf-token"))).toEqual(["old", "new"]);
+    });
+
+    it("cancels read backoff without a retry or an outage probe", async () => {
+        vi.useFakeTimers();
+        const client = new TestClient();
+        const controller = new AbortController();
+        client.statuses = [500];
+        const result = client.get(routes.LISTINGS, { signal: controller.signal });
+        await vi.advanceTimersByTimeAsync(0);
+        controller.abort();
+        await expect(result).rejects.toMatchObject({ code: "ERR_CANCELED" });
+        await vi.runAllTimersAsync();
+        expect(client.calls).toHaveLength(1);
+    });
+
+    it("bounds transient read retries and rejects malformed readiness", async () => {
+        vi.useFakeTimers();
+        const client = new TestClient();
+        client.statuses = [500, 500];
+        const rejected = expect(client.get(routes.LISTINGS, { silent: true })).rejects.toMatchObject({ status: 500 });
+        await vi.runAllTimersAsync();
+        await rejected;
+        expect(client.calls).toHaveLength(2);
+        client.health = Promise.resolve({ success: true, status: "degraded" });
+        expect(await client.checkHealth()).toBe(false);
+        client.health = Promise.resolve({ success: true, readiness: null });
+        expect(await client.checkHealth()).toBe(false);
+    });
 });
