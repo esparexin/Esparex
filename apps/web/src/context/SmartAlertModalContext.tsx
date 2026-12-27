@@ -3,8 +3,13 @@
 import React, { createContext, useContext, useState, useCallback, useMemo, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useSmartAlerts } from "@/hooks/useSmartAlerts";
-import { CreateSmartAlertDialog } from "@/components/user/profile/dialogs/CreateSmartAlertDialog";
+import dynamic from "next/dynamic";
 import type { Location as AppLocation } from "@/lib/api/user/locations";
+
+const CreateSmartAlertDialog = dynamic(
+    () => import("@/components/user/profile/dialogs/CreateSmartAlertDialog").then(mod => mod.CreateSmartAlertDialog),
+    { ssr: false }
+);
 
 type SmartAlertLocationSelection = Pick<
     AppLocation,
