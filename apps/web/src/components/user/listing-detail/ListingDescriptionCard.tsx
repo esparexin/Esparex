@@ -14,7 +14,7 @@ export function ListingDescriptionCard(...args: Parameters<typeof useListingDesc
     } = listingDescriptionCardModelState;
 
     return (
-        <section ref={sectionRef} className="space-y-4 pt-3 sm:pt-4 pb-3 sm:pb-4 border-b border-border/80">
+        <section ref={sectionRef} className="md:space-y-4 md:pt-4 pb-3 sm:pb-4 border-b border-border/80">
             {/* Accessible Tab Controls — rendered only for the active listing type's tab set */}
             <div
                 role="tablist"
@@ -36,7 +36,7 @@ export function ListingDescriptionCard(...args: Parameters<typeof useListingDesc
                             onClick={() => handleTabSelect(tabKey)}
                             onKeyDown={(e) => handleTabKeyDown(e, tabKey)}
                             className={cn(
-                                "inline-flex items-center gap-2 px-3.5 py-2.5 text-body font-semibold rounded-t-xl transition-all border-b-2 -mb-px whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
+                                "inline-flex items-center gap-2 min-h-11 px-2 md:px-3.5 py-2.5 text-small font-semibold rounded-t-xl transition-all border-b-2 -mb-px whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
                                 isActive
                                     ? "border-primary text-link-dark font-bold bg-primary/10"
                                     : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50"

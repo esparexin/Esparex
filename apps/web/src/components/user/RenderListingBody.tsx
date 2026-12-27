@@ -66,6 +66,8 @@ export function renderListingBody(listingViewState: NonNullable<ReturnType<typeo
               <div className="lg:col-span-7 xl:col-span-8 w-full flex flex-col gap-4 sm:gap-6">
                 <ListingDescriptionCard ad={ad} navigateTo={navigateTo} listingType={isService ? "service" : isSparePart ? "spare_part" : "ad"} />
 
+                {ad.id && <span className="text-caption text-foreground-secondary">Listing ID: #{String(ad.id).slice(-8)}</span>}
+
                 {/* API-driven ad placement — resolves from MonetizationService */}
                 <AdPlacementSlot placement="listing_detail_below_description" />
               </div>

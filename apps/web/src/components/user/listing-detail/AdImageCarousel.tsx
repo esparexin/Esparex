@@ -13,7 +13,7 @@ export function AdImageCarousel(props: AdImageCarouselProps) {
     } = carouselNavigationState;
 
     return (
-        <section aria-label="Listing image gallery" className="-mx-4 sm:-mx-6 md:mx-0 md:space-y-2.5">
+        <section aria-label="Listing image gallery" className="-mx-4 sm:-mx-6 md:mx-0 md:space-y-2.5 max-md:after:relative max-md:after:block max-md:after:-mt-3 max-md:after:h-3 max-md:after:rounded-t-2xl max-md:after:bg-card max-md:after:pointer-events-none">
             {renderCarouselStage(carouselNavigationState)}
 
             {/* Thumbnail Carousel Row */}

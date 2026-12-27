@@ -80,7 +80,7 @@ export function registerMarkupTests() {
       [0, 1200, 1800, "₹1,200 – ₹1,800"],
     ] as const)("keeps service price %s with bounds %s and %s consistent", (price, priceMin, priceMax, label) => {
       const ad = {
-        ...mockService, price, priceMin, priceMax, diagnosticFee: 150,
+        ...mockService, price, priceMin, priceMax, diagnosticFee: 150, onsiteService: false, turnaroundTime: "Two hours",
         status: "live" as const, listingType: "service" as const,
         images: [mockService.image], description: mockService.title,
         sellerId: mockAd.id, createdAt: "2026-12-18T00:00:00Z",
@@ -91,6 +91,8 @@ export function registerMarkupTests() {
       const detail = renderToStaticMarkup(<AdTitlePriceCard ad={ad} categoryLabel="Service" />);
       expect(detail).toContain(`>${label}<`);
       expect(detail.match(/Diagnostic Fee/g)).toHaveLength(1);
+      expect(detail).toContain("In-Shop Only");
+      expect(detail).toContain("Two hours");
     });
 
     it("retains free pricing for zero-price devices", () => {
@@ -107,6 +109,17 @@ export function registerMarkupTests() {
       listingType: "spare_part",
       location: { display: "India", city: "Mumbai", state: "Maharashtra" },
     };
+
+    it("omits absent part facts and shows supplied model and power status", () => {
+      const part = AdSchema.parse({ ...mockSparePart, sellerId: mockAd.id, description: mockSparePart.title,
+        images: [mockSparePart.image], createdAt: "2026-12-18T00:00:00Z" });
+      expect(renderToStaticMarkup(<AdTitlePriceCard ad={part} categoryLabel="Mobiles" />)).not.toContain("<dl");
+      const detail = renderToStaticMarkup(<AdTitlePriceCard categoryLabel="Mobiles"
+        ad={{ ...part, modelName: "iPhone 13", deviceCondition: "power_off" }} />);
+      expect(detail).toContain("iPhone 13");
+      expect(detail).toContain('aria-label="Condition: Power Off"');
+      expect(detail).not.toContain("Service mode");
+    });
 
     it("renders AdCardGrid with stretched link on title and correct route for Device Ads", () => {
       const html = renderToStaticMarkup(<AdCardGrid ad={mockAd} />);
