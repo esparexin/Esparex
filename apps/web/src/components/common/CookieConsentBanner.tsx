@@ -1,4 +1,5 @@
 "use client";
+import { GoogleTagManager } from "@/components/analytics/GoogleTagManager";
 import Link from "next/link";
 import { Button } from "@esparex/ui";
 import { X } from "@esparex/ui";
@@ -9,6 +10,7 @@ export function CookieConsentBanner() {
     const cookieConsentBannerModelState = useCookieConsentBannerModel();
     const { hasAnyBottomNav, visible, handleAccept, handleDecline, handleDismiss } = cookieConsentBannerModelState;
 
+    if (cookieConsentBannerModelState.analyticsAccepted) return <GoogleTagManager />;
     if (!visible) return null;
 
     return (
@@ -30,7 +32,7 @@ export function CookieConsentBanner() {
                             🍪
                         </span>
                         <p className="text-caption sm:text-small text-foreground/90 leading-snug md:leading-normal">
-                            We use essential cookies to personalize your experience.{" "}
+                            We use essential cookies and, with your permission, analytics cookies.{" "}
                             <Link
                                 href="/privacy"
                                 prefetch={false}
