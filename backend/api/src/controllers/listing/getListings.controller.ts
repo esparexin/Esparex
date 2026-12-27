@@ -1,3 +1,4 @@
+import { hasViewerContext } from '../../middleware/publicCacheControl';
 import { resourceEnvelope, listingResourceSchema } from "@esparex/contracts";
 import { Request, Response, NextFunction } from 'express';
 import mongoose from 'mongoose';
@@ -10,7 +11,7 @@ import { getAdsQuerySchema } from '@esparex/core';
 import { LISTING_STATUS } from "@esparex/contracts";
 import { normalizeRole, isAdminRole } from '@esparex/core';
 import type { AuthUser } from '../../types/auth.types';
-import { CACHE_TTLS, buildDeterministicSearchCacheKey, getCache, setCache } from '@esparex/core';
+import { CACHE_TTLS, buildDeterministicSearchCacheKey, readThroughListingCache } from '@esparex/core';
 import { hasLegacyAdUserIdAlias, sendLegacyAliasError, getViewerIdForFeed, listingPage, buildGetAdsFilters, buildPaginationOptions, normalizePagination, sendListingPage } from './listingSearchRequest';
 
 export { getNearbyListings, getHomeFeed, getTrending, getListingSuggestions } from './listingFeedController';
@@ -82,29 +83,26 @@ export const getListings = async (req: Request, res: Response, next: NextFunctio
         const query = getAdsQuerySchema.parse(req.query);
         const requestedPage = Number(query.page ?? 1);
         const shouldUseSearchCache =
-            !query.lat &&
-            !query.lng &&
+            !hasViewerContext(req) &&
+            query.lat === undefined &&
+            query.lng === undefined &&
             !query.cursor &&
             Number.isFinite(requestedPage) &&
             requestedPage <= 5;
 
         const cacheKey = shouldUseSearchCache ? buildDeterministicSearchCacheKey(query) : null;
-        if (cacheKey) {
-            const cached = await getCache<{ data: unknown; pagination: unknown }>(cacheKey);
-            if (cached != null) {
-                return sendListingPage(req, res, listingPage(cached.data, cached.pagination), true);
-            }
-        }
-
-        const result = await AdAggregationService.getAds(
-            buildGetAdsFilters(query),
-            buildPaginationOptions(query),
-            { enforcePublicVisibility: true, viewerId }
-        );
-
-        const payload = listingPage(result.data, normalizePagination(result, query));
-        if (cacheKey) await setCache(cacheKey, result, CACHE_TTLS.SEARCH);
-        return sendListingPage(req, res, payload);
+        const load = async () => {
+            const result = await AdAggregationService.getAds(
+                buildGetAdsFilters(query),
+                buildPaginationOptions(query),
+                { enforcePublicVisibility: true, viewerId }
+            );
+            return listingPage(result.data, normalizePagination(result, query));
+        };
+        if (!cacheKey) return sendListingPage(res, await load());
+        let hit = false;
+        const page = await readThroughListingCache(cacheKey, CACHE_TTLS.SEARCH, load, () => { hit = true; });
+        return sendListingPage(res, hit ? listingPage(page.data, page.pagination) : page);
     } catch (error: unknown) {
         next(error);
     }

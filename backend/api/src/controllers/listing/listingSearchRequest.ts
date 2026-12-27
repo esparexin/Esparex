@@ -1,9 +1,10 @@
+import { catalogDigest } from '../../utils/content-handler/helpers';
 import { Request, Response } from 'express';
 import { sendErrorResponse } from "../../utils/errorResponse";
 import { getAdsQuerySchema } from '@esparex/core';
 import { LISTING_STATUS } from "@esparex/contracts";
 import { respond } from "../../utils/respond";
-import { listingPageSchema } from "@esparex/contracts";
+import { listingPageSchema, type listingFeedEnvelope } from "@esparex/contracts";
 import { normalizeRole, isAdminRole } from '@esparex/core';
 import { ListingTypeValue } from "@esparex/contracts";
 import type { AdFilters, PaginationOptions, AdsListResult } from '@esparex/core';
@@ -58,12 +59,9 @@ export const normalizePagination = (result: AdsListResult, query: ReturnType<typ
 export const listingPage = (data: unknown, pagination: unknown) =>
     respond({ success: true, data, pagination }, listingPageSchema);
 
-export const sendListingPage = (req: Request, res: Response, payload: ReturnType<typeof listingPage>, cached = false) => {
-    if (cached) {
-        const etagValue = 'W/"' + Buffer.from(JSON.stringify(payload)).toString('base64').substring(0, 24) + '"';
-        res.setHeader('ETag', etagValue);
-        if (req.headers['if-none-match'] === etagValue) return res.status(304).end();
-    }
+export const sendListingPage = (res: Response, payload: ReturnType<typeof listingPage> | typeof listingFeedEnvelope._output) => {
+    res.setHeader('ETag', `W/"${catalogDigest(payload)}"`);
+    // Express handles conditional GETs, including lists of weak validators.
     return res.json(payload);
 };
 

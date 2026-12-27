@@ -1,81 +1,81 @@
+import axios from 'axios';
+import {
+    LISTING_CACHE_TAG, REVALIDATE_PATH, REVALIDATE_SECRET_HEADER,
+    revalidatePayloadSchema, revalidateResponseSchema,
+} from '@esparex/contracts';
+import { env } from '../../config/env';
+import { getFrontendAppUrl, getFrontendInternalUrl } from '../../utils/appUrl';
+import { CircuitBreaker } from '../../utils/resilience';
 import logger from '../../utils/logger';
 import { lifecycleEvents } from '../LifecycleEventDispatcher';
-import type { AdStatusChangedEvent } from '../LifecycleEventDispatcher';
-import { getListingsCache } from '../../composition/listings';
-import axios from 'axios';
-import { getFrontendInternalUrl } from '../../utils/appUrl';
-import { CircuitBreaker } from '../../utils/resilience';
 
-const revalidationCircuitBreaker = new CircuitBreaker({
+const timeoutMs = 3_000;
+const breaker = new CircuitBreaker({
     name: 'nextjs_revalidation_webhook',
     failureThreshold: 3,
     cooldownMs: 30_000,
-    timeoutMs: 3_000,
+    timeoutMs,
 });
 
-const triggerNextJsRevalidation = async (options?: { tag?: string; path?: string }) => {
-    try {
-        const baseUrl = getFrontendInternalUrl();
-        const tag = options?.tag ?? 'homeFeed';
-        const path = options?.path;
-        await revalidationCircuitBreaker.execute(async () => {
-            await axios.post(`${baseUrl}/internal/revalidate`, { tag, path }, { timeout: 3000 });
-        }, async (error) => {
-            logger.warn('[CacheInvalidationListener] Revalidation fallback activated', {
-                error: error instanceof Error ? error.message : String(error)
-            });
-        });
-        logger.info(`[CacheInvalidationListener] Next.js ${tag} cache revalidated successfully.`);
-    } catch (error) {
-        logger.error('[CacheInvalidationListener] Failed to trigger Next.js revalidation webhook', { error: error instanceof Error ? error.message : String(error) });
+async function revalidateListings() {
+    const secret = env.INTERNAL_REVALIDATE_SECRET || env.REVALIDATE_SECRET;
+    if (!secret?.trim()) {
+        if (env.NODE_ENV === 'production') logger.error('Listing webhook credentials unavailable');
+        return;
     }
-};
+    try {
+        const destination = new URL(getFrontendInternalUrl());
+        if (destination.protocol !== 'https:' || destination.origin !== new URL(getFrontendAppUrl()).origin ||
+            destination.username || destination.password || destination.pathname !== '/' ||
+            destination.search || destination.hash) {
+            throw new Error('Untrusted webhook origin');
+        }
+        const endpoint = new URL(REVALIDATE_PATH, destination).href;
+        const payload = revalidatePayloadSchema.parse({ tag: LISTING_CACHE_TAG });
+        await breaker.execute(async () => {
+            const signal = AbortSignal.timeout(timeoutMs);
+            for (const retry of [false, true]) {
+                try {
+                    const response = await axios.post(endpoint, payload, {
+                        headers: { [REVALIDATE_SECRET_HEADER]: secret }, maxRedirects: 0, timeout: timeoutMs, signal,
+                    });
+                    if (response.status !== 200 || !revalidateResponseSchema.parse(response.data).success) {
+                        throw new Error('Revalidation rejected');
+                    }
+                    return;
+                } catch (error) {
+                    const transient = axios.isAxiosError(error) && (!error.response || error.response.status >= 500);
+                    // Never pass an Axios error containing request credentials into the breaker.
+                    if (retry || signal.aborted || !transient) throw new Error('Listing webhook failed');
+                }
+            }
+        });
+        logger.info('Listing cache revalidated by Next.js');
+    } catch {
+        logger.warn('Listing webhook unsuccessful, anonymous cache will revalidate on expiry');
+    }
+}
+
+// Run after the owning transaction commits. Cache failures cannot roll back a listing.
+export async function invalidateListing(id?: string) {
+    try {
+        const { getListingsCache } = await import('../../composition/listings');
+        const cache = getListingsCache();
+        const results = await Promise.allSettled([
+            cache.invalidateAdFeedCaches(),
+            ...(id ? [cache.invalidatePublicAdCache(id)] : []),
+        ]);
+        if (results.some(result => result.status === 'rejected')) logger.warn('Listing invalidation incomplete');
+    } catch {
+        logger.warn('Listing cache unavailable after commit');
+    }
+    void revalidateListings();
+}
 
 export const registerCacheInvalidationListener = () => {
-    
-    // 1. Single Ad Lifecycle Mutations
-    lifecycleEvents.on('ad.lifecycle.changed', async (payload: AdStatusChangedEvent) => {
-        logger.info(`[CacheInvalidationListener] Processing ad.lifecycle.changed for ad ${payload.adId}`);
-        try {
-            // Bust the global homepage/feed caching aggregations
-            await getListingsCache().invalidateAdFeedCaches();
-            // Bust the specific ad detail route caching
-            await getListingsCache().invalidatePublicAdCache(payload.adId);
-            // Bust Next.js frontend cache
-            await triggerNextJsRevalidation();
-        } catch (error) {
-            logger.error(`[CacheInvalidationListener] Failed to invalidate cache for ad ${payload.adId}`, { error });
-        }
-    }, 'CacheInvalidation_AdLifecycleChanged');
-
-    // 2. Bulk Ad Expiry (Cron)
-    lifecycleEvents.on('ad.expired.bulk', async (payload) => {
-        if (payload.count <= 0) return;
-        logger.info(`[CacheInvalidationListener] Processing ad.expired.bulk (${payload.count} ads expired)`);
-        
-        try {
-            // Bust feeds. Note: we do NOT loop and invalidate individual detail caches natively here
-            // to avoid stampedes. The detail cache naturally expires, or we handle it progressively.
-            await getListingsCache().invalidateAdFeedCaches();
-            await triggerNextJsRevalidation();
-        } catch (error) {
-            logger.error(`[CacheInvalidationListener] Failed to invalidate bulk feed caches`, { error });
-        }
-    }, 'CacheInvalidation_AdExpiredBulk');
-
-    // 3. Bulk Spotlight Expiry (Cron)
-    lifecycleEvents.on('ad.spotlight.expired', async (payload) => {
-        if (payload.count <= 0) return;
-        logger.info(`[CacheInvalidationListener] Processing ad.spotlight.expired (${payload.count} boosts expired)`);
-        
-        try {
-            // Recalculates spotlight presence in feeds
-            await getListingsCache().invalidateAdFeedCaches();
-            await triggerNextJsRevalidation();
-        } catch (error) {
-            logger.error(`[CacheInvalidationListener] Failed to invalidate spotlight caches`, { error });
-        }
-    }, 'CacheInvalidation_AdSpotlightExpired');
-
-    logger.info('[CacheInvalidationListener] Registered successfully.');
+    const invalidateBulk = async ({ count }: { count: number }) => {
+        if (count > 0) await invalidateListing();
+    };
+    lifecycleEvents.on('ad.expired.bulk', invalidateBulk, 'CacheInvalidation_AdExpiredBulk');
+    lifecycleEvents.on('ad.spotlight.expired', invalidateBulk, 'CacheInvalidation_AdSpotlightExpired');
 };

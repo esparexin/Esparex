@@ -1,3 +1,4 @@
+import { invalidateListing } from '../../../../events/listeners/CacheInvalidationListener';
 import type { ClientSession } from 'mongoose';
 import { type Listing } from '../../../../domains/listings';
 import { getListingRepository, getListingUnitOfWork } from '../../../../composition/listings';
@@ -28,6 +29,7 @@ export const createAd = async (data: Record<string, unknown>, context: AdOrchest
     const start = Date.now();
     const adId = generateId();
     let createdAd: Listing | null = null;
+    let published = false;
 
     try {
         const listingType = (data.listingType as string) || LISTING_TYPE.AD;
@@ -125,6 +127,7 @@ export const createAd = async (data: Record<string, unknown>, context: AdOrchest
 
             const createdListing = await getListingRepository().insert(payload, session);
             createdAd = createdListing;
+            published = createdListing.status === LISTING_STATUS.LIVE;
 
             // 8. Final Approval (Only if actor is ADMIN or local auto-approve is enabled, and not held for review)
             if (createdAd && shouldAutoApprove) {
@@ -188,6 +191,7 @@ export const createAd = async (data: Record<string, unknown>, context: AdOrchest
             return null;
         }
 
+        if (published) await invalidateListing();
         const duration = Date.now() - start;
         logger.info('AdOrchestrator: createAd successful', {
             adId,

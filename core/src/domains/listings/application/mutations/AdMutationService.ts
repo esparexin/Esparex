@@ -1,4 +1,5 @@
-import { getListingRepository, getListingsCache, getListingUnitOfWork } from '../../../../composition/listings';
+import { invalidateListing } from '../../../../events/listeners/CacheInvalidationListener';
+import { getListingRepository, getListingUnitOfWork } from '../../../../composition/listings';
 import { ListingTypeValue } from '@esparex/contracts';
 import type { AdContext } from '../../../../types';
 import { mutateStatus } from '../lifecycle/StatusMutationService';
@@ -13,7 +14,6 @@ import { assertOwnership } from '../ad/AdPolicyService';
 // Re-export for backward compatibility
 export { assertOwnership };
 
-
 export const updateAd = async (
     adId: string,
     data: unknown,
@@ -21,12 +21,7 @@ export const updateAd = async (
     externalSession?: unknown
 ): Promise<Record<string, unknown> | null> => {
     const result = await updateAdLogic(adId, data, context, externalSession);
-    if (result) {
-        // 🛡️ STAFF+ CONSISTENCY GUARD
-        // Bust both search and detail caches to prevent stale data visibility.
-        void getListingsCache().invalidateAdFeedCaches().catch(() => {});
-        void getListingsCache().invalidatePublicAdCache(adId).catch(() => {});
-    }
+    if (result && !externalSession) await invalidateListing(adId);
     return result;
 };
 
@@ -55,6 +50,7 @@ export const updateAdTransactional = async (options: {
         }
     });
 
+    if (result) await invalidateListing(adId);
     return result;
 };
 
@@ -66,25 +62,11 @@ export const promoteAd = async (params: PromoteAdParams) => {
         promotionType: params.type === 'spotlight_cat' ? 'spotlight_cat' : 'spotlight_hp',
         durationDays: params.days ?? 7, isAdmin: params.isAdmin, legacySource: 'ad-mutation',
     });
-    if (result) {
-        void getListingsCache().invalidateAdFeedCaches().catch(() => {});
-        void getListingsCache().invalidatePublicAdCache(params.id).catch(() => {});
-    }
+    if (result) await invalidateListing(params.id);
     return result;
 };
 
-export const repostAd = async (
-    id: string,
-    userId: string
-): Promise<Record<string, unknown> | null> => {
-    const result = await repostAdLogic(id, userId);
-    if (result) {
-        void getListingsCache().invalidateAdFeedCaches().catch(() => {});
-        void getListingsCache().invalidatePublicAdCache(id).catch(() => {});
-    }
-    return result;
-};
-
+export { repostAdLogic as repostAd };
 
 export const extendListingExpiry = async (
     id: string,
@@ -92,13 +74,12 @@ export const extendListingExpiry = async (
     currentStatus: string,
     now: Date
 ) => {
-    return getListingRepository().updateOne(id, {
+    const result = await getListingRepository().updateOne(id, {
         $set: {
             expiresAt,
-            expiryWarningSentAt: null,
             expiryWarningCount: 0,
-            lastExpiryWarningChannel: null,
         },
+        $unset: { expiryWarningSentAt: '', lastExpiryWarningChannel: '' },
         $push: {
             timeline: {
                 status: currentStatus,
@@ -107,6 +88,8 @@ export const extendListingExpiry = async (
             },
         },
     });
+    if (result) await invalidateListing(id);
+    return result;
 };
 
 export const findOwnedService = async (

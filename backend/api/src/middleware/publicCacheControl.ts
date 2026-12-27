@@ -30,3 +30,15 @@ export const privateNoCacheControl = () => {
     };
 };
 
+
+export const hasViewerContext = (req: Request) =>
+    Boolean(req.user || req.headers.authorization || req.headers.cookie);
+
+const privateListing = privateNoCacheControl();
+
+export const listingCacheControl = (req: Request, res: Response, next: NextFunction) => {
+    res.vary('Cookie').vary('Authorization');
+    if (hasViewerContext(req)) return privateListing(req, res, next);
+    res.setHeader('Cache-Control', 'public, no-cache, must-revalidate');
+    next();
+};

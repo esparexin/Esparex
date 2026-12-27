@@ -1,61 +1,31 @@
-import { revalidatePath, revalidateTag } from "next/cache";
-import { NextRequest, NextResponse } from "next/server";
-import type { RevalidatePayload } from "@esparex/contracts";
+import { timingSafeEqual } from 'node:crypto';
+import { revalidatePath, revalidateTag } from 'next/cache';
+import { NextResponse } from 'next/server';
+import { REVALIDATE_SECRET_HEADER, revalidatePayloadSchema, revalidateResponseSchema } from '@esparex/contracts';
 
-/**
- * Phase 3a (§5): the local `RevalidatePayload` type is relocated to
- * `@esparex/contracts` (canonical owner per DECISION-GATE §3) and imported
- * under its historic local name. This is the POST body contract of this
- * internal revalidation route.
- */
+const respond = (status: number, body: unknown) =>
+    NextResponse.json(revalidateResponseSchema.parse(body), { status });
 
-const resolveSecret = () =>
-    process.env.INTERNAL_REVALIDATE_SECRET ||
-    process.env.REVALIDATE_SECRET ||
-    "";
+function isAuthorized(request: Request) {
+    const expected = process.env.INTERNAL_REVALIDATE_SECRET || process.env.REVALIDATE_SECRET;
+    const provided = request.headers.get(REVALIDATE_SECRET_HEADER);
+    if (!expected?.trim() || !provided) return false;
+    const value = Buffer.from(provided);
+    const secret = Buffer.from(expected);
+    return value.length === secret.length && timingSafeEqual(value, secret);
+}
 
-const isAuthorized = (request: NextRequest, payload: RevalidatePayload) => {
-    const configuredSecret = resolveSecret();
-    if (!configuredSecret) {
-        return process.env.NODE_ENV !== "production";
-    }
+export async function POST(request: Request) {
+    if (!isAuthorized(request)) return respond(401, { success: false, message: 'Unauthorized' });
+    const parsed = revalidatePayloadSchema.safeParse(await request.json().catch(() => undefined));
+    if (!parsed.success) return respond(400, { success: false, message: 'Invalid request' });
 
-    const headerSecret = request.headers.get("x-revalidate-secret") || "";
-    return headerSecret === configuredSecret || payload.secret === configuredSecret;
-};
-
-export async function POST(request: NextRequest) {
-    let payload: RevalidatePayload = {};
-
+    const { tag, path } = parsed.data;
     try {
-        payload = (await request.json()) as RevalidatePayload;
+        revalidateTag(tag, { expire: 0 });
+        revalidatePath(path);
+        return respond(200, { success: true, revalidated: true, tag, path });
     } catch {
-        payload = {};
+        return respond(500, { success: false, message: 'Revalidation failed' });
     }
-
-    if (!isAuthorized(request, payload)) {
-        return NextResponse.json(
-            { success: false, message: "Unauthorized revalidation request" },
-            { status: 401 }
-        );
-    }
-
-    const tag = typeof payload.tag === "string" && payload.tag.trim().length > 0
-        ? payload.tag.trim()
-        : undefined;
-    const path = typeof payload.path === "string" && payload.path.trim().length > 0
-        ? payload.path.trim()
-        : "/";
-
-    if (tag) {
-        revalidateTag(tag, "max");
-    }
-    revalidatePath(path);
-
-    return NextResponse.json({
-        success: true,
-        revalidated: true,
-        tag: tag || null,
-        path,
-    });
 }

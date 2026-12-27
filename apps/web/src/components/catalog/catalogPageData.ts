@@ -1,3 +1,5 @@
+import { cookies } from 'next/headers';
+import { listingFetchOptions } from '@/lib/browse/loadPublicBrowsePage';
 import { cache } from "react";
 import { type CatalogSlugEntity, type CatalogSlugRecord } from "@/components/catalog/catalogMetadata";
 import { fetchCatalogRecordServer } from "@/lib/api/user/masterData";
@@ -80,7 +82,7 @@ export const resolveCatalogPageData = cache(
         limit: 12,
         ...(entity === "brand" ? { brandId: record.id } : { modelId: record.id }),
       },
-      { fetchOptions: { next: { revalidate: 60 } } }
+      { fetchOptions: listingFetchOptions(await cookies()) }
     );
 
     return { record, listings };

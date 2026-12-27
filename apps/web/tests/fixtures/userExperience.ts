@@ -37,7 +37,7 @@ export const reviewConversation: IConversationDTO = {
   unreadBuyer: 2, unreadSeller: 0, isBlocked: false, isAdClosed: false,
   createdAt: '2026-12-15T08:00:00.000Z', updatedAt: '2026-12-18T08:00:00.000Z',
 };
-export function reviewResponse(rawPath: string): unknown | undefined {
+export function reviewResponse(rawPath: string, saved = reviewListings): unknown | undefined {
   const url = new URL(rawPath, 'http://fixture.test');
   const path = url.pathname.startsWith(API_V1_BASE_PATH + '/')
     ? url.pathname.slice(API_V1_BASE_PATH.length + 1).replace(/\/$/, '') : url.pathname;
@@ -53,7 +53,7 @@ export function reviewResponse(rawPath: string): unknown | undefined {
   if (path === 'listings' || path === 'listings/mine' || path === 'listings/my') return envelope(page);
   if (/listings\/my\/status-counts/.test(path)) return envelope({ live: 3, pending: 0, expired: 0 });
   if (/^listings\/[^/]+$/.test(path)) return envelope(reviewListings.find(item => item.id === path.split('/').pop()) ?? reviewListings[0]);
-  if (path === 'users/saved-ads') return envelope(reviewListings);
+  if (path === API_ROUTES.USER.USERS_SAVED_ADS) return envelope(saved);
   if (/^users\/[^/]+\/profile$/.test(path)) return envelope({ user: reviewUser, ads: reviewListings });
   if (path === 'catalog/categories') return envelope([smokeCategory]);
   if (path === `catalog/categories/${CATEGORY_ID}`) return envelope(smokeCategory);
@@ -160,8 +160,16 @@ export async function installUserExperienceFixtures(page: Page) {
     if (!asset.startsWith('/ui-review/')) return route.fallback();
     await route.fulfill({ response: await page.request.get(new URL(asset, reviewApi).href) });
   });
+  const saved = new Map(reviewListings.map(listing => [listing.id, listing]));
+  const detail = apiPath(API_ROUTES.USER.USERS_SAVED_ADS) + '/';
   await page.route('**/api/v1/**', async route => {
-    const body = reviewResponse(route.request().url());
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (request.method() === 'DELETE' && path.startsWith(detail)) {
+      expect(saved.delete(path.slice(detail.length))).toBe(true);
+      return fulfillJson(route, envelope(null));
+    }
+    const body = reviewResponse(request.url(), [...saved.values()]);
     if (body === undefined) return route.fallback();
     await route.fulfill({ json: body });
   });
@@ -191,7 +199,6 @@ export async function checkListingNavigation(page: Page) {
     }
   }
   await page.setViewportSize({ width: 320, height: 844 });
-  await page.route('**/api/v1/users/saved-ads/*', route => route.fulfill({ json: envelope(null) }));
   await page.goto('/account/saved');
   const hearts = page.getByRole('button', { name: 'Remove from favorites' });
   await expect(hearts).toHaveCount(reviewListings.length);

@@ -1,13 +1,17 @@
-/**
- * Phase 3a (§5) — canonical internal revalidate-route payload.
- *
- * Relocated from `apps/web/src/app/internal/revalidate/route.ts:4`
- * (DECISION-GATE §5; evidence `areas/04-contract-ssot.md` Finding 3 — unique
- * API payload with no contract home). This is the POST body contract of the
- * internal revalidation route.
- */
-export interface RevalidatePayload {
-    tag?: string;
-    path?: string;
-    secret?: string;
-}
+import { z } from 'zod';
+
+export const LISTING_CACHE_TAG = 'home-ads';
+export const REVALIDATE_SECRET_HEADER = 'x-revalidate-secret';
+export const REVALIDATE_PATH = '/internal/revalidate';
+
+export const revalidatePayloadSchema = z.strictObject({
+    tag: z.literal(LISTING_CACHE_TAG),
+    path: z.literal('/').default('/'),
+});
+
+export type RevalidatePayload = z.input<typeof revalidatePayloadSchema>;
+
+export const revalidateResponseSchema = z.discriminatedUnion('success', [
+    revalidatePayloadSchema.extend({ success: z.literal(true), revalidated: z.literal(true) }),
+    z.strictObject({ success: z.literal(false), message: z.enum(['Unauthorized', 'Invalid request', 'Revalidation failed']) }),
+]);

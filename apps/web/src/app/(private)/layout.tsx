@@ -1,3 +1,4 @@
+import { AUTH_COOKIE_NAME } from '@/lib/authHelpers';
 import { ReactNode } from 'react';
 import { Metadata } from 'next';
 import { cookies } from 'next/headers';
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
  */
 export default async function PrivateLayout({ children }: { children: ReactNode }) {
     const cookieStore = await cookies();
-    const initialHasAuthCookie = Boolean(cookieStore.get('esparex_auth'));
+    const initialHasAuthCookie = Boolean(cookieStore.get(AUTH_COOKIE_NAME));
     const currentYear = new Date().getUTCFullYear();
 
     return (

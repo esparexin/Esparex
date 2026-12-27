@@ -1,38 +1,51 @@
+import { withTimeout } from '../operationTimeout';
 import { client, isConnected, cacheMetrics } from './config';
 
-export const scanKeysByPattern = async (pattern: string, options: { count?: number; maxKeys?: number } = {}): Promise<string[]> => {
-    if (!isConnected) return [];
+type ScanOptions = { count?: number; maxKeys?: number; deadline?: number };
+
+function command<T>(run: () => Promise<T>, deadline?: number) {
+    if (!isConnected) throw new Error('Redis disconnected');
+    if (deadline === undefined) return run();
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) throw new Error('Invalidation deadline elapsed');
+    return withTimeout(run, remaining, 'Redis invalidation');
+}
+
+export const scanKeysByPattern = async (pattern: string, options: ScanOptions = {}): Promise<string[]> => {
+    if (!isConnected && !options.deadline) return [];
     const count = Math.max(10, options.count ?? 200);
     const maxKeys = Math.max(1, options.maxKeys ?? Number.MAX_SAFE_INTEGER);
     const collected: string[] = [];
     let cursor = '0';
     try {
         do {
-            const rawResult = await client.scan(cursor, 'MATCH', pattern, 'COUNT', count);
-            const nextCursor = Array.isArray(rawResult) ? rawResult[0] : '0';
-            const batch = Array.isArray(rawResult) ? rawResult[1] : [];
-            if (Array.isArray(batch) && batch.length > 0) collected.push(...batch);
-            cursor = String(nextCursor);
+            const [next, batch] = await command(
+                () => client.scan(cursor, 'MATCH', pattern, 'COUNT', count), options.deadline
+            );
+            if (!/^\d+$/.test(next) || !Array.isArray(batch)) throw new Error('Invalid SCAN response');
+            collected.push(...batch);
+            cursor = next;
             if (collected.length >= maxKeys) return collected.slice(0, maxKeys);
         } while (cursor !== '0');
-    } catch { cacheMetrics.errors++; return []; }
+    } catch (error) {
+        cacheMetrics.errors++;
+        if (options.deadline) throw error;
+        return [];
+    }
     return collected;
 };
 
-const deleteKeysInBatches = async (keys: string[]): Promise<number> => {
-    if (!isConnected || keys.length === 0) return 0;
+export const clearCachePattern = async (pattern: string, options: ScanOptions = {}): Promise<number> => {
+    const keys = await scanKeysByPattern(pattern, options);
     let deleted = 0;
     for (let i = 0; i < keys.length; i += 500) {
         const chunk = keys.slice(i, i + 500);
-        if (chunk.length === 0) continue;
-        try { deleted += await client.del(...chunk); }
-        catch { cacheMetrics.errors++; }
+        try {
+            deleted += await command(() => client.del(...chunk), options.deadline);
+        } catch (error) {
+            cacheMetrics.errors++;
+            if (options.deadline) throw error;
+        }
     }
     return deleted;
-};
-
-export const clearCachePattern = async (pattern: string, options: { count?: number; maxKeys?: number } = {}): Promise<number> => {
-    if (!isConnected) return 0;
-    const keys = await scanKeysByPattern(pattern, options);
-    return deleteKeysInBatches(keys);
 };

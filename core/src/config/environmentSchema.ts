@@ -61,6 +61,8 @@ export const envSchema = z.object({
     CORS_ORIGIN: z.string().default('http://localhost:3000,http://localhost:3001'),
     FRONTEND_URL: z.string().optional(),
     FRONTEND_INTERNAL_URL: z.string().optional(),
+    INTERNAL_REVALIDATE_SECRET: z.string().optional(),
+    REVALIDATE_SECRET: z.string().optional(),
     ADMIN_URL: z.string().optional(),
     ADMIN_FRONTEND_URL: z.string().optional(),
 

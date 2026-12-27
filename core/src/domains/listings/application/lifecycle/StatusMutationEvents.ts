@@ -1,14 +1,13 @@
+import type { AdStatusChangedEvent } from '../../../../events/LifecycleEventDispatcher';
+import { invalidateListing } from '../../../../events/listeners/CacheInvalidationListener';
 import { lifecycleEvents } from '../../../../events';
-import logger from '../../../../utils/logger';
 import type { ActorMetadata } from '@esparex/contracts';
 
-interface DispatchLifecycleEventsParams {
+interface DispatchLifecycleEventsParams extends Pick<AdStatusChangedEvent, 'fromStatus' | 'toStatus' | 'reason'> {
+    hasOuterTransaction: boolean;
     domain: string;
     entityId: string;
-    fromStatus: string;
-    toStatus: string;
     actor: ActorMetadata;
-    reason?: string;
     patch?: Record<string, unknown>;
     metadata?: Record<string, unknown>;
     resolvedListingType?: string;
@@ -16,6 +15,7 @@ interface DispatchLifecycleEventsParams {
 
 export async function dispatchStatusMutationEvents({
     domain,
+    hasOuterTransaction,
     entityId,
     fromStatus,
     toStatus,
@@ -29,17 +29,7 @@ export async function dispatchStatusMutationEvents({
         return;
     }
 
-    import('../../../../composition/listings')
-        .then(({ getListingsCache }) => {
-            const listingsCache = getListingsCache();
-            return Promise.all([
-                listingsCache.invalidatePublicAdCache(entityId),
-                listingsCache.invalidateAdFeedCaches(),
-            ]);
-        })
-        .catch((cacheErr) => {
-            logger.error('Failed to bust cache during status mutation', { adId: entityId, cacheErr });
-        });
+    if (!hasOuterTransaction) await invalidateListing(entityId);
 
     await lifecycleEvents.dispatch('ad.lifecycle.changed', {
         adId: entityId,

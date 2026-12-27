@@ -106,7 +106,7 @@ export async function checkPublicBoot(page: Page, mode: 'live' | 'hold-health') 
     const path = new URL(request.url()).pathname.replace(/\/$/, '');
     if (path === apiPath(LOG_LOCATION_EVENT) && request.method() === 'POST') {
       const event = LogLocationEventSchema.safeParse(request.postDataJSON());
-      if (event.success && event.data.eventType) locationEvents.push(event.data.eventType);
+      if (event.success && event.data.eventType) return void locationEvents.push(event.data.eventType);
     }
     counts.set(path, (counts.get(path) ?? 0) + 1);
   });
@@ -140,7 +140,7 @@ export async function checkPublicBoot(page: Page, mode: 'live' | 'hold-health') 
   await test.info().attach('public-boot', { body: JSON.stringify({ ...metrics, locationEvents }), contentType: 'application/json' });
   expect(metrics.js.requests).toBeGreaterThan(0);
   expect(metrics.repeatedScriptTransfers).toBe(0);
-  expect(new Set(locationEvents).size).toBe(locationEvents.length);
+  expect(locationEvents, 'One delivery per validated location event at boot').toEqual([...new Set(locationEvents)]);
   expect(rateLimited).toBe(false);
   const single = [HEALTH, CSRF_TOKEN, USERS_ME].map(apiPath);
   for (const [path, count] of counts) {

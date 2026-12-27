@@ -4,34 +4,10 @@ import { AdContext } from '../../types/ad.types';
 
 jest.setTimeout(30000);
 
-// Mock models and services using the canonical paths
+const mockRepo = { findOne: jest.fn(), updateOne: jest.fn(), count: jest.fn().mockResolvedValue(0) };
+
 jest.mock('@esparex/core/composition/listings', () => ({
-    getListingRepository: jest.fn().mockReturnValue({
-        findOne: jest.fn().mockResolvedValue({
-            id: 'ad_1',
-            status: 'active',
-            listingType: 'ad',
-            sellerId: 'user-123',
-            title: 'Old Title',
-            description: 'Old Description',
-            price: 100,
-            images: [],
-            currency: 'USD'
-        }),
-        updateOne: jest.fn().mockResolvedValue({
-            id: 'ad_1',
-            status: 'active',
-            listingType: 'ad'
-        }),
-        updateOneByFilter: jest.fn().mockResolvedValue({
-            id: 'ad_1',
-            status: 'active',
-            listingType: 'ad'
-        }),
-        find: jest.fn().mockResolvedValue([]),
-        insert: jest.fn(),
-        updateMany: jest.fn()
-    }),
+    getListingRepository: () => mockRepo,
     getListingUnitOfWork: jest.fn().mockReturnValue({
         executeTransaction: jest.fn().mockImplementation((work) => work('mock-session'))
     }),
@@ -104,53 +80,81 @@ jest.mock('../../queues/imageQueue', () => ({
     enqueueImageOptimization: jest.fn().mockResolvedValue(undefined),
 }));
 
-import Ad from '../../models/Ad';
+import { dispatchStatusMutationEvents } from '../../domains/listings/application/lifecycle/StatusMutationEvents';
 import * as StatusMutationService from '../../domains/listings/application/lifecycle/StatusMutationService';
 import { updateAdLogic } from '../../domains/listings/application/ad/AdUpdateService';
-import { getListingRepository } from '../../composition/listings';
-
-const mockedAdModel = Ad as any;
-const mockRepo = getListingRepository() as jest.Mocked<ReturnType<typeof getListingRepository>>;
+import { updateAdTransactional } from '../../domains/listings/application/mutations/AdMutationService';
+import { getListingsCache, getListingUnitOfWork } from '../../composition/listings';
 
 describe('AdUpdateService', () => {
-    let mockAd: any;
+    let mockAd: ReturnType<typeof createAdFixture>;
     let context: AdContext;
     const mockId = new mongoose.Types.ObjectId().toString();
 
-    beforeEach(() => {
-        jest.clearAllMocks();
-        
-        mockAd = {
-            _id: mockId,
-            sellerId: 'user-123',
+    const createAdFixture = () => ({
+        _id: mockId,
+        sellerId: 'user-123',
+        title: 'Old Title',
+        description: 'Old Description',
+        price: 1000,
+        images: ['img1.jpg', 'img2.jpg'],
+        status: 'live',
+        toObject: jest.fn().mockReturnValue({
             title: 'Old Title',
             description: 'Old Description',
             price: 1000,
             images: ['img1.jpg', 'img2.jpg'],
-            status: 'live',
-            toObject: jest.fn().mockReturnValue({
-                title: 'Old Title',
-                description: 'Old Description',
-                price: 1000,
-                images: ['img1.jpg', 'img2.jpg'],
-            }),
-        };
+        }),
+    });
 
+    beforeEach(() => {
+        jest.clearAllMocks();
+        mockAd = createAdFixture();
         context = {
             actor: 'USER',
             sellerId: 'user-123',
             authUserId: 'user-123',
         } as AdContext;
 
-        mockedAdModel.findById.mockReturnValue({
-            session: jest.fn().mockResolvedValue(mockAd),
-        });
-        
         mockRepo.updateOne.mockResolvedValue({
             ...mockAd,
             toObject: jest.fn().mockReturnValue({ ...mockAd }),
         });
         mockRepo.findOne.mockResolvedValue(mockAd);
+    });
+
+    it('invalidates search and detail after a committed patch, never on rollback', async () => {
+        const options = { adId: mockId, patch: { price: 1000 }, context };
+        const cache = getListingsCache();
+        jest.mocked(getListingUnitOfWork().executeTransaction).mockRejectedValueOnce(new Error('rollback'));
+        await expect(updateAdTransactional(options)).rejects.toThrow('rollback');
+        expect(cache.invalidateAdFeedCaches).not.toHaveBeenCalled();
+        expect(cache.invalidatePublicAdCache).not.toHaveBeenCalled();
+        await updateAdTransactional(options);
+        expect(cache.invalidateAdFeedCaches).toHaveBeenCalledTimes(1);
+        expect(cache.invalidatePublicAdCache).toHaveBeenCalledWith(mockId);
+    });
+
+    it('keeps the committed result when the cache provider rejects', async () => {
+        const cache = getListingsCache();
+        jest.mocked(cache.invalidateAdFeedCaches).mockRejectedValueOnce(new Error('offline'));
+        const result = await updateAdTransactional({ adId: mockId, patch: { price: 1000 }, context });
+        expect(result).toMatchObject({ title: mockAd.title });
+        expect(cache.invalidatePublicAdCache).toHaveBeenCalledWith(mockId);
+    });
+
+    it.each(['soft_delete', 'moderation_reject'])('invalidates %s only at the transaction boundary', async action => {
+        const event = {
+            domain: 'ad', entityId: mockId, fromStatus: LISTING_STATUS.LIVE,
+            toStatus: action === 'soft_delete' ? 'deactivated' : 'rejected',
+            actor: { type: 'admin' as const, id: 'moderator' }, metadata: { action },
+        };
+        const cache = getListingsCache();
+        await dispatchStatusMutationEvents({ ...event, hasOuterTransaction: true });
+        expect(cache.invalidateAdFeedCaches).not.toHaveBeenCalled();
+        await dispatchStatusMutationEvents({ ...event, hasOuterTransaction: false });
+        expect(cache.invalidateAdFeedCaches).toHaveBeenCalledTimes(1);
+        expect(cache.invalidatePublicAdCache).toHaveBeenCalledWith(mockId);
     });
 
     describe('updateAdLogic', () => {

@@ -33,7 +33,6 @@ jest.mock('../../composition/catalog', () => ({
     getCategoryRepository: () => ({ findIdBySlugOrName: mockFindCategory }),
 }));
 
-jest.mock('../../utils/redisCache', () => ({ getCache: jest.fn(), setCache: jest.fn() }));
 jest.mock('../../models/AdMetrics', () => ({
     find: () => ({
         sort: jest.fn().mockReturnThis(),

@@ -3,7 +3,7 @@ import { getListingRepository } from '../../../../composition/listings';
 import type { ListingFilter } from '../../../../domains/listings/ports/ListingRepositoryPort';
 import AdMetrics, { IAdMetrics } from '../../../../models/AdMetrics';
 import { getCategoryRepository } from '../../../../composition/catalog';
-import { getCache, setCache } from '../../../../utils/redisCache';
+import { CACHE_NAMESPACES, CACHE_TTLS, listingCacheIdentity, readThroughListingCache } from '../../../../utils/redisCache';
 import { LISTING_STATUS } from '@esparex/contracts';
 import logger from '../../../../utils/logger';
 import { normalizeAdImagesForResponse } from '../../../../domains/listings/application/queries/adQuery/AdQueryHelpers';
@@ -28,7 +28,6 @@ type TrendingCounterState = {
 
 const TRENDING_LIMIT_DEFAULT = 20;
 const TRENDING_LIMIT_MAX = 20;
-const TRENDING_CACHE_TTL_SECONDS = 120;
 
 const SCORE_WEIGHTS = {
     views: 2,
@@ -37,18 +36,6 @@ const SCORE_WEIGHTS = {
 
 const RECENCY_WINDOW_HOURS = 48;
 const RECENCY_MAX_BONUS = 12;
-
-const normalizeSegment = (value: unknown, fallback: string): string => {
-    if (typeof value !== 'string') return fallback;
-    const normalized = value.trim().toLowerCase().replace(/[^a-z0-9._:-]+/g, '-');
-    return normalized.length > 0 ? normalized : fallback;
-};
-
-const resolveTrendingCacheKey = (input: TrendingInput): string => {
-    const locationSegment = normalizeSegment(input.locationId || input.location, 'global');
-    const categorySegment = normalizeSegment(input.categoryId || input.category, 'all');
-    return `trending:${locationSegment}:${categorySegment}`;
-};
 
 const toFiniteNumber = (value: unknown): number => {
     const parsed = Number(value);
@@ -158,80 +145,75 @@ export const recordAdAnalyticsEvent = async (
     }
 };
 
+const buildTrending = async (input: TrendingInput, limit: number) => {
+    let mergedAds: Record<string, unknown>[] = [];
+    let skip = 0;
+    const batchSize = Math.max(limit * 2, 20);
+
+    while (mergedAds.length < limit && skip < 1000) {
+        const metricsBatch = await AdMetrics.find()
+            .sort({ score: -1, updatedAt: -1 })
+            .skip(skip)
+            .limit(batchSize)
+            .lean<IAdMetrics[]>();
+
+        if (metricsBatch.length === 0) break;
+
+        const adIds = metricsBatch.map((a) => String(a.adId));
+        const filter = await buildDirectAdFilter(input);
+        filter.ids = adIds;
+
+        const listings = await getListingRepository().findWithLimit(
+            filter,
+            { createdAt: -1 },
+            batchSize
+        );
+
+        const listingMap = new Map(listings.map((l) => [l.id, l]));
+
+        for (const metrics of metricsBatch) {
+            const l = listingMap.get(String(metrics.adId));
+            if (l) {
+                mergedAds.push({ ...l, _id: l.id, rankScore: metrics.score ?? 0 });
+                if (mergedAds.length >= limit) break;
+            }
+        }
+
+        skip += batchSize;
+    }
+
+    if (mergedAds.length < limit) {
+        const fallbackFilter = await buildDirectAdFilter(input);
+        const existingIds = mergedAds.map((ad) => String(ad._id || ad.id)).filter(Boolean);
+
+        if (existingIds.length > 0) {
+            fallbackFilter.idsNotIn = existingIds;
+        }
+
+        const fallbackListings = await getListingRepository().findWithLimit(
+            fallbackFilter,
+            { createdAt: -1 },
+            limit - mergedAds.length
+        );
+
+        const fallbackAds = fallbackListings.map((l) => ({
+            ...l,
+            _id: l.id,
+        }));
+
+        mergedAds = [...mergedAds, ...fallbackAds];
+    }
+
+    return {
+        ads: mergedAds.map((ad) => normalizeAdImagesForResponse(ad))
+    };
+};
+
 export const getTrendingAds = async (input: TrendingInput): Promise<{ ads: Record<string, unknown>[] }> => {
     const limit = Math.max(1, Math.min(TRENDING_LIMIT_MAX, Math.floor(Number(input.limit) || TRENDING_LIMIT_DEFAULT)));
-    const cacheKey = resolveTrendingCacheKey(input);
-
+    const key = `${CACHE_NAMESPACES.TRENDING}:${listingCacheIdentity({ ...input, limit })}`;
     try {
-        const cached = await getCache<{ ads: Record<string, unknown>[] }>(cacheKey);
-        if (cached && Array.isArray(cached.ads)) {
-            return cached;
-        }
-
-        let mergedAds: Record<string, unknown>[] = [];
-        let skip = 0;
-        const batchSize = Math.max(limit * 2, 20);
-
-        while (mergedAds.length < limit && skip < 1000) {
-            const metricsBatch = await AdMetrics.find()
-                .sort({ score: -1, updatedAt: -1 })
-                .skip(skip)
-                .limit(batchSize)
-                .lean<IAdMetrics[]>();
-
-            if (metricsBatch.length === 0) break;
-
-            const adIds = metricsBatch.map((a) => String(a.adId));
-            const filter = await buildDirectAdFilter(input);
-            filter.ids = adIds;
-
-            const listings = await getListingRepository().findWithLimit(
-                filter,
-                { createdAt: -1 },
-                batchSize
-            );
-
-            const listingMap = new Map(listings.map((l) => [l.id, l]));
-
-            for (const metrics of metricsBatch) {
-                const l = listingMap.get(String(metrics.adId));
-                if (l) {
-                    mergedAds.push({ ...l, _id: l.id, rankScore: metrics.score ?? 0 });
-                    if (mergedAds.length >= limit) break;
-                }
-            }
-
-            skip += batchSize;
-        }
-
-        if (mergedAds.length < limit) {
-            const fallbackFilter = await buildDirectAdFilter(input);
-            const existingIds = mergedAds.map((ad) => String(ad._id || ad.id)).filter(Boolean);
-
-            if (existingIds.length > 0) {
-                fallbackFilter.idsNotIn = existingIds;
-            }
-
-            const fallbackListings = await getListingRepository().findWithLimit(
-                fallbackFilter,
-                { createdAt: -1 },
-                limit - mergedAds.length
-            );
-
-            const fallbackAds = fallbackListings.map((l) => ({
-                ...l,
-                _id: l.id,
-            }));
-
-            mergedAds = [...mergedAds, ...fallbackAds];
-        }
-
-        const payload = {
-            ads: mergedAds.map((ad) => normalizeAdImagesForResponse(ad))
-        };
-
-        await setCache(cacheKey, payload, TRENDING_CACHE_TTL_SECONDS);
-        return payload;
+        return await readThroughListingCache(key, CACHE_TTLS.TRENDING, () => buildTrending(input, limit));
     } catch (error) {
         logger.error('Failed to fetch trending ads', {
             error: error instanceof Error ? error.message : String(error),

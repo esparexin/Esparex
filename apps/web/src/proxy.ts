@@ -5,7 +5,7 @@ import { isProtectedPath } from "@/config/protectedRoutes";
 import { ADMIN_API_V1_BASE_PATH } from "@/lib/api/routes";
 import { isStagingApiSafe } from "@/lib/api/validateApiEnv";
 import logger from "@/lib/logger";
-import { buildAuthCallbackUrl, buildLoginUrl } from "@/lib/authHelpers";
+import { AUTH_COOKIE_NAME, buildAuthCallbackUrl, buildLoginUrl } from "@/lib/authHelpers";
 
 /**
  * Check whether an IP is allowed based on a comma-separated whitelist.
@@ -28,7 +28,7 @@ export function proxy(request: NextRequest) {
         });
     }
     const { pathname } = request.nextUrl;
-    const token = request.cookies.get("esparex_auth")?.value;
+    const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
 
     // 1) IP restriction for admin endpoints
     if (pathname.startsWith("/admin") || pathname.startsWith("/api/admin") || pathname.startsWith(ADMIN_API_V1_BASE_PATH)) {
