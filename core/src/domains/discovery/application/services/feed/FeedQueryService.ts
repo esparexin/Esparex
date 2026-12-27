@@ -118,7 +118,8 @@ export const buildHomeFeed = async (
 
     const boostedIds = boostCandidates
         .map((entry: { entityId?: mongoose.Types.ObjectId }) => entry.entityId)
-        .filter(isObjectIdInstance);
+        .filter(isObjectIdInstance)
+        .map(String);
 
     const { lat, lng, hasGeo } = normalizeGeoInput(effectiveLat, effectiveLng);
     const normalizedLevel = typeof effectiveLevel === 'string' ? effectiveLevel.toLowerCase() : undefined;
@@ -144,14 +145,9 @@ export const buildHomeFeed = async (
         ]
     };
 
-    const boostedFilter: ListingFilter = {
-        ...nonSpotlightFilter,
-        ids: boostedIds.map(String)
-    };
-
     const organicFilter: ListingFilter = {
         ...nonSpotlightFilter,
-        idsNotIn: boostedIds.map(String)
+        idsNotIn: boostedIds
     };
 
     const sortOption: Record<string, 1 | -1> = { createdAt: -1, _id: -1 };
@@ -165,7 +161,8 @@ export const buildHomeFeed = async (
 
     const [spotlightListings, boostedListings, organicListings] = await Promise.all([
         fetch(spotlightFilter),
-        fetch(boostedFilter),
+        // The repository omits empty ID filters, which would promote organic rows.
+        boostedIds.length ? fetch({ ...nonSpotlightFilter, ids: boostedIds }) : [],
         fetch(organicFilter)
     ]);
 
