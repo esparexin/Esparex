@@ -2,9 +2,10 @@ import { createRequire } from 'node:module';
 import { expect, test, type Page, type Response } from '@playwright/test';
 import { installPlacementMock } from '../fixtures/authenticatedUserSession';
 import { API_ROUTES, API_V1_BASE_PATH, apiPath, holdResource } from '../fixtures/userExperience';
-
 const { LogLocationEventSchema } = createRequire(import.meta.url)('@esparex/contracts') as typeof import('@esparex/contracts');
 const { HEALTH, CSRF_TOKEN, USERS_ME, CATEGORIES, HOME_FEED, LISTINGS, LOG_LOCATION_EVENT } = API_ROUTES.USER;
+// Decoded home scripts on 8a8c415a3, production Webpack, both Chromium projects.
+const baselineScriptBytes = 1_594_074;
 const bootPaths = [HEALTH, CSRF_TOKEN, USERS_ME, CATEGORIES, HOME_FEED, LISTINGS, LOG_LOCATION_EVENT].map(apiPath);
 
 export async function observeReviewPerformance(page: Page) {
@@ -36,7 +37,6 @@ export async function observeReviewPerformance(page: Page) {
       .observe({ type: 'longtask', buffered: true });
   });
 }
-
 export async function captureReviewMetrics(page: Page) {
   const review = await page.evaluate(async () => {
     const images = Array.from(document.images).filter(img => img.clientWidth && img.getBoundingClientRect().top < innerHeight);
@@ -63,13 +63,18 @@ export async function captureReviewMetrics(page: Page) {
   });
   return { ...review, ...await captureDelivery(page) };
 }
-
 async function captureDelivery(page: Page) {
   return page.evaluate(paths => {
     const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
     const resources = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
     const js = resources.filter(r => /^\/_next\/static\/.*\.js$/.test(new URL(r.name).pathname));
     const flight = resources.filter(r => new URL(r.name).searchParams.has('_rsc'));
+    const links = document.querySelectorAll<HTMLAnchorElement>('[aria-labelledby="browse-categories"] a[href]');
+    const categoryUrls = new Set(Array.from(links, link => link.href));
+    const categoryFlights = flight.map(entry => new URL(entry.name)).filter(url => {
+      url.searchParams.delete('_rsc');
+      return categoryUrls.has(url.href);
+    }).length;
     const summarize = (entries: PerformanceResourceTiming[]) => ({
       requests: entries.length,
       transferred: entries.reduce((sum, r) => sum + r.transferSize, 0),
@@ -90,12 +95,10 @@ async function captureDelivery(page: Page) {
       performance: (window as Window & { __uiReviewMetrics?: unknown }).__uiReviewMetrics,
       js: summarize(js),
       repeatedScriptTransfers: downloads.length - new Set(downloads.map(r => r.name)).size,
-      flight: summarize(flight),
-      waterfall,
+      flight: summarize(flight), categoryFlights, waterfall,
     };
   }, bootPaths);
 }
-
 export async function checkPublicBoot(page: Page, mode: 'live' | 'hold-health') {
   await observeReviewPerformance(page);
   const locationEvents: string[] = [];
@@ -114,31 +117,28 @@ export async function checkPublicBoot(page: Page, mode: 'live' | 'hold-health') 
   page.on('response', response => {
     if (response.status() === 429 && isApi(response.url())) rateLimited = true;
   });
-
   if (mode === 'hold-health') {
     await installPlacementMock(page);
     const health = '**' + apiPath(HEALTH);
     const release = await holdResource(page, health);
     let response: Promise<Response>;
     try {
-      await Promise.all([
-        page.waitForRequest(health),
-        page.waitForRequest('**' + apiPath(CSRF_TOKEN)),
-        page.goto('/', { waitUntil: 'domcontentloaded' }),
-      ]);
+      const csrf = page.waitForRequest('**' + apiPath(CSRF_TOKEN));
+      await Promise.all([page.waitForRequest(health), csrf, page.goto('/', { waitUntil: 'domcontentloaded' })]);
       await expect(page.locator('#home-feed-heading')).toBeVisible();
       response = page.waitForResponse(health);
     } finally {
       release();
     }
     expect((await response).ok()).toBe(true);
-  } else {
-    await page.goto('/');
-  }
+  } else await page.goto('/');
   await page.waitForLoadState('networkidle');
   const metrics = await captureDelivery(page);
   await test.info().attach('public-boot', { body: JSON.stringify({ ...metrics, locationEvents }), contentType: 'application/json' });
   expect(metrics.js.requests).toBeGreaterThan(0);
+  expect(metrics.categoryFlights, 'Category requests require navigation intent').toBe(0);
+  expect(metrics.js.decoded).toBeGreaterThan(0);
+  expect(metrics.js.decoded, 'Home JS must stay below the eager dialog baseline').toBeLessThan(baselineScriptBytes);
   expect(metrics.repeatedScriptTransfers).toBe(0);
   expect(locationEvents, 'One delivery per validated location event at boot').toEqual([...new Set(locationEvents)]);
   expect(rateLimited).toBe(false);
