@@ -68,6 +68,17 @@ describe('ListingCard Component Performance & Memoization', () => {
     expect(onToggleSaveMock).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the favorite target accessible and blocks writes during page loading', () => {
+    const onToggleSave = jest.fn();
+    const { getByLabelText } = render(
+      <ListingCard listing={sampleListing} saveStatus="loading" onPress={jest.fn()} onToggleSave={onToggleSave} />
+    );
+    const button = getByLabelText('Loading favorites');
+    expect(button.props.accessibilityState.busy).toBe(true);
+    fireEvent.press(button);
+    expect(onToggleSave).not.toHaveBeenCalled();
+  });
+
   it('renders correct accessibility label when isSaved is true', () => {
     const onPressMock = jest.fn();
     const onToggleSaveMock = jest.fn();

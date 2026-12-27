@@ -64,7 +64,7 @@ export const ProfileScreen = (props: Props) => {
           contentContainerStyle={styles.scrollContent}
         >
           {/* User Profile Card */}
-          <Card className="p-4 mb-4 flex-row items-center">
+          <Card className="p-4 mb-4 flex-row items-center rounded-2xl border border-primary/20 bg-primary/5">
             <Avatar
               src={profile?.profilePhoto}
               fallback={profile?.name ? profile.name.substring(0, 2).toUpperCase() : 'US'}

@@ -5,12 +5,10 @@ import { memo } from "react";
 import { CardContent } from "@esparex/ui";
 import { resolveListingCategoryLabel } from "@/lib/listings/listingPresentation";
 import { AdCardShell, AdCardCover, AdCardMeta, AdCardActions } from "./primitives";
-import { cn } from "@/lib/utils";
 import {
   type AdCardData,
   getAdCardBase,
   getConditionBadge,
-  isSpotlightAd,
   ListingTypeBadge,
   shouldDisplayCategoryBadge,
 } from "./shared";
@@ -44,14 +42,7 @@ export const AdCardList = memo(function AdCardList({
   const showCategoryBadge = shouldDisplayCategoryBadge(categoryLabel, ad);
 
   return (
-    <AdCardShell
-      ad={ad}
-      className={cn(
-        "border border-border rounded-xl bg-card text-card-foreground shadow-none transition-colors hover:border-border-hover",
-        isSpotlightAd(ad) ? "ring-1 ring-warning" : "",
-        className
-      )}
-    >
+    <AdCardShell ad={ad} className={className}>
       <CardContent className="p-2.5 sm:p-3.5">
         <div className="flex min-w-0 flex-wrap items-start gap-2.5 sm:gap-4">
           <AdCardCover

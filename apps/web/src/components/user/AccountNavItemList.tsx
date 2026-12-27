@@ -41,9 +41,9 @@ export function AccountNavItemList({
               ${isSidebar ? "rounded-lg px-3 py-2" : "py-3.5"}
               ${isActive ? "bg-primary/10 text-primary" : "text-foreground hover:bg-muted/60 active:bg-muted"}`}
           >
-            <Icon aria-hidden="true" className={isSidebar ? "size-4 shrink-0" : "size-5 shrink-0 text-foreground-secondary"} />
+            <Icon aria-hidden="true" className={isSidebar ? "size-4 shrink-0" : "size-5 shrink-0 text-primary"} />
             <span className="min-w-0 flex-1">
-              <span className={isSidebar ? "text-body" : "text-body-lg"}>{item.label}</span>
+              <span className={isSidebar ? "text-body" : "text-body-lg font-semibold tracking-tight"}>{item.label}</span>
               {!isSidebar && item.description && (
                 <span className="mt-0.5 block text-small font-normal text-foreground-secondary">{item.description}</span>
               )}

@@ -35,10 +35,10 @@ export const ProfileMenuSection = ({ title, items }: ProfileMenuSectionProps) =>
           >
             <View className="flex-row items-center flex-1 mr-3">
               <View className="mr-3">
-                <AppIcon name={item.icon} size={18} color={base.brand[600]} />
+                <AppIcon name={item.icon} size={20} color={base.brand[600]} />
               </View>
               <View className="flex-1">
-                <AppText variant="body" className="font-semibold text-foreground">
+                <AppText variant="body-lg" className="font-semibold tracking-tight text-foreground">
                   {item.label}
                 </AppText>
                 {item.subtitle && (

@@ -39,6 +39,7 @@ export function resolveDeviceCondition(
 /* -------------------------------------------------------------------------- */
 /* Badge design tokens                                                         */
 /* -------------------------------------------------------------------------- */
+export const LISTING_LABEL = "inline-flex min-h-5 select-none items-center rounded-md border px-1.5 text-tiny font-semibold";
 export const BADGE_BASE =
   "border-0 text-tiny font-bold px-1.5 py-0.5 rounded-md";
 

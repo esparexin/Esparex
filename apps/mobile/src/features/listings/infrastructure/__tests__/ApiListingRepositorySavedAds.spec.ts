@@ -34,15 +34,27 @@ describe('ApiListingRepository - Saved Ads', () => {
     ];
 
     (apiClient.get as jest.Mock).mockResolvedValueOnce({
-      data: { data: mockAds },
+      data: { success: true, data: mockAds, pagination: { page: 1, limit: 1, total: 2, hasMore: true } },
+    }).mockResolvedValueOnce({
+      data: {
+        success: true, data: [{ ...mockAds[0], id: 'ad-102' }],
+        pagination: { page: 2, limit: 1, total: 2, hasMore: false },
+      },
     });
 
     const listings = await repository.getSavedListings();
 
-    expect(apiClient.get).toHaveBeenCalledWith('/users/saved-ads');
-    expect(listings.length).toBe(1);
-    expect(listings[0].id).toBe('ad-101');
+    expect(apiClient.get).toHaveBeenCalledTimes(2);
+    expect(apiClient.get).toHaveBeenLastCalledWith('/users/saved-ads', { params: { page: 2, limit: 1 } });
+    expect(listings.map(item => item.id)).toEqual(['ad-101', 'ad-102']);
     expect(listings[0].title).toBe('iPhone 13 Saved');
+  });
+
+  it('rejects a repeated page instead of publishing a partial saved list', async () => {
+    const data = { success: true, data: [], pagination: { page: 1, limit: 1, total: 2, hasMore: true } };
+    jest.mocked(apiClient.get).mockResolvedValueOnce({ data }).mockResolvedValueOnce({ data });
+    await expect(repository.getSavedListings()).rejects.toThrow('Unexpected saved listings page');
+    expect(apiClient.get).toHaveBeenCalledTimes(2);
   });
 
   it('calls DELETE /v1/users/saved-ads/:id when unsaving an ad', async () => {

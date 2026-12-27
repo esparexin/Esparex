@@ -8,7 +8,6 @@ import { cn } from "@/lib/utils";
 import {
   type AdCardData,
   getAdCardBase,
-  isSpotlightAd,
 } from "./shared";
 
 interface AdCardGridProps {
@@ -42,16 +41,7 @@ export const AdCardGrid = memo(function AdCardGrid({
   const { href: resolvedHref, imageUrl, adId } = getAdCardBase(ad, href);
 
   return (
-    <AdCardShell
-      ad={ad}
-      className={cn(
-        "gap-0 h-full border border-border bg-card text-card-foreground shadow-none transition-colors hover:border-border-hover",
-        "flex flex-col rounded-xl",
-        isSpotlightAd(ad) &&
-          "ring-1 ring-warning",
-        className
-      )}
-    >
+    <AdCardShell ad={ad} className={cn("flex h-full flex-col gap-0", className)}>
       {/* Image section — AdCardCover handles promotion + verified badges internally */}
       <AdCardCover
         ad={ad}

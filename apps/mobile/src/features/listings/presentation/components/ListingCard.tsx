@@ -2,11 +2,12 @@ import React from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { AppText, Card, AppIcon } from '@esparex/mobile-ui';
-import { base, semantic } from '@esparex/design-tokens';
+import { base } from '@esparex/design-tokens';
+import { ListingFavoriteButton } from './ListingFavoriteButton';
 import { type ListingCardProps, styles } from './listingCardStyles';
 
 export { listingThumbnailStyle } from './listingCardStyles';
-export const ListingCard = React.memo<ListingCardProps>(({ listing, onPress, isSaved = false, onToggleSave }) => {
+export const ListingCard = React.memo<ListingCardProps>(({ listing, onPress, isSaved, saveStatus, onToggleSave }) => {
   const primaryImage = listing.images.find((img) => img.isPrimary)?.url || listing.images[0]?.url;
 
   const condition = listing.condition && (listing.condition === 'power_on' ? 'Power On' : 'Power Off');
@@ -23,7 +24,7 @@ export const ListingCard = React.memo<ListingCardProps>(({ listing, onPress, isS
         accessibilityRole="button"
         accessibilityLabel={label}
       >
-        <Card padded={false} className="overflow-hidden rounded-2xl">
+        <Card padded={false} className={`overflow-hidden rounded-2xl border ${listing.isSpotlight ? 'border-warning' : 'border-border'}`}>
           {/* Media Thumbnail */}
           <View style={styles.thumbnailContainer} className="w-full bg-muted relative overflow-hidden">
             {primaryImage ? (
@@ -50,7 +51,7 @@ export const ListingCard = React.memo<ListingCardProps>(({ listing, onPress, isS
           </View>
 
           {/* Card Body */}
-          <View className="p-2.5">
+          <View className="px-2.5 py-3">
             {/* Price & Condition Row */}
             <View className="flex-row flex-wrap items-center justify-between">
               <AppText variant="body-lg" className="text-success-dark font-bold" style={styles.price}>
@@ -114,17 +115,10 @@ export const ListingCard = React.memo<ListingCardProps>(({ listing, onPress, isS
         </Card>
       </TouchableOpacity>
       {onToggleSave && (
-        <TouchableOpacity
-          onPress={() => onToggleSave(listing.id)}
-          className="absolute top-0 right-0 min-w-[44px] min-h-[44px] items-center justify-center"
-          accessibilityRole="button"
-          accessibilityState={{ selected: isSaved }}
-          accessibilityLabel={isSaved ? `Remove ${listing.title} from saved` : `Save ${listing.title}`}
-        >
-          <View className="rounded-full bg-card p-2">
-            <AppIcon name="Heart" size={18} color={isSaved ? semantic.light.destructive : base.slate[600]} />
-          </View>
-        </TouchableOpacity>
+        <View className="absolute top-0 right-0">
+          <ListingFavoriteButton title={listing.title} isSaved={isSaved} saveStatus={saveStatus}
+            onPress={() => onToggleSave(listing.id)} />
+        </View>
       )}
     </View>
   );

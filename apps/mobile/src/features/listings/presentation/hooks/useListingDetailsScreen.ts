@@ -4,8 +4,7 @@ import { useRoute, RouteProp } from '@react-navigation/native';
 import { MainStackParamList, ROUTES } from '../../../../navigation/routes';
 import { useAuth } from '../../../../providers/AuthProvider';
 import { useListingDetails } from './useListingDetails';
-import { useToggleSaveListing } from './useToggleSaveListing';
-import { useSavedListings } from './useSavedListings';
+import { useFavoriteControl } from './useFavoriteControl';
 import { useProfile } from '../../../user/presentation/hooks/useProfile';
 import { useListingActions } from './useListingActions';
 import { services } from '../../../../bootstrap';
@@ -33,11 +32,10 @@ export function useListingDetailsScreen() {
   }, []);
 
   const { data: listing, isLoading, error } = useListingDetails(id);
-  const { mutate: toggleSave } = useToggleSaveListing();
-  const { data: savedListings } = useSavedListings(authStatus === 'authenticated');
+  const { ids, toggleSave, saveStatus } = useFavoriteControl(authStatus === 'authenticated');
   const { data: userProfile } = useProfile(authStatus === 'authenticated');
 
-  const isSaved = (savedListings || []).some((item) => String(item.id) === String(id));
+  const isSaved = ids.has(id);
   const isOwner =
     authStatus === 'authenticated' &&
     Boolean(userProfile?.id && String(userProfile.id) === String(listing?.seller.id));
@@ -68,6 +66,6 @@ export function useListingDetailsScreen() {
 
     return {
         showReportModal, setShowReportModal, scrollViewRef, recordTabOffset, handleTabChange, listing,
-        isLoading, error, isSaved, handleToggleFavorite, handleShare, handleReportPress, actions,
+        isLoading, error, isSaved, saveStatus, handleToggleFavorite, handleShare, handleReportPress, actions,
     };
 }

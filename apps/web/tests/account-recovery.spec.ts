@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { envelope, fulfillJson, installAuthenticatedUserApiMocks, seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
+import { expect, test, type Page } from "@playwright/test";
+import { savedAdsPage, envelope, fulfillJson, installAuthenticatedUserApiMocks, seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
 import { installForensicRoutes } from "./forensicRoutes";
 import { reviewListings } from "./fixtures/userExperience";
 
@@ -46,14 +46,24 @@ for (const [direction, entry] of [["back", "profile"], ["forward", "profile"], [
 }
 
 test("a failed favorites read retries once across grid and list without writing", async ({ page }) => {
+  await verifyFavoritesRetry(page, 1);
+});
+
+test("a failed favorites second page retries once without publishing partial results", async ({ page }) => {
+  await verifyFavoritesRetry(page, 2);
+});
+
+async function verifyFavoritesRetry(page: Page, failedPage: 1 | 2) {
   const listing = { ...reviewListings[0]!, images: [] };
   let offline = true;
   const requests: string[] = [];
   await page.route("**/api/v1/users/saved-ads**", route => {
+    const pageNumber = Number(new URL(route.request().url()).searchParams.get("page"));
     requests.push(route.request().method());
+    if (failedPage === 2 && pageNumber === 1) return fulfillJson(route, savedAdsPage([reviewListings[1]], 1, 2, 1));
     return offline
       ? fulfillJson(route, { success: false, message: "Unavailable" }, 503)
-      : fulfillJson(route, envelope([listing]));
+      : fulfillJson(route, savedAdsPage([listing], pageNumber, failedPage, 1));
   });
   await page.route(/\/api\/v1\/listings(\?.*)?$/, route => fulfillJson(route, envelope([listing])));
   await page.goto("/search");
@@ -69,5 +79,5 @@ test("a failed favorites read retries once across grid and list without writing"
   await expect(saved).toBeVisible();
   await page.getByRole("button", { name: "Switch to grid view" }).click();
   await expect(saved).toBeVisible();
-  expect(requests).toEqual(Array(failedReads + 1).fill("GET"));
-});
+  expect(requests).toEqual(Array(failedReads + failedPage).fill("GET"));
+}

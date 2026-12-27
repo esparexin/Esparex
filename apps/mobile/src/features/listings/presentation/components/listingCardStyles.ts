@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
 import { Listing } from '../../domain/Listing';
 
-export interface ListingCardProps {
+import type { FavoriteState } from './ListingFavoriteButton';
+
+export interface ListingCardProps extends FavoriteState {
   listing: Listing;
   onPress: (id: string) => void;
-  isSaved?: boolean;
   onToggleSave?: (id: string) => void;
 }
 

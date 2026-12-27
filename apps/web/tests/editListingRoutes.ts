@@ -1,5 +1,6 @@
 import { Page } from "@playwright/test";
 import { HTTP, interceptListingDetail } from "./helpers/listingInterceptors";
+import { savedAdsPage } from './fixtures/authenticatedUserSession';
 import { envelope, mockUser, mockListingId, mockListing, mockCatalogData, mockCategoryId } from './editListingFixtures';
 
 // -------------------------------------------------------------------------
@@ -57,7 +58,7 @@ export async function installEditRoutes({ page }: { page: Page }) {
         route.fulfill({
             status: 200,
             contentType: "application/json",
-            body: JSON.stringify(envelope([])),
+            body: JSON.stringify(savedAdsPage([])),
         })
     );
 

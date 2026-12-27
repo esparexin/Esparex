@@ -4,7 +4,7 @@ import { Badge } from "@esparex/ui";
 import { cn } from "@/lib/utils";
 import { resolveListingTypeBadge } from "@/lib/listings/listingPresentation";
 import { type AdCardData, toAdRecord } from './adCardBase';
-import { isSpotlightAd, BADGE_BASE } from './AdCardBadges';
+import { isSpotlightAd, BADGE_BASE, LISTING_LABEL } from './AdCardBadges';
 
 export { type AdCardData, resolveAdId, getAdCardBase } from './adCardBase';
 export { resolveDeviceCondition, isSpotlightAd, getConditionBadge } from './AdCardBadges';
@@ -27,7 +27,7 @@ export function ListingTypeBadge({
   return (
     <Badge
       className={cn(
-        "border text-tiny font-bold px-1.5 h-[18px] rounded-md flex items-center select-none",
+        LISTING_LABEL,
         typeBadge.className,
         className
       )}

@@ -2,18 +2,20 @@ import React, { useState, useCallback } from 'react';
 import { View, FlatList, useWindowDimensions, TouchableOpacity, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
 import { Image } from 'expo-image';
 import { Center, AppIcon, AppText } from '@esparex/mobile-ui';
-import { base, semantic } from '@esparex/design-tokens';
+import { base } from '@esparex/design-tokens';
 
-interface ImageCarouselProps {
+import { ListingFavoriteButton, type FavoriteState } from '../ListingFavoriteButton';
+
+interface ImageCarouselProps extends FavoriteState {
   images: string[];
-  isSaved?: boolean;
   onToggleSave?: () => void;
   onShare?: () => void;
 }
 
 export const ImageCarousel = ({
   images,
-  isSaved = false,
+  isSaved,
+  saveStatus,
   onToggleSave,
   onShare,
 }: ImageCarouselProps) => {
@@ -79,20 +81,7 @@ export const ImageCarousel = ({
           </TouchableOpacity>
         )}
         {onToggleSave && (
-          <TouchableOpacity
-            onPress={onToggleSave}
-            activeOpacity={0.7}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            className="w-9 h-9 rounded-full bg-black/40 backdrop-blur-md items-center justify-center"
-            accessibilityRole="button"
-            accessibilityLabel={isSaved ? 'Remove from saved' : 'Save listing'}
-          >
-            <AppIcon
-              name="Heart"
-              size={18}
-              color={isSaved ? semantic.light.destructive : base.white}
-            />
-          </TouchableOpacity>
+          <ListingFavoriteButton isSaved={isSaved} saveStatus={saveStatus} onPress={onToggleSave} />
         )}
       </View>
 

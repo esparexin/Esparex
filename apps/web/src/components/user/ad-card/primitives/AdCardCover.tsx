@@ -5,6 +5,7 @@ import { memo } from "react";
 import { Badge, Image as ImageIcon } from "@esparex/ui";
 import { SafeImage } from "@/components/common/SafeImage";
 import { cn } from "@/lib/utils";
+import { LISTING_LABEL } from "../AdCardBadges";
 import { getPlanBadge, type AdCardData } from "../shared";
 
 interface AdCardCoverProps {
@@ -76,7 +77,9 @@ export const AdCardCover = memo(function AdCardCover({
 
       {showBusinessBadge && (adRecord.isBusiness === true || adRecord.verified === true) && (
         <Badge
-          className="absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 z-10 pointer-events-none border text-tiny font-bold px-1.5 h-[18px] rounded-md flex items-center select-none bg-primary text-primary-foreground border-primary/20"
+          className={cn(LISTING_LABEL,
+            "absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 z-10 pointer-events-none bg-primary text-primary-foreground border-primary/20"
+          )}
           aria-label={adRecord.isBusiness ? "Business Seller" : "Verified Seller"}
         >{adRecord.isBusiness ? "Business" : "Verified"}</Badge>
       )}
