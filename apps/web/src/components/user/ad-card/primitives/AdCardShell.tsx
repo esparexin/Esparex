@@ -17,7 +17,7 @@ export const AdCardShell = memo(function AdCardShell({
   children,
 }: AdCardShellProps) {
   return (
-    <article aria-label={ad.title} className="group">
+    <article aria-label={ad.title} className="group min-w-0">
       <Card className={cn("relative isolate overflow-hidden", className)}>
         {children}
       </Card>

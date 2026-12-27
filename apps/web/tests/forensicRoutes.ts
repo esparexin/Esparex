@@ -64,6 +64,7 @@ export async function installForensicRoutes({ page }: { page: import('@playwrigh
                             categoryId: 'cat_mobile',
                             listingType: 'ad',
                             status: 'live',
+                            isSpotlight: current === 1,
                             images: ['/images/placeholder.png'],
                             location: current === 1 ? { city: 'Thiruvananthapuram', country: 'India' } : undefined,
                             createdAt: new Date().toISOString(),

@@ -40,7 +40,7 @@ export const AdCardCover = memo(function AdCardCover({
   const planBadge = isSold ? null : getPlanBadge(ad);
 
   return (
-    <div className={cn("relative overflow-hidden bg-muted/20", className)}>
+    <div className={cn("relative overflow-hidden bg-muted/50", className)}>
       {/* Image */}
       {imageUrl ? (
         <SafeImage
@@ -60,7 +60,7 @@ export const AdCardCover = memo(function AdCardCover({
           className="w-full h-full flex items-center justify-center bg-muted"
           aria-hidden="true"
         >
-          <div className="flex flex-col items-center gap-1.5 text-foreground-subtle/40">
+          <div className="flex flex-col items-center gap-1.5 text-foreground-secondary">
             <ImageIcon className="size-7" strokeWidth={1.5} aria-hidden="true" />
           </div>
         </div>
@@ -76,7 +76,7 @@ export const AdCardCover = memo(function AdCardCover({
 
       {showBusinessBadge && (adRecord.isBusiness === true || adRecord.verified === true) && (
         <Badge
-          className="absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 z-10 pointer-events-none border text-tiny font-bold px-1.5 h-[18px] rounded-md uppercase tracking-wide flex items-center shadow-sm select-none backdrop-blur-xs bg-primary/90 text-primary-foreground border-primary/20"
+          className="absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 z-10 pointer-events-none border text-tiny font-bold px-1.5 h-[18px] rounded-md flex items-center select-none bg-primary text-primary-foreground border-primary/20"
           aria-label={adRecord.isBusiness ? "Business Seller" : "Verified Seller"}
         >{adRecord.isBusiness ? "Business" : "Verified"}</Badge>
       )}

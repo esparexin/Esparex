@@ -47,8 +47,8 @@ export const AdCardList = memo(function AdCardList({
     <AdCardShell
       ad={ad}
       className={cn(
-        "hover:shadow-md hover:-translate-y-0.5 border border-border rounded-xl bg-card text-card-foreground",
-        isSpotlightAd(ad) ? "ring-2 ring-warning/50 shadow-sm" : "",
+        "border border-border rounded-xl bg-card text-card-foreground shadow-none transition-colors hover:border-border-hover",
+        isSpotlightAd(ad) ? "ring-1 ring-warning" : "",
         className
       )}
     >
@@ -60,13 +60,13 @@ export const AdCardList = memo(function AdCardList({
             sizes={LIST_IMAGE_SIZES}
             priority={priority}
             showBusinessBadge={false}
-            className="h-24 w-24 sm:h-28 sm:w-32 shrink-0 rounded-xl"
+            className="h-28 w-24 sm:w-32 shrink-0 rounded-xl"
           />
 
           {/* List View Content */}
           <div className="flex min-w-0 grow basis-36 flex-col justify-between py-0.5 min-h-[5.5rem] sm:min-h-[6.5rem]">
-            <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
-              <div className="grow basis-24 min-w-0">
+            <div className="flex min-w-0 items-start justify-between gap-1">
+              <div className="min-w-0 flex-1">
                 <AdCardMeta ad={ad} href={resolvedHref} onClick={onClick} variant="list" />
               </div>
               <div className="relative z-20 shrink-0">

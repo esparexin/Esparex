@@ -1,6 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
-import { Zap, Badge } from "@esparex/ui";
+import { Badge } from "@esparex/ui";
 import { cn } from "@/lib/utils";
 import { resolveListingTypeBadge } from "@/lib/listings/listingPresentation";
 import { type AdCardData, toAdRecord } from './adCardBase';
@@ -27,7 +27,7 @@ export function ListingTypeBadge({
   return (
     <Badge
       className={cn(
-        "border text-tiny font-bold px-1.5 h-[18px] rounded-md uppercase tracking-wide flex items-center shadow-sm select-none backdrop-blur-xs",
+        "border text-tiny font-bold px-1.5 h-[18px] rounded-md flex items-center select-none",
         typeBadge.className,
         className
       )}
@@ -113,10 +113,9 @@ export function getPlanBadge(
 
   return (
     <Badge
-      className={cn("bg-warning text-warning-foreground font-bold shadow-sm border border-warning/30", merged)}
+      className={cn("bg-warning text-foreground dark:text-warning-foreground", merged)}
       aria-label="Spotlight listing"
     >
-      <Zap className="size-[theme(spacing[2.5])]" aria-hidden="true" />
       Spotlight
     </Badge>
   );
