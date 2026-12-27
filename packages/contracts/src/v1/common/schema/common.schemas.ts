@@ -36,6 +36,14 @@ export {
  * Reduces duplication across validators
  */
 
+// Opt-in representation of the health resource. Default monitoring clients keep diagnostics.
+export const AVAILABILITY_MEDIA_TYPE = 'application/vnd.esparex.availability+json';
+export const availabilitySchema = z.discriminatedUnion('success', [
+    // Older deployments send status instead of readiness. Reject contradictory states.
+    z.object({ success: z.literal(true), readiness: z.literal('ready').optional(), status: z.literal('ok').optional() }),
+    z.object({ success: z.literal(false), readiness: z.enum(['degraded', 'unavailable']).optional() }),
+]);
+
 export const trimString = (value: unknown): unknown => {
     if (typeof value !== 'string') return value;
     return value.trim();

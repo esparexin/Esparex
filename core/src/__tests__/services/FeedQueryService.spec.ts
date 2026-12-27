@@ -16,12 +16,13 @@ jest.mock('../../domains/location/application/LocationQueryService', () => ({
     resolveCanonicalLocationForQuery: (...args: unknown[]) => mockResolveCanonical(...args),
 }));
 
+const mockBoostRows = jest.fn();
 jest.mock('../../models/Boost', () => ({
     find: jest.fn().mockReturnValue({
         select: jest.fn().mockReturnValue({
             sort: jest.fn().mockReturnValue({
                 limit: jest.fn().mockReturnValue({
-                    lean: jest.fn().mockResolvedValue([]),
+                    lean: () => mockBoostRows(),
                 }),
             }),
         }),
@@ -33,7 +34,6 @@ jest.mock('../../composition/catalog', () => ({
     getCategoryRepository: () => ({ findIdBySlugOrName: mockFindCategory }),
 }));
 
-jest.mock('../../utils/redisCache', () => ({ getCache: jest.fn(), setCache: jest.fn() }));
 jest.mock('../../models/AdMetrics', () => ({
     find: () => ({
         sort: jest.fn().mockReturnThis(),
@@ -46,6 +46,10 @@ jest.mock('../../models/AdMetrics', () => ({
 import { getTrendingAds } from '../../domains/discovery/application/services/TrendingService';
 import { buildHomeFeed } from '../../domains/discovery/application/services/feed/FeedQueryService';
 
+beforeEach(() => {
+    mockBoostRows.mockResolvedValue([]);
+});
+
 describe('FeedQueryService - Country Level Query Guard', () => {
     const validObjectId = new mongoose.Types.ObjectId().toString();
 
@@ -54,6 +58,29 @@ describe('FeedQueryService - Country Level Query Guard', () => {
         mockFindWithLimit.mockResolvedValue([]);
         mockFindWithinRadius.mockResolvedValue([]);
         mockResolveCanonical.mockResolvedValue(null);
+    });
+
+    it.each([false, true])('avoids an unfiltered promotion query with no boosts (geo=%s)', async geo => {
+        const find = geo ? mockFindWithinRadius : mockFindWithLimit;
+        const rows = Array.from({ length: 4 }, () => ({ id: String(new mongoose.Types.ObjectId()), createdAt: new Date() }));
+        find.mockResolvedValueOnce([]).mockResolvedValue(rows);
+        const feed = await buildHomeFeed(geo ? { lat: 17, lng: 78 } : {}, 12, null);
+        expect(find).toHaveBeenCalledTimes(2);
+        expect(feed.ads).toHaveLength(rows.length);
+        expect(feed.ads.every(ad => !ad.isBoosted)).toBe(true);
+    });
+
+    it('keeps paid candidates separate from organic listings', async () => {
+        const entityId = new mongoose.Types.ObjectId();
+        mockBoostRows.mockResolvedValueOnce([{ entityId }]);
+        mockFindWithLimit.mockResolvedValueOnce([]).mockResolvedValueOnce([
+            { id: String(entityId), createdAt: new Date() },
+        ]);
+        const feed = await buildHomeFeed({}, 12, null);
+        expect(mockFindWithLimit).toHaveBeenCalledTimes(3);
+        expect(mockFindWithLimit.mock.calls[1][0].ids).toEqual([String(entityId)]);
+        expect(mockFindWithLimit.mock.calls[2][0].idsNotIn).toEqual([String(entityId)]);
+        expect(feed.ads).toEqual([expect.objectContaining({ id: String(entityId), isBoosted: true })]);
     });
 
     it('does not set locationId filter when input.level is country', async () => {

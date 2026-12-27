@@ -2,6 +2,8 @@ export const CACHE_NAMESPACES = {
     SEARCH: 'search',
     SEARCH_ADS: 'search:ads',
     ADS_HOME: 'ads:home',
+    HOME_FEED: 'home_feed',
+    TRENDING: 'trending',
     LOCATION: 'location',
     USER: 'user',
     BLACKLIST: 'blacklist',
@@ -13,6 +15,7 @@ export const CACHE_NAMESPACES = {
 export const CACHE_KEYS = {
     DEFAULT_INDIA: 'location:default:india',
     CATEGORIES: 'catalog:categories:all',
+    LISTING_REVISION: 'listings:revision',
     metadata: (type: string, id: string) => `meta:${type}:${id}`,
     searchCity: (query: string) => `loc_search:v2:${query.toLowerCase().trim()}`,
     reverseGeocode: (latRounded: string, lngRounded: string) => `geo:${latRounded}:${lngRounded}`
@@ -25,6 +28,7 @@ export const CACHE_TTLS = {
     CATEGORIES: 3600,
     HOME_PAGE: 1800,
     HOME_FEED: 300,
+    TRENDING: 120,
     SEARCH: 300,
     SYSTEM: 120
 };
@@ -75,26 +79,10 @@ export const getDefaultTtlForKey = (key: string): number | null => {
     return null;
 };
 
-const normalizeQueryValue = (value: unknown): string | null => {
-    if (value === undefined || value === null) return null;
-    if (Array.isArray(value)) {
-        const s = value.map((entry) => normalizeQueryValue(entry)).filter((e): e is string => Boolean(e)).sort();
-        return s.length > 0 ? s.join(',') : null;
-    }
-    if (typeof value === 'object') {
-        try {
-            const sorted = Object.keys(value as Record<string, unknown>).sort().reduce((acc, k) => { acc[k] = (value as Record<string, unknown>)[k]; return acc; }, {} as Record<string, unknown>);
-            return JSON.stringify(sorted);
-        } catch { return null; }
-    }
-    const s = String(value).trim();
-    return s.length > 0 ? s : null;
-};
+// Keep type, array order and segment boundaries intact for parsed listing filters.
+export const listingCacheIdentity = (query: Record<string, unknown>): string =>
+    encodeURIComponent(JSON.stringify(Object.keys(query).sort()
+        .filter(key => query[key] !== undefined).map(key => [key, query[key]])));
 
-export const buildDeterministicSearchCacheKey = (query: Record<string, unknown>): string => {
-    const segments = Object.keys(query).sort().map((key) => {
-        const nv = normalizeQueryValue(query[key]);
-        return nv ? `${key}=${encodeURIComponent(nv)}` : null;
-    }).filter((s): s is string => Boolean(s));
-    return segments.length > 0 ? `${CACHE_NAMESPACES.SEARCH_ADS}:${segments.join(':')}` : `${CACHE_NAMESPACES.SEARCH_ADS}:default`;
-};
+export const buildDeterministicSearchCacheKey = (query: Record<string, unknown>): string =>
+    `${CACHE_NAMESPACES.SEARCH_ADS}:${listingCacheIdentity(query)}`;

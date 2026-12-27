@@ -1,15 +1,30 @@
 import { Request, Response, NextFunction } from 'express';
 import { sendErrorResponse } from "../../utils/errorResponse";
 import { sendSuccessResponse } from "../../utils/respond";
-import { AdAggregationService } from '@esparex/core';
+import { AdAggregationService, getBlockedSellerIds } from '@esparex/core';
 import * as feedService from '@esparex/core/domains/discovery';
-import * as trendingService from '@esparex/core/domains/discovery';
 import { z } from 'zod';
 import { getAdsQuerySchema, homeFeedQuerySchema, trendingAdsQuerySchema } from '@esparex/core';
 import { LISTING_STATUS } from "@esparex/contracts";
 import { respond } from "../../utils/respond";
 import { listingFeedEnvelope } from "@esparex/contracts";
 import { hasLegacyAdUserIdAlias, sendLegacyAliasError, getViewerIdForFeed, buildGetAdsFilters, buildPaginationOptions, normalizePagination, listingPage, sendListingPage } from './listingSearchRequest';
+
+async function sendFeed(req: Request, res: Response, data: unknown) {
+    const payload = respond({ success: true, data }, listingFeedEnvelope);
+    const viewer = getViewerIdForFeed(req);
+    if (viewer) {
+        const blocked = new Set((await getBlockedSellerIds(viewer)).map(String));
+        if (blocked.size) {
+            // Modify only the validated response copy, never the shared feed.
+            payload.data.ads = payload.data.ads.filter(({ sellerId }) => {
+                const id = sellerId && typeof sellerId === 'object' ? sellerId._id ?? sellerId.id : sellerId;
+                return Boolean(id) && !blocked.has(String(id));
+            });
+        }
+    }
+    return sendListingPage(res, payload);
+}
 
 /**
  * GET /api/v1/listings/nearby
@@ -45,7 +60,7 @@ export const getNearbyListings = async (req: Request, res: Response, next: NextF
 
         const pagination = normalizePagination(result, query);
 
-        return sendListingPage(req, res, listingPage(result.data, pagination));
+        return sendListingPage(res, listingPage(result.data, pagination));
     } catch (error: unknown) {
         next(error);
     }
@@ -78,14 +93,7 @@ export const getHomeFeed = async (req: Request, res: Response, next: NextFunctio
             listingType: query.listingType,
         });
 
-        const payload = respond({ success: true, data }, listingFeedEnvelope);
-        const etagValue = `W/"${Buffer.from(JSON.stringify(payload)).toString('base64').substring(0, 24)}"`;
-        res.setHeader('ETag', etagValue);
-        res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
-        if (req.headers['if-none-match'] === etagValue) {
-            return res.status(304).end();
-        }
-        return res.json(payload);
+        return await sendFeed(req, res, data);
     } catch (error: unknown) {
         return next(error);
     }
@@ -98,13 +106,13 @@ export const getTrending = async (req: Request, res: Response, next: NextFunctio
     try {
         const query = trendingAdsQuerySchema.parse(req.query);
 
-        const data = await trendingService.getTrendingAds({
+        const data = await feedService.getTrendingAds({
             limit: query.limit ?? 20,
             locationId: query.locationId,
             categoryId: query.categoryId,
         });
 
-        return res.json(respond({ success: true, data }, listingFeedEnvelope));
+        return await sendFeed(req, res, data);
     } catch (error: unknown) {
         return next(error);
     }

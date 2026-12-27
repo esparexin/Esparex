@@ -1,8 +1,10 @@
-import * as contracts from '@esparex/contracts';
+import { createRequire } from 'node:module';
+import { sep } from 'node:path';
 import { expect, type Page } from '@playwright/test';
 import { smokeUser, envelope, fulfillJson } from './authenticatedUserSession';
 
-const { plansWalletV1Schema } = contracts.default ?? contracts;
+// Root Playwright loads this fixture as CommonJS, while Web loads it as ESM.
+const { plansWalletV1Schema } = createRequire(process.cwd() + sep)('@esparex/contracts') as typeof import('@esparex/contracts');
 export async function installPlansWalletMocks(page: Page, free = false) {
   await page.route('**/api/v1/chat/list**', route => fulfillJson(route, envelope([])));
   await page.route('**/api/v1/payments/credits/history**', route => fulfillJson(route, envelope({

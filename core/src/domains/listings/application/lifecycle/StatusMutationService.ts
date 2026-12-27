@@ -191,6 +191,7 @@ export const mutateStatus = async (request: MutationRequest): Promise<Record<str
         });
 
         await dispatchStatusMutationEvents({
+            hasOuterTransaction: Boolean(externalSession),
             domain,
             entityId: entityId.toString(),
             fromStatus,

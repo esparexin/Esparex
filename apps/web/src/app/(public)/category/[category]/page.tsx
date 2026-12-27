@@ -1,3 +1,4 @@
+import { cookies } from 'next/headers';
 import { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 
@@ -5,7 +6,7 @@ import { getCanonicalCategorySlug } from '@/lib/seo/canonicalSlugs';
 import { toCanonicalUrl } from '@/lib/seo/canonicalHost';
 import { resolveBrowseCategorySelection } from '@/lib/browse/browseFilterNormalization';
 import { getAdsPage } from "@/lib/api/user/listings";
-import { loadBrowseCategories } from '@/lib/browse/loadPublicBrowsePage';
+import { listingFetchOptions, loadBrowseCategories } from '@/lib/browse/loadPublicBrowsePage';
 import { ClientCategoryWrapper } from './ClientCategoryWrapper';
 
 type Props = {
@@ -60,7 +61,7 @@ export default async function CategoryRoute({ params }: Props) {
             category: canonical,
             ...(resolvedCategory.categoryId ? { categoryId: resolvedCategory.categoryId } : {}),
         },
-        { fetchOptions: { next: { revalidate: 60 } } }
+        { fetchOptions: listingFetchOptions(await cookies()) }
     );
 
 

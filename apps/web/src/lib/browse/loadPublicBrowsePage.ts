@@ -1,3 +1,9 @@
+import { LISTING_CACHE_TAG } from '@esparex/contracts';
+import { isLocalHttpHost } from '@esparex/shared';
+import { cookies } from 'next/headers';
+import { AUTH_COOKIE_NAME } from '@/lib/authHelpers';
+import { buildUserApiUrl, type ServerFetchOptions } from '@/lib/api/user/server';
+import { resolveRuntimeApiOrigin } from '@/lib/api/runtimeApiBase';
 import { API_ROUTES } from '@/lib/api/routes';
 import { getCategories } from '@/lib/api/user/categories';
 import { getAdsPage, type ListingFilters } from '@/lib/api/user/listings';
@@ -5,6 +11,26 @@ import { OBJECT_ID_PATTERN } from '@/lib/api/user/listings/listingIdNormalizer';
 import type { ParsedPublicBrowseParams } from '@/lib/publicBrowseRoutes';
 import { PUBLIC_BROWSE_SORT_MAP, type SortOption } from '@/lib/publicBrowseSort';
 import { resolveBrowseCategorySelection } from './browseFilterNormalization';
+
+export function listingFetchOptions(
+    store: Pick<Awaited<ReturnType<typeof cookies>>, 'get'>
+): ServerFetchOptions {
+    const session = store.get(AUTH_COOKIE_NAME)?.value;
+    if (!session) return { next: { revalidate: 60, tags: [LISTING_CACHE_TAG] } };
+
+    const target = new URL(buildUserApiUrl(API_ROUTES.USER.LISTINGS));
+    const local = isLocalHttpHost(target.hostname);
+    if (target.origin !== resolveRuntimeApiOrigin() || target.username || target.password ||
+        (local && process.env.NEXT_PUBLIC_APP_ENV === 'production') ||
+        (target.protocol !== 'https:' && !(local && target.protocol === 'http:'))) {
+        throw new Error('Invalid listing API origin');
+    }
+    return {
+        cache: 'no-store',
+        redirect: 'error',
+        headers: { Accept: 'application/json', Cookie: `${AUTH_COOKIE_NAME}=${encodeURIComponent(session)}` },
+    };
+}
 
 type CategoryFilter = Pick<ListingFilters, 'categoryId' | 'category'>;
 
@@ -40,9 +66,10 @@ export async function loadPublicBrowsePage(parsed: ParsedPublicBrowseParams, rou
     const isSlug = Boolean(category && !OBJECT_ID_PATTERN.test(category));
     const filters = route === 'services' ? { ...parsed, type: 'service' as const } : parsed;
     const categories = loadBrowseCategories();
+    const fetchOptions = listingFetchOptions(await cookies());
     const loadResults = (filter: CategoryFilter) => getAdsPage(buildBrowseFilters(filters, filter), {
         endpoint: API_ROUTES.USER.LISTINGS,
-        fetchOptions: { next: { revalidate: 60 } },
+        fetchOptions,
     });
 
     const idFilter = category && !isSlug ? { categoryId: category } : {};

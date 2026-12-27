@@ -5,13 +5,11 @@ import { buildCategoryBrowseRoute } from "@/lib/publicBrowseRoutes";
 import { cn } from "@/lib/utils";
 
 interface CategoryBrowserProps {
-    categories: Category[];
+    categories: Pick<Category, "id" | "name" | "slug">[];
 }
 
 export function CategoryBrowser({ categories }: CategoryBrowserProps) {
-    const displayCategories = categories.length > 0 ? categories.slice(0, 10) : [];
-
-    if (displayCategories.length === 0) return null;
+    if (categories.length === 0) return null;
 
     return (
         <section
@@ -28,13 +26,14 @@ export function CategoryBrowser({ categories }: CategoryBrowserProps) {
                 </div>
 
                 <div className="flex items-start gap-1 overflow-x-auto snap-x scroll-px-1 scrollbar-hide p-1 sm:flex-wrap sm:gap-3">
-                    {displayCategories.map((cat) => {
+                    {categories.map((cat) => {
                         const { icon: Icon, bg, color } = getCategoryVisual(cat.slug || cat.name);
 
                         return (
                             <Link
                                 key={cat.id}
                                 href={buildCategoryBrowseRoute(cat)}
+                                prefetch={false}
                                 aria-label={`Browse ${cat.name}`}
                                 className="
                                     group flex flex-col items-center justify-center gap-1.5

@@ -14,7 +14,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
+        with:
+          fetch-depth: 0
+
       - name: Use Node.js
         uses: actions/setup-node@v7
         with:
@@ -22,6 +24,9 @@ jobs:
           
       - name: Install Dependencies
         run: npm ci
+
+      - name: Build design tokens for Metro and Tailwind config loading
+        run: npm run build -w @esparex/design-tokens
 
       - name: Generate duplicate code report
         run: npm run guard:duplicate-code

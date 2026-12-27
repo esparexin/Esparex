@@ -32,6 +32,7 @@ describe("getListings.controller spare-part discovery", () => {
         });
 
         const req = {
+            headers: {},
             query: {
                 page: "2",
                 limit: "20",
@@ -40,6 +41,7 @@ describe("getListings.controller spare-part discovery", () => {
         } as Request;
 
         const res = {
+            setHeader: jest.fn(),
             json: jest.fn(),
         } as Response;
 
@@ -47,6 +49,8 @@ describe("getListings.controller spare-part discovery", () => {
 
         await getListings(req, res, next);
 
+        expect(next).not.toHaveBeenCalled();
+        expect(res.setHeader).toHaveBeenCalledWith('ETag', expect.stringMatching(/^W\/"[a-f0-9]{64}"$/));
         expect(res.json).toHaveBeenCalledWith(
             expect.objectContaining({
                 success: true,

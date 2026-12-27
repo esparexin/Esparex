@@ -1,3 +1,7 @@
+import express from 'express';
+import inject from 'light-my-request';
+import { listingPage, sendListingPage } from '../controllers/listing/listingSearchRequest';
+import { listingCacheControl } from '../middleware/publicCacheControl';
 import listingRouter from '../routes/listingRoutes';
 import locationRouter from '../routes/locationRoutes';
 
@@ -35,7 +39,7 @@ describe('Public HTTP Cache Control Headers (PR 3)', () => {
         const routes = locationRouter.stack
             .filter((layer) => layer.route)
             .map((layer) => {
-                const routeObj = layer.route as { path?: string; methods?: Record<string, boolean>; stack?: Array<{ handle: Function }> } | undefined;
+                const routeObj = layer.route as { path?: string; methods?: Record<string, boolean>; stack?: Array<{ handle: (req: unknown, res: unknown, next: () => void) => void }> } | undefined;
                 return {
                     path: routeObj?.path,
                     methods: Object.keys(routeObj?.methods || {}),
@@ -81,3 +85,41 @@ describe('Public HTTP Cache Control Headers (PR 3)', () => {
     });
 });
 
+
+describe('Listing validators', () => {
+    const app = express();
+    app.use((_req, res, next) => {
+        res.vary('Origin');
+        next();
+    });
+    app.get('/', listingCacheControl, (req, res) => sendListingPage(res,
+        listingPage([{ id: 'listing', title: req.query.title || 'original' }],
+            { page: Number(req.query.page || 1), limit: 20 })));
+
+    it('validates the complete representation and honours multiple validators', async () => {
+        const first = await inject(app, { url: '/' });
+        expect(first.statusCode).toBe(200);
+        expect(first.headers.vary).toEqual('Origin, Cookie, Authorization');
+        expect(first.headers['cache-control']).toContain('must-revalidate');
+        const headers = { 'if-none-match': `"other", ${first.headers.etag}` };
+        const hit = await inject(app, { url: '/', headers });
+        expect(hit.statusCode).toBe(304);
+        expect(hit.body).toBe('');
+        for (const url of ['/?title=changed', '/?page=2']) {
+            const changed = await inject(app, { url, headers });
+            expect(changed.statusCode).toBe(200);
+            expect(changed.headers.etag).not.toEqual(first.headers.etag);
+        }
+    });
+
+    it.each(['cookie', 'authorization'])('never shares responses with %s', async name => {
+        const response = await inject(app, { url: '/', headers: { [name]: 'expired' } });
+        expect(response.headers['cache-control']).toContain('private, no-store');
+        expect(response.headers['cache-control']).not.toContain('public');
+    });
+
+    it.each(['/', '/feed', '/home', '/trending', '/nearby'])('protects the %s route', path => {
+        const route = listingRouter.stack.find(layer => layer.route?.path === path)?.route;
+        expect(route?.stack.some(layer => layer.handle === listingCacheControl)).toBe(true);
+    });
+});

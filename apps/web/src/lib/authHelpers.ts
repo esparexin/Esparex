@@ -1,3 +1,5 @@
+export const AUTH_COOKIE_NAME = "esparex_auth";
+
 /**
  * Normalize login callback URLs to app-internal paths only.
  * Rejects any external or non-root-relative URL.

@@ -1,12 +1,13 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { API_ROUTES, installPublicPageMocks, reviewResponse } from "./fixtures/userExperience";
 import { rotateWithKeyboard, simulateKeyboardPan, expectKeyboardCoverage, fulfillJson, installAuthenticatedUserApiMocks, smokeLocation, seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
 
 const searchUrl = `**/api/v1/${API_ROUTES.USER.LOCATIONS}?*`;
 const nearbyUrl = `**/api/v1/${API_ROUTES.USER.LOCATIONS_NEARBY}`;
+const gpsButton = (page: Page, mobile: boolean) =>
+    page.getByRole("button", { name: mobile ? /Use Current Location/ : "Detect current location using GPS" });
 const city = { ...smokeLocation, level: "city", isActive: true, isPopular: false };
-
-async function openLocation(page: import("@playwright/test").Page, touch = false) {
+async function openLocation(page: Page, touch = false) {
     await page.setViewportSize({ width: 390, height: 844 });
     await seedAuthenticatedUserSession(page.context());
     await installAuthenticatedUserApiMocks(page);
@@ -15,13 +16,12 @@ async function openLocation(page: import("@playwright/test").Page, touch = false
     await page.goto("/");
     const trigger = page.getByRole("button", { name: /^Current location:/ });
     await expect(trigger).toHaveAccessibleName(new RegExp(smokeLocation.city));
-    if (touch) await trigger.click();
-    else await trigger.press("Enter");
+    await (touch ? trigger.click() : trigger.press("Enter"));
     return { trigger, sheet: page.getByRole("dialog", { name: "Select Location" }) };
 }
 
 test.describe("Location Subsystem Real Browser Verification", () => {
-    test("desktop keeps API order and applies the keyboard selection to the feed", async ({ page }) => {
+    test("desktop keeps API order and applies the keyboard selection to the feed", async ({ page, isMobile }) => {
         await seedAuthenticatedUserSession(page.context());
         await installAuthenticatedUserApiMocks(page);
         const district = {
@@ -31,18 +31,25 @@ test.describe("Location Subsystem Real Browser Verification", () => {
         await page.route(searchUrl, route => fulfillJson(route, { success: true, data: [district, smokeLocation] }));
         await page.route(nearbyUrl, route => fulfillJson(route, { success: true, data: [city, district, district] }));
         await page.goto("/");
-        const input = page.getByRole("combobox", { name: "Location search and selection" });
-        await expect(input).toHaveValue(new RegExp(smokeLocation.city));
-        await input.click();
+        const trigger = page.getByRole("button", { name: /^Current location:/ });
+        if (isMobile) await expect(trigger).toHaveAccessibleName(new RegExp(smokeLocation.city));
+        if (isMobile) await trigger.click();
+        const input = page.getByRole("combobox", { name: isMobile ? "Search city, area or district" : "Location search and selection" });
+        if (!isMobile) {
+            await expect(input).toHaveValue(new RegExp(smokeLocation.city));
+            await input.click();
+        }
         await expect(page.getByRole("group", { name: "Nearby Locations" }).getByRole("option")).toHaveText([district.display]);
-        const gps = page.getByRole("button", { name: "Detect current location using GPS" });
+        const gps = gpsButton(page, isMobile);
+        await expect(gps).toBeVisible();
         await input.fill("Hyd");
         await expect(gps).toBeHidden();
         const options = page.getByRole("option");
         await expect(options).toHaveText([district.display, smokeLocation.display]);
         await expect(options.first().locator("strong")).toHaveText("Hyd");
         await page.getByRole("button", { name: "Clear search" }).click();
-        await expect(gps).toBeVisible();
+        if (isMobile) await expect(gps).toBeHidden();
+        else await expect(gps).toBeVisible();
         await expect(input).toBeFocused();
         await input.fill("Hyd");
         await expect(options.last()).toHaveAttribute("aria-selected", "true");
@@ -53,11 +60,11 @@ test.describe("Location Subsystem Real Browser Verification", () => {
             return url.pathname.endsWith("/listings/home") && url.searchParams.get("locationId") === district.id;
         });
         await input.press("Enter");
-        await expect(input).toHaveAttribute("aria-expanded", "false");
+        if (isMobile) await expect(input).toBeHidden();
+        else await expect(input).toHaveAttribute("aria-expanded", "false");
         await refresh;
         await expect.poll(() => page.evaluate(() => localStorage.getItem("esparex_location"))).toContain(district.id);
     });
-
     test("typing hides stale rows and a failed search can be retried without changing the selection", async ({ page }) => {
         const { trigger, sheet } = await openLocation(page);
         const input = sheet.getByRole("combobox");
@@ -76,8 +83,7 @@ test.describe("Location Subsystem Real Browser Verification", () => {
         await input.press("Escape");
         await expect(trigger).toHaveAccessibleName(new RegExp(smokeLocation.city));
     });
-
-    test("one-tap GPS updates the desktop location through reverse geocoding", async ({ page }) => {
+    test("one-tap GPS updates the desktop location through reverse geocoding", async ({ page, isMobile }) => {
         await seedAuthenticatedUserSession(page.context());
         await installAuthenticatedUserApiMocks(page);
         await page.addInitScript(([longitude, latitude]) => {
@@ -90,10 +96,10 @@ test.describe("Location Subsystem Real Browser Verification", () => {
         await page.route(`**/api/v1/${API_ROUTES.USER.LOCATIONS_GEOCODE}?*`, route =>
             fulfillJson(route, { success: true, data: smokeLocation }));
         await page.goto("/");
-        await page.getByRole("button", { name: "Detect current location using GPS" }).click();
+        if (isMobile) await page.getByRole("button", { name: /^Current location:/ }).click();
+        await gpsButton(page, isMobile).click();
         await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("esparex_location") || "{}").source)).toBe("auto");
     });
-
     test("six visible choices remain reachable with the mobile keyboard open", async ({ page }) => {
         const { sheet } = await openLocation(page);
         const input = sheet.getByRole("combobox");
@@ -113,7 +119,6 @@ test.describe("Location Subsystem Real Browser Verification", () => {
         await input.press("Enter");
         await expect(sheet).toHaveCount(0);
     });
-
     test("mobile header editing holds the page until the keyboard closes", async ({ page, browserName }) => {
         await page.setViewportSize({ width: 375, height: 812 });
         await installPublicPageMocks(page);
@@ -136,7 +141,6 @@ test.describe("Location Subsystem Real Browser Verification", () => {
         await search.press("Escape");
         await expect(search).not.toBeFocused();
     });
-
     test("location search stays visible when the mobile keyboard pans the viewport", async ({ page }) => {
         const { trigger, sheet } = await openLocation(page);
         const input = sheet.getByRole("combobox");
@@ -158,7 +162,6 @@ test.describe("Location Subsystem Real Browser Verification", () => {
         await expect(sheet).toHaveCount(0);
         await expect(trigger).toBeFocused();
     });
-
     test("rotating a location sheet retains the query, result and keyboard state", async ({ page }) => {
         const { trigger, sheet } = await openLocation(page, true);
         const input = sheet.getByRole("combobox", { name: "Search city, area or district" });
@@ -179,7 +182,6 @@ test.describe("Location Subsystem Real Browser Verification", () => {
         await input.press("Escape");
         await expect(trigger).toBeFocused();
     });
-
     test("closing a rotated picker restores focus to the visible location control", async ({ page }) => {
         const { sheet } = await openLocation(page, true);
         await expect(sheet.getByRole("button", { name: "Close location selector" })).toBeFocused();
@@ -188,7 +190,6 @@ test.describe("Location Subsystem Real Browser Verification", () => {
         await sheet.getByRole("button", { name: "Close location selector" }).click();
         await expect(page.getByRole("button", { name: "Open location dropdown" })).toBeFocused();
     });
-
     test("automatic GPS denial preserves sign-in focus and explicit GPS still reports denial", async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         await installPublicPageMocks(page);
@@ -216,7 +217,6 @@ test.describe("Location Subsystem Real Browser Verification", () => {
         await page.evaluate(() => window.dispatchEvent(new Event("deny-position")));
         await expect(page.getByRole("heading", { name: "Geolocation is blocked" })).toBeVisible();
     });
-
     test("2. Verifies location storage persistence in real browser localStorage & cookie boundary", async ({ page }) => {
         const { trigger, sheet } = await openLocation(page, true);
         const id = "64b0000000000000000000bc";

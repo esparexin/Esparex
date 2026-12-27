@@ -1,11 +1,11 @@
-import axios, { AxiosHeaders } from 'axios';
+import axios, { AxiosHeaders, CanceledError } from 'axios';
 import { BASE_URL } from './ApiBase';
 import { validateApiEnv } from './validateApiEnv';
 import logger from "@/lib/logger";
 import { API_ROUTES } from "@/lib/api/routes";
 import { TraceContext } from "@esparex/shared";
 import { ApiTransport } from './ApiTransport';
-import { type EsparexRequestConfig } from './RequestPolicy';
+import { isDiscoveryRead, waitForRequest, type EsparexRequestConfig } from './RequestPolicy';
 import { registerResponseInterceptor } from './ApiResponseInterceptor';
 
 export { type EsparexRequestConfig, isListingDetailRequest, shouldSuppressPopupForApiError, isSendOtpRequest, isAuthMutationRequest } from './RequestPolicy';
@@ -33,78 +33,41 @@ export class APIClient extends ApiTransport {
     private setupInterceptors() {
 
         this.client.interceptors.request.use(async (config) => {
-            // ✅ SKIP HEALTH GUARD FOR THE HEALTH CHECK ITSELF OR IF EXPLICITLY SKIPPED
-            if (config.url?.endsWith(API_ROUTES.USER.HEALTH) || (config as EsparexRequestConfig).skipHealthCheck) {
-                return config;
+            const request: EsparexRequestConfig = config;
+            if (config.signal?.aborted) throw new CanceledError();
+            if (config.method === 'get' && config.url === API_ROUTES.USER.HEALTH) return config;
+
+            const gated = !request.skipHealthCheck && !isDiscoveryRead(request);
+            let readiness = gated ? this.healthCheckPromise : null;
+            if (gated && !readiness && !this.isBackendHealthy) {
+                if (this.recentlyFailed) throw this.createHealthGateError(config);
+                readiness = this.checkHealth();
             }
 
-            if (this.healthCheckPromise) {
-                const ok = await this.healthCheckPromise;
-                if (!ok) {
-                    const error = this.createHealthGateError(config);
-                    if (!(config as EsparexRequestConfig).silent) {
-                        logger.error("[API ERROR]", error);
-                    }
-                    return Promise.reject(error);
-                }
-            }
+            // Start a single shared bootstrap only on mutation demand. Dispatch still requires readiness.
+            const mutation = this.isStateChangingMethod(config.method);
+            const [ready, token] = await waitForRequest(Promise.all([
+                readiness ?? true,
+                mutation ? this.getCsrfToken() : undefined,
+            ]), config.signal);
+            if (!ready) throw this.createHealthGateError(config);
 
-            if (!this.isBackendHealthy) {
-                if (Date.now() - this.healthCheckTimestamp > this.healthCacheMs) {
-                    const ok = await this.checkHealth();
-                    if (ok) return config;
-                }
-
-                const error = this.createHealthGateError(config);
-                if (!(config as EsparexRequestConfig).silent) {
-                    logger.error("[API ERROR]", error);
-                }
-                return Promise.reject(error);
-            }
-
-            const method = config.method?.toLowerCase();
             const headers = new AxiosHeaders(config.headers);
-
-            // 🆔 TRACE CORRELATION
             headers.set('x-correlation-id', TraceContext.getCorrelationId());
+            if (token) headers.set('x-csrf-token', token);
+            else if (mutation) logger.warn('[API Client] CSRF bootstrap unavailable');
             config.headers = headers;
-
-            // 🔐 FINANCIAL SAFETY (Phase 1 audit P0: F31/F21)
-            // Browser-side HMAC removed — NEXT_PUBLIC_* vars ship in the client
-            // bundle and are not a security boundary. Server-side auth (protect),
-            // CSRF double-submit, velocity limits, and idempotency are the real
-            // enforcement for sensitive endpoints. Do not reintroduce client secrets.
-
-            const isCsrfBootstrapRequest = config.url?.endsWith(API_ROUTES.USER.CSRF_TOKEN);
-            if (!isCsrfBootstrapRequest && this.isStateChangingMethod(method)) {
-                const csrfToken = await this.getCsrfToken();
-                if (csrfToken) {
-                    const headers = new AxiosHeaders(config.headers);
-                    headers.set('x-csrf-token', csrfToken);
-                    config.headers = headers;
-                } else {
-                    logger.warn('[API Client] CSRF token unavailable for state-changing request. If this results in a 403, refresh the page. Endpoint:', config.url);
-                }
-            }
 
             // 🛠️ MULTIPART FORM DATA FIX
             // If data is FormData, remove Content-Type to let browser/Axios set boundary correctly
             if (config.data instanceof FormData) {
-                const headers = new AxiosHeaders(config.headers);
                 headers.delete('Content-Type');
-                config.headers = headers;
             }
 
             return config;
         });
 
         registerResponseInterceptor(this.client, {
-            markHealthy: () => {
-                    if (!this.isBackendHealthy) {
-                        this.isBackendHealthy = true;
-                        this.healthCheckTimestamp = Date.now();
-                    }
-                },
             refreshToken: () => this.getCsrfToken(true),
             probe: () => this.triggerBackendHealthProbe(),
         });

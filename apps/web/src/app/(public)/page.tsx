@@ -1,3 +1,4 @@
+import { listingFetchOptions } from '@/lib/browse/loadPublicBrowsePage';
 import { cookies } from "next/headers";
 import { getHomeAds } from "@/lib/api/user/listings";
 import { FEED_LOCATION_COOKIE_NAME, parseFeedLocationCookie } from "@/lib/location/feedIdentity";
@@ -19,8 +20,9 @@ export default async function Home() {
     // Align the SSR feed with the client's persisted location (if any) so the
     // first paint already shows the localized result set instead of the
     // national default that would be swapped out after hydration.
+    const store = await cookies();
     const ssrFeedLocation = parseFeedLocationCookie(
-        (await cookies()).get(FEED_LOCATION_COOKIE_NAME)?.value
+        store.get(FEED_LOCATION_COOKIE_NAME)?.value
     );
     const ssrUseGeoSearch = Boolean(
         ssrFeedLocation &&
@@ -47,7 +49,7 @@ export default async function Home() {
                         : {}),
                     ...(ssrUseGeoSearch ? { radiusKm: 50 } : {}),
                 },
-                { fetchOptions: { next: { revalidate: 60, tags: ['home-ads'] } } }
+                { fetchOptions: listingFetchOptions(store) }
             ),
             5000,
             undefined

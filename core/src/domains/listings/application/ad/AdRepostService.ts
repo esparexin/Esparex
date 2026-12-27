@@ -1,8 +1,9 @@
+import { invalidateListing } from '../../../../events/listeners/CacheInvalidationListener';
 import type { ClientSession } from 'mongoose';
 import type { ListingUpdate } from '../../ports/ListingRepositoryPort';
 import { AppError } from '../../../../shared-kernel/errors/AppError';
 import logger from '../../../../utils/logger';
-import { getListingRepository, getListingsCache, getListingUnitOfWork } from '../../../../composition/listings';
+import { getListingRepository, getListingUnitOfWork } from '../../../../composition/listings';
 import { LISTING_STATUS } from '@esparex/contracts';
 import { ListingSubmissionPolicy } from '../../application/policies/ListingSubmissionPolicy';
 import { mutateStatus } from '../lifecycle/StatusMutationService';
@@ -111,15 +112,7 @@ export const repostAdLogic = async (
             });
         });
 
-        setImmediate(() => {
-            getListingsCache().invalidateAdFeedCaches().catch((err: unknown) => {
-                logger.error('Failed to clear feed cache after repost', { error: String(err), adId: id });
-            });
-            getListingsCache().invalidatePublicAdCache(id).catch((err: unknown) => {
-                logger.error('Failed to clear public ad cache after repost', { error: String(err), adId: id });
-            });
-        });
-
+        if (updatedAd) await invalidateListing(id);
         return updatedAd;
     } catch (error) {
         logger.error('[RepostLifecycle] Repost failed', {

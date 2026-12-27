@@ -15,7 +15,7 @@ import { updateAdSchema, createAdSchema } from "@esparex/core";
 import { enforceCreateListingIdempotency, idempotencyMiddleware } from "../middleware/idempotency";
 import { requireListingOwner } from "../middleware/ownershipGuard";
 import { requireVerifiedBusinessForServiceParts } from "../middleware/businessMiddleware";
-import { publicCacheControl } from "../middleware/publicCacheControl";
+import { publicCacheControl, listingCacheControl } from "../middleware/publicCacheControl";
 import type { ZodTypeAny } from "zod";
 
 const router = Router();
@@ -25,26 +25,23 @@ const router = Router();
  */
 
 // Discovery feed alias mapped to home feed
-// stale-while-revalidate capped at 60s: feed content is real-time (active listings, expiry-driven).
-// A longer stale window lets browsers/CDNs serve expired ads after Redis cache is invalidated.
-router.get("/feed", searchLimiter, publicCacheControl(300, 60), getListingsController.getHomeFeed);
+router.get("/feed", searchLimiter, extractUser, listingCacheControl, getListingsController.getHomeFeed);
 
 // GET /api/v1/listings/home
-// stale-while-revalidate capped at 60s: see /feed comment above.
-router.get("/home", searchLimiter, publicCacheControl(300, 60), getListingsController.getHomeFeed);
+router.get("/home", searchLimiter, extractUser, listingCacheControl, getListingsController.getHomeFeed);
 
 // GET /api/v1/listings/trending
-router.get("/trending", searchLimiter, publicCacheControl(300, 3600), getListingsController.getTrending);
+router.get("/trending", searchLimiter, extractUser, listingCacheControl, getListingsController.getTrending);
 
 // GET /api/v1/listings/nearby
-router.get("/nearby", searchLimiter, extractUser, validateIdOrSlug('id'), getListingsController.getNearbyListings);
+router.get("/nearby", searchLimiter, extractUser, listingCacheControl, validateIdOrSlug('id'), getListingsController.getNearbyListings);
 
 // GET /api/v1/listings/suggestions
 router.get("/suggestions", searchLimiter, publicCacheControl(300, 3600), getListingsController.getListingSuggestions);
 
 // GET /api/v1/listings
 // Browse / Search
-router.get("/", searchLimiter, publicCacheControl(300, 3600), extractUser, getListingsController.getListings);
+router.get("/", searchLimiter, extractUser, listingCacheControl, getListingsController.getListings);
 
 
 /**

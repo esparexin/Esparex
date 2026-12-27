@@ -1,4 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
+import { POST } from '@/app/internal/revalidate/route';
+import { revalidateTag, revalidatePath } from 'next/cache';
+import { LISTING_CACHE_TAG, REVALIDATE_SECRET_HEADER, REVALIDATE_PATH, revalidateResponseSchema } from '@esparex/contracts';
+import * as userServer from '@/lib/api/user/server';
+import { AUTH_COOKIE_NAME } from '@/lib/authHelpers';
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
     buildBrowseBrandOptions,
     parseBrowseTokenList,
@@ -8,8 +13,32 @@ import {
     serializeBrowseTokenList,
 } from "@/lib/browse/browseFilterNormalization";
 
-import { loadPublicBrowsePage } from "@/lib/browse/loadPublicBrowsePage";
+import { listingFetchOptions, loadPublicBrowsePage } from "@/lib/browse/loadPublicBrowsePage";
 import { API_ROUTES } from "@/lib/api/routes";
+
+vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
+
+it('isolates authenticated listing requests and retains anonymous revalidation', () => {
+    const get = vi.fn().mockReturnValue({ value: 'opaque;extra=unsafe' });
+    expect(listingFetchOptions({ get })).toEqual({
+        cache: 'no-store', redirect: 'error',
+        headers: { Accept: 'application/json', Cookie: `${AUTH_COOKIE_NAME}=opaque%3Bextra%3Dunsafe` },
+    });
+    expect(get).toHaveBeenCalledTimes(1);
+    expect(listingFetchOptions({ get: () => undefined })).toEqual({
+        next: { revalidate: 60, tags: [LISTING_CACHE_TAG] },
+    });
+});
+
+it('rejects an off-origin session destination before fetching', () => {
+    const target = vi.spyOn(userServer, 'buildUserApiUrl').mockReturnValue('https://untrusted.invalid/');
+    try {
+        expect(() => listingFetchOptions({ get: () => ({ name: AUTH_COOKIE_NAME, value: 'opaque' }) }))
+            .toThrow('Invalid listing API origin');
+    } finally {
+        target.mockRestore();
+    }
+});
 
 const api = vi.hoisted(() => ({ getCategories: vi.fn(), getAdsPage: vi.fn() }));
 vi.mock("@/lib/api/user/categories", () => ({ getCategories: api.getCategories }));
@@ -84,6 +113,7 @@ describe("server browse queries", () => {
             type: "ad", category, page: 2, q: "screen", condition: "power_on", brands: BRAND_ID, sort: "price_low_high",
             locationId: "city", radiusKm: 10, minPrice: 0, maxPrice: 900,
         }, route);
+        await Promise.resolve(); // Resolve request cookies before checking parallel dispatch.
         expect(api.getAdsPage).toHaveBeenCalledTimes(parallel ? 1 : 0);
         await expect(pending).resolves.toEqual({ initialCategories: categories, initialResults: results });
         expect(api.getCategories).toHaveBeenCalledWith({ fetchOptions: { next: { revalidate: 3600 } } });
@@ -92,7 +122,7 @@ describe("server browse queries", () => {
             type: expectedType, categoryId: CATEGORY_ID, page: 2, limit: 20, status: "live",
             search: "screen", deviceCondition: "power_on", brandId: BRAND_ID, sortBy: "price-low", locationId: "city",
             radiusKm: 10, minPrice: 0, maxPrice: 900,
-        }, { endpoint: API_ROUTES.USER.LISTINGS, fetchOptions: { next: { revalidate: 60 } } });
+        }, { endpoint: API_ROUTES.USER.LISTINGS, fetchOptions: { next: { revalidate: 60, tags: [LISTING_CACHE_TAG] } } });
     });
 
     it.each([
@@ -118,5 +148,47 @@ describe("server browse queries", () => {
         expect(api.getAdsPage).toHaveBeenLastCalledWith(
             { type: "all", page: 1, limit: 20, status: "live" }, expect.anything()
         );
+    });
+});
+
+
+vi.mock('next/cache', () => ({ revalidateTag: vi.fn(), revalidatePath: vi.fn() }));
+
+describe('Anonymous browse invalidation', () => {
+    afterEach(() => {
+        vi.unstubAllEnvs();
+        vi.clearAllMocks();
+    });
+
+    const request = async (credential: string, tag = LISTING_CACHE_TAG as string) => {
+        const response = await POST(new Request(new URL(REVALIDATE_PATH, 'https://web.invalid'), {
+            method: 'POST', headers: { [REVALIDATE_SECRET_HEADER]: credential },
+            body: JSON.stringify({ tag }),
+        }));
+        const result = revalidateResponseSchema.parse(await response.json());
+        expect(JSON.stringify(result)).not.toContain(credential);
+        return { status: response.status, success: result.success };
+    };
+
+    it('fails closed without a configured secret or with invalid credentials', async () => {
+        vi.stubEnv('INTERNAL_REVALIDATE_SECRET', undefined);
+        vi.stubEnv('REVALIDATE_SECRET', undefined);
+        expect(await request('forged')).toEqual({ status: 401, success: false });
+        vi.stubEnv('INTERNAL_REVALIDATE_SECRET', crypto.randomUUID());
+        expect(await request(crypto.randomUUID())).toEqual({ status: 401, success: false });
+        expect(revalidateTag).not.toHaveBeenCalled();
+        expect(revalidatePath).not.toHaveBeenCalled();
+    });
+
+    it('only purges the contracted listing tag and reports failures', async () => {
+        const secret = crypto.randomUUID();
+        vi.stubEnv('INTERNAL_REVALIDATE_SECRET', secret);
+        expect(await request(secret, 'unrelated')).toEqual({ status: 400, success: false });
+        expect(revalidateTag).not.toHaveBeenCalled();
+        vi.mocked(revalidateTag).mockImplementationOnce(() => { throw new Error('Unavailable'); });
+        expect(await request(secret)).toEqual({ status: 500, success: false });
+        expect(await request(secret)).toEqual({ status: 200, success: true });
+        expect(revalidateTag).toHaveBeenCalledWith(LISTING_CACHE_TAG, { expire: 0 });
+        expect(revalidatePath).toHaveBeenCalledWith('/');
     });
 });

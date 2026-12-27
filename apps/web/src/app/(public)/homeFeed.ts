@@ -1,5 +1,4 @@
 import logger from "@/lib/logger";
-import type { Category } from "@/lib/api/user/categories";
 import { getCategories } from "@/lib/api/user/categories";
 
 const shouldLogHomeServerFallback = () => process.env.NODE_ENV === "development";
@@ -24,10 +23,10 @@ export async function withTimeout<T>(promise: Promise<T>, ms: number, fallback: 
     }
 }
 
-export async function getHomeCategories(): Promise<Category[]> {
+export async function getHomeCategories() {
     try {
         const categories = await getCategories({ fetchOptions: { next: { revalidate: 60 } } });
-        return categories;
+        return categories.slice(0, 10).map(({ id, name, slug }) => ({ id, name, slug }));
     } catch (error) {
         if (shouldLogHomeServerFallback()) {
             logger.warn("Home categories fetch failed", error);
