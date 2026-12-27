@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { getHomeCategories } from "@/app/(public)/homeFeed";
+import * as catalog from "@/lib/api/user/categories";
 import { HomeFeedClient } from "@/components/home/HomeFeedClient";
 import { replaceFeedPage, appendUniqueFeedPage } from "../components/home/homeFeed.helpers";
 import type { UserListing as Ad } from "@/lib/api/user/listings";
@@ -45,6 +47,23 @@ const makeAd = (id: string, title = `Ad ${id}`, locationCity = "National Default
 } as Ad);
 
 describe("Home Marketplace Location Hydration & Cache Lifecycle Suite", () => {
+    it("sends only visible category navigation fields through Flight, in catalog order", async () => {
+        const rows = Array.from({ length: 11 }, (_, index) => ({
+            id: String(index), name: `Category ${index}`, slug: `category-${index}`, filters: [], status: "live",
+        }));
+        const fetch = vi.spyOn(catalog, "getCategories").mockResolvedValueOnce(rows);
+        try {
+            const categories = await getHomeCategories();
+            expect(categories).toHaveLength(10);
+            categories.forEach((category, index) => {
+                const { id, name, slug } = rows[index]!;
+                expect(category).toStrictEqual({ id, name, slug });
+            });
+        } finally {
+            fetch.mockRestore();
+        }
+    });
+
     it("keeps the leading Home photos eager with responsive candidates and defers lower rows", () => {
         const ads = ["first", "second", "third", "fourth", "fifth"].map(id => ({ ...makeAd(id), images: [`/photos/${id}.jpg`] }));
         const html = renderToStaticMarkup(createElement(HomeFeedClient, {
