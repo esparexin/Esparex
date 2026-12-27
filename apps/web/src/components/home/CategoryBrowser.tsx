@@ -25,6 +25,10 @@ export function CategoryBrowser({ categories }: CategoryBrowserProps) {
                     </h2>
                 </div>
 
+                <div className="flex items-start gap-1 overflow-x-auto snap-x scroll-px-1 scrollbar-hide p-1 sm:flex-wrap sm:gap-3">
+                    {categories.map((cat) => {
+                        const { icon: Icon, bg, color } = getCategoryVisual(cat.slug || cat.name);
+
                         return (
                             <Link
                                 key={cat.id}
