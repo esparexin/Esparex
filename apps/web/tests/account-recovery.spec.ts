@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { savedAdsPage, envelope, fulfillJson, installAuthenticatedUserApiMocks, seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
 import { installForensicRoutes } from "./forensicRoutes";
+import { runAxeScan } from "./helpers/axeHelper";
 import { reviewListings } from "./fixtures/userExperience";
 
 test.beforeEach(async ({ page, context }) => {
@@ -12,6 +13,30 @@ test.beforeEach(async ({ page, context }) => {
   await page.setViewportSize({ width: 375, height: 629 });
 });
 
+test("account footer follows the menu, profile and child history", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.getByRole("navigation", { name: "Mobile footer navigation" });
+  await footer.getByRole("link", { name: "Account" }).click();
+  const menu = page.getByRole("navigation", { name: "Account options" });
+  await expect(menu).toBeVisible();
+  await expect(footer.locator('[aria-current="page"]')).toHaveText("Account");
+  const scan = await runAxeScan(page, { include: ["[data-mobile-footer]"] });
+  expect(scan.violations, scan.report).toEqual([]);
+  await menu.getByRole("button", { name: /View and edit profile/ }).click();
+  await expect(page.getByLabel("Full name")).toBeVisible();
+  await footer.getByRole("button", { name: "Account" }).click();
+  await menu.getByRole("button", { name: /^Settings/ }).click();
+  await expect(page).toHaveURL(/account\/settings$/);
+  await expect(footer.locator('[aria-current="page"]')).toHaveText("Account");
+  await page.goBack();
+  await expect(menu).toBeVisible();
+  await footer.getByRole("button", { name: /Chat/ }).click();
+  await expect(footer.locator('[aria-current="page"]')).toHaveText(/Chat/);
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(menu).toBeVisible();
+  await expect(footer.locator('[aria-current="page"]')).toHaveText("Account");
+});
+
 for (const [direction, entry] of [["back", "profile"], ["forward", "profile"], ["back", "settings"]] as const) {
   test(`browser ${direction} from ${entry} protects profile edits and preserves the history entry`, async ({ page }) => {
     await page.goto(`/account/${entry}`);
@@ -20,7 +45,7 @@ for (const [direction, entry] of [["back", "profile"], ["forward", "profile"], [
     const dialog = page.getByRole("alertdialog", { name: "Discard Unsaved Changes?" });
     const leave = () => direction === "back" ? page.goBack() : page.goForward();
 
-    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("button", { name: "Back", exact: true }).click();
     await expect(menu).toBeVisible();
     if (direction === "forward") await page.goBack();
     else await menu.getByRole("button", { name: /View and edit profile/ }).click();

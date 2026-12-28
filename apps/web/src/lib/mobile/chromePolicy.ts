@@ -1,4 +1,5 @@
 export interface MobileChromePolicy {
+  accountHeader?: boolean;
   showFooter: boolean;
   showMobileBottomNav: boolean;
   showBottomActionsBar: boolean;
@@ -26,38 +27,26 @@ const LISTING_DETAIL_PREFIXES = ["/ads/", "/services/", "/spare-part-listings/",
 function isChatRoute(pathname?: string | null): boolean {
   return (
     pathname === "/chat" ||
-    Boolean(pathname?.startsWith("/chat/")) ||
-    // Embedded chat lives at /account/messages — suppress footer there too
-    Boolean(pathname?.startsWith("/account/messages"))
+    Boolean(pathname?.startsWith("/chat/"))
   );
 }
 
 export function getMobileChromePolicy(pathname?: string | null): MobileChromePolicy {
   if (!pathname) return DEFAULT_POLICY;
 
-  if (pathname.startsWith("/admin")) {
+  const account = pathname === "/account" || pathname.startsWith("/account/");
+  const accountHeader = account && !pathname.startsWith("/account/messages/") && pathname !== "/account/business/apply";
+  if (account || pathname.startsWith("/admin") || isChatRoute(pathname)) {
     return {
+      accountHeader,
       showFooter: false,
-      showMobileBottomNav: false,
+      showMobileBottomNav: accountHeader,
       showBottomActionsBar: false,
       showContextActionBar: false,
       showStickySearch: false,
       showMobileSearch: false,
       showMobileLocation: false,
-      hasAnyBottomNav: false,
-    };
-  }
-
-  if (isChatRoute(pathname)) {
-    return {
-      showFooter: false,
-      showMobileBottomNav: false,
-      showBottomActionsBar: false,
-      showContextActionBar: false,
-      showStickySearch: false,
-      showMobileSearch: false,
-      showMobileLocation: false,
-      hasAnyBottomNav: false,
+      hasAnyBottomNav: accountHeader,
     };
   }
 
@@ -91,20 +80,6 @@ export function getMobileChromePolicy(pathname?: string | null): MobileChromePol
       showMobileSearch: false,
       showMobileLocation: false,
       hasAnyBottomNav: false,
-    };
-  }
-
-  // Account & profile routes: reclaim vertical space by hiding search bar & location selector across all account management views
-  if (pathname === "/account" || pathname.startsWith("/account/")) {
-    return {
-      showFooter: false,
-      showMobileBottomNav: false,
-      showBottomActionsBar: false,
-      showContextActionBar: false,
-      showStickySearch: false,
-      showMobileSearch: false,
-      showMobileLocation: false,
-      hasAnyBottomNav: true, // Account views have MobileAccountBottomNav
     };
   }
 

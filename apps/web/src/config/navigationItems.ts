@@ -26,7 +26,7 @@ export const BASE_NAVIGATION: WebNavigationItem[] = [
   },
   {
     id: "profile",
-    label: "Account",
+    label: "View and edit profile",
     icon: UserIcon,
     roles: ["user", "business"],
     showIn: ["profile-dropdown"],
@@ -99,7 +99,7 @@ export const BASE_NAVIGATION: WebNavigationItem[] = [
   {
     id: "bottom-nav-profile",
     label: "Account",
-    icon: Settings,
+    icon: UserIcon,
     roles: ["guest", "user", "business"],
     showIn: ["mobile-bottom-nav"],
     page: "profile",

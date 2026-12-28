@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { PROFILE_TAB_PAGE_ROUTES, type ProfileTabValue } from "@/config/navigation";
-import { subscribeToAccountHistory } from "@/lib/accountHistory";
+import { ACCOUNT_MENU_HASH, subscribeToAccountHistory } from "@/lib/accountHistory";
 import type { ProfileSettingsProps } from "../profileSettingsSidebarTypes";
 
-type PendingTab = { value: ProfileTabValue; traversal?: number };
+type Destination = ProfileTabValue | "home";
+type PendingTab = { value: Destination; traversal?: number };
 
 export function useProfileTabNavigation(initialTab: string | undefined, navigateTo: ProfileSettingsProps["navigateTo"]) {
   const routeTab = (initialTab || "personal") as ProfileTabValue;
@@ -20,7 +21,7 @@ export function useProfileTabNavigation(initialTab: string | undefined, navigate
   };
 
   const restore = useEffectEvent((event?: PopStateEvent) => {
-    const value = window.location.hash === "#more" ? "more" : routeTab;
+    const value = window.location.hash === ACCOUNT_MENU_HASH ? "more" : routeTab;
     const index = window.history.state?.accountPosition;
     const next = Number.isSafeInteger(index) ? index : 0;
     const traversal = next - position.current;
@@ -41,17 +42,18 @@ export function useProfileTabNavigation(initialTab: string | undefined, navigate
     return subscribeToAccountHistory(onPopState);
   }, [routeTab]);
 
-  const selectTab = (value: ProfileTabValue) => {
+  const selectTab = (value: Destination) => {
+    if (value === "home") return navigateTo("home");
     if (value === "more" && activeTab === "more") return;
     const history = window.history;
     if (activeTab === "more") {
       // A fresh profile route starts at zero, with this menu one entry behind it.
       const accountPosition = value === "personal" && value !== routeTab ? -1 : position.current;
-      history.replaceState({ accountFocus: value, accountPosition }, "", "#more");
+      history.replaceState({ accountFocus: value, accountPosition }, "", ACCOUNT_MENU_HASH);
     }
     // Only the menu and the current route share a document. Next owns all other transitions.
     if (value === "more" || (activeTab === "more" && value === routeTab)) {
-      const url = value === "more" ? "#more" : window.location.pathname + window.location.search;
+      const url = value === "more" ? ACCOUNT_MENU_HASH : window.location.pathname + window.location.search;
       history.pushState({ accountPosition: ++position.current, accountFocus: activeTab }, "", url);
       setActiveTab(value);
     } else {
@@ -60,7 +62,7 @@ export function useProfileTabNavigation(initialTab: string | undefined, navigate
     }
   };
 
-  const handleTabChange = (value: ProfileTabValue) => {
+  const handleTabChange = (value: Destination) => {
     if (!requestDiscard({ value })) selectTab(value);
   };
 

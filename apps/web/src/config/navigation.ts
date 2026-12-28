@@ -51,7 +51,7 @@ export const PROFILE_TAB_ITEMS: ProfileTabItem[] = [
 // SSOT: /account/wallet, /account/plans, /account/purchases all render the
 // same PlansTab (OVERVIEW / BUY_PLANS / INVOICES). Tab values "plans" and
 // "buyplans" are historic names — do not rename without migrating
-// ProfileTabContentRouter, AccountPageShell, and MobileAccountBottomNav.
+// ProfileTabContentRouter and AccountPageShell.
 export const PROFILE_TAB_PAGE_ROUTES: Partial<Record<ProfileTabValue, UserPage>> =
   Object.freeze({
     personal: "profile",
@@ -114,15 +114,6 @@ export function getNavigationItems(
   });
 }
 
-/**
- * Primary tabs shown in the mobile account bottom navigation.
- */
-export const PRIMARY_PROFILE_TABS: ProfileTabValue[] = ["personal", "mylistings", "messages", "smartalerts"];
-
-/**
- * Resolves any profile tab to the tab highlighted in the mobile account
- * bottom navigation (secondary tabs collapse to "more").
- */
-export function resolveBottomNavActiveTab(activeTab: ProfileTabValue): ProfileTabValue {
-  return PRIMARY_PROFILE_TABS.includes(activeTab) ? activeTab : "more";
+export function resolveBottomNavActiveTab(tab: ProfileTabValue) {
+  return tab === "messages" ? "messages" : "profile";
 }
