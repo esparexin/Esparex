@@ -4,7 +4,7 @@ import { Clock } from "@esparex/ui";
 import { zIndexStyle } from "@esparex/ui";
 
 interface HeaderSearchDropdownProps {
-  isOpen: boolean;
+  mobile?: boolean;
   isRecent: boolean;
   searchItems: readonly string[] | string[];
   onSelectSearch: (term: string) => void;
@@ -12,18 +12,16 @@ interface HeaderSearchDropdownProps {
 }
 
 export function HeaderSearchDropdown({
-  isOpen,
+  mobile,
   isRecent,
   searchItems,
   onSelectSearch,
   onClearHistory,
 }: HeaderSearchDropdownProps) {
-  if (!isOpen) return null;
-
   return (
     <div
       style={zIndexStyle("userHeaderDropdown")}
-      className="absolute top-full left-0 right-0 mt-2 max-h-[min(320px,60vh)] overflow-y-auto overscroll-contain bg-popover border rounded-xl shadow-lg animate-in fade-in zoom-in-95 duration-200 p-2"
+      className={mobile ? "overflow-y-auto overscroll-contain bg-background p-3" : "absolute top-full left-0 right-0 mt-2 max-h-[min(320px,60vh)] overflow-y-auto overscroll-contain bg-popover border rounded-xl shadow-lg animate-in fade-in zoom-in-95 duration-200 p-2"}
     >
       <div className="flex items-center justify-between px-2 mb-1">
         <span className="text-caption font-semibold text-muted-foreground uppercase">

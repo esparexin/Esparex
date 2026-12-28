@@ -105,26 +105,18 @@ test.describe('Forensic User Frontend Runtime Verification', () => {
     test('PRIORITY 2 (FIND-004) — Header Recent Searches dropdown static behavior', async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 800 });
         await page.goto('/');
-        await page.waitForLoadState('networkidle');
-
-        // Target desktop header search specifically
-        const searchInput = page.locator('header').locator('#header-global-search').first();
-        await expect(searchInput).toBeVisible();
-
-        // Focus search input to open dropdown
-        await searchInput.focus();
-        await page.waitForTimeout(300);
-
-        // Verify "Recent" label and static values
-        const dropdown = page.locator('.animate-in.fade-in');
-        await expect(dropdown).toBeVisible();
-        await expect(dropdown).toContainText('Recent');
-        await expect(dropdown).toContainText('iPhone 14 Pro');
-        await expect(dropdown).toContainText('Samsung Galaxy');
-        await expect(dropdown).toContainText('MacBook Pro');
-        await expect(dropdown).toContainText('iPad Air');
-
-        recordEvidence('[FIND-004 RUNTIME EVIDENCE] Verified Recent dropdown contains 4 hardcoded items.');
+        const search = page.locator('#header-desktop-search');
+        await search.click();
+        await expect(page.getByText('Popular Searches', { exact: true })).toBeVisible();
+        await search.fill('screen repair');
+        await search.press('Enter');
+        await expect(page).toHaveURL(url => url.searchParams.get('q') === 'screen repair');
+        await search.click();
+        const header = page.getByRole('banner');
+        await expect(header.getByText('Recent Searches', { exact: true })).toBeVisible();
+        await expect(header.getByRole('button', { name: 'screen repair' })).toBeVisible();
+        await header.getByRole('button', { name: 'Clear', exact: true }).click();
+        await expect(header.getByText('Popular Searches', { exact: true })).toBeVisible();
     });
 
     test('PRIORITY 4 (FIND-006) — Post Ad header presence, backdrop inert and focus isolation', async ({ page, context }) => {

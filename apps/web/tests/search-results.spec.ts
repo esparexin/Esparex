@@ -90,3 +90,24 @@ test('listing images and locations stay visible when switching views and removin
     await expect(budget).toBeVisible();
     await expect(page).toHaveURL(/page=2/);
 });
+
+test('mobile search reuses history and preserves browse filters on selection', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/');
+    const input = page.locator('#header-mobile-search');
+    await input.click();
+    const header = page.getByRole('banner');
+    await expect(header.getByText('Popular Searches', { exact: true })).toBeVisible();
+    await input.fill('screen repair');
+    await input.press('Enter');
+    await expect(page).toHaveURL(url => url.searchParams.get('q') === 'screen repair');
+    await page.goto('/search?q=phone&type=service&page=2');
+    await page.getByRole('button', { name: 'Tap to search. Current search: phone' }).click();
+    await expect(input).toHaveValue('phone');
+    await header.getByRole('button', { name: 'screen repair' }).click();
+    await expect(page).toHaveURL(url => url.searchParams.get('q') === 'screen repair' &&
+        url.searchParams.get('type') === 'service' && !url.searchParams.has('page'));
+    await expect(input).toBeHidden();
+    await page.goBack();
+    await expect(page.getByRole('button', { name: 'Tap to search. Current search: phone' })).toBeVisible();
+});
