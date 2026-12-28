@@ -16,7 +16,7 @@ export function AccountHeader({ activeTab, onBackToMenu, rightElement, className
   const title = activeTab === "purchases" ? "Purchase history" : item?.label ?? ACCOUNT_COPY.title;
   return (
     <header
-      className={cn("sticky top-[calc(3rem+env(safe-area-inset-top,0px))] z-20 flex min-h-14 w-full items-center justify-between gap-3 border-b border-border bg-background px-3 py-1 text-foreground md:static md:mx-auto md:max-w-7xl md:border-0 md:px-6 md:pt-5 md:pb-2 lg:px-8", className)}
+      className={cn("fixed inset-x-0 top-0 z-20 flex min-h-[calc(3rem+env(safe-area-inset-top,0px))] w-full items-center justify-between gap-3 border-b border-border bg-background px-3 pt-[env(safe-area-inset-top)] text-foreground md:static md:mx-auto md:max-w-7xl md:border-0 md:px-6 md:pt-5 md:pb-2 lg:px-8", className)}
       aria-label="Account section header"
     >
       <div className="flex min-w-0 items-center gap-1.5">

@@ -29,6 +29,7 @@ test.describe("Mobile posting entry points", () => {
       await expect(nav).toBeVisible();
       await expect(page.getByRole("button", { name: "Open navigation drawer" })).toHaveCount(0);
       const post = nav.getByRole("button", { name: "Create a new listing" });
+      await expect(post).toBeVisible();
       const box = await post.boundingBox();
       expect(box!.x + box!.width / 2).toBeCloseTo(page.viewportSize()!.width / 2, 0);
       if (status === "guest") {
@@ -46,7 +47,7 @@ test.describe("Mobile posting entry points", () => {
         return;
       }
       await expect(nav.getByRole("link", { name: `${reviewConversation.unreadBuyer} Chat` })).toHaveAttribute("href", "/account/messages");
-      await expect(nav.getByRole("link", { name: "Account" })).toHaveAttribute("href", "/account/profile");
+      await expect(nav.getByRole("link", { name: "Account" })).toHaveAttribute("href", "/account/profile#more");
       await more.tap();
       await expect(page.getByRole("menuitem", { name: "Create Smart Alert" })).toBeVisible();
       const business = page.getByRole("menuitem", { name: /business/i });

@@ -231,7 +231,7 @@ test("settings keeps focus and retries a failed change once without a popup", as
 test("account menu returns to the selected action and protects profile edits", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 629 });
   await page.goto("/account/profile");
-  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
   const menu = page.getByRole("navigation", { name: "Account options" });
   const settings = menu.getByRole("button", { name: /^Settings/ });
   await settings.click();

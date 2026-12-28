@@ -1,6 +1,6 @@
 import { getPageRoute, isProtectedPath } from "@/lib/routeUtils";
 import { describe, expect, it } from "vitest";
-import { PROFILE_TAB_ITEMS, getNavigationItems, type ProfileTabValue, resolveBottomNavActiveTab } from "@/config/navigation";
+import { PROFILE_TAB_ITEMS, getNavigationItems, resolveBottomNavActiveTab, PROFILE_TAB_PAGE_ROUTES } from "@/config/navigation";
 
 describe("Navigation SSOT Integrity & Responsive Parity", () => {
   it("maintains unique, non-empty tab values in PROFILE_TAB_ITEMS", () => {
@@ -23,18 +23,32 @@ describe("Navigation SSOT Integrity & Responsive Parity", () => {
     });
   });
 
+  // Retain the original regression names for the destinations formerly in the tab bar.
   it("correctly resolves primary tabs in resolveBottomNavActiveTab", () => {
-    const primaryTabs: ProfileTabValue[] = ["personal", "mylistings", "messages", "smartalerts"];
-    primaryTabs.forEach((tab) => {
-      expect(resolveBottomNavActiveTab(tab)).toBe(tab);
-    });
+    const menu = PROFILE_TAB_ITEMS.map(item => item.value);
+    expect(menu).toEqual(expect.arrayContaining(["personal", "mylistings", "messages", "smartalerts"]));
+    expect(resolveBottomNavActiveTab("messages")).toBe("messages");
+    expect(resolveBottomNavActiveTab("personal")).toBe("profile");
+    expect(PROFILE_TAB_PAGE_ROUTES.smartalerts).toBe("smart-alerts");
   });
 
   it("maps secondary tabs to 'more' in resolveBottomNavActiveTab", () => {
-    const secondaryTabs: ProfileTabValue[] = ["purchases", "plans", "buyplans", "saved", "settings", "business"];
-    secondaryTabs.forEach((tab) => {
-      expect(resolveBottomNavActiveTab(tab)).toBe("more");
-    });
+    const menu = PROFILE_TAB_ITEMS.map(item => item.value);
+    expect(menu).toEqual(expect.arrayContaining(["plans", "buyplans", "saved", "settings", "business"]));
+    for (const tab of PROFILE_TAB_ITEMS) {
+      if (tab.value !== "messages") expect(resolveBottomNavActiveTab(tab.value)).toBe("profile");
+    }
+    expect(resolveBottomNavActiveTab("more")).toBe("profile");
+    expect(PROFILE_TAB_PAGE_ROUTES.purchases).toBe("purchases");
+    expect(PROFILE_TAB_PAGE_ROUTES.more).toBeUndefined();
+  });
+
+  it("routes every account menu item to a protected page", () => {
+    for (const item of PROFILE_TAB_ITEMS) {
+      const page = PROFILE_TAB_PAGE_ROUTES[item.value];
+      expect(page).toBeDefined();
+      if (page) expect(isProtectedPath(getPageRoute(page))).toBe(true);
+    }
   });
 
   // The footer now owns the former drawer destinations.

@@ -1,38 +1,18 @@
+import { getMobileChromePolicy } from "@/lib/mobile/chromePolicy";
+import { getPageRoute } from "@/lib/routeUtils";
+import { PROFILE_TAB_PAGE_ROUTES } from "@/config/navigation";
 import { expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { WEB_SRC, collectSourceFiles, ADMIN_SRC, UI_SRC } from './typographySources';
 
 export function registerNavigationAndTokenChecks() {
-    it("ensures zero ghost navigation states in mobile bottom nav for all profile tab values", async () => {
-        const { resolveBottomNavActiveTab } = await import("@/config/navigation");
-        const allTabValues: Array<"personal" | "mylistings" | "messages" | "saved" | "business" | "plans" | "buyplans" | "settings" | "smartalerts" | "purchases" | "more"> = [
-            "personal",
-            "mylistings",
-            "messages",
-            "saved",
-            "business",
-            "plans",
-            "buyplans",
-            "settings",
-            "smartalerts",
-            "purchases",
-            "more",
-        ];
-
-        const validBottomNavItems = ["personal", "mylistings", "messages", "smartalerts", "more"];
-
-        for (const tab of allTabValues) {
-            const resolved = resolveBottomNavActiveTab(tab);
-            expect(validBottomNavItems).toContain(resolved);
+    it("ensures zero ghost navigation states in mobile bottom nav for all profile tab values", () => {
+        for (const destination of Object.values(PROFILE_TAB_PAGE_ROUTES)) {
+            const policy = getMobileChromePolicy(getPageRoute(destination));
+            expect(policy.accountHeader).toBe(true);
+            expect(policy.hasAnyBottomNav).toBe(true);
         }
-
-        // Secondary tabs must resolve to "more" so they are highlighted properly
-        expect(resolveBottomNavActiveTab("settings")).toBe("more");
-        expect(resolveBottomNavActiveTab("plans")).toBe("more");
-        expect(resolveBottomNavActiveTab("saved")).toBe("more");
-        expect(resolveBottomNavActiveTab("business")).toBe("more");
-        expect(resolveBottomNavActiveTab("buyplans")).toBe("more");
     });
 
     it("ensures child account tabs do not declare competing max-w-* container classes", () => {
