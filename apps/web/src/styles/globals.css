@@ -123,7 +123,11 @@ html[data-keyboard-open="true"] .location-sheet[data-keyboard-anchor="bottom"] {
 }
 html[data-keyboard-open="true"] .location-panel { height: var(--visible-height); }
 
-html[data-keyboard-open="true"] header:has(#header-mobile-search:focus),
+html[data-keyboard-open="true"] header[data-mobile-search] {
+  top: var(--visible-top);
+  height: var(--visible-height);
+}
+
 html[data-keyboard-open="true"] [data-keyboard-anchor="top"] {
   top: var(--visible-top);
   bottom: auto;

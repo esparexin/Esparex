@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { PUBLIC_BROWSE_PATH } from "@/lib/browseParameters";
 import { useRef } from "react";
 import { focusSheetTrigger } from "@/hooks/useVisualViewport";
-import { Search, LogIn, Button, Input, zIndexStyle } from "@esparex/ui";
+import { Search, X, LogIn, Button, Input, zIndexStyle } from "@esparex/ui";
 import { LocationOverlayHost } from "../location/LocationOverlayHost";
 import { NotificationBellDropdown } from "@/components/user/NotificationBellDropdown";
 import { HeaderSearchDropdown } from "./header/HeaderSearchDropdown";
@@ -35,16 +35,15 @@ export function Header(props: HeaderProps) {
 
   return (
     <header
+      data-mobile-search={editing || undefined}
       style={zIndexStyle("userHeader")}
       className="fixed top-0 left-0 right-0 w-full bg-background border-b border-border shadow-sm transition-shadow duration-200 pt-[env(safe-area-inset-top)] md:pt-0"
     >
-      {/* ── DESKTOP HEADER INNER (MD+) ───────────────────────────────────────────────────────────── */}
-      <div className="md:mx-auto md:grid md:grid-cols-[minmax(0,1fr)_theme(spacing.11)] md:max-w-7xl md:items-center md:gap-2 md:px-3">
+      <div className="h-full md:h-auto md:mx-auto md:grid md:grid-cols-[minmax(0,1fr)_theme(spacing.11)] md:max-w-7xl md:items-center md:gap-2 md:px-3">
         {renderHeaderToolbar(headerNavigationState)}
-        <div className="flex md:hidden flex-col overflow-clip">
+        <div className={cn("flex h-full md:hidden flex-col overflow-clip", editing && "max-h-dvh [&>[data-collapsed]]:mt-0")}>
           <HeaderTopBar
-            isHome={isHome}
-            isMounted={isMounted}
+            isHome={isHome} isMounted={isMounted}
             resolvedHeaderLocation={resolvedHeaderLocation}
             showLocation={chromePolicy.showMobileLocation}
             onNavigateHome={topActions ? undefined : () => navigateTo("home")}
@@ -120,20 +119,25 @@ export function Header(props: HeaderProps) {
                     </button>
                   </form>
                 )}
-                {!topActions && notifications}
+                {editing ? (
+                  <Button type="button" variant="ghost" size="icon" className="size-11" aria-label="Close search"
+                    onClick={() => {
+                      mobileSearch.current?.blur();
+                      search.close();
+                    }}>
+                    <X className="size-5" aria-hidden="true" />
+                  </Button>
+                ) : !topActions && notifications}
               </div>
               {editing && <HeaderSearchDropdown mobile {...dropdown} />}
             </div>
           )}
         </div>
-
-        {/* The second desktop track reserves the optional More trigger during session restore. */}
         <BottomNavChrome isMobile={isMobile} />
       </div>
 
       <LocationOverlayHost
-        isMobile={isMobile}
-        isOpen={showLocationSelector}
+        isMobile={isMobile} isOpen={showLocationSelector}
         onClose={handleCloseLocationOverlay}
         containerRef={locationDropdownRef}
         locationQuery={headerLocationQuery}
