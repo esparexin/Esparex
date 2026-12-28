@@ -16,14 +16,16 @@ export function useHeaderSearch({ onSearch, initialQuery = "" }: UseHeaderSearch
     setPreviousQuery(initialQuery);
     setSearchQuery(initialQuery);
   }
-  const [showSearchDropdown, setShowSearchDropdown] = useState(false);
-  const searchRef = useRef<HTMLDivElement>(null);
+  const [active, open] = useState<"desktop" | "mobile">();
+  const close = useCallback(() => open(undefined), []);
+  const desktopRef = useRef<HTMLDivElement>(null);
+  const mobileRef = useRef<HTMLDivElement>(null);
   const { items: searchItems, isRecent, saveSearch, clearHistory } = useSearchHistory();
 
   useDismissableLayer({
-    isOpen: showSearchDropdown,
-    containerRef: searchRef,
-    onDismiss: () => setShowSearchDropdown(false),
+    isOpen: Boolean(active),
+    containerRef: active === "mobile" ? mobileRef : desktopRef,
+    onDismiss: close,
   });
 
   const handleSearch = useCallback(
@@ -33,25 +35,13 @@ export function useHeaderSearch({ onSearch, initialQuery = "" }: UseHeaderSearch
 
       saveSearch(q);
       onSearch?.(q);
-      setShowSearchDropdown(false);
+      close();
     },
-    [onSearch, searchQuery, saveSearch]
+    [onSearch, searchQuery, saveSearch, close]
   );
 
-  const handleSearchFocus = useCallback(() => {
-    setShowSearchDropdown(true);
-  }, []);
-
   return {
-    searchQuery,
-    setSearchQuery,
-    showSearchDropdown,
-    setShowSearchDropdown,
-    searchRef,
-    handleSearch,
-    handleSearchFocus,
-    searchItems,
-    isRecent,
-    clearSearchHistory: clearHistory,
+    searchQuery, setSearchQuery, active, open, close, desktopRef, mobileRef, handleSearch,
+    dropdown: { isRecent, searchItems, onSelectSearch: handleSearch, onClearHistory: clearHistory },
   };
 }

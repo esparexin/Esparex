@@ -42,14 +42,7 @@ export function useSharedHeaderLogic({
     const resolvedHeaderLocation = headerLocationDetails.headerText || "Select Location";
 
     // 3. Search Logic
-    const searchProps = useHeaderSearch({
-        onSearch, initialQuery,
-    });
-
-    const handleSearchSubmit = (e?: React.FormEvent) => {
-        e?.preventDefault();
-        searchProps.handleSearch();
-    };
+    const search = useHeaderSearch({ onSearch, initialQuery });
 
     return {
         showLocationSelector,
@@ -58,12 +51,11 @@ export function useSharedHeaderLogic({
         toggleLocationSelector,
         globalLocation: location,
         location,
-        ...searchProps,
+        search,
         headerLocationDetails,
         resolvedHeaderLocation,
         notificationsData,
         notifUnreadCount,
         refetchNotifications,
-        handleSearchSubmit
     };
 }

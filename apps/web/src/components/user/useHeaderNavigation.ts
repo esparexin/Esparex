@@ -58,17 +58,7 @@ export function useHeaderNavigation({
     setShowLocationSelector,
     locationDropdownRef,
     resolvedHeaderLocation,
-    searchQuery,
-    setSearchQuery,
-    showSearchDropdown,
-    setShowSearchDropdown,
-    searchRef,
-    handleSearch,
-    handleSearchSubmit,
-    handleSearchFocus,
-    searchItems,
-    isRecent,
-    clearSearchHistory,
+    search,
   } = useSharedHeaderLogic({
     isLoggedIn,
     onSearch,
@@ -76,7 +66,7 @@ export function useHeaderNavigation({
     disableNotificationsFetch: !shouldFetchHeaderNotifications,
   });
 
-  const [isMobileSearchEditing, setIsMobileSearchEditing] = useState(false);
+  const { close: closeSearch } = search;
   const [headerLocationQuery, updateQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const { setManualLocation } = useLocationDispatch();
@@ -87,10 +77,8 @@ export function useHeaderNavigation({
 
   useEffect(() => {
     setShowLocationSelector(false);
-    setShowSearchDropdown(false);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: resets transient UI state on route change
-    setIsMobileSearchEditing(false);
-  }, [pathname, setShowLocationSelector, setShowSearchDropdown]);
+    closeSearch();
+  }, [pathname, setShowLocationSelector, closeSearch]);
 
   const openMobileLocationSelector = useCallback(() => setShowLocationSelector(true), [setShowLocationSelector]);
   const handleCloseLocationOverlay = useCallback(() => {
@@ -116,9 +104,7 @@ export function useHeaderNavigation({
         navigateTo, isLoggedIn, isAuthLoading, onLogout, user, onShowLogin, isMounted,
         isHome: pathname === getPageRoute(ROUTES.HOME), chromePolicy, browseParams, stickySearchLabel, notificationsData,
         notifUnreadCount, refetchNotifications, showLocationSelector, setShowLocationSelector,
-        locationDropdownRef, resolvedHeaderLocation, searchQuery, setSearchQuery, showSearchDropdown,
-        setShowSearchDropdown, searchRef, handleSearch, handleSearchSubmit, handleSearchFocus,
-        searchItems, isRecent, clearSearchHistory, isMobileSearchEditing, setIsMobileSearchEditing,
+        locationDropdownRef, resolvedHeaderLocation, search,
         headerLocationQuery, setHeaderLocationQuery, openMobileLocationSelector,
         isMobile, handleCloseLocationOverlay, searchApi, selectedIndex, selectLocation, onOptionKey,
     };

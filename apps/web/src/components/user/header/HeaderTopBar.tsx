@@ -54,7 +54,7 @@ export function HeaderTopBar({
     : DEFAULT_APP_LOCATION.display;
 
   return (
-    <div ref={row} className="flex items-center px-3 h-12 data-[collapsed]:-mt-12 data-[collapsed]:focus-within:mt-0 bg-background text-caption text-foreground-secondary gap-2">
+    <div ref={row} className="flex items-center px-3 h-12 shrink-0 data-[collapsed]:-mt-12 data-[collapsed]:focus-within:mt-0 bg-background text-caption text-foreground-secondary gap-2">
       {onNavigateHome && (
         <button
           type="button"

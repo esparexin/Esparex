@@ -1,17 +1,46 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { installForensicRoutes } from './forensicRoutes';
+import { simulateKeyboardPan, sheetMeetsKeyboard } from './fixtures/authenticatedUserSession';
 
 test.beforeEach(installForensicRoutes);
+
+async function collapseLocationBar(page: Page) {
+    await expect(page.locator('html')).toHaveAttribute('data-keyboard-open', 'false');
+    const location = page.getByRole('button', { name: /Current location:/ });
+    await expect(location).toBeInViewport();
+    await page.evaluate(() => window.scrollTo(0, 140));
+    await expect(location).not.toBeInViewport();
+    return location;
+}
+
+test('mobile search covers the footer and keeps choices above a panned keyboard', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto('/');
+    const location = await collapseLocationBar(page);
+    const input = page.locator('#header-mobile-search');
+    await input.click();
+    await simulateKeyboardPan(page);
+    const header = page.getByRole('banner');
+    await expect.poll(() => header.evaluate(sheetMeetsKeyboard)).toBe(true);
+    await expect(location).toBeInViewport();
+    const last = header.getByRole('group', { name: 'Popular Searches' }).getByRole('button').last();
+    await last.scrollIntoViewIfNeeded();
+    expect(await last.evaluate(node => node.getBoundingClientRect().bottom <=
+        window.visualViewport!.offsetTop + window.visualViewport!.height)).toBe(true);
+    await input.fill('display');
+    await header.getByRole('button', { name: 'Close search' }).click();
+    await expect(input).not.toBeFocused();
+    await expect(input).toHaveValue('display');
+    await expect(header.getByText('Popular Searches')).toBeHidden();
+    await expect(page).toHaveURL('/');
+});
 
 test('mobile home exposes every listing type and direct browsing without a footer search', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Go to Esparex Home' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Create a new listing' })).toBeEnabled();
-    const location = page.getByRole('button', { name: /Current location:/ });
-    await expect(location).toBeInViewport();
-    await page.evaluate(() => window.scrollTo(0, 140));
-    await expect(location).not.toBeInViewport();
+    const location = await collapseLocationBar(page);
     await expect(page.locator('#header-mobile-search')).toBeInViewport();
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(location).toBeInViewport();
@@ -99,4 +128,27 @@ test('listing images and locations stay visible when switching views and removin
     await page.goBack();
     await expect(budget).toBeVisible();
     await expect(page).toHaveURL(/page=2/);
+});
+
+test('mobile search reuses history and preserves browse filters on selection', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/');
+    const input = page.locator('#header-mobile-search');
+    await input.click();
+    const header = page.getByRole('banner');
+    await expect(header.getByText('Popular Searches', { exact: true })).toBeVisible();
+    await input.fill('screen repair');
+    await input.press('Enter');
+    await expect(page).toHaveURL(url => url.searchParams.get('q') === 'screen repair');
+    await page.goto('/search?q=phone&type=service&page=2');
+    await page.getByRole('button', { name: 'Tap to search. Current search: phone' }).click();
+    await expect(input).toHaveValue('phone');
+    await simulateKeyboardPan(page);
+    await expect.poll(() => header.evaluate(sheetMeetsKeyboard)).toBe(true);
+    await header.getByRole('button', { name: 'screen repair' }).click();
+    await expect(page).toHaveURL(url => url.searchParams.get('q') === 'screen repair' &&
+        url.searchParams.get('type') === 'service' && !url.searchParams.has('page'));
+    await expect(input).toBeHidden();
+    await page.goBack();
+    await expect(page.getByRole('button', { name: 'Tap to search. Current search: phone' })).toBeVisible();
 });
