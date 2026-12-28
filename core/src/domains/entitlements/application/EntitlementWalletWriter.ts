@@ -1,5 +1,5 @@
 import { financialWritesHeld, requireFinancialWrites } from '../../../config/financialAvailability';
-import { BusinessErrorCode } from '@esparex/contracts';
+import { BusinessErrorCode, PLATFORM_QUOTAS } from '@esparex/contracts';
 import type { ClientSession } from 'mongoose';
 /**
  * All UserWallet projection writes belong here (P0-6). Entitlements own the ledger.
@@ -171,7 +171,7 @@ const WALLET_BOOTSTRAP_DEFAULTS = {
     monthlyFreeAdsUsed: 0,
     monthlyFreeAlertsUsed: 0,
     spotlightCredits: 0,
-    smartAlertSlots: 2,
+    smartAlertSlots: PLATFORM_QUOTAS.FREE_SMART_ALERT_LIMIT, // preserve the stored offset, not a grant
 };
 
 /**

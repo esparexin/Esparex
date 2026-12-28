@@ -65,8 +65,8 @@ export const resolveUserBenefits = async (
                     expires: null,
                 },
                 smartAlertSlots: {
-                    used: 0,
-                    totalCap: balances.smartAlertSlots || 2,
+                    used: balances.monthlyFreeAlertsUsed,
+                    totalCap: balances.smartAlertSlots,
                 },
             },
         };

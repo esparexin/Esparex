@@ -45,28 +45,43 @@ jest.mock('@esparex/core/models/UserWallet', () => ({
     default: { updateMany: jest.fn() },
 }));
 
-jest.mock('@esparex/core/domains/payments/domain/policies/PlanEngine', () => ({
-    calculateUserPlan: jest.fn(),
-}));
-
+const mockFindDefault = jest.fn();
+jest.mock('../../models/Plan', () => ({ __esModule: true, default: { findOne: (...args: unknown[]) => mockFindDefault(...args) } }));
 import Ad from '../../models/Ad';
-import { calculateUserPlan } from '../../domains/payments';
 import { Types } from 'mongoose';
 import UserPlan from '../../models/UserPlan';
+import { inventoryLimits } from '../../domains/payments/application/planQueryHelpers';
 import { checkPostLimit, renewBusinessPlan } from '../../domains/payments/application/PlanService';
 
 const mockedAd = Ad as any;
-const mockedCalculateUserPlan = calculateUserPlan as jest.Mock;
 
 beforeEach(() => {
     jest.clearAllMocks();
 });
 
 describe('PlanService.checkPostLimit', () => {
+    it('honors explicit zero and rejects absent limits without using system thresholds', async () => {
+        mockFindDefault.mockResolvedValueOnce({ limits: { maxServices: 0 } }).mockResolvedValueOnce({ limits: {} });
+        mockedAd.countDocuments.mockResolvedValue(0);
+        await expect(checkPostLimit('user', 'service')).rejects.toMatchObject({ code: 'QUOTA_EXCEEDED' });
+        await expect(checkPostLimit('user', 'spare_part_listing')).rejects.toMatchObject({ statusCode: 503 });
+    });
+    it('counts the current free plan once and preserves separate active additions', async () => {
+        mockFindDefault.mockResolvedValueOnce({ limits: { maxServices: 3, maxParts: 0 } });
+        const query = UserPlan.find({}).populate('planId');
+        jest.mocked(query.lean).mockResolvedValueOnce([
+            { planId: { type: 'FREE_DEFAULT', limits: { maxServices: 10, maxParts: 20 } } },
+            { planId: { type: 'AD_PACK', limits: { maxServices: 1, maxParts: 4 } } },
+        ]);
+        const limits = await inventoryLimits('user');
+        expect(limits('maxServices')).toBe(4);
+        expect(limits('maxParts')).toBe(4);
+    });
+
     describe('spare_part_listing quota', () => {
         it('uses maxParts limit (not maxServices)', async () => {
             // Plan: 5 maxParts, 50 maxServices
-            mockedCalculateUserPlan.mockReturnValue({ maxParts: 5, maxServices: 50, maxAds: 10 });
+            mockFindDefault.mockResolvedValue({ limits: { maxParts: 5, maxServices: 50, maxAds: 10 } });
             // Current count: 4 spare parts active
             mockedAd.countDocuments.mockReturnValue({
                 session: jest.fn().mockReturnThis(),
@@ -83,7 +98,7 @@ describe('PlanService.checkPostLimit', () => {
         });
 
         it('throws QUOTA_EXCEEDED when spare part count meets maxParts limit', async () => {
-            mockedCalculateUserPlan.mockReturnValue({ maxParts: 3, maxServices: 50, maxAds: 10 });
+            mockFindDefault.mockResolvedValue({ limits: { maxParts: 3, maxServices: 50, maxAds: 10 } });
             mockedAd.countDocuments.mockReturnValue({
                 session: jest.fn().mockReturnThis(),
                 then: (fn: (n: number) => void) => Promise.resolve(3).then(fn),
@@ -96,7 +111,7 @@ describe('PlanService.checkPostLimit', () => {
 
         it('does NOT apply maxServices limit to spare parts — would wrongly pass if maxServices pool used', async () => {
             // maxParts: 2, maxServices: 100 (if bug used maxServices, this would pass)
-            mockedCalculateUserPlan.mockReturnValue({ maxParts: 2, maxServices: 100, maxAds: 10 });
+            mockFindDefault.mockResolvedValue({ limits: { maxParts: 2, maxServices: 100, maxAds: 10 } });
             // 2 active spare parts — at limit for maxParts
             mockedAd.countDocuments.mockReturnValue({
                 session: jest.fn().mockReturnThis(),
@@ -112,7 +127,7 @@ describe('PlanService.checkPostLimit', () => {
 
     describe('service quota', () => {
         it('uses maxServices limit', async () => {
-            mockedCalculateUserPlan.mockReturnValue({ maxParts: 5, maxServices: 10, maxAds: 10 });
+            mockFindDefault.mockResolvedValue({ limits: { maxParts: 5, maxServices: 10, maxAds: 10 } });
             mockedAd.countDocuments.mockReturnValue({
                 session: jest.fn().mockReturnThis(),
                 then: (fn: (n: number) => void) => Promise.resolve(9).then(fn),
@@ -127,7 +142,7 @@ describe('PlanService.checkPostLimit', () => {
         });
 
         it('throws QUOTA_EXCEEDED when service count meets maxServices limit', async () => {
-            mockedCalculateUserPlan.mockReturnValue({ maxParts: 100, maxServices: 5, maxAds: 10 });
+            mockFindDefault.mockResolvedValue({ limits: { maxParts: 100, maxServices: 5, maxAds: 10 } });
             mockedAd.countDocuments.mockReturnValue({
                 session: jest.fn().mockReturnThis(),
                 then: (fn: (n: number) => void) => Promise.resolve(5).then(fn),

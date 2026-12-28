@@ -5,9 +5,9 @@ import { PlansWalletMapper } from '../mappers/PlansWalletMapper';
 
 jest.mock('../../../config/redis', () => ({ __esModule: true, default: { get: jest.fn() } }));
 
-const postingBalance = { freeLimit: 10, freeUsed: 3, freeRemaining: 7 };
+const postingBalance = { freeAlertSlotsBase: 2, monthlyFreeAlertsUsed: 0, freeLimit: 10, freeUsed: 3, freeRemaining: 7 };
 jest.mock('../../boosts/application/services/AdSlotService', () => ({
-  readPostingSnapshot: async () => ({ balance: postingBalance, wallet: {} }),
+  readPostingSnapshot: async () => ({ balance: postingBalance, wallet: { monthlyFreeAlertsUsed: 0 }, freePlan: { limits: { smartAlerts: 2 } } }),
   nextMonthlyResetDate: () => '2027-01-01T00:00:00.000Z',
 }));
 

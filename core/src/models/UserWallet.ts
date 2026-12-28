@@ -1,4 +1,5 @@
 // core/src/models/UserWallet.ts
+import { PLATFORM_QUOTAS } from "@esparex/contracts";
 import { Schema, Model, Types } from "mongoose";
 import { getUserConnection } from "../config/db";
 import { applyToJSONTransform } from '../utils/schemaOptions';
@@ -33,7 +34,7 @@ const UserWalletSchema = new Schema<IUserWallet>(
         monthlyFreeAdsUsed: { type: Number, default: 0 },
         monthlyFreeAlertsUsed: { type: Number, default: 0 },
         spotlightCredits: { type: Number, default: 0 },
-        smartAlertSlots: { type: Number, default: 2 }, // base free
+        smartAlertSlots: { type: Number, default: PLATFORM_QUOTAS.FREE_SMART_ALERT_LIMIT }, // stored wallet offset
         consumedSlots: [{ type: Schema.Types.ObjectId, ref: 'Ad' }],
 
         lastMonthlyReset: { type: Date }, // for free ad slots logic

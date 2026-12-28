@@ -10,6 +10,11 @@ export interface IPlan extends Document, Omit<SharedPlan, "id" | "createdAt" | "
     updatedAt: Date;
 }
 
+// Keep missing free limits distinguishable from an explicitly configured zero.
+function defaultPackLimit(this: IPlan) {
+    return this.type === 'FREE_DEFAULT' ? undefined : 0;
+}
+
 const PlanSchema = new Schema<IPlan>(
     {
         code: { type: String, required: true }, // AD_PACK_5, SPOTLIGHT_1
@@ -38,9 +43,9 @@ const PlanSchema = new Schema<IPlan>(
 
         limits: {
             maxAds: { type: Number, default: 0 },
-            maxServices: { type: Number, default: 0 },
-            maxParts: { type: Number, default: 0 },
-            smartAlerts: { type: Number, default: 0 },
+            maxServices: { type: Number, default: defaultPackLimit, min: 0 },
+            maxParts: { type: Number, default: defaultPackLimit, min: 0 },
+            smartAlerts: { type: Number, default: defaultPackLimit, min: 0 },
             spotlightCredits: { type: Number, default: 0 }
         },
 

@@ -8,7 +8,8 @@ export interface WalletSummaryDTO {
   topAdCredits: number;
   /** Total alert slots = freeAlertSlotsBase + paidAlertSlots */
   smartAlertSlots: number;
-  /** Base free alert slots from the user's plan (default 2) */
+  monthlyFreeAlertsUsed?: number;
+  /** Monthly allowance from the active Default Free Plan. */
   freeAlertSlotsBase: number;
   /** Purchased extra alert slots on top of the free base */
   paidAlertSlots: number;

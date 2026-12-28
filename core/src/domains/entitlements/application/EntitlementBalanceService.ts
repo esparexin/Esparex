@@ -1,6 +1,8 @@
 import { requireObjectId } from '../../../utils/idUtils';
 import Entitlement from '../../../models/Entitlement';
 import { readPostingSnapshot, type AdPostingBalance } from '../../boosts/application/services/AdSlotService';
+import { configuredLimit } from '../../payments/application/planQueryHelpers';
+import { monthlyAlertUsage } from '../../notifications/application/smartAlertSlotState';
 import UserPlan from '../../../models/UserPlan';
 import Plan from '../../../models/Plan';
 
@@ -9,6 +11,7 @@ export interface ResolvedBalances {
     spotlightCredits: number;
     topAdCredits: number;
     smartAlertSlots: number;
+    monthlyFreeAlertsUsed: number;
     monthlyFreeAdsUsed: number;
     posting: AdPostingBalance;
     activePlanName: string | null;
@@ -28,7 +31,7 @@ export async function resolveBalances(userId: string): Promise<ResolvedBalances>
 
     const idFilter = { $in: [userObjId, userId] };
 
-    const [entitlements, { balance: posting }, userPlan] = await Promise.all([
+    const [entitlements, { balance: posting, wallet, freePlan }, userPlan] = await Promise.all([
         Entitlement.find({
             userId: idFilter,
             status: 'ACTIVE',
@@ -50,8 +53,8 @@ export async function resolveBalances(userId: string): Promise<ResolvedBalances>
         .filter((e) => e.type === 'PUSH_TO_TOP')
         .reduce((sum, e) => sum + Number(e.remaining ?? 0), 0);
 
-    const smartAlertSlots = entitlements
-        .filter((e) => e.type === 'SMART_ALERT_SLOT')
+    const smartAlertSlots = configuredLimit(freePlan, 'smartAlerts') + entitlements
+        .filter((e) => e.type === 'SMART_ALERT_SLOT' && (!e.expiresAt || e.expiresAt >= new Date()))
         .reduce((sum, e) => sum + Number(e.remaining ?? 0), 0);
 
 
@@ -69,6 +72,7 @@ export async function resolveBalances(userId: string): Promise<ResolvedBalances>
         spotlightCredits,
         topAdCredits,
         smartAlertSlots,
+        monthlyFreeAlertsUsed: monthlyAlertUsage(wallet),
         monthlyFreeAdsUsed: posting.freeUsed,
         posting,
         activePlanName,

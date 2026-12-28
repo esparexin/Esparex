@@ -1,7 +1,4 @@
 import { isAlertDue } from './SmartAlertMatchUtils';
-import { PLAN_STATUS, PLATFORM_QUOTAS } from '@esparex/contracts';
-import { calculateUserPlan } from '../../payments';
-import { UserPlanModel, PlanModel } from '../../payments';
 import { consumeCredit } from '../../payments';
 import { SmartAlertModel, type SmartAlertDocument } from './SmartAlertService';
 import { fetchSmartAlertSlotState } from './smartAlertSlotState';
@@ -57,22 +54,6 @@ const requireOwnedAlert = async ({
     };
 };
 
-const FREE_ALERT_BASE = PLATFORM_QUOTAS.FREE_SMART_ALERT_LIMIT;
-
-const resolvePlanLimit = async (userId: string) => {
-    const activeUserPlans = await UserPlanModel.find({
-        userId,
-        status: PLAN_STATUS.ACTIVE,
-        $or: [{ endDate: { $gte: new Date() } }, { endDate: null }],
-    }).lean();
-    if (activeUserPlans.length === 0) {
-        return FREE_ALERT_BASE;
-    }
-    const plans = await PlanModel.find({ _id: { $in: activeUserPlans.map((up: { planId: unknown }) => up.planId) } }).lean();
-    const userRights = calculateUserPlan(plans);
-    return userRights.smartAlerts || FREE_ALERT_BASE;
-};
-
 export const createSmartAlertMutation = async ({
     user,
     body,
@@ -85,12 +66,8 @@ export const createSmartAlertMutation = async ({
         throw new AppError('Unauthorized', 401, 'UNAUTHORIZED');
     }
 
-    const planLimit = await resolvePlanLimit(userId);
     await resetMonthlyCycleForUser({ userId });
-
-    const { wallet, activePaidSlots } = await fetchSmartAlertSlotState(userId);
-
-    const monthlyUsed = Number(wallet?.monthlyFreeAlertsUsed || 0);
+    const { freeAlertBase: planLimit, monthlyUsed, activePaidSlots } = await fetchSmartAlertSlotState(userId);
     const requiresWalletSlot = monthlyUsed >= planLimit;
 
     if (requiresWalletSlot && activePaidSlots <= 0) {
@@ -119,7 +96,7 @@ export const createSmartAlertMutation = async ({
         // P0-6: routed through the entitlements-owned write API — the increment now
         // runs inside a transaction (opening its own session when the caller has none),
         // fixing the previous no-session write (D-03).
-        await incrementMonthlyUsage({ userId, field: 'monthlyFreeAlertsUsed', amount: 1 });
+        await incrementMonthlyUsage({ userId, field: 'monthlyFreeAlertsUsed', amount: 1, limit: planLimit });
     }
 
     return SmartAlertModel.create({

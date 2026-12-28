@@ -30,10 +30,11 @@ jest.mock('../../../models/UserWallet', () => ({
 jest.mock('../../../models/Plan', () => ({
   __esModule: true,
   default: {
-    findOne: () => mockPlan(),
+    findOne: (filter: unknown) => mockPlan(filter),
   },
 }));
 
+jest.mock('../../../models/UserPlan', () => ({ __esModule: true, default: { find: jest.fn() } }));
 jest.mock('../../../models/Entitlement', () => ({ __esModule: true, default: {} }));
 jest.mock('../../../models/CreditTransaction', () => ({ __esModule: true, default: { create: jest.fn() } }));
 jest.mock('../../../models/Ad', () => ({ __esModule: true, default: {} }));
@@ -53,6 +54,7 @@ jest.mock('../../../utils/redisCache/invalidation', () => ({
 }));
 
 import { invalidatePlansWallet } from '../../../utils/redisCache/invalidation';
+import UserPlan from '../../../models/UserPlan';
 import CreditTransaction from '../../../models/CreditTransaction';
 import { AdSlotService, getAdPostingBalance } from '../../../domains/boosts/application/services/AdSlotService';
 import { getPostingBalanceByUserId } from '../../../domains/payments/application/WalletQueryService';
@@ -85,6 +87,8 @@ describe('ad-slot balance agreement (C-15)', () => {
     const viaBoosts = await getAdPostingBalance(USER_ID);
     const viaPayments = await getPostingBalanceByUserId(USER_ID);
     expect(viaPayments).toEqual(viaBoosts);
+    expect(mockPlan).toHaveBeenCalledWith({ type: 'FREE_DEFAULT', isDefault: true, active: true, isSystemPlan: true });
+    expect(UserPlan.find).not.toHaveBeenCalled();
   });
 
   it('computes the documented balance shape from wallet state', async () => {

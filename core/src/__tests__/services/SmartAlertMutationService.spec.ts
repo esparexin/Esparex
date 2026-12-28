@@ -1,17 +1,12 @@
 jest.mock('../../domains/payments', () => ({
-    calculateUserPlan: jest.fn(),
     consumeCredit: jest.fn(),
     credit: jest.fn(),
     WalletModel: {
         findOne: jest.fn(),
     },
-    UserPlanModel: {
-        find: jest.fn(),
-    },
-    PlanModel: {
-        find: jest.fn(),
-    },
 }));
+const mockFindDefault = jest.fn();
+jest.mock('../../models/Plan', () => ({ __esModule: true, default: { findOne: (...args: unknown[]) => mockFindDefault(...args) } }));
 
 jest.mock('../../models/UserWallet', () => ({
     __esModule: true,
@@ -54,7 +49,7 @@ jest.mock('../../domains/location/application/LocationNormalizer', () => ({
 }));
 
 import mongoose from 'mongoose';
-import { calculateUserPlan, PlanModel, UserPlanModel, consumeCredit, credit, WalletModel } from '../../domains/payments';
+import { consumeCredit, credit, WalletModel } from '../../domains/payments';
 import UserWallet from '../../models/UserWallet';
 import Entitlement from '../../models/Entitlement';
 import { SmartAlertModel } from '../../domains/notifications/application/SmartAlertService';
@@ -72,9 +67,6 @@ import { incrementMonthlyUsage } from '../../domains/entitlements/application/En
 
 const mockedIncrementMonthlyUsage = incrementMonthlyUsage as jest.Mock;
 
-const mockedCalculateUserPlan = calculateUserPlan as jest.Mock;
-const mockedUserPlanFind = UserPlanModel.find as jest.Mock;
-const mockedPlanFind = PlanModel.find as jest.Mock;
 const mockedConsumeCredit = consumeCredit as jest.Mock;
 const mockedCredit = credit as jest.Mock;
 const mockedWalletFindOne = WalletModel.findOne as jest.Mock;
@@ -104,19 +96,13 @@ const makeAlert = (overrides: Record<string, unknown> = {}) => ({
 beforeEach(() => {
     jest.clearAllMocks();
 
-    mockedUserPlanFind.mockReturnValue({
-        lean: jest.fn().mockResolvedValue([{ planId: new mongoose.Types.ObjectId() }]),
-    });
-    mockedPlanFind.mockReturnValue({
-        lean: jest.fn().mockResolvedValue([{}]),
-    });
+    mockFindDefault.mockResolvedValue({ limits: { smartAlerts: 1 } });
     mockedWalletFindOne.mockReturnValue({
         lean: jest.fn().mockResolvedValue({ smartAlertSlots: 2 }),
     });
     mockedUserWalletFindOne.mockReturnValue({
         lean: jest.fn().mockResolvedValue({ smartAlertSlots: 2, monthlyFreeAlertsUsed: 0 }),
     });
-    mockedCalculateUserPlan.mockReturnValue({ smartAlerts: 1 });
     mockedSmartAlertModel.countDocuments.mockResolvedValue(0);
     mockedSmartAlertModel.create.mockImplementation(async (payload: Record<string, unknown>) => ({
         ...payload,
@@ -132,8 +118,15 @@ beforeEach(() => {
 });
 
 describe('SmartAlertMutationService', () => {
+    it('does not spend or grant a slot for zero free allowance and no paid credits', async () => {
+        mockFindDefault.mockResolvedValueOnce({ limits: { smartAlerts: 0 } });
+        await expect(createSmartAlertMutation(phoneAlert('No slots'))).rejects.toMatchObject({ statusCode: 403 });
+        expect(mockedConsumeCredit).not.toHaveBeenCalled();
+        expect(mockedIncrementMonthlyUsage).not.toHaveBeenCalled();
+        expect(mockedSmartAlertModel.create).not.toHaveBeenCalled();
+    });
+
     it('consumes a wallet slot when creating beyond the monthly plan limit', async () => {
-        mockedCalculateUserPlan.mockReturnValue({ smartAlerts: 1 });
         mockedUserWalletFindOne.mockReturnValue({
             lean: jest.fn().mockResolvedValue({ smartAlertSlots: 3, monthlyFreeAlertsUsed: 1 }),
         });
@@ -158,7 +151,6 @@ describe('SmartAlertMutationService', () => {
     });
 
     it('throws 403 AppError when monthly plan limit is reached and no active paid slots are available', async () => {
-        mockedCalculateUserPlan.mockReturnValue({ smartAlerts: 1 });
         mockedUserWalletFindOne.mockReturnValue({
             lean: jest.fn().mockResolvedValue({ smartAlertSlots: 2, monthlyFreeAlertsUsed: 1 }),
         });
@@ -218,10 +210,14 @@ describe('SmartAlertMutationService', () => {
         expect(mockedCredit).not.toHaveBeenCalled();
     });
 
+    it('bounds the atomic increment by the current Admin limit', async () => {
+        mockFindDefault.mockResolvedValueOnce({ limits: { smartAlerts: 7 } });
+        await createSmartAlertMutation(phoneAlert('Configured'));
+        expect(mockedIncrementMonthlyUsage).toHaveBeenCalledWith(expect.objectContaining({ limit: 7 }));
+    });
+
     it('grants baseline 2 free smart alerts to free users without active plans and increments monthly usage', async () => {
-        mockedUserPlanFind.mockReturnValue({
-            lean: jest.fn().mockResolvedValue([]),
-        });
+        mockFindDefault.mockResolvedValue({ limits: { smartAlerts: 2 } });
         mockedUserWalletFindOne.mockReturnValue({
             lean: jest.fn().mockResolvedValue({ monthlyFreeAlertsUsed: 0 }),
         });
@@ -232,7 +228,7 @@ describe('SmartAlertMutationService', () => {
         // P0-6: monthly usage increments funnel through the entitlements-owned
         // write API (transactional — the old no-session UserWallet.updateOne is gone).
         expect(mockedIncrementMonthlyUsage).toHaveBeenCalledWith(
-            expect.objectContaining({ field: 'monthlyFreeAlertsUsed', amount: 1 })
+            expect.objectContaining({ field: 'monthlyFreeAlertsUsed', amount: 1, limit: 2 })
         );
         expect(mockedSmartAlertModel.create).toHaveBeenCalled();
         expect(alert).toBeDefined();

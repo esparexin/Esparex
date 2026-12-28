@@ -22,7 +22,7 @@ export interface RawDashboardData {
   userPlan?: unknown;
   planCatalogItem?: unknown;
   userWallet?: unknown;
-  postingBalance: Pick<AdPostingBalance, 'freeLimit' | 'freeUsed' | 'freeRemaining'>;
+  postingBalance: Pick<AdPostingBalance, 'freeLimit' | 'freeUsed' | 'freeRemaining'> & { freeAlertSlotsBase: number; monthlyFreeAlertsUsed: number };
   entitlements?: unknown[];
   boosts?: unknown[];
   creditTransactions?: unknown[];
@@ -76,6 +76,7 @@ export class PlansWalletMapper {
       monthlyFreeAdsTotal: balance.freeLimit,
       monthlyFreeAdsUsed: balance.freeUsed,
       monthlyFreeAdsRemaining: balance.freeRemaining,
+      monthlyFreeAlertsUsed: balance.monthlyFreeAlertsUsed,
       nextMonthlyResetDate: nextMonthlyResetDate(),
     };
   }
@@ -84,7 +85,7 @@ export class PlansWalletMapper {
     return {
       userId: String(userWallet?.userId || ''),
       ...this.monthlyAllowance(balance),
-      ...resolveDashboardCredits(userWallet, entitlements),
+      ...resolveDashboardCredits(balance.freeAlertSlotsBase, userWallet, entitlements),
     };
   }
 

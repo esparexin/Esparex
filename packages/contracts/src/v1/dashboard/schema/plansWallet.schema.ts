@@ -19,6 +19,7 @@ export const walletSummarySchema = z.object({
   spotlightCredits: z.number().min(0),
   topAdCredits: z.number().min(0),
   smartAlertSlots: z.number().min(0),
+  monthlyFreeAlertsUsed: z.number().int().nonnegative().optional(),
   freeAlertSlotsBase: z.number().min(0),
   paidAlertSlots: z.number().min(0),
   nextMonthlyResetDate: z.string().nullable().optional(),

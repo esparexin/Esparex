@@ -49,7 +49,7 @@ export const getCreditWalletSummary = async (req: Request, res: Response) => {
 
     const [balance, snapshot] = await Promise.all([
       getAdPostingBalance(userId),
-      DashboardFacade.getDashboardSnapshot(userId).catch(() => null),
+      DashboardFacade.getDashboardSnapshot(userId),
     ]);
 
     const summary: CreditWalletSummaryPayload = {
@@ -72,7 +72,7 @@ export const getCreditWalletSummary = async (req: Request, res: Response) => {
       totalRemaining: balance.totalRemaining,
       adCredits: balance.totalRemaining,
       spotlightCredits: snapshot?.wallet?.spotlightCredits ?? 0,
-      smartAlertSlots: snapshot?.wallet?.smartAlertSlots ?? 2,
+      smartAlertSlots: snapshot.wallet.smartAlertSlots,
     };
 
     res.json(respond({ success: true, data: summary }));

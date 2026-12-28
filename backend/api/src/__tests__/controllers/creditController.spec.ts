@@ -109,16 +109,9 @@ describe('creditController', () => {
 
         await getCreditWalletSummary(req as Request, res as Response);
 
-        expect(res.json).toHaveBeenCalledWith(
-            expect.objectContaining({
-                success: true,
-                data: expect.objectContaining({
-                    totalRemaining: 2,
-                    adCredits: 2,
-                    spotlightCredits: 0,
-                    smartAlertSlots: 2,
-                }),
-            })
-        );
+        // Fall back to the error envelope, never a successful response with invented slots.
+        expect(res.status).toHaveBeenCalledWith(500);
+        expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ success: false }));
+        expect(res.json).not.toHaveBeenCalledWith(expect.objectContaining({ success: true }));
     });
 });
