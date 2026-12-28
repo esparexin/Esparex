@@ -31,6 +31,8 @@ export function usePlanDashboard({
   const refetch = buying && catalog ? catalog.fetchDynamicPlans : wallet.refetch;
 
   const handleTabSwitch = (tab: DashboardHubTab) => {
+    // Wallet and invoices open the catalog without changing the account route.
+    if (tab === 'BUY_PLANS') void catalog?.fetchDynamicPlans();
     setActiveTab(tab);
     trackPlansWalletEvent('plans_tab_switched', { tabName: tab });
   };
