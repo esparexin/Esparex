@@ -12,7 +12,7 @@ import CreditTransaction from "../../../../models/CreditTransaction";
 import { AppError } from "../../../../shared-kernel/errors/AppError";
 import { BusinessErrorCode } from "@esparex/contracts";
 import { getMonthlyCycleStart as canonicalGetMonthlyCycleStart, readUniqueWallet, resetMonthlyCycleForUser, adjustWalletCredits, incrementMonthlyUsage } from "../../../entitlements/application/EntitlementWalletWriter";
-import { getActiveFreeDefaultPlan } from "../../../payments/application/planQueryHelpers";
+import { configuredLimit, getActiveFreeDefaultPlan } from "../../../payments/application/planQueryHelpers";
 import logger from "../../../../utils/logger";
 import { invalidatePlansWallet } from "../../../../utils/redisCache/invalidation";
 
@@ -21,8 +21,7 @@ type FreePlanRead = ReturnType<typeof getActiveFreeDefaultPlan>;
 export async function getMonthlyFreeAdSlotLimit(source?: FreePlanRead): Promise<number> {
     try {
         const plan = await (source ?? getActiveFreeDefaultPlan());
-        const limit = plan.limits?.maxAds ?? plan.credits;
-        if (typeof limit === 'number' && Number.isSafeInteger(limit) && limit >= 0) return limit;
+        return configuredLimit(plan, 'maxAds');
     } catch {
         logger.error('Default plan read failed');
     }

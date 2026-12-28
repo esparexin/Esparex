@@ -14,7 +14,7 @@ export const planFormSchema = z.object({
     durationDays: z.number({ error: "Validity must be a number" }).int("Validity must be an integer").min(0, "Validity cannot be negative"),
     isDefault: z.boolean(),
     active: z.boolean(),
-    maxAds: z.number({ error: "Ad Slots must be a number" }).int().min(0),
+    maxAds: z.number({ error: "Ad Slots must be a number" }).int().min(0).optional(),
     maxServices: z.number({ error: "Max Services must be a number" }).int().min(0).optional(),
     maxParts: z.number({ error: "Max Parts must be a number" }).int().min(0).optional(),
     spotlightCredits: z.number({ error: "Spotlight Credits must be a number" }).int().min(0),

@@ -62,7 +62,7 @@ export function planToForm(plan: Plan): PlanFormValues {
     durationDays: plan.durationDays ?? 30,
     isDefault: plan.isDefault ?? false,
     active: plan.status ? plan.status === "ACTIVE" : Boolean(plan.active),
-    maxAds: plan.limits?.maxAds ?? legacyCredits ?? 0,
+    maxAds: plan.type === "FREE_DEFAULT" ? plan.limits?.maxAds : plan.limits?.maxAds ?? legacyCredits,
     maxServices: plan.limits?.maxServices,
     maxParts: plan.limits?.maxParts,
     spotlightCredits: plan.limits?.spotlightCredits ?? legacyCredits ?? 0,
@@ -101,7 +101,7 @@ export function formToPayload(f: PlanFormValues) {
     active: f.active,
     status: f.active ? "ACTIVE" : "INACTIVE",
     credits: primaryCredits,
-    limits: isFreePlan ? { maxAds: primaryCredits, maxServices: f.maxServices, maxParts: f.maxParts, smartAlerts: f.smartAlerts } : {},
+    limits: isFreePlan ? { maxAds: f.maxAds, maxServices: f.maxServices, maxParts: f.maxParts, smartAlerts: f.smartAlerts } : {},
     features: {
       priorityWeight: (f.type === "BOOST_AD" || f.type === "SPOTLIGHT") ? (Number(f.priorityWeight) || 1) : 1,
       canEditAd: true,

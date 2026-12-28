@@ -12,11 +12,12 @@ it.each([0, 8])("maps default monthly slots to the plan limit (%i)", maxAds => {
 it("requires explicit inventory and alert limits without copying ad credits", () => {
     const form = planToForm({
         id: "free", code: "FREE", name: "Free", type: "FREE_DEFAULT", userType: "both",
-        active: true, credits: 7, price: 0, currency: "INR", limits: { maxAds: 7 },
+        active: true, credits: 7, price: 0, currency: "INR", limits: {},
     });
+    expect(form.maxAds).toBeUndefined();
     expect(form.smartAlerts).toBeUndefined();
     expect(planFormSchema.safeParse(form).success).toBe(false);
-    const valid = planFormSchema.parse({ ...form, maxServices: 0, maxParts: 3, smartAlerts: 0 });
+    const valid = planFormSchema.parse({ ...form, maxAds: 7, maxServices: 0, maxParts: 3, smartAlerts: 0 });
     expect(formToPayload(valid).limits).toEqual({ maxAds: 7, maxParts: 3, maxServices: 0, smartAlerts: 0 });
 });
 

@@ -43,7 +43,7 @@ export const getActiveFreeDefaultPlan = async (): Promise<IPlan> => {
     return plan;
 };
 
-type FreeLimit = 'maxServices' | 'maxParts' | 'smartAlerts';
+type FreeLimit = 'maxAds' | 'maxServices' | 'maxParts' | 'smartAlerts';
 
 export function configuredLimit(plan: IPlan, field: FreeLimit): number {
     const value = plan.limits?.[field];

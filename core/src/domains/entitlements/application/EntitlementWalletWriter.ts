@@ -127,16 +127,15 @@ export async function resetMonthlyCycleForUser(params: {
         ? await readUniqueWallet(userId, session)
         : await UserWallet.findOne({ userId }).session(session ?? null).lean();
 
-    const marker = existingWallet?.lastMonthlyReset;
-    if (marker && !(new Date(marker).getTime() < cycleStart.getTime())) return;
+    if (!existingWallet) throw new AppError('Wallet unavailable.', 503, 'SERVICE_UNAVAILABLE');
+    const marker = existingWallet.lastMonthlyReset;
+    if (marker && marker >= cycleStart) return;
 
+    // Match the observed cycle so a delayed reset cannot erase newer usage.
     await UserWallet.updateOne(
-        { userId },
-        {
-            $setOnInsert: { userId, adCredits: 0 },
-            $set: buildMonthlyResetSet(cycleStart),
-        },
-        { upsert: true, session }
+        { userId, lastMonthlyReset: marker ?? null },
+        { $set: buildMonthlyResetSet(cycleStart) },
+        { upsert: false, session }
     );
 }
 

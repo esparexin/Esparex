@@ -190,7 +190,7 @@ describe('SmartAlertQueryService - getSmartAlertQuotaForUser', () => {
     it.each([0, 7])('uses the configured free limit %i independently of the stored wallet base', async smartAlerts => {
         mockFindDefault.mockResolvedValue({ limits: { smartAlerts } });
         (UserWallet.findOne as jest.Mock).mockReturnValue({
-            lean: jest.fn().mockResolvedValue({ monthlyFreeAlertsUsed: 0, smartAlertSlots: 2 }),
+            lean: jest.fn().mockResolvedValue({ monthlyFreeAlertsUsed: 0, smartAlertSlots: 9 }),
         });
         await expect(getSmartAlertQuotaForUser(userId)).resolves.toMatchObject({ limit: smartAlerts, remaining: smartAlerts });
     });

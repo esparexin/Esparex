@@ -1,13 +1,11 @@
 import { configuredLimit, getActiveFreeDefaultPlan } from '../../payments/application/planQueryHelpers';
 import { getMonthlyCycleStart } from '../../entitlements/application/EntitlementWalletWriter';
-import { walletPaidAlerts } from '@esparex/shared';
 import { AppError } from '../../../shared-kernel/errors/AppError';
 import UserWallet from '../../../models/UserWallet';
 import Entitlement from '../../../models/Entitlement';
 
 interface SmartAlertWalletSnapshot {
     lastMonthlyReset?: Date;
-    smartAlertSlots?: unknown;
     monthlyFreeAlertsUsed?: unknown;
 }
 
@@ -39,10 +37,7 @@ export const fetchSmartAlertSlotState = async (userId: string, source = getActiv
         }).lean(),
     ]);
 
-    const entitlements = rawEntitlements as { remaining?: unknown }[];
-    const activePaidSlots = entitlements.length > 0
-        ? entitlements.reduce((acc, e) => acc + (typeof e.remaining === 'number' ? e.remaining : 0), 0)
-        : walletPaidAlerts(wallet?.smartAlertSlots);
+    const activePaidSlots = rawEntitlements.reduce((total, entry) => total + entry.remaining, 0);
 
     return {
         monthlyUsed: monthlyAlertUsage(wallet),

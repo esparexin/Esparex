@@ -152,7 +152,7 @@ describe('SmartAlertMutationService', () => {
 
     it('throws 403 AppError when monthly plan limit is reached and no active paid slots are available', async () => {
         mockedUserWalletFindOne.mockReturnValue({
-            lean: jest.fn().mockResolvedValue({ smartAlertSlots: 2, monthlyFreeAlertsUsed: 1 }),
+            lean: jest.fn().mockResolvedValue({ smartAlertSlots: 9, monthlyFreeAlertsUsed: 1 }),
         });
         (Entitlement.find as jest.Mock).mockReturnValue({
             lean: jest.fn().mockResolvedValue([]),

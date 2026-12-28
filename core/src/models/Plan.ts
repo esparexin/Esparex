@@ -42,7 +42,7 @@ const PlanSchema = new Schema<IPlan>(
         durationDays: { type: Number, default: 30 }, // Default 30 days
 
         limits: {
-            maxAds: { type: Number, default: 0 },
+            maxAds: { type: Number, default: defaultPackLimit, min: 0 },
             maxServices: { type: Number, default: defaultPackLimit, min: 0 },
             maxParts: { type: Number, default: defaultPackLimit, min: 0 },
             smartAlerts: { type: Number, default: defaultPackLimit, min: 0 },
