@@ -13,6 +13,7 @@ import {
 interface AdCardGridProps {
   ad: AdCardData;
   isSaved?: boolean;
+  expired?: boolean;
   /**
    * IMPORTANT: Stabilize with useCallback at the call site.
    */
@@ -29,6 +30,7 @@ interface AdCardGridProps {
 export const AdCardGrid = memo(function AdCardGrid({
   ad,
   isSaved,
+  expired = false,
   onToggleSave,
   onClick,
   showBusinessBadge = true,
@@ -45,6 +47,7 @@ export const AdCardGrid = memo(function AdCardGrid({
       {/* Image section — AdCardCover handles promotion + verified badges internally */}
       <AdCardCover
         ad={ad}
+        expired={expired}
         imageUrl={imageUrl}
         priority={priority}
         showBusinessBadge={showBusinessBadge}
@@ -53,7 +56,7 @@ export const AdCardGrid = memo(function AdCardGrid({
       />
 
       <CardContent className={gridCardLayout.content}>
-        <AdCardMeta ad={ad} href={resolvedHref} onClick={onClick} variant="default" />
+        <AdCardMeta ad={ad} {...(expired ? {} : { href: resolvedHref, onClick })} variant="default" />
       </CardContent>
       <AdCardActions
         adId={adId}

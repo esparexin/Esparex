@@ -2,6 +2,7 @@ import React from 'react';
 import { FlatList, ActivityIndicator, RefreshControl } from 'react-native';
 import { Screen, Container, AppButton } from '@esparex/mobile-ui';
 import { base } from '@esparex/design-tokens';
+import { LISTING_STATUS } from '@esparex/contracts';
 import { AccountHeader } from '../../../common/components/AccountHeader';
 import { EmptyState } from '../../../common/components/EmptyState';
 import { ErrorState } from '../../../common/components/ErrorState';
@@ -31,6 +32,7 @@ export function SavedAdsScreen({ onPressListing, onExploreListings, onBack }: Sa
   const renderItem = ({ item }: { item: Listing }) => (
     <ListingCard
       listing={item}
+      expired={item.status === LISTING_STATUS.EXPIRED}
       onPress={(id) => onPressListing?.(id)}
       isSaved={true}
       onToggleSave={handleToggleFavorite}

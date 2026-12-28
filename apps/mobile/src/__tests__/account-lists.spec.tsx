@@ -1,5 +1,6 @@
 import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { ListingMapper } from '../features/listings/infrastructure/mappers/ListingMapper';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SavedAdsScreen } from '../features/listings/presentation/screens/SavedAdsScreen';
 import { TransactionHistoryScreen } from '../features/payment/presentation/screens/TransactionHistoryScreen';
@@ -12,13 +13,46 @@ jest.mock('../providers/AuthProvider', () => ({ useAuth: () => ({ status: mockSt
 jest.mock('../navigation/navigationRef', () => ({ navigate: jest.fn() }));
 jest.mock('../bootstrap', () => ({
   services: {
-    listingService: { getSavedListings: jest.fn() },
+    listingService: { getSavedListings: jest.fn(), toggleSaveListing: jest.fn() },
     paymentService: { getTransactionHistory: jest.fn() },
   },
 }));
 jest.mock('lucide-react-native', () => {
   const { View } = require('react-native');
   return new Proxy({}, { get: () => View });
+});
+
+beforeEach(() => {
+  jest.mocked(services.listingService.getSavedListings).mockReset();
+});
+
+it('disables expired saved listings independently of Unsave and follows refreshed status', async () => {
+  mockStatus = 'authenticated';
+  const client = new QueryClient();
+  const open = jest.fn();
+  const read = jest.mocked(services.listingService.getSavedListings);
+  const part = ListingMapper.mapAdToListing({ id: 'part', title: 'Charging board', status: 'expired' });
+  const live = { ...part, status: 'live' };
+  read.mockResolvedValueOnce([part]).mockResolvedValueOnce([live]).mockResolvedValueOnce([part]).mockResolvedValueOnce([]);
+  const screen = render(
+    <QueryClientProvider client={client}>
+      <SavedAdsScreen onPressListing={open} />
+    </QueryClientProvider>
+  );
+  await screen.findByText('Expired');
+  const card = () => screen.getByRole('button', { name: /^Charging board/ });
+  expect(card().props.accessibilityState.disabled).toBe(true);
+  fireEvent.press(card());
+  expect(open).not.toHaveBeenCalled();
+  await client.invalidateQueries();
+  await waitFor(() => expect(card().props.accessibilityState.disabled).toBe(false));
+  fireEvent.press(card());
+  expect(open).toHaveBeenCalledWith(part.id);
+  await client.invalidateQueries();
+  await screen.findByText('Expired');
+  fireEvent.press(screen.getByLabelText('Remove Charging board from saved'));
+  await screen.findByText('No Saved Ads Yet');
+  expect(services.listingService.toggleSaveListing).toHaveBeenCalledWith(part.id, true);
 });
 
 describe.each([

@@ -5,6 +5,7 @@ import type { FavoriteState } from './ListingFavoriteButton';
 
 export interface ListingCardProps extends FavoriteState {
   listing: Listing;
+  expired?: boolean;
   onPress: (id: string) => void;
   onToggleSave?: (id: string) => void;
 }
