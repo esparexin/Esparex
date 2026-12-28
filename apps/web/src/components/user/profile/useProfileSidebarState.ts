@@ -40,7 +40,7 @@ export function useProfileSidebarState({
 
   const { data: adCounts = {} } = useMyListingsStatsQuery({ enabled: activeTab === "mylistings" && !!user });
 
-  const { dynamicPlans, isError: plansError } = useDynamicPlans(activeTab, user);
+  const plansState = useDynamicPlans(activeTab, user);
   const needsReason = activeTab === "personal" && user?.businessStatus === "rejected";
   const business = useBusiness(user, undefined, {
     enabled: activeTab === "business" || needsReason,
@@ -89,7 +89,7 @@ export function useProfileSidebarState({
     normalizedBusinessStatus,
     adCounts,
     chatUnreadCount,
-    plansState: { dynamicPlans, isError: plansError },
+    plansState,
     businessState, rejectionReason,
     smartAlertsState,
     deleteAccountState: { showDeleteDialog, setShowDeleteDialog, deleteConfirmText, setDeleteConfirmText, deleteReason, setDeleteReason, deleteFeedback, setDeleteFeedback, deleteAccountErrors, deleteAccountGlobalError, isDeleting, handleDeleteAccount },

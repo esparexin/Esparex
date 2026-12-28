@@ -116,39 +116,20 @@ export const entitlementSchema = z.object({
   updatedAt: z.string(),
 });
 
+const postingStateSchema = z.object({
+  allowed: z.boolean(),
+  reason: z.enum(['OK', 'QUOTA_EXHAUSTED', 'ACTIVE_LIMIT_REACHED', 'VERIFICATION_REQUIRED', 'SERVICE_UNAVAILABLE']),
+  action: z.enum(['POST', 'BUY_AD_PACK', 'UPGRADE_PLAN', 'RENEW_SUBSCRIPTION', 'VERIFY_BUSINESS', 'COMPLETE_PROFILE', 'CONTACT_SUPPORT']),
+  limit: z.number(),
+  used: z.number(),
+  remaining: z.number(),
+  paidCredits: z.number().optional(),
+  resetDate: z.string().optional(),
+});
+
 export const postingEntitlementMatrixSchema = z.object({
-  ads: z.object({
-    allowed: z.boolean(),
-    reason: z.string(),
-    action: z.string(),
-    limit: z.number(),
-    used: z.number(),
-    remaining: z.number(),
-    paidCredits: z.number().optional(),
-    resetDate: z.string().optional(),
-  }),
-  services: z.object({
-    allowed: z.boolean(),
-    reason: z.string(),
-    action: z.string(),
-    limit: z.number(),
-    used: z.number(),
-    remaining: z.number(),
-  }),
-  spareParts: z.object({
-    allowed: z.boolean(),
-    reason: z.string(),
-    action: z.string(),
-    limit: z.number(),
-    used: z.number(),
-    remaining: z.number(),
-  }),
-  smartAlerts: z.object({
-    allowed: z.boolean(),
-    reason: z.string(),
-    action: z.string(),
-    limit: z.number(),
-    used: z.number(),
-    remaining: z.number(),
-  }),
+  ads: postingStateSchema,
+  services: postingStateSchema,
+  spareParts: postingStateSchema,
+  smartAlerts: postingStateSchema,
 });

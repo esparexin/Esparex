@@ -8,7 +8,7 @@ export function usePostAdWizardContentModel({ navigateTo }: { navigateTo: PostAd
   const { currentStep, isEditMode, isSubmitting, submittedAd, formError } = usePostAdFlow();
   const { isUploadingImages } = usePostAdImages();
   const { prevStep, nextStep, submitAd } = usePostAdAction();
-  const { entitlement, isAllowed, isLoading: isLoadingEntitlement } = usePostingEntitlement("ads");
+  const { entitlement, isAllowed, isLoading: isLoadingEntitlement, refetch } = usePostingEntitlement("ads", !isEditMode);
 
   const handleGoHome = useCallback(() => navigateTo("home"), [navigateTo]);
   const handleGoMyAds = useCallback(() => navigateTo("my-ads"), [navigateTo]);
@@ -24,7 +24,7 @@ export function usePostAdWizardContentModel({ navigateTo }: { navigateTo: PostAd
 
     return {
         currentStep, isEditMode, isSubmitting, submittedAd, formError, prevStep, nextStep, submitAd,
-        entitlement, isAllowed, isLoadingEntitlement, handleGoHome, handleGoMyAds, handleGoPlans,
+        entitlement, isAllowed, isLoadingEntitlement, refetch, handleGoHome, handleGoMyAds, handleGoPlans,
         handleClose, isButtonDisabled,
     };
 }

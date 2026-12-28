@@ -13,11 +13,12 @@ export interface PlanQuery {
 /**
  * Get available plans
  */
-export async function getPlans(query?: PlanQuery): Promise<Plan[]> {
+export async function getPlans(query?: PlanQuery, options?: { silent?: boolean }): Promise<Plan[]> {
     try {
         const { data: result } = await toApiResult<Plan[]>(
             apiClient.get(API_ROUTES.USER.PAYMENT_PLANS, {
-                params: query
+                params: query,
+                ...options
             })
         );
 

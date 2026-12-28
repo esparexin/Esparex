@@ -1,5 +1,5 @@
 import UserPlan from '../../../models/UserPlan';
-import UserWallet from '../../../models/UserWallet';
+import { readPostingSnapshot } from '../../boosts/application/services/AdSlotService';
 import Entitlement from '../../../models/Entitlement';
 import Boost from '../../../models/Boost';
 import Ad from '../../../models/Ad';
@@ -7,6 +7,8 @@ import CreditTransaction from '../../../models/CreditTransaction';
 import Transaction from '../../../models/Transaction';
 import { PlansWalletMapper, type RawAdMetadata } from '../mappers/PlansWalletMapper';
 import { plansWalletV1Schema, type PlansWalletV1DTO } from '@esparex/contracts';
+import { CACHE_KEYS } from '../../../utils/redisCache/constants';
+import { invalidatePlansWallet } from '../../../utils/redisCache/invalidation';
 import redis from '../../../config/redis';
 
 export class DashboardFacade {
@@ -22,9 +24,11 @@ export class DashboardFacade {
     }
 
     // Attempt Redis cache read first
-    const cached = await this.getCachedSnapshot(userId);
+    const [cached, { wallet, balance }] = await Promise.all([
+      this.getCachedSnapshot(userId), readPostingSnapshot(userId),
+    ]);
     if (cached) {
-      return cached;
+      return { ...cached, wallet: { ...cached.wallet, ...PlansWalletMapper.monthlyAllowance(balance) } };
     }
 
     // Lookup user listings to query active boosts correctly
@@ -48,14 +52,12 @@ export class DashboardFacade {
 
     const [
       userPlanResult,
-      userWalletResult,
       entitlementsResult,
       boostsResult,
       creditTxResult,
       paymentTxResult,
     ] = await Promise.allSettled([
       UserPlan.findOne({ userId, status: 'active' }).populate('planId').lean(),
-      UserWallet.findOne({ userId }).lean(),
       Entitlement.find({ userId }).sort({ createdAt: -1 }).lean(),
       userAdIds.length > 0
         ? Boost.find({ entityId: { $in: userAdIds }, isActive: true, endsAt: { $gte: new Date() } }).lean()
@@ -65,11 +67,10 @@ export class DashboardFacade {
     ]);
 
     // A failed read must never become a cached zero balance or empty history.
-    for (const result of [userPlanResult, userWalletResult, entitlementsResult, boostsResult, creditTxResult, paymentTxResult]) {
+    for (const result of [userPlanResult, entitlementsResult, boostsResult, creditTxResult, paymentTxResult]) {
       if (result.status === 'rejected') throw result.reason;
     }
     const userPlan = userPlanResult.status === 'fulfilled' ? userPlanResult.value : undefined;
-    const userWallet = userWalletResult.status === 'fulfilled' ? userWalletResult.value : undefined;
     const rawEntitlements = entitlementsResult.status === 'fulfilled' ? entitlementsResult.value || [] : [];
 
     // Batch resolve planName & durationDays from Transaction.planSnapshot via sourceId (0 N+1 queries)
@@ -115,7 +116,8 @@ export class DashboardFacade {
 
     const snapshot = plansWalletV1Schema.parse(PlansWalletMapper.mapToV1DTO({
       userPlan: userPlan || undefined,
-      userWallet: userWallet || undefined,
+      userWallet: wallet,
+      postingBalance: balance,
       entitlements,
       boosts,
       creditTransactions,
@@ -135,7 +137,7 @@ export class DashboardFacade {
   public static async getCachedSnapshot(userId: string): Promise<PlansWalletV1DTO | null> {
     try {
       if (!redis) return null;
-      const key = `cache:plans_wallet:${userId}`;
+      const key = CACHE_KEYS.plansWallet(userId);
       const data = await redis.get(key);
       if (!data) return null;
       return plansWalletV1Schema.parse(JSON.parse(data));
@@ -150,7 +152,7 @@ export class DashboardFacade {
   public static async cacheSnapshot(userId: string, snapshot: PlansWalletV1DTO): Promise<void> {
     try {
       if (!redis) return;
-      const key = `cache:plans_wallet:${userId}`;
+      const key = CACHE_KEYS.plansWallet(userId);
       await redis.set(key, JSON.stringify(snapshot), 'EX', this.CACHE_TTL_SECONDS);
     } catch {
       // Ignore cache write errors
@@ -160,13 +162,5 @@ export class DashboardFacade {
   /**
    * Redis Cache Invalidation Helper (Triggered on payment webhook / credit debit / boost apply)
    */
-  public static async invalidateCache(userId: string): Promise<void> {
-    try {
-      if (!redis) return;
-      const key = `cache:plans_wallet:${userId}`;
-      await redis.del(key);
-    } catch {
-      // Ignore cache deletion errors
-    }
-  }
+  public static invalidateCache = invalidatePlansWallet;
 }

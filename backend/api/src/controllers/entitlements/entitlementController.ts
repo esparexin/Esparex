@@ -2,6 +2,7 @@
  * ESPAREX — ENTITLEMENT CONTROLLER
  * Single Source of Truth for user-facing posting entitlement matrix endpoint.
  */
+import { postingEntitlementMatrixSchema } from '@esparex/contracts';
 import { Request, Response } from 'express';
 import { respond } from '../../utils/respond';
 import { sendErrorResponse } from '../../utils/errorResponse';
@@ -22,9 +23,9 @@ export const getPostingEntitlements = async (req: Request, res: Response): Promi
     }
 
     const matrix = await EntitlementOrchestrator.getUserPostingEntitlementMatrix(userId);
-    res.json(respond({ success: true, data: matrix }));
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Failed to fetch posting entitlement matrix';
+    res.json(respond({ success: true, data: postingEntitlementMatrixSchema.parse(matrix) }));
+  } catch {
+    const message = 'Failed to fetch posting entitlement matrix';
     sendErrorResponse(req, res, 500, message);
   }
 };

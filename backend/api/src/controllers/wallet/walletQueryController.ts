@@ -8,7 +8,8 @@
  *
  * Both workspace files now re-export from here.
  */
-import { logger } from '@esparex/core';
+import { postingBalanceSchema } from '@esparex/contracts';
+import { AppError, logger } from '@esparex/core';
 import { TraceContext } from '@esparex/shared';
 import { Request, Response } from 'express';
 import { respond } from '../../utils/respond';
@@ -25,6 +26,9 @@ function walletFailure(req: Request, res: Response, error: unknown) {
         operation: req.route?.path,
         errorType: error instanceof Error ? error.name : 'Unknown',
     });
+    if (error instanceof AppError && error.statusCode === 503) {
+        return sendErrorResponse(req, res, 503, 'Wallet availability cannot be confirmed');
+    }
     return sendErrorResponse(req, res, 500, 'Failed to load wallet data');
 }
 
@@ -83,7 +87,7 @@ export const getPostingBalance = async (req: Request, res: Response) => {
         if (!userId) return sendErrorResponse(req, res, 401, 'Unauthorized');
 
         const balance = await getPostingBalanceByUserId(userId);
-        res.json(respond({ success: true, data: balance }));
+        res.json(respond({ success: true, data: postingBalanceSchema.parse(balance) }));
     } catch (error: unknown) {
         return walletFailure(req, res, error);
     }

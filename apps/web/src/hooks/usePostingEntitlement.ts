@@ -1,78 +1,30 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
-import type { PostingEntitlementMatrixDTO, SingleEntitlementState } from "@esparex/contracts";
+import { useQuery } from "@tanstack/react-query";
+import { postingEntitlementMatrixSchema, type PostingEntitlementMatrixDTO } from "@esparex/contracts";
+import { useAuth } from "@/context/AuthContext";
 import { apiClient } from "@/lib/api/client";
 import { unwrapApiPayload } from "@/lib/api/result";
 
-type ModuleType = "ads" | "services" | "spareParts" | "smartAlerts";
-
-export function usePostingEntitlement(moduleType?: ModuleType) {
-  const [matrix, setMatrix] = useState<PostingEntitlementMatrixDTO | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    async function load() {
-      try {
-        const res = await apiClient.get<unknown>("entitlements/posting");
-        const unwrapped = unwrapApiPayload<PostingEntitlementMatrixDTO>(res);
-        if (isMounted) {
-          if (unwrapped) {
-            setMatrix(unwrapped);
-          } else {
-            setError("Failed to load posting entitlements");
-          }
-        }
-      } catch (err: unknown) {
-        if (isMounted) {
-          const msg = err instanceof Error ? err.message : "Error fetching entitlements";
-          setError(msg);
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    void load();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  const refetch = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const res = await apiClient.get<unknown>("entitlements/posting");
-      const unwrapped = unwrapApiPayload<PostingEntitlementMatrixDTO>(res);
-      if (unwrapped) {
-        setMatrix(unwrapped);
-      } else {
-        setError("Failed to load posting entitlements");
-      }
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Error fetching entitlements";
-      setError(msg);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  const activeEntitlement: SingleEntitlementState | null =
-    matrix && moduleType ? matrix[moduleType] : null;
-
+export function usePostingEntitlement(moduleType: keyof PostingEntitlementMatrixDTO, enabled = true) {
+  const { user } = useAuth();
+  const query = useQuery({
+    queryKey: ["posting-entitlements", user?.id],
+    enabled: enabled && Boolean(user),
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+    queryFn: async () => {
+      const response = await apiClient.get<unknown>("entitlements/posting", { maxRetries: 0, silent: true });
+      return postingEntitlementMatrixSchema.parse(unwrapApiPayload(response));
+    },
+  });
+  const entitlement = query.isError ? null : query.data?.[moduleType] ?? null;
   return {
-    matrix,
-    entitlement: activeEntitlement,
-    isAllowed: activeEntitlement ? activeEntitlement.allowed : true,
-    isLoading,
-    error,
-    refetch,
+    entitlement,
+    isAllowed: entitlement?.allowed === true && entitlement.reason === "OK",
+    isLoading: query.isLoading,
+    refetch: query.refetch,
   };
 }

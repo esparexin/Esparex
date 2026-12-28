@@ -1,9 +1,8 @@
-import { useState, useEffect, useCallback } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { getPlans } from "@/lib/api/user/plans";
 import type { ProfilePlan, ProfilePlanType } from "@/components/user/profile/types";
 import type { User } from "@esparex/contracts";
 import { isApprovedBusiness } from "@/guards/businessGuards";
-import logger from "@/lib/logger";
 
 function getPlanEntitlementFeatures(p: {
     type: string;
@@ -71,18 +70,14 @@ function getPlanEntitlementFeatures(p: {
 }
 
 export function useDynamicPlans(activeTab: string, user: User | null) {
-    const [dynamicPlans, setDynamicPlans] = useState<ProfilePlan[]>([]);
-    const [loadingPlans, setLoadingPlans] = useState(false);
-    const [isError, setIsError] = useState(false);
-
-    const fetchDynamicPlans = useCallback(async () => {
-        setLoadingPlans(true);
-        try {
-            const userType =
-                user?.role === "business" || isApprovedBusiness(user)
-                    ? "business"
-                    : "normal";
-            const data = await getPlans({ userType });
+    const userType = user?.role === "business" || isApprovedBusiness(user) ? "business" : "normal";
+    const query = useQuery({
+        queryKey: ["plans", user?.id, userType],
+        enabled: activeTab === "buyplans" && Boolean(user),
+        retry: false,
+        staleTime: 0,
+        queryFn: async () => {
+            const data = await getPlans({ userType }, { silent: true });
             const mapPlanType = (rawType: string): ProfilePlanType => {
                 switch (rawType) {
                     case "SPOTLIGHT": return "Spotlight";
@@ -104,31 +99,14 @@ export function useDynamicPlans(activeTab: string, user: User | null) {
                 features: getPlanEntitlementFeatures(p),
                 popular: Boolean(p.isDefault),
             }));
-            setDynamicPlans(mapped);
-        } catch (error) {
-            logger.error("Error fetching dynamic plans:", error);
-            setIsError(true);
-            setDynamicPlans([]);
-        } finally {
-            setLoadingPlans(false);
-        }
-    }, [user]);
-
-    useEffect(() => {
-        if (activeTab === 'plans' || activeTab === 'buyplans' || activeTab === 'purchases') {
-            const timeoutId = setTimeout(() => {
-                setIsError(false);
-                void fetchDynamicPlans();
-            }, 0);
-            return () => clearTimeout(timeoutId);
-        }
-        return undefined;
-    }, [activeTab, fetchDynamicPlans]);
+            return mapped;
+        },
+    });
 
     return {
-        dynamicPlans,
-        loadingPlans,
-        isError,
-        fetchDynamicPlans
+        dynamicPlans: query.data ?? [],
+        loadingPlans: query.isPending || (query.isFetching && !query.data),
+        isError: query.isError && !query.isFetching,
+        fetchDynamicPlans: query.refetch,
     };
 }

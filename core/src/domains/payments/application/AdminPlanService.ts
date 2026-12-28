@@ -122,6 +122,10 @@ export const adminUpdatePlan = async (planId: string, payload: Record<string, un
         );
     }
 
+    const { limits, ...fields } = payload;
+    if (existing.type === 'FREE_DEFAULT' && limits && typeof limits === 'object') {
+        payload = { ...fields, ...Object.fromEntries(Object.entries(limits).map(([key, value]) => [`limits.${key}`, value])) };
+    }
     if (payload.isDefault === true && !existing.isDefault) {
         const db = getUserConnection();
         const session = await db.startSession();

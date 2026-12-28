@@ -12,6 +12,7 @@
 const USER_ID = 'user_balance_1';
 const CYCLE_START = new Date(Date.UTC(2026, 9, 1, 0, 0, 0, 0));
 
+const mockPlan = jest.fn().mockResolvedValue({ limits: { maxAds: 5 }, credits: 0 });
 const mockFind = jest.fn();
 const mockFindOne = jest.fn();
 const mockUpdateOne = jest.fn();
@@ -29,7 +30,7 @@ jest.mock('../../../models/UserWallet', () => ({
 jest.mock('../../../models/Plan', () => ({
   __esModule: true,
   default: {
-    findOne: jest.fn().mockResolvedValue({ limits: { maxAds: 5 }, credits: 0 }),
+    findOne: () => mockPlan(),
   },
 }));
 
@@ -47,10 +48,11 @@ jest.mock('../../../domains/payments/application/WalletService', () => ({
   getWallet: jest.fn(),
   TransactionModel: { find: jest.fn(), countDocuments: jest.fn() },
 }));
-jest.mock('../../../domains/payments/application/DashboardFacade', () => ({
-  DashboardFacade: { invalidateCache: jest.fn().mockResolvedValue(undefined) },
+jest.mock('../../../utils/redisCache/invalidation', () => ({
+  invalidatePlansWallet: jest.fn().mockResolvedValue(undefined),
 }));
 
+import { invalidatePlansWallet } from '../../../utils/redisCache/invalidation';
 import CreditTransaction from '../../../models/CreditTransaction';
 import { AdSlotService, getAdPostingBalance } from '../../../domains/boosts/application/services/AdSlotService';
 import { getPostingBalanceByUserId } from '../../../domains/payments/application/WalletQueryService';
@@ -157,6 +159,22 @@ describe('production ad posting during payment containment', () => {
     );
     await expect(AdSlotService.consumeSlot(owner)).rejects.toMatchObject({ statusCode: 409 });
     expect(CreditTransaction.create).toHaveBeenCalledTimes(1);
+    expect(invalidatePlansWallet).toHaveBeenCalledTimes(1);
+    expect(invalidatePlansWallet).toHaveBeenCalledWith(owner);
+  });
+
+  it('uses the configured limit across UTC renewal without writing on reads', async () => {
+    wallets(4);
+    jest.setSystemTime(new Date('2026-11-01T00:00:00Z'));
+    mockPlan.mockResolvedValueOnce({ limits: { maxAds: 8 } });
+    await expect(getAdPostingBalance(USER_ID)).resolves.toMatchObject({ freeUsed: 0, totalRemaining: 8 });
+    expect(mockUpdateOne).not.toHaveBeenCalled();
+  });
+
+  it('rejects a failed plan lookup without substituting a quota', async () => {
+    wallets(1);
+    mockPlan.mockRejectedValueOnce(new Error('offline'));
+    await expect(getAdPostingBalance(USER_ID)).rejects.toMatchObject({ statusCode: 503 });
   });
 
   it('includes only free allowance in spendable balance and never falls through to credits', async () => {

@@ -1,3 +1,4 @@
+import type { useDynamicPlans } from '@/hooks/useDynamicPlans';
 import { useState } from 'react';
 import { usePlansWalletDashboard } from '@/hooks/usePlansWalletDashboard';
 import { type PlanCard } from '../types';
@@ -6,6 +7,7 @@ import type { LedgerFilterType } from '../cards/CreditLedgerFormatters';
 
 export interface PlansTabProps {
   dynamicPlans: PlanCard[];
+  catalog?: ReturnType<typeof useDynamicPlans>;
   currentPlan: string;
   initialTab?: DashboardHubTab;
 }
@@ -13,7 +15,7 @@ export interface PlansTabProps {
 type DashboardHubTab = 'OVERVIEW' | 'CREDIT_HISTORY' | 'INVOICES' | 'BUY_PLANS';
 
 export function usePlanDashboard({
-  dynamicPlans,
+  dynamicPlans, catalog,
   currentPlan,
   initialTab = 'OVERVIEW',
 }: PlansTabProps) {
@@ -22,9 +24,15 @@ export function usePlanDashboard({
   const [historyFilter, setHistoryFilter] = useState<LedgerFilterType>('ALL');
   const [dialogSelectedPlan, setDialogSelectedPlan] = useState<string | null>(null);
   const [isPurchaseDialogOpen, setIsPurchaseDialogOpen] = useState<boolean>(false);
-  const { dashboardData, isLoading, isError, refetch } = usePlansWalletDashboard();
+  const buying = activeTab === 'BUY_PLANS';
+  const { dashboardData, ...wallet } = usePlansWalletDashboard(undefined, !buying);
+  const isLoading = buying ? catalog?.loadingPlans : wallet.isLoading;
+  const isError = buying ? catalog?.isError : wallet.isError;
+  const refetch = buying && catalog ? catalog.fetchDynamicPlans : wallet.refetch;
 
   const handleTabSwitch = (tab: DashboardHubTab) => {
+    // Wallet and invoices open the catalog without changing the account route.
+    if (tab === 'BUY_PLANS') void catalog?.fetchDynamicPlans();
     setActiveTab(tab);
     trackPlansWalletEvent('plans_tab_switched', { tabName: tab });
   };

@@ -7,6 +7,7 @@ import type { ListingStatsResponse } from "@/lib/api/user/listings";
 import type { ConversationListView } from "@/lib/api/chatApi";
 import type { IConversationDTO } from "@esparex/contracts";
 import { MyListingsTab } from "./tabs/MyListingsTab";
+import type { useDynamicPlans } from "@/hooks/useDynamicPlans";
 import type { useBusiness } from "@/hooks/useBusiness";
 import type { useSmartAlerts } from "@/hooks/useSmartAlerts";
 
@@ -25,10 +26,7 @@ export interface ProfileTabContentRouterProps {
   initialConversationId?: string;
   initialMessagesView?: ConversationListView;
   initialConversation?: IConversationDTO | null;
-  plansState: {
-    dynamicPlans: unknown[];
-    isError: boolean;
-  };
+  plansState: ReturnType<typeof useDynamicPlans>;
   businessState: ReturnType<typeof useBusiness>;
   setShowDeleteDialog: (show: boolean) => void;
   smartAlertsState: ReturnType<typeof useSmartAlerts>;

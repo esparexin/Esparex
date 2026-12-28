@@ -30,7 +30,7 @@ export const smokeUser = {
   },
 };
 
-export const smokePostingBalance = { totalRemaining: 3, freeRemaining: 1, paidCredits: 2 };
+export const smokePostingBalance = { totalRemaining: 3, freeLimit: 8, freeUsed: 7, freeRemaining: 1, paidCredits: 2 };
 
 export const smokeLocation = {
   formattedAddress: "Hyderabad, Telangana",
@@ -190,8 +190,9 @@ export async function installAuthenticatedUserApiMocks(page: Page) {
     fulfillJson(route, envelope({}))
   );
 
+  const available = { allowed: true, reason: "OK", action: "POST", limit: 8, used: 7, remaining: 1, paidCredits: 2 };
   await page.route("**/**/api/v1/entitlements/posting**", (route) =>
-    fulfillJson(route, envelope({ canPost: true, freeAdsRemaining: 5, planName: "Free" }))
+    fulfillJson(route, envelope({ ads: available, services: available, spareParts: available, smartAlerts: available }))
   );
   await installPlacementMock(page);
 }

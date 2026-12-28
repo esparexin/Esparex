@@ -25,7 +25,7 @@ export const PlansTab: React.FC<PlansTabProps> = (...args: Parameters<typeof use
       )}
 
       {/* Loading Skeletons */}
-      {isLoading && (activeTab !== 'BUY_PLANS' || !dynamicPlans.length) && (
+      {isLoading && (
         <div role="status" aria-label="Loading plans and wallet" className="space-y-4 animate-pulse">
           <div className="h-32 bg-muted rounded-xl" />
           <div className="h-40 bg-muted rounded-xl" />
@@ -35,7 +35,7 @@ export const PlansTab: React.FC<PlansTabProps> = (...args: Parameters<typeof use
       {/* Error Boundary Banner */}
       {isError && (
         <div role="alert" className="bg-destructive/10 text-destructive p-4 rounded-xl text-body flex items-center justify-between border border-destructive/20">
-          <span>Unable to load live plans and wallet data. Please refresh or try again later.</span>
+          <span>{activeTab === 'BUY_PLANS' ? 'Unable to load plans.' : 'Unable to load live plans and wallet data. Please refresh or try again later.'}</span>
           <Button
             type="button"
             variant="destructive"
@@ -92,7 +92,7 @@ export const PlansTab: React.FC<PlansTabProps> = (...args: Parameters<typeof use
         </>
       )}
 
-      {activeTab === 'BUY_PLANS' && (dynamicPlans.length > 0 || (!isLoading && !isError)) && (
+      {activeTab === 'BUY_PLANS' && !isLoading && !isError && (
         <BuyPlansSection
           dynamicPlans={dynamicPlans}
           currentPlan={currentPlan}

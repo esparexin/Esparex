@@ -1,3 +1,4 @@
+import { financialWritesHeld } from '../../../config/financialAvailability';
 import { parseHexObjectId } from '../../../utils/idUtils';
 /**
  * ESPAREX — EntitlementOrchestrator.ts
@@ -13,7 +14,7 @@ import { parseHexObjectId } from '../../../utils/idUtils';
  */
 
 import {
-  getAdPostingBalance,
+  getAdPostingBalance, nextMonthlyResetDate,
 } from '../../boosts/application/services/AdSlotService';
 import { LISTING_TYPE, type PostingEntitlementMatrixDTO, type SingleEntitlementState } from '@esparex/contracts';
 import { getListingRepository } from '../../../composition/listings';
@@ -40,7 +41,7 @@ export class EntitlementOrchestrator {
     logger.info('[ENTITLEMENT_ORCHESTRATOR] Matrix generated', { userId, durationMs });
 
     return {
-      ads: adResult.status === 'fulfilled' ? adResult.value : EntitlementOrchestrator.createFallbackState('QUOTA_EXHAUSTED', 'BUY_AD_PACK'),
+      ads: adResult.status === 'fulfilled' ? adResult.value : EntitlementOrchestrator.createFallbackState('SERVICE_UNAVAILABLE', 'CONTACT_SUPPORT'),
       services: serviceResult.status === 'fulfilled' ? serviceResult.value : EntitlementOrchestrator.createFallbackState('SERVICE_UNAVAILABLE', 'CONTACT_SUPPORT'),
       spareParts: sparePartsResult.status === 'fulfilled' ? sparePartsResult.value : EntitlementOrchestrator.createFallbackState('SERVICE_UNAVAILABLE', 'CONTACT_SUPPORT'),
       smartAlerts: alertsResult.status === 'fulfilled' ? alertsResult.value : EntitlementOrchestrator.createFallbackState('SERVICE_UNAVAILABLE', 'CONTACT_SUPPORT'),
@@ -54,12 +55,12 @@ export class EntitlementOrchestrator {
     return {
       allowed,
       reason: allowed ? 'OK' : 'QUOTA_EXHAUSTED',
-      action: allowed ? 'POST' : 'BUY_AD_PACK',
+      action: allowed ? 'POST' : financialWritesHeld() ? 'CONTACT_SUPPORT' : 'BUY_AD_PACK',
       limit: balance.freeLimit,
       used: balance.freeUsed,
       remaining: balance.freeRemaining,
       paidCredits: balance.paidCredits,
-      resetDate: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1).toISOString(),
+      resetDate: nextMonthlyResetDate(),
     };
   }
 
