@@ -1,7 +1,7 @@
 import { devices, test, expect, type Locator } from "@playwright/test";
 import { expectNoAxeViolations } from "./helpers/axeHelper";
 import { checkListingNavigation, checkPendingSwipe, holdResource, installPublicPageMocks, rowTransitionResponse } from "./fixtures/userExperience";
-import { rotateWithKeyboard, envelope, fulfillJson, installAuthenticatedUserApiMocks, seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
+import { rotateWithKeyboard, savedAdsPage, fulfillJson, installAuthenticatedUserApiMocks, seedAuthenticatedUserSession } from "./fixtures/authenticatedUserSession";
 import { checkPublicBoot } from "./helpers/reviewPerformance";
 async function expectTouchTarget(control: Locator) {
     // Wait for actionability and stable bounds without activating the control.
@@ -78,7 +78,7 @@ test.describe("🛡️ UI GOVERNANCE GUARDS", () => {
         await installAuthenticatedUserApiMocks(page);
         await page.route("**/api/v1/users/saved-ads**", route => {
             const devices = rowTransitionResponse(new URL("/?listingType=ad", route.request().url()).href);
-            return fulfillJson(route, envelope(devices.data.ads.slice(0, 1)));
+            return fulfillJson(route, savedAdsPage(devices.data.ads.slice(0, 1)));
         });
         const release = await holdResource(page, "**/_next/static/**/*.js*");
         await page.goto("/", { waitUntil: "commit" });

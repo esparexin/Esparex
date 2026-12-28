@@ -1,6 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { useSavedListings } from './useSavedListings';
-import { useToggleSaveListing } from './useToggleSaveListing';
+import { useFavoriteControl } from './useFavoriteControl';
 import { useAuth } from '../../../../providers/AuthProvider';
 import { ListingCard } from '../components/ListingCard';
 import { navigate } from '../../../../navigation/navigationRef';
@@ -10,13 +9,7 @@ import { Listing } from '../../domain/Listing';
 export function useMarketplaceCards(pages: readonly (readonly Listing[])[] | undefined) {
   const { status: authStatus } = useAuth();
 
-  const { data: savedListings } = useSavedListings(authStatus === 'authenticated');
-  const toggleSaveMutation = useToggleSaveListing();
-
-  const savedAdIdSet = useMemo(
-    () => new Set((savedListings || []).map((s) => s.id)),
-    [savedListings],
-  );
+  const { ids, toggleSave, saveStatus } = useFavoriteControl(authStatus === 'authenticated');
 
   const handlePress = useCallback((id: string) => {
     navigate(ROUTES.MAIN_STACK, {
@@ -31,10 +24,10 @@ export function useMarketplaceCards(pages: readonly (readonly Listing[])[] | und
         navigate(ROUTES.AUTH_STACK);
         return;
       }
-      const isSaved = savedAdIdSet.has(id);
-      toggleSaveMutation.mutate({ adId: id, isSaved });
+      const isSaved = ids.has(id);
+      toggleSave({ adId: id, isSaved });
     },
-    [authStatus, savedAdIdSet, toggleSaveMutation],
+    [authStatus, ids, toggleSave],
   );
 
   const renderItem = useCallback(
@@ -42,11 +35,12 @@ export function useMarketplaceCards(pages: readonly (readonly Listing[])[] | und
       <ListingCard
         listing={item}
         onPress={handlePress}
-        isSaved={savedAdIdSet.has(item.id)}
+        isSaved={ids.has(item.id)}
+        saveStatus={saveStatus}
         onToggleSave={handleToggleSave}
       />
     ),
-    [handlePress, savedAdIdSet, handleToggleSave],
+    [handlePress, ids, saveStatus, handleToggleSave],
   );
 
   const keyExtractor = useCallback((item: Listing) => item.id, []);

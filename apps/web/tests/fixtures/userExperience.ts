@@ -3,7 +3,7 @@ import type { IConversationDTO } from '@esparex/contracts';
 import { expect, type Page } from '@playwright/test';
 import { mockListing } from '../editListingFixtures';
 import { smokeCategory, CATEGORY_ID, BRAND_ID, MODEL_ID, installPostAdCatalogMocks } from '../postAdCatalogFixtures';
-import { smokePostingBalance, smokeUser, smokeLocation, envelope, fulfillJson, installEmptyHomeFeed, installAuthenticatedUserApiMocks } from './authenticatedUserSession';
+import { smokePostingBalance, smokeUser, smokeLocation, savedAdsPage, envelope, fulfillJson, installEmptyHomeFeed, installAuthenticatedUserApiMocks } from './authenticatedUserSession';
 const { SMART_ALERT_MATCH_PAGE, SmartAlertQuotaEnvelopeSchema, SmartAlertMatchesEnvelopeSchema } = createRequire(import.meta.url)('@esparex/contracts') as typeof import('@esparex/contracts');
 export const { API_ROUTES, API_V1_BASE_PATH } = createRequire(import.meta.url)('@esparex/shared') as typeof import('@esparex/shared');
 export const reviewApi = new URL(`http://127.0.0.1:${process.env.UI_FIXTURE_PORT || 3101}`);
@@ -53,7 +53,7 @@ export function reviewResponse(rawPath: string, saved = reviewListings): unknown
   if (path === 'listings' || path === 'listings/mine' || path === 'listings/my') return envelope(page);
   if (/listings\/my\/status-counts/.test(path)) return envelope({ live: 3, pending: 0, expired: 0 });
   if (/^listings\/[^/]+$/.test(path)) return envelope(reviewListings.find(item => item.id === path.split('/').pop()) ?? reviewListings[0]);
-  if (path === API_ROUTES.USER.USERS_SAVED_ADS) return envelope(saved);
+  if (path === API_ROUTES.USER.USERS_SAVED_ADS) return savedAdsPage(saved);
   if (/^users\/[^/]+\/profile$/.test(path)) return envelope({ user: reviewUser, ads: reviewListings });
   if (path === 'catalog/categories') return envelope([smokeCategory]);
   if (path === `catalog/categories/${CATEGORY_ID}`) return envelope(smokeCategory);
@@ -165,7 +165,7 @@ export async function installUserExperienceFixtures(page: Page) {
     const path = new URL(request.url()).pathname;
     if (request.method() === 'DELETE' && path.startsWith(detail)) {
       expect(saved.delete(path.slice(detail.length))).toBe(true);
-      return fulfillJson(route, envelope(null));
+      return fulfillJson(route, { success: true });
     }
     const body = reviewResponse(request.url(), [...saved.values()]);
     if (body === undefined) return route.fallback();

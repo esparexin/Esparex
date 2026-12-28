@@ -1,6 +1,6 @@
 import React from 'react';
 import { downloadInvoiceFile } from '@/lib/api/user/payments';
-import { Eye, Download, FileText, Button, Card, EmptyState } from "@esparex/ui";
+import { Eye, Download, FileText, Button, EmptyState } from "@esparex/ui";
 import { InvoicePreviewDialog } from '../dialogs/InvoicePreviewDialog';
 import { formatStableNumber } from '@/lib/formatters';
 import { type RecentPaymentsCardProps, formatInvoiceDate, formatOrderDescription } from './paymentLabels';
@@ -15,24 +15,22 @@ export const RecentPaymentsCard: React.FC<RecentPaymentsCardProps> = (...args: P
 
   if (validPayments.length === 0) {
     return (
-      <Card className="rounded-2xl border border-border/80 bg-card shadow-sm">
-        <EmptyState
-          icon={FileText}
-          title="No Payment Receipts Yet"
-          description="Receipts for plan purchases and spotlight promotions will appear here."
-          action={
-            onBrowsePlans ? (
-              <Button
-                type="button"
-                onClick={onBrowsePlans}
-                className="h-10 rounded-xl px-6 font-semibold text-body shadow-sm cursor-pointer"
-              >
-                Browse Plans
-              </Button>
-            ) : undefined
-          }
-        />
-      </Card>
+      <EmptyState variant="simple"
+        icon={FileText}
+        title="No Payment Receipts Yet"
+        description="Receipts for plan purchases and spotlight promotions will appear here."
+        action={
+          onBrowsePlans ? (
+            <Button
+              type="button"
+              onClick={onBrowsePlans}
+              className="min-h-11 px-6"
+            >
+              Browse Plans
+            </Button>
+          ) : undefined
+        }
+      />
     );
   }
 
@@ -54,9 +52,9 @@ export const RecentPaymentsCard: React.FC<RecentPaymentsCardProps> = (...args: P
         </div>
 
         {/* Single-Instance Responsive Table */}
-        <div className="overflow-x-auto relative rounded-xl border border-border/40 bg-card shadow-sm">
-          <table className="w-full text-left text-caption">
-            <thead className="sticky top-0 z-10 bg-surface shadow-sm">
+        <div className="relative">
+          <table className="block w-full text-left text-body xl:table" aria-label="Invoices and receipts">
+            <thead className="sr-only xl:not-sr-only">
               <tr className="border-b border-border/40 text-muted-foreground font-semibold text-tiny">
                 <th scope="col" className="py-2.5 px-3">Date</th>
                 <th scope="col" className="py-2.5 px-3">Order Description</th>
@@ -65,61 +63,36 @@ export const RecentPaymentsCard: React.FC<RecentPaymentsCardProps> = (...args: P
                 <th scope="col" className="py-2.5 px-3 text-right">Invoice Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/20">
+            <tbody className="block divide-y divide-border xl:table-row-group">
               {validPayments.map((pay) => (
-                <tr key={pay.orderId} className="hover:bg-muted/30 transition-colors">
-                  {/* Date */}
-                  <td className="py-2.5 px-3 whitespace-nowrap text-muted-foreground align-middle">
-                    <div>{formatInvoiceDate(pay.createdAt)}</div>
+                <tr key={pay.orderId} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 py-4 xl:table-row">
+                  <td className="col-start-1 row-start-2 text-small text-foreground-secondary xl:whitespace-nowrap xl:p-3">
+                    {formatInvoiceDate(pay.createdAt)}
                   </td>
-
-                  {/* Description & Order ID */}
-                  <td className="py-2.5 px-3 font-medium text-foreground max-w-xs align-middle">
-                    <div className="truncate">{formatOrderDescription(pay.description)}</div>
-                    <div className="text-tiny text-muted-foreground font-mono mt-0.5">
+                  <td className="col-start-1 row-start-1 min-w-0 break-words font-semibold xl:p-3">
+                    {formatOrderDescription(pay.description)}
+                    <div className="font-mono text-caption font-normal text-foreground-secondary">
                       #{pay.orderId.slice(-8).toUpperCase()}
                     </div>
                   </td>
-
-                  {/* Amount */}
-                  <td className="py-2.5 px-3 font-bold text-foreground tabular-nums whitespace-nowrap align-middle">
+                  <td className="col-start-2 row-start-1 text-right text-body-lg font-bold tabular-nums xl:p-3">
                     ₹{formatStableNumber(pay.amount)}
                   </td>
-
-                  {/* Status */}
-                  <td className="py-2.5 px-3 align-middle">
-                    {renderStatusBadge(pay.status)}
-                  </td>
-
-                  {/* Actions */}
-                  <td className="py-2.5 px-3 text-right align-middle">
+                  <td className="col-start-2 row-start-2 text-right xl:p-3">{renderStatusBadge(pay.status)}</td>
+                  <td className="col-span-2 row-start-3 xl:p-3">
                     {pay.status === 'SUCCESS' ? (
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenPreview(pay)}
-                          className="p-1.5 sm:px-2 sm:py-1 rounded-md bg-primary/10 text-primary hover:bg-primary/20 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary flex items-center gap-1 text-tiny font-semibold"
-                          aria-label={`Preview invoice for order ${pay.orderId}`}
-                          title="Preview Invoice"
-                        >
-                          <Eye className="size-[theme(spacing[3.5])] shrink-0" />
-                          <span className="hidden sm:inline">Preview</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void downloadInvoiceFile(pay.orderId)}
-                          className="p-1.5 sm:px-2 sm:py-1 rounded-md bg-muted hover:bg-muted/80 text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary flex items-center gap-1 text-tiny font-semibold"
-                          aria-label={`Download invoice file for order ${pay.orderId}`}
-                          title="Download Invoice PDF"
-                        >
-                          <Download className="size-[theme(spacing[3.5])] shrink-0" />
-                          <span>PDF</span>
-                        </button>
+                      <div className="grid grid-cols-2 gap-2 xl:flex xl:justify-end">
+                        <Button type="button" variant="outline" onClick={() => handleOpenPreview(pay)}
+                          className="min-h-11 gap-1.5 px-2 text-small" aria-label={`Preview invoice for order ${pay.orderId}`}>
+                          <Eye aria-hidden="true" className="size-4" /> Preview
+                        </Button>
+                        <Button type="button" variant="outline" onClick={() => void downloadInvoiceFile(pay.orderId)}
+                          className="min-h-11 gap-1.5 px-2 text-small" aria-label={`Download invoice file for order ${pay.orderId}`}>
+                          <Download aria-hidden="true" className="size-4" /> Download
+                        </Button>
                       </div>
                     ) : (
-                      <span className="text-tiny text-muted-foreground/60 font-medium select-none">
-                        No Invoice
-                      </span>
+                      <span className="text-small text-foreground-secondary">No Invoice</span>
                     )}
                   </td>
                 </tr>

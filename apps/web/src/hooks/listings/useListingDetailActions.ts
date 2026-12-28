@@ -1,5 +1,6 @@
 "use client";
 import { useCallback } from "react";
+import { useFavoriteStatus } from "./useFavoriteAd";
 import { useSavedAdMutation } from "@/hooks/queries/useListingsQuery";
 import { notify } from "@/lib/feedback";
 import { isListingUnavailableError } from "@/lib/listings/listingUnavailable";
@@ -13,7 +14,7 @@ export function useListingDetailActions(...args: Parameters<typeof useListingMan
     const listingManagementActionsState = useListingManagementActions(...args);
     const listingChatState = useListingChat(listingManagementActionsState);
     const {
-        ad, user, isOwner, isFavorited, categoryLabel, setShowReportDialog, showLogin,
+        ad, user, isOwner, categoryLabel, setShowReportDialog, showLogin,
         showDeleteDialog, setShowDeleteDialog, isDeleting, listingUnavailableMessage, isStartingChat,
         handleListingUnavailable, handleEdit, handleMarkSoldClick, handleSoldConfirm, handlePromote,
         handleDeleteClick, handleDeleteConfirm,
@@ -21,6 +22,7 @@ export function useListingDetailActions(...args: Parameters<typeof useListingMan
     const { handleChatWithSeller } = listingChatState;
 
     const { changeSaved } = useSavedAdMutation();
+    const { isSaved: isFavorited, retry } = useFavoriteStatus(ad?.id, Boolean(user) && !isOwner);
     const handleFavorite = async () => {
         if (!ad) return;
         if (isOwner) return;
@@ -30,6 +32,10 @@ export function useListingDetailActions(...args: Parameters<typeof useListingMan
             return;
         }
 
+        if (typeof isFavorited !== "boolean") {
+            if (isFavorited === "unavailable") await retry();
+            return;
+        }
         try {
             if (await changeSaved({ id: ad.id, remove: isFavorited, listing: ad })) {
                 notify.success(isFavorited ? "Removed from favorites" : "Added to favorites");
@@ -101,7 +107,7 @@ export function useListingDetailActions(...args: Parameters<typeof useListingMan
         handleDeleteClick,
         handleDeleteConfirm,
         handleChatWithSeller,
-        handleFavorite,
+        handleFavorite, isFavorited,
         handleShare,
         handleReport,
     };

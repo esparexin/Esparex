@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { savedAdMutationSchema } from '@esparex/contracts';
 import { respond } from "../../utils/respond";
 import { sendErrorResponse } from "../../utils/errorResponse";
 import { SavedAdRequest, getUserId } from './shared';
@@ -31,7 +32,7 @@ export const saveAd = async (req: Request, res: Response) => {
             return sendErrorResponse(req, res, 404, 'Ad not found');
         }
 
-        res.status(201).json(respond({ success: true, message: 'Ad saved successfully' }));
+        res.status(201).json(respond({ success: true, message: 'Ad saved successfully' }, savedAdMutationSchema));
     } catch (error: unknown) {
         const duplicateKey = typeof error === 'object'
             && error !== null
@@ -60,7 +61,7 @@ export const unsaveAd = async (req: Request, res: Response) => {
         }
 
         await unsaveAdService(userId, safeAdId);
-        res.json(respond({ success: true, message: 'Ad removed from saved' }));
+        res.json(respond({ success: true, message: 'Ad removed from saved' }, savedAdMutationSchema));
     } catch {
         sendErrorResponse(req, res, 500, 'Failed to unsave ad');
     }

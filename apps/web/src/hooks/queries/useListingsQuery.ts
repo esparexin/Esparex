@@ -66,7 +66,9 @@ export const useSavedAdsQuery = (options?: { enabled?: boolean }) => {
     const { status } = useAuthStatus();
     return useQuery<SavedAd[]>({
         queryKey: queryKeys.ads.saved(),
-        queryFn: () => getSavedAds(),
+        queryFn: getSavedAds,
+        retry: false,
+        retryOnMount: false,
         staleTime: 5 * 60 * 1000,
         enabled: (options?.enabled ?? true) && status === "authenticated",
     });

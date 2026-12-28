@@ -15,7 +15,7 @@ export function useCreditLedgerHistory(page: number = 1, limit: number = 4) {
     queryFn: async () => {
       try {
         const res = await apiClient.get<{ success?: boolean; data?: PaginatedLedgerResponse } | PaginatedLedgerResponse>(
-          `/payments/credits/history?page=${page}&limit=${limit}`
+          `/payments/credits/history?page=${page}&limit=${limit}`, { silent: true }
         );
         const payload = res as {
           data?: PaginatedLedgerResponse | { items?: CreditLedgerDTO[]; pagination?: PaginatedLedgerResponse['pagination'] };

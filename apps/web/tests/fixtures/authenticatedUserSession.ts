@@ -1,11 +1,9 @@
 import type { HomeAdsPayload } from "@esparex/contracts";
 import { expect, type Locator, type BrowserContext, type Page, type Route } from "@playwright/test";
 
-export const SMOKE_FRONTEND_BASE_URL =
-  process.env.SMOKE_FRONTEND_URL || "http://localhost:3000";
+export const SMOKE_FRONTEND_BASE_URL = process.env.SMOKE_FRONTEND_URL || "http://localhost:3000";
 
-export const SMOKE_API_BASE_URL =
-  process.env.SMOKE_API_BASE_URL || "http://localhost:5001/api/v1";
+export const SMOKE_API_BASE_URL = process.env.SMOKE_API_BASE_URL || "http://localhost:5001/api/v1";
 
 export const smokeUser = {
   id: "64b0000000000000000000aa",
@@ -51,6 +49,9 @@ export const smokeLocation = {
 };
 
 export const envelope = <T>(data: T) => ({ success: true, data });
+
+export const savedAdsPage = (data: readonly unknown[], page = 1, total = data.length, limit = Math.max(1, data.length)) =>
+  ({ ...envelope(data), pagination: { page, total, limit, hasMore: page * limit < total } });
 
 export async function fulfillJson(route: Route, payload: unknown, status = 200) {
   await route.fulfill({
@@ -134,9 +135,7 @@ export async function installAuthenticatedUserApiMocks(page: Page) {
     )
   );
 
-  await page.route("**/**/api/v1/users/saved-ads**", (route) =>
-    fulfillJson(route, envelope([]))
-  );
+  await page.route("**/**/api/v1/users/saved-ads**", route => fulfillJson(route, savedAdsPage([])));
 
   await page.route("**/**/api/v1/notifications**", (route) =>
     fulfillJson(route, envelope([]))

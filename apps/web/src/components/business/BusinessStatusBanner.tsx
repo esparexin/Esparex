@@ -49,7 +49,7 @@ export function BusinessStatusBanner({ status, rejectionReason, onAction }: Busi
             </div>
             {onAction && (
                 <Button type="button" onClick={onAction} variant="ghost"
-                    className="ml-3 min-h-11 shrink-0 self-start gap-1 px-3 text-body font-semibold text-primary sm:ml-auto sm:self-center sm:border sm:border-border sm:bg-card">
+                    className="ml-3 min-h-11 shrink-0 self-start gap-1 px-3 text-body font-semibold text-foreground sm:ml-auto sm:self-center sm:border sm:border-border sm:bg-card">
                     {current.actionLabel}
                     <ArrowRight aria-hidden="true" className="size-4" />
                 </Button>

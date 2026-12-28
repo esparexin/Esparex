@@ -36,13 +36,13 @@ export const AdCardMeta = memo(function AdCardMeta({
         <span
           className={cn(
             "font-bold tracking-tight text-success-dark dark:text-success break-words max-w-full tabular-nums",
-            isDashboard ? "text-body sm:text-body-lg" : isList ? "text-body sm:text-h4" : gridCardLayout.price
+            isDashboard ? "text-body sm:text-body-lg" : isList ? "text-body-lg sm:text-h4" : gridCardLayout.price
           )}
           aria-label={`Price: ${priceDisplay}`}
         >
           {priceDisplay}
         </span>
-        {typeLabel && <span className={powerOff ? "sr-only" : "text-tiny text-foreground-secondary"}>{typeLabel}</span>}
+        {typeLabel && <span className={powerOff ? "sr-only" : "text-caption text-foreground-secondary"}>{typeLabel}</span>}
         {conditionBadge}
       </div>
 
@@ -51,7 +51,7 @@ export const AdCardMeta = memo(function AdCardMeta({
         <h3
           className={cn(
             "line-clamp-2 text-foreground transition-colors",
-            isList ? "text-small font-normal tracking-tight" : "font-medium tracking-normal",
+            isList ? "text-body font-semibold break-words" : "font-medium tracking-normal",
             grid ? gridCardLayout.title : "group-hover:text-primary",
             isDashboard && "text-body"
           )}

@@ -1,13 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useProfileTabNavigation } from "./useProfileTabNavigation";
 import { responseReference } from "@esparex/contracts";
 import { asOptionalString } from "@esparex/shared";
 import { useParams, usePathname } from "next/navigation";
-import type { ProfileTabValue } from "@/config/navigation";
-import { PROFILE_TAB_ITEMS, PROFILE_TAB_PAGE_ROUTES } from "@/config/navigation";
-import type { ProfileUser } from "@/components/user/profile/types";
-import type { UserPage } from "@/lib/routeUtils";
+import { PROFILE_TAB_ITEMS } from "@/config/navigation";
+import type { ProfileSettingsProps } from "../profileSettingsSidebarTypes";
 import { useMyListingsStatsQuery } from "@/hooks/queries/useListingsQuery";
 import { useDynamicPlans } from "@/hooks/useDynamicPlans";
 import { useBusiness } from "@/hooks/useBusiness";
@@ -17,13 +15,7 @@ import { isApprovedBusiness } from "@/guards/businessGuards";
 import { normalizeBusinessStatus } from "@/lib/status/statusNormalization";
 import { useProfileSettings } from "@/hooks/useProfileSettings";
 
-interface UseProfileSidebarStateProps {
-  user: ProfileUser | null;
-  initialTab?: string;
-  initialConversationId?: string;
-  onLogout: (options?: { skipServerLogout?: boolean }) => void | Promise<void>;
-  navigateTo: (page: UserPage, adId?: string | number, category?: string, businessId?: string, serviceId?: string | number) => void;
-}
+type UseProfileSidebarStateProps = Pick<ProfileSettingsProps, "user" | "initialTab" | "initialConversationId" | "onLogout" | "navigateTo">;
 
 export function useProfileSidebarState({
   user,
@@ -34,10 +26,8 @@ export function useProfileSidebarState({
 }: UseProfileSidebarStateProps) {
   const params = useParams();
   const pathname = usePathname();
-  const [activeTab, setActiveTab] = useState<ProfileTabValue>((initialTab as ProfileTabValue) || "personal");
-  const [isPersonalTabDirty, setIsPersonalTabDirty] = useState(false);
-  const [pendingTabChange, setPendingTabChange] = useState<ProfileTabValue | null>(null);
-  const [showUnsavedModal, setShowUnsavedModal] = useState(false);
+  const navigation = useProfileTabNavigation(initialTab, navigateTo);
+  const { activeTab } = navigation;
 
   const activeConversationId = (params?.conversationId as string) || initialConversationId;
   const isViewingActiveChat = Boolean(
@@ -83,41 +73,6 @@ export function useProfileSidebarState({
     handleDeleteAccount,
   } = useProfileSettings({ user, onLogout });
 
-  useEffect(() => {
-    if (initialTab) {
-      const normalizedTab = initialTab as ProfileTabValue;
-      void (async () => {
-        setActiveTab(normalizedTab);
-      })();
-    }
-  }, [initialTab]);
-
-  const handleTabChange = (value: ProfileTabValue) => {
-    if (activeTab === "personal" && isPersonalTabDirty && value !== "personal") {
-      setPendingTabChange(value);
-      setShowUnsavedModal(true);
-      return;
-    }
-    setActiveTab(value);
-    const targetPage = PROFILE_TAB_PAGE_ROUTES[value];
-    if (targetPage) {
-      navigateTo(targetPage);
-    }
-  };
-
-  const handleConfirmDiscard = () => {
-    setIsPersonalTabDirty(false);
-    setShowUnsavedModal(false);
-    if (pendingTabChange) {
-      setActiveTab(pendingTabChange);
-      const targetPage = PROFILE_TAB_PAGE_ROUTES[pendingTabChange];
-      if (targetPage) {
-        navigateTo(targetPage);
-      }
-      setPendingTabChange(null);
-    }
-  };
-
   const visibleProfileTabItems = PROFILE_TAB_ITEMS.filter((item) => {
     if (!user) return false;
     const normalizedRole = (user.role || "user").toLowerCase();
@@ -127,14 +82,8 @@ export function useProfileSidebarState({
   });
 
   return {
-    activeTab,
+    ...navigation,
     isViewingActiveChat,
-    isPersonalTabDirty,
-    setIsPersonalTabDirty,
-    showUnsavedModal,
-    setShowUnsavedModal,
-    handleTabChange,
-    handleConfirmDiscard,
     visibleProfileTabItems,
     isBusinessLive,
     normalizedBusinessStatus,

@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import type { CreditLedgerDTO, CreditPackDTO } from '@esparex/contracts';
 import {
+  EmptyState,
   Pagination,
   Button,
   Select,
@@ -30,7 +31,7 @@ export const CreditLedgerHistoryCard: React.FC<CreditLedgerHistoryCardProps> = (
   const [page, setPage] = useState(1);
   const [selectedTx, setSelectedTx] = useState<CreditLedgerDTO | null>(null);
   const limit = 4;
-  const { data, isLoading, isError, refetch } = useCreditLedgerHistory(page, limit);
+  const { data, isLoading, isError, isFetching, refetch } = useCreditLedgerHistory(page, limit);
 
   const handleFilterChange = (filter: LedgerFilterType) => {
     setActiveFilter(filter);
@@ -68,7 +69,7 @@ export const CreditLedgerHistoryCard: React.FC<CreditLedgerHistoryCardProps> = (
         >
           <SelectTrigger
             size="sm"
-            className="h-9 w-auto min-w-[130px] max-w-[180px] font-medium border-border/60 bg-muted/30 px-3 rounded-lg focus:ring-primary"
+            className="h-11 w-auto min-w-[130px] max-w-[180px] font-medium border-border/60 bg-muted/30 px-3 rounded-lg focus:ring-primary"
             aria-label="Filter activities"
           >
             <SelectValue placeholder="All Activities" />
@@ -83,35 +84,24 @@ export const CreditLedgerHistoryCard: React.FC<CreditLedgerHistoryCardProps> = (
         </Select>
       </div>
 
-      {/* Loading */}
       {isLoading && (
-        <div className="space-y-2.5 animate-pulse">
+        <div role="status" aria-label="Loading credit history" className="space-y-2.5 motion-safe:animate-pulse">
           <div className="h-14 bg-muted/60 rounded-xl" />
           <div className="h-14 bg-muted/60 rounded-xl" />
         </div>
       )}
 
-      {/* Error */}
-      {isError && (
-        <div className="p-3.5 bg-destructive/10 text-destructive rounded-xl text-caption flex justify-between items-center border border-destructive/20">
+      {(isError || data === null) && (
+        <div role="alert" className="flex items-center justify-between gap-3 py-4 text-body">
           <span>Failed to load transaction history.</span>
-          <Button
-            type="button"
-            variant="link"
-            size="sm"
-            onClick={() => void refetch()}
-            className="font-bold underline cursor-pointer hover:opacity-80 p-0 h-auto text-caption text-destructive"
-          >
-            Retry
-          </Button>
+          <Button type="button" variant="outline" disabled={isFetching} className="min-h-11"
+            onClick={() => void refetch()}>Retry</Button>
         </div>
       )}
 
-      {/* Empty */}
-      {!isLoading && filteredItems.length === 0 && (
-        <div className="text-center py-8 text-caption text-muted-foreground border border-dashed border-border rounded-xl">
-          No activity found.
-        </div>
+      {data && !isError && filteredItems.length === 0 && (
+        <EmptyState variant="simple" title="No activity found"
+          description={activeFilter === 'ALL' ? 'Your credit usage will appear here.' : 'Choose another activity filter.'} />
       )}
 
       {/* Transactions */}

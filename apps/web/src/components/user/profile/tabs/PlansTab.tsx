@@ -20,7 +20,6 @@ export const PlansTab: React.FC<PlansTabProps> = (...args: Parameters<typeof use
 
   return (
     <div className="w-full space-y-4 sm:space-y-6">
-      {/* Clean Underline Sub-Tabs (Esparex Design System SSOT) */}
       {initialTab !== 'BUY_PLANS' && (
         renderPlanOverview(planDashboardState)
       )}
@@ -42,52 +41,57 @@ export const PlansTab: React.FC<PlansTabProps> = (...args: Parameters<typeof use
             variant="destructive"
             size="sm"
             onClick={() => void refetch()}
-            className="h-11 md:h-8 px-3 rounded-lg text-caption font-semibold cursor-pointer"
+            className="min-h-11 px-3 rounded-lg text-caption font-semibold cursor-pointer"
           >
             Retry
           </Button>
         </div>
       )}
 
-      {/* TAB 1: CONSOLIDATED PLAN & ALLOWANCES OVERVIEW */}
-      {activeTab === 'OVERVIEW' && !isLoading && !isError && (
-        <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" className="flex flex-col gap-3 sm:gap-4">
-          <ActiveSubscriptionCard
-            subscription={dashboardData?.subscription ?? null}
-            nextMonthlyResetDate={dashboardData?.wallet?.nextMonthlyResetDate}
-            onBrowsePlans={() => handleTabSwitch('BUY_PLANS')}
-          />
-          {dashboardData?.wallet && (
-            <WalletOverviewCard
-              wallet={dashboardData.wallet}
-              creditPacks={dashboardData.creditPacks ?? []}
-              onNavigateToHistory={handleNavigateToHistory}
-            />
-          )}
-        </div>
+      {initialTab !== 'BUY_PLANS' && (
+        <>
+          <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview"
+            hidden={activeTab !== 'OVERVIEW'} tabIndex={0} className="space-y-4">
+            {activeTab === 'OVERVIEW' && !isLoading && !isError && (
+              <>
+                <ActiveSubscriptionCard
+                  subscription={dashboardData?.subscription ?? null}
+                  nextMonthlyResetDate={dashboardData?.wallet?.nextMonthlyResetDate}
+                  onBrowsePlans={() => handleTabSwitch('BUY_PLANS')}
+                />
+                {dashboardData?.wallet && (
+                  <WalletOverviewCard
+                    wallet={dashboardData.wallet}
+                    creditPacks={dashboardData.creditPacks ?? []}
+                    onNavigateToHistory={handleNavigateToHistory}
+                  />
+                )}
+              </>
+            )}
+          </div>
+
+          <div id="panel-credit-history" role="tabpanel" aria-labelledby="tab-credit-history"
+            hidden={activeTab !== 'CREDIT_HISTORY'} tabIndex={0} className="space-y-4">
+            {activeTab === 'CREDIT_HISTORY' && !isLoading && !isError && (
+              <CreditLedgerHistoryCard
+                creditPacks={dashboardData?.creditPacks || []}
+                initialFilter={historyFilter}
+              />
+            )}
+          </div>
+
+          <div id="panel-invoices" role="tabpanel" aria-labelledby="tab-invoices"
+            hidden={activeTab !== 'INVOICES'} tabIndex={0} className="space-y-4">
+            {activeTab === 'INVOICES' && !isLoading && !isError && (
+              <RecentPaymentsCard
+                payments={dashboardData?.recentPayments || []}
+                onBrowsePlans={() => handleTabSwitch('BUY_PLANS')}
+              />
+            )}
+          </div>
+        </>
       )}
 
-      {/* TAB 2: DE-BOXED CREDIT HISTORY WITH DYNAMIC FILTERS */}
-      {activeTab === 'CREDIT_HISTORY' && !isLoading && !isError && (
-        <div id="panel-credit-history" role="tabpanel" aria-labelledby="tab-credit-history" className="flex flex-col gap-3 sm:gap-4">
-          <CreditLedgerHistoryCard
-            creditPacks={dashboardData?.creditPacks || []}
-            initialFilter={historyFilter}
-          />
-        </div>
-      )}
-
-      {/* TAB 3: INVOICES & PAYMENT HISTORY */}
-      {activeTab === 'INVOICES' && !isLoading && !isError && (
-        <div id="panel-invoices" role="tabpanel" aria-labelledby="tab-invoices" className="flex flex-col gap-3 sm:gap-4">
-          <RecentPaymentsCard
-            payments={dashboardData?.recentPayments || []}
-            onBrowsePlans={() => handleTabSwitch('BUY_PLANS')}
-          />
-        </div>
-      )}
-
-      {/* TAB 3: BUY PLANS & TOP-UPS (Mobile-First Category Pills Navigation) */}
       {activeTab === 'BUY_PLANS' && (dynamicPlans.length > 0 || (!isLoading && !isError)) && (
         <BuyPlansSection
           dynamicPlans={dynamicPlans}

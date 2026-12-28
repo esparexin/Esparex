@@ -1,8 +1,8 @@
 import { apiClient, EsparexRequestConfig } from '@/lib/api/client';
 import { toApiResult } from '@/lib/api/result';
-import { API_ROUTES } from '@esparex/shared';
+import { API_ROUTES, collectSavedAds } from '@esparex/shared';
 import { type UserListing as Ad, normalizeListing as normalizeAd } from './listings';
-import { User } from "@esparex/contracts";
+import { User, savedAdMutationSchema, type SavedAdProjection } from "@esparex/contracts";
 import type {
     SellerPublicUser,
     SellerListingSummary,
@@ -25,22 +25,15 @@ export const getMe = async (options?: EsparexRequestConfig): Promise<User | null
 
 
 
-// An Ad enriched with the timestamp it was saved by the user
-export type SavedAd = Ad & { _savedAt?: string };
+export type SavedAd = Ad & Pick<SavedAdProjection, '_savedAt'>;
 
-/**
- * Get saved ads for the current user.
- * Preserves `_savedAt` from the raw API payload before the listing normalizer
- * discards it (normalizeAd maps to the Zod Ad schema which does not include it).
- */
 export const getSavedAds = async (): Promise<SavedAd[]> => {
-    const { data: result } = await toApiResult<unknown[]>(apiClient.get(API_ROUTES.USER.USERS_SAVED_ADS));
-    if (!Array.isArray(result)) return [];
-    return result.map((raw) => {
-        const rawRecord = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
-        const savedAt = typeof rawRecord._savedAt === 'string' ? rawRecord._savedAt : undefined;
-        const normalized: SavedAd = normalizeAd(raw);
-        if (savedAt) normalized._savedAt = savedAt;
+    const ads = await collectSavedAds(params =>
+        apiClient.get(API_ROUTES.USER.USERS_SAVED_ADS, { params, silent: true })
+    );
+    return ads.map(ad => {
+        const normalized: SavedAd = normalizeAd(ad);
+        if (ad._savedAt !== undefined) normalized._savedAt = ad._savedAt;
         return normalized;
     });
 };
@@ -125,18 +118,12 @@ export const updateProfile = async (...args: Parameters<typeof updateProfileResu
  * Save an ad
  */
 export const saveAd = async (adId: string | number): Promise<void> => {
-    const { error } = await toApiResult<void>(
-        apiClient.post(API_ROUTES.USER.USERS_SAVED_ADS, { adId }, { silent: true })
-    );
-    if (error) throw error;
+    savedAdMutationSchema.parse(await apiClient.post(API_ROUTES.USER.USERS_SAVED_ADS, { adId }, { silent: true }));
 };
 
 /**
  * Unsave an ad
  */
 export const unsaveAd = async (adId: string | number): Promise<void> => {
-    const { error } = await toApiResult<void>(
-        apiClient.delete(API_ROUTES.USER.USERS_SAVED_AD_DETAIL(String(adId)), { silent: true })
-    );
-    if (error) throw error;
+    savedAdMutationSchema.parse(await apiClient.delete(API_ROUTES.USER.USERS_SAVED_AD_DETAIL(String(adId)), { silent: true }));
 };

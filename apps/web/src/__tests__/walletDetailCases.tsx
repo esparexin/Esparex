@@ -92,6 +92,7 @@ export function registerWalletDetails() {
 
     // Action buttons
     expect(html).toContain('Preview');
-    expect(html).toContain('PDF');
+    expect(html).toContain('Download invoice file for order');
+    expect(html).not.toContain('PDF');
   });
 }

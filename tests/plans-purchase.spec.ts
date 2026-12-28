@@ -45,6 +45,21 @@ test.describe('Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite
     await expect(page.getByRole('button', { name: 'Upgrade Plan', exact: true })).toHaveCount(0);
   });
 
+  test('failed usage requests never appear as an empty ledger', async ({ page }) => {
+    let offline = true;
+    await page.route('**/payments/credits/history**', route => offline
+      ? route.fulfill({ status: 503, json: { success: false, message: 'Unavailable' } })
+      : route.fallback());
+    await page.goto(walletUrl);
+    await page.getByRole('tab', { name: 'My Usage' }).click();
+    const ledger = page.getByRole('tabpanel', { name: 'My Usage' });
+    await expect(ledger.getByRole('alert')).toContainText('Failed to load');
+    await expect(ledger.getByText('No activity found')).toHaveCount(0);
+    offline = false;
+    await ledger.getByRole('button', { name: 'Retry' }).click();
+    await expect(ledger.getByText('No activity found')).toBeVisible();
+  });
+
   test('retries a failed wallet read once and recovers on manual retry', async ({ page }) => {
     let reads = 0;
     await page.route('**/api/v1/payments/account/plans-wallet', async route => {
@@ -134,6 +149,7 @@ test.describe('Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite
     await expect(purchaseButton).toBeVisible();
   });
 
+  // Keep the tracked Gate 8 title. The current invoice download is HTML.
   test('Satisfies Gate 8 — Invoices tab renders payment history with receipt PDF download buttons', async ({ page }) => {
     await page.goto(walletUrl);
 
@@ -148,6 +164,21 @@ test.describe('Plans & Wallet Hub — 15-Point Release Gate E2E Regression Suite
 
     const paidPill = page.getByText('PAID').first();
     await expect(paidPill).toBeVisible();
+    await invoicesTab.press('ArrowLeft');
+    await expect(page.getByRole('tab', { name: 'My Usage' })).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(invoicesTab).toBeFocused();
+    for (const width of [320, 375, 768, 1280]) {
+      await page.setViewportSize({ width, height: 720 });
+      for (const name of [/Preview invoice for order/, /Download invoice file for order/]) {
+        const action = page.getByRole('button', { name }).first();
+        await expect(action).toBeVisible();
+        const box = await action.boundingBox();
+        if (!box) throw new Error("Invoice action has no visible bounds");
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+      }
+    }
   });
 
   test('Satisfies Gate 14 & 15 — Human-friendly error handling suppresses technical raw strings during rate limits', async ({ page }) => {

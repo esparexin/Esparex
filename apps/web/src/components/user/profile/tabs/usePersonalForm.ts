@@ -1,6 +1,6 @@
 "use client";
 import { liveFieldValidation } from "@esparex/ui";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { personalProfileSchema, type PersonalProfileValues, type User, MOBILE_VISIBILITY } from "@esparex/contracts";
@@ -52,7 +52,7 @@ export function usePersonalForm({ user, onUpdateUser, onDirtyChange }: PersonalT
         message: "You have unsaved profile changes. Are you sure you want to leave?",
     });
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         onDirtyChange?.(isFormDirty);
     }, [isFormDirty, onDirtyChange]);
 

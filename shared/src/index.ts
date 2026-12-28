@@ -40,6 +40,7 @@ export * from './utils/planEntitlements';
 // listingUtils functions
 export { sanitizeMongoObjectId, normalizeObjectIdLike } from './validators/mongo';
 export * from './listingUtils/imageUtils';
+export * from './listingUtils/savedAds';
 
 export * from './location';
 export { adaptLocationInput } from './location/location.normalize';

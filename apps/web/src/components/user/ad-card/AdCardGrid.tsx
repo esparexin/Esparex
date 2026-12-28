@@ -8,7 +8,6 @@ import { cn } from "@/lib/utils";
 import {
   type AdCardData,
   getAdCardBase,
-  isSpotlightAd,
 } from "./shared";
 
 interface AdCardGridProps {
@@ -42,16 +41,7 @@ export const AdCardGrid = memo(function AdCardGrid({
   const { href: resolvedHref, imageUrl, adId } = getAdCardBase(ad, href);
 
   return (
-    <AdCardShell
-      ad={ad}
-      className={cn(
-        "gap-0 h-full border border-border bg-card text-card-foreground shadow-sm transition-colors hover:border-border-hover",
-        "flex flex-col rounded-xl",
-        isSpotlightAd(ad) &&
-          "ring-2 ring-warning/50 shadow-sm",
-        className
-      )}
-    >
+    <AdCardShell ad={ad} className={cn("flex h-full flex-col gap-0", className)}>
       {/* Image section — AdCardCover handles promotion + verified badges internally */}
       <AdCardCover
         ad={ad}
@@ -70,7 +60,7 @@ export const AdCardGrid = memo(function AdCardGrid({
         isSaved={isSaved}
         pending={savePending}
         onToggleSave={onToggleSave}
-        className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 bg-transparent hover:bg-transparent shadow-none backdrop-blur-none [&_svg]:size-8 [&_svg]:rounded-full [&_svg]:bg-card/95 [&_svg]:p-1.5 [&_svg]:shadow-sm"
+        className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 bg-transparent hover:bg-transparent shadow-none backdrop-blur-none [&_svg]:size-8 [&_svg]:rounded-full [&_svg]:bg-card [&_svg]:p-1.5 [&_svg]:shadow-sm"
       />
     </AdCardShell>
   );

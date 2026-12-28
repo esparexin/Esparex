@@ -1,4 +1,4 @@
-import { responsePageSchema, responseReference, identifiedResource, responseTimestampSchema } from "../../common/dto/api";
+import { compatibleSuccessSchema, responsePageSchema, responseReference, identifiedResource, responseTimestampSchema } from "../../common/dto/api";
 import { LISTING_STATUS_VALUES } from "../enums/listingStatus";
 import { z } from "zod";
 import { coordinatesSchema } from '../../common/schema/coordinates.schema';
@@ -120,6 +120,21 @@ const listingWireFields = AdSchema.partial().extend({
 
 export const listingProjectionSchema = identifiedResource(listingWireFields);
 export type ListingProjection = z.output<typeof listingProjectionSchema>;
+export const SAVED_ADS_MAX_LIMIT = 50;
+export const SAVED_ADS_MAX_PAGE = 1000;
+const savedAdSchema = identifiedResource(listingWireFields.extend({
+    _savedAt: responseTimestampSchema.optional(),
+}));
+export type SavedAdProjection = z.output<typeof savedAdSchema>;
+export const savedAdsResponseSchema = compatibleSuccessSchema.extend({
+    data: z.array(savedAdSchema),
+    pagination: responsePageSchema.required({ total: true, hasMore: true }),
+}).refine(({ data, pagination: { page, limit, total, hasMore } }) =>
+    page <= SAVED_ADS_MAX_PAGE && limit <= SAVED_ADS_MAX_LIMIT && data.length <= limit &&
+    data.length <= Math.max(0, total - (page - 1) * limit) && hasMore === (page * limit < total),
+    "Inconsistent saved listings page");
+export const savedAdMutationSchema = compatibleSuccessSchema.pick({ success: true, message: true });
+
 export const ownerListingsSchema = z.object({
     items: z.array(listingProjectionSchema),
     pagination: responsePageSchema,
