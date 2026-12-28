@@ -1,3 +1,4 @@
+import { nextMonthlyResetDate } from '@esparex/core/domains/boosts';
 import { Request, Response, NextFunction } from 'express';
 import { Types } from 'mongoose';
 import { sendSuccessResponse } from '../../utils/respond';
@@ -34,24 +35,22 @@ export const resolveUserBenefits = async (
         // Resolve entitlement balances & subscription metadata via SSOT domain service
         const balances = await resolveBalances(userId);
 
-        const freeSlotsUsed = balances.monthlyFreeAdsUsed || 0;
-        const freeSlotsTotal = 5;
-        const freeSlotsRemaining = Math.max(0, freeSlotsTotal - freeSlotsUsed);
+        const { posting } = balances;
 
         const responsePayload: UserBenefitsResponseDTO = {
             userTier: balances.activePlanName ? balances.activePlanName : 'FREE_SELLER',
             capabilities: {
-                canPostAd: freeSlotsRemaining > 0 || balances.adCredits > 0,
+                canPostAd: posting.totalRemaining > 0,
                 canCreateSmartAlert: true,
                 canAccessBusinessPage: balances.hasActivePlan,
                 analyticsTier: balances.hasActivePlan ? 'ADVANCED' : 'BASIC',
             },
             balances: {
                 freeMonthlySlots: {
-                    total: freeSlotsTotal,
-                    used: freeSlotsUsed,
-                    remaining: freeSlotsRemaining,
-                    resetsAt: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1).toISOString(),
+                    total: posting.freeLimit,
+                    used: posting.freeUsed,
+                    remaining: posting.freeRemaining,
+                    resetsAt: nextMonthlyResetDate(),
                 },
                 purchasedAdCredits: {
                     remaining: balances.adCredits,

@@ -1,6 +1,6 @@
 import { API_ROUTES } from "@/lib/api/routes";
 import { buildUserApiUrl } from "@/lib/api/user/server";
-import type { PostingBalancePayload, PostingBalanceResponse } from "@esparex/contracts";
+import { type PostingBalancePayload, postingBalanceSuccessSchema } from "@esparex/contracts";
 
 export async function fetchPostingBalance(cookieHeader: string): Promise<{ balance: PostingBalancePayload | null; status: number }> {
     try {
@@ -23,8 +23,8 @@ export async function fetchPostingBalance(cookieHeader: string): Promise<{ balan
             return { balance: null, status: response.status };
         }
 
-        const payload = (await response.json()) as PostingBalanceResponse;
-        return { balance: payload.data || null, status: response.status };
+        const payload = postingBalanceSuccessSchema.parse(await response.json());
+        return { balance: payload.data, status: response.status };
     } catch {
         return { balance: null, status: 503 };
     }

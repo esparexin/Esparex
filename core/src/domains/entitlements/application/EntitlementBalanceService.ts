@@ -1,6 +1,6 @@
 import { requireObjectId } from '../../../utils/idUtils';
 import Entitlement from '../../../models/Entitlement';
-import UserWallet from '../../../models/UserWallet';
+import { readPostingSnapshot, type AdPostingBalance } from '../../boosts/application/services/AdSlotService';
 import UserPlan from '../../../models/UserPlan';
 import Plan from '../../../models/Plan';
 
@@ -10,6 +10,7 @@ export interface ResolvedBalances {
     topAdCredits: number;
     smartAlertSlots: number;
     monthlyFreeAdsUsed: number;
+    posting: AdPostingBalance;
     activePlanName: string | null;
     hasActivePlan: boolean;
 }
@@ -27,13 +28,13 @@ export async function resolveBalances(userId: string): Promise<ResolvedBalances>
 
     const idFilter = { $in: [userObjId, userId] };
 
-    const [entitlements, wallet, userPlan] = await Promise.all([
+    const [entitlements, { balance: posting }, userPlan] = await Promise.all([
         Entitlement.find({
             userId: idFilter,
             status: 'ACTIVE',
             remaining: { $gt: 0 },
         }).lean(),
-        UserWallet.findOne({ userId: idFilter }).lean(),
+        readPostingSnapshot(userId),
         UserPlan.findOne({ userId: idFilter, status: 'active' }).lean(),
     ]);
 
@@ -53,7 +54,7 @@ export async function resolveBalances(userId: string): Promise<ResolvedBalances>
         .filter((e) => e.type === 'SMART_ALERT_SLOT')
         .reduce((sum, e) => sum + Number(e.remaining ?? 0), 0);
 
-    const monthlyFreeAdsUsed = Number(wallet?.monthlyFreeAdsUsed ?? 0);
+
 
     let activePlanName: string | null = null;
     if (userPlan?.planId) {
@@ -68,7 +69,8 @@ export async function resolveBalances(userId: string): Promise<ResolvedBalances>
         spotlightCredits,
         topAdCredits,
         smartAlertSlots,
-        monthlyFreeAdsUsed,
+        monthlyFreeAdsUsed: posting.freeUsed,
+        posting,
         activePlanName,
         hasActivePlan: Boolean(userPlan),
     };

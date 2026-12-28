@@ -7,7 +7,8 @@ import { objectIdSchema, type CreditWalletSummaryPayload } from '@esparex/contra
 import { respond } from '../../utils/respond';
 import { sendErrorResponse } from '../../utils/errorResponse';
 import { CreditRulesEngine } from '@esparex/core/domains/credits';
-import { getAdPostingBalance } from '@esparex/core/domains/boosts';
+import { AppError } from '@esparex/core';
+import { getAdPostingBalance, nextMonthlyResetDate } from '@esparex/core/domains/boosts';
 import { DashboardFacade } from '@esparex/core/domains/payments';
 import { getCreditLedgerHistoryByUserId, renewBusinessPlan } from '@esparex/core/domains/payments';
 
@@ -56,7 +57,7 @@ export const getCreditWalletSummary = async (req: Request, res: Response) => {
         limit: balance.freeLimit,
         used: balance.freeUsed,
         remaining: balance.freeRemaining,
-        resetDate: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1).toISOString(),
+        resetDate: nextMonthlyResetDate(),
       },
       purchased: {
         balance: balance.paidCredits,
@@ -76,8 +77,8 @@ export const getCreditWalletSummary = async (req: Request, res: Response) => {
 
     res.json(respond({ success: true, data: summary }));
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Unexpected error fetching credit wallet summary';
-    sendErrorResponse(req, res, 500, message);
+    const status = error instanceof AppError && error.statusCode === 503 ? 503 : 500;
+    sendErrorResponse(req, res, status, 'Failed to load credit wallet summary');
   }
 };
 

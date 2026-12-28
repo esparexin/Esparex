@@ -15,6 +15,7 @@ export const CACHE_NAMESPACES = {
 export const CACHE_KEYS = {
     DEFAULT_INDIA: 'location:default:india',
     CATEGORIES: 'catalog:categories:all',
+    plansWallet: (userId: string) => `cache:plans_wallet:${userId}`,
     LISTING_REVISION: 'listings:revision',
     metadata: (type: string, id: string) => `meta:${type}:${id}`,
     searchCity: (query: string) => `loc_search:v2:${query.toLowerCase().trim()}`,

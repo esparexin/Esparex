@@ -19,16 +19,17 @@ function PostAdWizardContent({ restored, navigateTo, onDismiss }: Pick<PostAdWiz
     const postAdWizardContentModelState = usePostAdWizardContentModel({ navigateTo });
     const {
         currentStep, isEditMode, isSubmitting, submittedAd, formError, prevStep, nextStep, submitAd,
-        entitlement, isAllowed, isLoadingEntitlement, handleGoHome, handleGoMyAds, handleGoPlans,
+        entitlement, isAllowed, isLoadingEntitlement, refetch, handleGoHome, handleGoMyAds, handleGoPlans,
         handleClose: closePage, isButtonDisabled,
     } = postAdWizardContentModelState;
     const handleClose = onDismiss ?? closePage;
-  if (!isEditMode && !isLoadingEntitlement && !isAllowed && entitlement) {
+  if (!isEditMode && !submittedAd && !isAllowed) {
     return (
       <PostAdShell>
-        <ListingModalLayout title="Ad Posting Limit" onClose={handleClose}>
+        <ListingModalLayout title="Ad Posting" onClose={handleClose}>
           <EntitlementExhaustedShell
-            moduleTitle="Ad Posting"
+            loading={isLoadingEntitlement}
+            onRetry={() => void refetch()}
             entitlement={entitlement}
             onPrimaryAction={handleGoPlans}
             onClose={handleClose}

@@ -6,9 +6,9 @@ export function prepareWalletSummary({
   onNavigateToHistory,
 }: WalletOverviewCardProps) {
 
-  const freeAdsTotal = wallet.monthlyFreeAdsTotal ?? 5;
-  const freeAdsUsed = wallet.monthlyFreeAdsUsed ?? 0;
-  const freeAdsRemaining = wallet.monthlyFreeAdsRemaining ?? Math.max(0, freeAdsTotal - freeAdsUsed);
+  const freeAdsTotal = wallet.monthlyFreeAdsTotal;
+  const freeAdsUsed = wallet.monthlyFreeAdsUsed;
+  const freeAdsRemaining = wallet.monthlyFreeAdsRemaining;
   const paidAds = wallet.paidAdCredits ?? 0;
 
   const freeAlerts = wallet.freeAlertSlotsBase ?? 2;

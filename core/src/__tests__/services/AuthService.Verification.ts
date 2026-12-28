@@ -1,4 +1,5 @@
 import  {
+    mockSession, mockBootstrap,
     mockUserModel,
     mockUser,
     mockOtpModel,
@@ -83,6 +84,18 @@ export function registerVerification() {
             }
         });
 
+        it('rolls back registration when the wallet write fails', async () => {
+            mockUserModel.findOne.mockResolvedValue(null);
+            mockOtpModel.findOne.mockReturnValue({ sort: jest.fn().mockResolvedValue(mockOtpRecord) });
+            mockUserModel.create.mockResolvedValue([mockUser]);
+            mockPlanModel.findOne.mockResolvedValue({ _id: 'plan-free-id' });
+            mockBootstrap.mockRejectedValueOnce(new Error('wallet failure'));
+            await expect(AuthService.verifyLoginOtp(MOBILE, '123456', 'New User')).rejects.toThrow();
+            expect(mockSession.abortTransaction).toHaveBeenCalledTimes(1);
+            expect(mockSession.commitTransaction).not.toHaveBeenCalled();
+            expect(mockGenerateToken).not.toHaveBeenCalled();
+        });
+
         it('should create new user and assign default plan if user does not exist', async () => {
             mockUserModel.findOne.mockResolvedValue(null);
             mockOtpModel.findOne.mockReturnValue({
@@ -90,16 +103,20 @@ export function registerVerification() {
             });
 
             const newUser = { ...mockUser, _id: 'new-user-id', name: 'New User' };
-            mockUserModel.create.mockResolvedValue(newUser);
+            mockUserModel.create.mockResolvedValue([newUser]);
             mockPlanModel.findOne.mockResolvedValue({ _id: 'plan-free-id', isDefault: true, userType: 'both' });
 
             const result = await AuthService.verifyLoginOtp(MOBILE, '123456', 'New User');
 
             expect(result.success).toBe(true);
-            expect(mockUserModel.create).toHaveBeenCalledWith(expect.objectContaining({
+            expect(mockUserModel.create).toHaveBeenCalledWith([expect.objectContaining({
                 name: 'New User',
                 mobile: CANONICAL_MOBILE
-            }));
+            })], { session: mockSession });
+            expect(mockBootstrap).toHaveBeenCalledWith(
+                { userId: newUser._id }, expect.anything(), expect.objectContaining({ session: mockSession })
+            );
+            expect(mockSession.commitTransaction).toHaveBeenCalledTimes(1);
             // Verify the free plan query scopes to non-business userTypes
             // to prevent BUSINESS_BASE (also isDefault:true) from being assigned to normal users.
             expect(mockPlanModel.findOne).toHaveBeenCalledWith(

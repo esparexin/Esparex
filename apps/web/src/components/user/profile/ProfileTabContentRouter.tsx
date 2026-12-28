@@ -72,19 +72,15 @@ export function ProfileTabContentRouter({
     case "saved":
       return <SavedAdsTab navigateTo={(page) => navigateTo(page as UserPage)} />;
     case "plans":
-      return (
-        <PlansTab
-          dynamicPlans={plansState.dynamicPlans as Parameters<typeof PlansTab>[0]["dynamicPlans"]}
-          currentPlan={user?.plan || "Free"}
-          initialTab="OVERVIEW"
-        />
-      );
+    case "purchases":
     case "buyplans":
       return (
         <PlansTab
-          dynamicPlans={plansState.dynamicPlans as Parameters<typeof PlansTab>[0]["dynamicPlans"]}
+          key={activeTab}
+          catalog={plansState}
+          dynamicPlans={plansState.dynamicPlans}
           currentPlan={user?.plan || "Free"}
-          initialTab="BUY_PLANS"
+          initialTab={activeTab === "plans" ? "OVERVIEW" : activeTab === "buyplans" ? "BUY_PLANS" : "INVOICES"}
         />
       );
     case "business":
@@ -124,14 +120,6 @@ export function ProfileTabContentRouter({
           smartAlertGlobalError={smartAlertsState.smartAlertGlobalError}
           clearSmartAlertError={smartAlertsState.clearSmartAlertError}
           quota={smartAlertsState.quota as Parameters<typeof SmartAlertsTab>[0]["quota"]}
-        />
-      );
-    case "purchases":
-      return (
-        <PlansTab
-          dynamicPlans={plansState.dynamicPlans as Parameters<typeof PlansTab>[0]["dynamicPlans"]}
-          currentPlan={user?.plan || "Free"}
-          initialTab="INVOICES"
         />
       );
     default:

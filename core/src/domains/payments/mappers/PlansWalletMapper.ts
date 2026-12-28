@@ -13,7 +13,8 @@ import type {
   EntitlementType,
   EntitlementSourceType,
 } from '@esparex/contracts';
-import { PLATFORM_QUOTAS, promotionSchema } from '@esparex/contracts';
+import { nextMonthlyResetDate, type AdPostingBalance } from '../../boosts/application/services/AdSlotService';
+import { promotionSchema } from '@esparex/contracts';
 
 export type { RawAdMetadata } from '../domain/policies/DashboardActivityPolicy';
 
@@ -21,6 +22,7 @@ export interface RawDashboardData {
   userPlan?: unknown;
   planCatalogItem?: unknown;
   userWallet?: unknown;
+  postingBalance: Pick<AdPostingBalance, 'freeLimit' | 'freeUsed' | 'freeRemaining'>;
   entitlements?: unknown[];
   boosts?: unknown[];
   creditTransactions?: unknown[];
@@ -32,7 +34,7 @@ export class PlansWalletMapper {
   public static mapToV1DTO(data: RawDashboardData): PlansWalletV1DTO {
     return {
       subscription: this.mapSubscription(data.userPlan as Record<string, unknown> | undefined, data.planCatalogItem as Record<string, unknown> | undefined),
-      wallet: this.mapWallet(data.userWallet as Record<string, unknown> | undefined, data.entitlements as Record<string, unknown>[] | undefined),
+      wallet: this.mapWallet(data.postingBalance, data.userWallet as Record<string, unknown> | undefined, data.entitlements as Record<string, unknown>[] | undefined),
       creditPacks: this.mapCreditPacks((data.entitlements || []) as Record<string, unknown>[]),
       activePromotions: this.mapPromotions((data.boosts || []) as Record<string, unknown>[]),
       recentUsage: this.mapRecentUsage((data.creditTransactions || []) as Record<string, unknown>[], data.adMap),
@@ -69,22 +71,20 @@ export class PlansWalletMapper {
     };
   }
 
-  private static mapWallet(userWallet?: Record<string, unknown>, entitlements?: Record<string, unknown>[]): WalletSummaryDTO {
-    const monthlyFreeTotal = (userWallet?.monthlyFreeAdsTotal as number | undefined) ?? PLATFORM_QUOTAS.FREE_MONTHLY_AD_LIMIT;
-    const usedFree = (userWallet?.monthlyFreeAdsUsed as number | undefined) || 0;
-    const remainingFree = Math.max(0, monthlyFreeTotal - usedFree);
-
-    const balances = resolveDashboardCredits(userWallet, entitlements);
-    const now = new Date();
-    const nextResetDate = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0);
-
+  public static monthlyAllowance(balance: RawDashboardData['postingBalance']) {
     return {
-      userId: (userWallet?.userId as { toString(): string } | undefined)?.toString() || String(userWallet?.userId || ''),
-      monthlyFreeAdsTotal: monthlyFreeTotal,
-      monthlyFreeAdsUsed: usedFree,
-      monthlyFreeAdsRemaining: remainingFree,
-      ...balances,
-      nextMonthlyResetDate: nextResetDate.toISOString(),
+      monthlyFreeAdsTotal: balance.freeLimit,
+      monthlyFreeAdsUsed: balance.freeUsed,
+      monthlyFreeAdsRemaining: balance.freeRemaining,
+      nextMonthlyResetDate: nextMonthlyResetDate(),
+    };
+  }
+
+  private static mapWallet(balance: RawDashboardData['postingBalance'], userWallet?: Record<string, unknown>, entitlements?: Record<string, unknown>[]): WalletSummaryDTO {
+    return {
+      userId: String(userWallet?.userId || ''),
+      ...this.monthlyAllowance(balance),
+      ...resolveDashboardCredits(userWallet, entitlements),
     };
   }
 

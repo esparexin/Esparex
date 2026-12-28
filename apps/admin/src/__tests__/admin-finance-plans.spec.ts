@@ -1,5 +1,13 @@
 import { describe, it, expect } from "vitest";
 
+import { DEFAULT_FORM, formToPayload } from "../components/plans/PlanFormHelpers";
+
+it.each([0, 8])("maps default monthly slots to the plan limit (%i)", maxAds => {
+    expect(formToPayload({ ...DEFAULT_FORM, type: "FREE_DEFAULT", maxAds })).toMatchObject({
+        credits: maxAds, limits: { maxAds },
+    });
+});
+
 describe("Admin Finance & Subscription Plans SSOT", () => {
     it("should recognize all valid plan types and fallback cleanly", () => {
         const PLAN_TYPES = new Set([

@@ -81,3 +81,34 @@ async function verifyFavoritesRetry(page: Page, failedPage: 1 | 2) {
   await expect(saved).toBeVisible();
   expect(requests).toEqual(Array(failedReads + failedPage).fill("GET"));
 }
+
+test("a failed plans catalog retries without a wallet request", async ({ page }) => {
+  let available = false;
+  const walletReads: string[] = [];
+  await page.route("**/api/v1/payments/account/plans-wallet**", route => {
+    walletReads.push(route.request().method());
+    return fulfillJson(route, { success: false }, 503);
+  });
+  await page.route("**/api/v1/payments/plans**", route => available
+    ? fulfillJson(route, envelope([]))
+    : fulfillJson(route, { success: false, message: "Unavailable" }, 503));
+  await page.goto("/account/plans");
+  await expect(page.getByText("Unable to load plans.")).toBeVisible();
+  await expect(page.getByRole("group", { name: "Plan Categories" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Dismiss notification" })).toHaveCount(0);
+  available = true;
+  await page.getByRole("button", { name: "Retry", exact: true }).click();
+  await expect(page.getByRole("group", { name: "Plan Categories" })).toBeVisible();
+  expect(walletReads).toEqual([]);
+});
+
+test("unavailable posting entitlements retry without showing exhaustion", async ({ page }) => {
+  await page.route("**/api/v1/entitlements/posting**", route =>
+    fulfillJson(route, { success: false, message: "Unavailable" }, 503), { times: 1 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Create a new listing" }).click();
+  await expect(page.getByText("Unable to confirm your posting balance.")).toBeVisible();
+  await expect(page.getByText("No Ad Posting Slots Remaining")).toHaveCount(0);
+  await page.getByRole("button", { name: "Try again", exact: true }).click();
+  await expect(page.getByRole("button", { name: /Continue/ })).toBeVisible();
+});

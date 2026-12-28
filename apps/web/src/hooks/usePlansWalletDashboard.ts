@@ -17,7 +17,7 @@ async function fetchPlansWalletDashboard(): Promise<PlansWalletV1DTO | null> {
   return res.data === null ? null : plansWalletV1Schema.parse(res.data);
 }
 
-export function usePlansWalletDashboard(userId?: string) {
+export function usePlansWalletDashboard(userId?: string, enabled = true) {
   const queryClient = useQueryClient();
   const { user, status } = useAuth();
   const isLoggedIn = status === 'authenticated' || Boolean(user);
@@ -25,8 +25,8 @@ export function usePlansWalletDashboard(userId?: string) {
   const query = useQuery<PlansWalletV1DTO | null>({
     queryKey: PLANS_WALLET_QUERY_KEYS.dashboard(userId || user?.id),
     queryFn: fetchPlansWalletDashboard,
-    enabled: isLoggedIn,
-    staleTime: 30 * 1000, // 30 seconds
+    enabled: enabled && isLoggedIn,
+    staleTime: 0,
     gcTime: 5 * 60 * 1000, // 5 minutes
     retry: 1,
     refetchOnWindowFocus: true,

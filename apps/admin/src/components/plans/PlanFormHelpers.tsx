@@ -103,7 +103,7 @@ export function formToPayload(f: PlanFormValues) {
     active: f.active,
     status: f.active ? "ACTIVE" : "INACTIVE",
     credits: primaryCredits,
-    limits: {},
+    limits: isFreePlan ? { maxAds: primaryCredits } : {},
     features: {
       priorityWeight: (f.type === "BOOST_AD" || f.type === "SPOTLIGHT") ? (Number(f.priorityWeight) || 1) : 1,
       canEditAd: true,

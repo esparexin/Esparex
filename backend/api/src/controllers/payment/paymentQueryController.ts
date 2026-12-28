@@ -1,3 +1,4 @@
+import { AppError } from '@esparex/core';
 import { logger } from '@esparex/core';
 import { renderInvoiceHtml } from '@esparex/core/domains/payments';
 import { Request, Response } from 'express';
@@ -186,8 +187,8 @@ export const getPlansWalletDashboard = async (req: Request, res: Response) => {
             data: plansWalletV1Schema.parse(snapshot),
         }));
     } catch (error: unknown) {
-        const err = error as Error;
-        logger.error('Get Plans Wallet Dashboard Error:', err);
-        sendErrorResponse(req, res, 500, 'Failed to fetch plans and wallet dashboard snapshot');
+        const status = error instanceof AppError && error.statusCode === 503 ? 503 : 500;
+        logger.error('Get Plans Wallet Dashboard Error', { status });
+        sendErrorResponse(req, res, status, 'Failed to fetch plans and wallet dashboard snapshot');
     }
 };

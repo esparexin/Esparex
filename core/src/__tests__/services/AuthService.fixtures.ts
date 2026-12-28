@@ -27,6 +27,17 @@ jest.mock('../../config/env', () => ({
 
 const { OtpProvider } = jest.requireActual('@esparex/contracts');
 
+export const mockSession = {
+    startTransaction: jest.fn(), commitTransaction: jest.fn(), abortTransaction: jest.fn(), endSession: jest.fn(),
+};
+export const mockBootstrap = jest.fn();
+jest.mock('../../config/db', () => ({
+    getUserConnection: () => ({ startSession: async () => mockSession }),
+}));
+jest.mock('../../models/UserWallet', () => ({
+    __esModule: true, default: { findOneAndUpdate: (...args: unknown[]) => mockBootstrap(...args) },
+}));
+
 jest.mock('../../models/User', () => ({
     __esModule: true,
     default: {

@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { WalletSummaryDTO } from '@esparex/contracts';
 import './walletMocks';
+import { EntitlementExhaustedShell } from '@/components/user/shared/EntitlementExhaustedShell';
 import { CreditLedgerHistoryCard } from '@/components/user/profile/cards/CreditLedgerHistoryCard';
 import { PlansTab } from '@/components/user/profile/tabs/PlansTab';
 import { ActiveSubscriptionCard } from '@/components/user/profile/cards/ActiveSubscriptionCard';
@@ -9,6 +10,28 @@ import { WalletOverviewCard } from '@/components/user/profile/cards/WalletOvervi
 import { registerWalletDetails } from './walletDetailCases';
 
 describe('Wallet & Credits UI/UX Architecture', () => {
+  it('separates unavailable posting from confirmed exhaustion during a financial hold', () => {
+    const props = { onPrimaryAction: vi.fn(), onClose: vi.fn(), onRetry: vi.fn(), loading: false };
+    const unavailable = renderToStaticMarkup(<EntitlementExhaustedShell {...props} entitlement={null} />);
+    expect(unavailable).toContain('Try again');
+    expect(unavailable).not.toContain('No Ad Posting Slots Remaining');
+    const held = renderToStaticMarkup(<EntitlementExhaustedShell {...props} entitlement={{
+      allowed: false, reason: 'QUOTA_EXHAUSTED', action: 'CONTACT_SUPPORT', limit: 8, used: 8, remaining: 0,
+    }} />);
+    expect(held).toContain('No Ad Posting Slots Remaining');
+    expect(held).not.toContain('Buy Ad Pack');
+  });
+
+  it('shows catalog errors independently of a successful wallet response', () => {
+    const catalog = { dynamicPlans: [], loadingPlans: false, isError: true, fetchDynamicPlans: vi.fn() };
+    const html = renderToStaticMarkup(
+      <PlansTab initialTab="BUY_PLANS" dynamicPlans={[]} catalog={catalog} currentPlan="Free" />
+    );
+    expect(html).toContain('Unable to load plans.');
+    expect(html).toContain('Retry');
+    expect(html).not.toContain('Plan Categories');
+  });
+
   it('renders single-instance responsive credit history with ad traceability and independent statuses', () => {
     const html = renderToStaticMarkup(<CreditLedgerHistoryCard />);
 

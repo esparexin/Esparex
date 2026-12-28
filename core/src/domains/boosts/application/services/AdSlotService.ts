@@ -12,39 +12,26 @@ import CreditTransaction from "../../../../models/CreditTransaction";
 import { AppError } from "../../../../shared-kernel/errors/AppError";
 import { BusinessErrorCode } from "@esparex/contracts";
 import { getMonthlyCycleStart as canonicalGetMonthlyCycleStart, readUniqueWallet, resetMonthlyCycleForUser, adjustWalletCredits, incrementMonthlyUsage } from "../../../entitlements/application/EntitlementWalletWriter";
-import Plan from "../../../../models/Plan";
+import { getActiveFreeDefaultPlan } from "../../../payments/application/planQueryHelpers";
 import logger from "../../../../utils/logger";
-import { DashboardFacade } from "../../../payments/application/DashboardFacade";
+import { invalidatePlansWallet } from "../../../../utils/redisCache/invalidation";
 
 export { withUserPostingLock } from './PostingQuotaLock';
-const DEFAULT_FREE_AD_SLOTS_FALLBACK = 5;
-
-/**
- * Resolves the monthly free ad slot limit dynamically from the active Default Free Plan.
- * Only use the development fallback outside the production hold.
- */
 export async function getMonthlyFreeAdSlotLimit(): Promise<number> {
     try {
-        const defaultPlan = await Plan.findOne({ isDefault: true, active: true });
-        if (defaultPlan) {
-            const limit = defaultPlan.limits?.maxAds ?? defaultPlan.credits;
-            if (typeof limit === 'number' && Number.isSafeInteger(limit) && limit >= 0) {
-                return limit;
-            }
-        }
-        logger.error('[CRITICAL] Active Default Free Plan missing or invalid maxAds limit.', {
-            fallback: DEFAULT_FREE_AD_SLOTS_FALLBACK,
-        });
-    } catch (err) {
-        logger.error('[CRITICAL] Failed to resolve active Default Free Plan for slot limit.', {
-            error: err instanceof Error ? err.message : String(err),
-            fallback: DEFAULT_FREE_AD_SLOTS_FALLBACK,
-        });
+        const plan = await getActiveFreeDefaultPlan();
+        const limit = plan.limits?.maxAds ?? plan.credits;
+        if (typeof limit === 'number' && Number.isSafeInteger(limit) && limit >= 0) return limit;
+    } catch {
+        logger.error('Default plan read failed');
     }
-    if (financialWritesHeld()) {
-        throw new AppError("Free allowance cannot be confirmed.", 503, "SERVICE_UNAVAILABLE");
-    }
-    return DEFAULT_FREE_AD_SLOTS_FALLBACK;
+    throw new AppError("Free allowance cannot be confirmed.", 503, "SERVICE_UNAVAILABLE");
+}
+
+export function nextMonthlyResetDate(): string {
+    const start = canonicalGetMonthlyCycleStart();
+    start.setUTCMonth(start.getUTCMonth() + 1);
+    return start.toISOString();
 }
 
 export type AdPostingSlotSource =
@@ -108,8 +95,21 @@ export async function getAdPostingBalance(
         wallet = await refreshedQuery.lean();
     }
 
+    if (!wallet) throw new AppError("Wallet unavailable.", 503, "SERVICE_UNAVAILABLE");
+    return projectBalance(wallet, requiresReset && held);
+}
+
+/** A dashboard read must never initialize a wallet or persist a reset. */
+export async function readPostingSnapshot(userId: string) {
+    const wallet = (await readUniqueWallet(userId)).toObject();
+    const balance = await projectBalance(wallet, Boolean(wallet.lastMonthlyReset && wallet.lastMonthlyReset < canonicalGetMonthlyCycleStart()));
+    return { wallet, balance };
+}
+
+async function projectBalance(wallet: { monthlyFreeAdsUsed?: number; adCredits?: number }, stale: boolean) {
+    const held = financialWritesHeld();
     const freeSlotLimit = await getMonthlyFreeAdSlotLimit();
-    const freeUsed = requiresReset && held ? 0 : Math.max(0, Number(wallet?.monthlyFreeAdsUsed ?? 0));
+    const freeUsed = stale ? 0 : Math.max(0, Number(wallet?.monthlyFreeAdsUsed ?? 0));
     const freeRemaining = Math.max(0, freeSlotLimit - freeUsed);
     const paidCredits = Math.max(0, Number(wallet?.adCredits ?? 0));
 
@@ -228,7 +228,7 @@ export const AdSlotService = {
             { session }
         );
 
-        void DashboardFacade.invalidateCache(userId).catch(() => {});
+        void invalidatePlansWallet(userId);
 
         return { source };
     },

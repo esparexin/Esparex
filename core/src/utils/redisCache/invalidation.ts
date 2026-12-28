@@ -3,6 +3,14 @@ import { clearCachePattern } from './scan';
 import { cacheMetrics, client, isConnected, onListingReconnect, shouldDisableRedis } from './config';
 import { withTimeout } from '../operationTimeout';
 
+export async function invalidatePlansWallet(userId: string): Promise<void> {
+    try {
+        await client.del(CACHE_KEYS.plansWallet(userId));
+    } catch {
+        cacheMetrics.errors++;
+    }
+}
+
 const feedPatterns = [
     `${CACHE_NAMESPACES.HOME_FEED}:*`, 'spotlight:*', 'feed:*:home:*', `${CACHE_NAMESPACES.TRENDING}:*`,
     `${CACHE_NAMESPACES.ADS_HOME}:*`, `${CACHE_NAMESPACES.SEARCH}:*`,

@@ -33,21 +33,7 @@ export type UserPlanWithPlanId = { planId: unknown };
 
 // ─── Default Free Plan SSOT ───────────────────────────────────────────────────
 
-export const getActiveFreeDefaultPlan = async (): Promise<IPlan> => {
-    const plan = await Plan.findOne({ isDefault: true, active: true, isSystemPlan: true });
-    if (!plan) {
-        logger.error('[CRITICAL] No active Default Free Plan found. Platform entitlement engine is degraded.', {
-            alert: 'NO_ACTIVE_DEFAULT_PLAN',
-            severity: 'CRITICAL',
-        });
-        throw new AppError(
-            'No active Default Free Plan found. Please configure one in the admin panel.',
-            500,
-            'NO_ACTIVE_DEFAULT_PLAN'
-        );
-    }
-    return plan;
-};
+export { getActiveFreeDefaultPlan } from './planQueryHelpers';
 
 export const getDefaultPlan = async (): Promise<IPlan | null> => {
     return Plan.findOne({ isDefault: true, active: true });

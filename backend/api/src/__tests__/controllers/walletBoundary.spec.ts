@@ -2,12 +2,13 @@ import { request, response } from 'express';
 import { enforceErrorResponseContract } from '../../middleware/errorResponseContract';
 import { getPostingBalance, getTransactionHistory, getWalletSummary } from '../../controllers/wallet/walletQueryController';
 import { getPlansWalletDashboard } from '../../controllers/payment/paymentQueryController';
-import { DashboardFacade } from '@esparex/core/domains/payments';
+import { AppError } from '@esparex/core';
+import { DashboardFacade, getPostingBalanceByUserId } from '@esparex/core/domains/payments';
 
 jest.mock('@esparex/core/domains/payments', () => {
     const fail = async () => { throw new Error('private database detail'); };
     return {
-        getPostingBalanceByUserId: fail,
+        getPostingBalanceByUserId: jest.fn(fail),
         getTransactionHistoryByUserId: fail,
         getWalletSummaryByUserId: fail,
         DashboardFacade: { getDashboardSnapshot: jest.fn() },
@@ -39,6 +40,14 @@ it.each([getPostingBalance, getWalletSummary, getTransactionHistory])('redacts w
     expect(res.statusCode).toBe(500);
     expect(json.mock.calls[0][0]).toMatchObject({ success: false, meta: { requestId: 'test-id' } });
     expect(JSON.stringify(json.mock.calls)).not.toContain('private database detail');
+});
+
+it('preserves unavailable wallet status without exposing private details', async () => {
+    const { req, res, json } = exchange();
+    jest.mocked(getPostingBalanceByUserId).mockRejectedValueOnce(new AppError('private detail', 503));
+    await getPostingBalance(req, res);
+    expect(res.statusCode).toBe(503);
+    expect(JSON.stringify(json.mock.calls)).not.toContain('private detail');
 });
 
 it('rejects malformed snapshots before serialization', async () => {

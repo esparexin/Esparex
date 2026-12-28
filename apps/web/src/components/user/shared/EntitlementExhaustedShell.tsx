@@ -1,26 +1,34 @@
 "use client";
 
 import { AlertCircle, ArrowRight } from "@esparex/ui";
-import { Button } from "@esparex/ui";
+import { Button, Spinner } from "@esparex/ui";
 import { formatStableDate } from "@/lib/formatters";
 import type { SingleEntitlementState } from "@esparex/contracts";
 
 interface EntitlementExhaustedShellProps {
-  moduleTitle: string;
-  entitlement: SingleEntitlementState;
+  loading: boolean;
+  onRetry: () => void;
+  entitlement: SingleEntitlementState | null;
   onPrimaryAction: () => void;
   onClose: () => void;
 }
 
 export function EntitlementExhaustedShell({
-  moduleTitle,
+  loading, onRetry,
   entitlement,
   onPrimaryAction,
   onClose,
 }: EntitlementExhaustedShellProps) {
-  const isAdPackAction = entitlement.action === "BUY_AD_PACK";
-  const primaryButtonLabel = isAdPackAction ? "Buy Ad Pack Credits" : "Upgrade Business Plan";
-
+  if (loading) return <div className="p-6 text-center" role="status"><Spinner /> Checking posting slots…</div>;
+  if (!entitlement || entitlement.reason !== "QUOTA_EXHAUSTED" || entitlement.allowed) {
+    return (
+      <div className="space-y-4 p-6 text-center">
+        <p role="alert">Unable to confirm your posting balance.</p>
+        <Button type="button" onClick={onRetry}>Try again</Button>
+      </div>
+    );
+  }
+  const canBuy = entitlement.action === "BUY_AD_PACK";
   return (
     <div className="p-6 text-center space-y-6 max-w-md mx-auto my-auto">
       <div className="w-16 h-16 rounded-full bg-warning/10 border border-warning/30 flex items-center justify-center mx-auto text-warning-dark dark:text-warning shadow-sm">
@@ -29,12 +37,10 @@ export function EntitlementExhaustedShell({
 
       <div className="space-y-2">
         <h3 className="text-h3 font-bold text-foreground tracking-tight">
-          {moduleTitle} Limit Reached
+          No Ad Posting Slots Remaining
         </h3>
         <p className="text-body text-foreground-secondary leading-relaxed">
-          {isAdPackAction
-            ? "You have used all your available free ad posting slots for this month."
-            : "You have reached the maximum active inventory limit allowed on your current plan."}
+          Your free posting allowance renews monthly.
         </p>
       </div>
 
@@ -47,7 +53,7 @@ export function EntitlementExhaustedShell({
         </div>
         {typeof entitlement.paidCredits === "number" && (
           <div className="flex justify-between items-center pt-1 border-t border-border/60">
-            <span>Purchased Credits Available</span>
+            <span>Purchased Credits</span>
             <strong className="font-semibold text-foreground">{entitlement.paidCredits} Credits</strong>
           </div>
         )}
@@ -60,14 +66,14 @@ export function EntitlementExhaustedShell({
       </div>
 
       <div className="space-y-3 pt-2">
-        <Button
+        {canBuy && <Button
           type="button"
           onClick={onPrimaryAction}
           className="w-full h-12 rounded-xl text-body font-semibold bg-primary hover:bg-primary/90 active:bg-primary/95 text-primary-foreground shadow-md shadow-primary/20 flex items-center justify-center gap-2 cursor-pointer"
         >
-          <span>{primaryButtonLabel}</span>
+          <span>Buy Ad Pack Credits</span>
           <ArrowRight className="w-4 h-4" />
-        </Button>
+        </Button>}
         <button
           type="button"
           onClick={onClose}
