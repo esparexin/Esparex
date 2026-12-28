@@ -55,6 +55,10 @@ const connectSrc = [
     'https://api.razorpay.com',
     'https://lumberjack.razorpay.com',
     'https://*.razorpay.com',
+    'https://www.googletagmanager.com',
+    'https://www.google-analytics.com',
+    'https://*.google-analytics.com',
+    'https://*.analytics.google.com',
     ...dynamicApiConnectSources,
 ].join(' ');
 
@@ -68,6 +72,7 @@ const scriptSrc = [
     'https://*.vercel.live',
     'https://checkout.razorpay.com',
     'https://*.razorpay.com',
+    'https://www.googletagmanager.com',
 ].join(' ');
 
 /** @type {import('next').NextConfig} */
