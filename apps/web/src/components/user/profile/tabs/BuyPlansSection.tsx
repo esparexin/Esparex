@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { EmptyState } from '@esparex/ui';
 import { DynamicPlanCard } from '../cards/DynamicPlanCard';
 import { PROFILE_PLAN_TYPES, type PlanCard } from '../types';
 
@@ -73,12 +74,8 @@ export const BuyPlansSection: React.FC<BuyPlansSectionProps> = ({
           ))}
         </div>
       ) : (
-        <div className="bg-card rounded-2xl p-8 border border-border text-center space-y-2 shadow-sm">
-          <h4 className="text-body-lg font-semibold text-foreground">No Packages Available</h4>
-          <p className="text-caption text-foreground-subtle">
-            There are currently no active packages in the {currentCategory} category.
-          </p>
-        </div>
+        <EmptyState variant="simple" title={`No ${currentCategory} packages available`}
+          description="Choose another category to see available plans." />
       )}
     </div>
   );

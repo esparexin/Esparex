@@ -47,8 +47,8 @@ export function PersonalTab(props: PersonalTabProps) {
         : "Not provided";
 
     return (
-        <Card className="rounded-2xl border border-border bg-card shadow-sm w-full overflow-hidden">
-            <form ref={formRef} onSubmit={submit} noValidate className="w-full space-y-4 p-4 sm:p-5">
+        <Card className="w-full rounded-none border-0 bg-transparent shadow-none sm:rounded-xl sm:border sm:border-border sm:bg-card">
+            <form ref={formRef} onSubmit={submit} noValidate className="w-full space-y-4 py-2 sm:p-5">
                 <fieldset disabled={isSaving} className="min-w-0 space-y-4
                     [&_input]:scroll-mt-[calc(9rem+env(safe-area-inset-top,0px))] [&_input]:scroll-mb-[calc(7.5rem+env(safe-area-inset-bottom,0px))]
                     [&_input[aria-invalid=true]]:border-destructive [&_input[aria-invalid=true]]:ring-destructive">

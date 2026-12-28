@@ -1,7 +1,8 @@
 import { View, ScrollView, Switch, TouchableOpacity, StyleSheet } from 'react-native';
-import { Screen, Container, AppText, Card, AppIcon, AppButton } from '@esparex/mobile-ui';
+import { Screen, Container, AppText, AppIcon, AppButton } from '@esparex/mobile-ui';
 import { base } from '@esparex/design-tokens';
 import { EditProfileModal } from '../components/EditProfileModal';
+import { AccountHeader } from '../../../common/components/AccountHeader';
 import { ErrorState } from '../../../common/components/ErrorState';
 import { type Props, useAccountSettings } from '../hooks/useAccountSettings';
 
@@ -30,34 +31,23 @@ export const SettingsScreen = (props: Props) => {
   return (
     <Screen edges={['top', 'left', 'right']}>
       <Container className="flex-1 bg-background">
-        {/* Back navigation header */}
-        <View className="flex-row items-center px-4 pt-2 pb-1">
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            accessibilityLabel="Back to profile"
-            accessibilityRole="button"
-            className="mr-3 p-1"
-          >
-            <AppIcon name="ArrowLeft" size={22} color={base.brand[500]} />
-          </TouchableOpacity>
-          <AppText variant="h2" className="font-bold text-foreground">
-            Settings
-          </AppText>
-        </View>
+        <AccountHeader title="Settings" onBack={() => navigation.goBack()} />
 
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          {/* Account Profile Card */}
-          <Card className="p-4 mb-4">
-            <View className="flex-row items-center justify-between mb-2">
+          {/* Account profile */}
+          <View className="py-4 border-b border-border">
+            <View className="flex-row items-center justify-between flex-wrap mb-2">
               <AppText variant="h3" className="font-bold text-foreground">
                 Account Information
               </AppText>
               <TouchableOpacity
                 onPress={() => setIsEditModalOpen(true)}
-                className="flex-row items-center bg-muted px-3 py-1.5 rounded-full"
+                accessibilityRole="button"
+                accessibilityLabel="Edit profile"
+                className="min-h-[44px] flex-row items-center bg-muted px-3 py-1.5 rounded-full"
               >
                 <AppIcon name="User" size={14} color={base.brand[500]} />
                 <AppText variant="caption" className="font-semibold text-brand-700 ml-1">
@@ -83,10 +73,10 @@ export const SettingsScreen = (props: Props) => {
                 {profile?.email || 'Not provided'}
               </AppText>
             </View>
-          </Card>
+          </View>
 
           {/* Preferences */}
-          <Card className="p-4 mb-4">
+          <View className="py-4 border-b border-border">
             <AppText variant="h3" className="font-bold text-foreground mb-3">
               Notification Settings
             </AppText>
@@ -94,27 +84,29 @@ export const SettingsScreen = (props: Props) => {
             <View className="flex-row items-center justify-between py-3">
               <View className="flex-1 mr-4">
                 <AppText variant="body" className="font-medium text-foreground">
-                  Notification Settings
+                  Push notifications
                 </AppText>
                 <AppText variant="caption" className="text-foreground-secondary">
                   Receive instant chat, listing updates & account alerts
                 </AppText>
               </View>
               <Switch
+                accessibilityLabel="Push notifications"
+                hitSlop={8}
                 value={notificationsEnabled}
                 onValueChange={handleToggleNotifications}
                 trackColor={{ false: base.slate[300], true: base.brand[400] }}
               />
             </View>
-          </Card>
+          </View>
 
           {/* Danger Zone / Logout */}
-          <Card className="p-4 mb-4">
-            <AppText variant="h3" className="font-bold text-destructive mb-3">
+          <View className="py-4 border-b border-border">
+            <AppText variant="h3" className="font-bold text-foreground mb-3">
               Account Actions
             </AppText>
             <AppButton variant="destructive" label="Sign Out" onPress={handleLogoutPress} />
-          </Card>
+          </View>
         </ScrollView>
 
         <EditProfileModal
@@ -130,6 +122,5 @@ export const SettingsScreen = (props: Props) => {
 }
 
 const styles = StyleSheet.create({
-  // paddingBottom: 100 clears the bottom tab navigation bar (MainTabs height ~60px + safe area)
-  scrollContent: { padding: 16, paddingBottom: 100 },
+  scrollContent: { padding: 16 },
 });

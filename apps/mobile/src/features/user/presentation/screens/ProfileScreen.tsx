@@ -50,7 +50,7 @@ export const ProfileScreen = (props: Props) => {
             onPress={() => navigation.navigate(ROUTES.PROFILE_SETTINGS)}
             accessibilityLabel="Open settings"
             accessibilityRole="button"
-            className="p-2"
+            className="min-w-[44px] min-h-[44px] items-center justify-center"
           >
             <AppIcon name="Settings" size={22} color={base.slate[500]} />
           </TouchableOpacity>
@@ -64,7 +64,7 @@ export const ProfileScreen = (props: Props) => {
           contentContainerStyle={styles.scrollContent}
         >
           {/* User Profile Card */}
-          <Card className="p-4 mb-4 flex-row items-center">
+          <Card className="p-4 mb-4 flex-row items-center rounded-2xl border border-primary/20 bg-primary/5">
             <Avatar
               src={profile?.profilePhoto}
               fallback={profile?.name ? profile.name.substring(0, 2).toUpperCase() : 'US'}
@@ -83,7 +83,7 @@ export const ProfileScreen = (props: Props) => {
                 {profile?.isPhoneVerified && (
                   <View className="flex-row items-center bg-success/10 px-2 py-0.5 rounded-full border border-success/30">
                     <AppIcon name="CheckCircle2" size={10} color={base.success} />
-                    <AppText variant="tiny" className="text-success font-semibold ml-1">
+                    <AppText variant="tiny" className="text-success-dark font-semibold ml-1">
                       Verified
                     </AppText>
                   </View>
@@ -113,5 +113,5 @@ export const ProfileScreen = (props: Props) => {
 }
 
 const styles = StyleSheet.create({
-  scrollContent: { padding: 16, paddingBottom: 100 },
+  scrollContent: { padding: 16 },
 });

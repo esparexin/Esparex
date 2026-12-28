@@ -22,7 +22,7 @@ export const getSavedAds = async (userId: string, page: number, limit: number) =
         {
             $facet: {
                 data: [
-                    { $sort: { createdAt: -1 } },
+                    { $sort: { createdAt: -1, _id: -1 } },
                     { $skip: skip },
                     { $limit: limit },
                     { $project: { adId: 1, createdAt: 1 } },

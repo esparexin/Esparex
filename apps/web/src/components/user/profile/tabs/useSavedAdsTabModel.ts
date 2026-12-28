@@ -10,7 +10,7 @@ interface SavedAdsTabProps {
 export function useSavedAdsTabModel({ navigateTo }: SavedAdsTabProps) {
 
   const { changeSaved } = useSavedAdMutation();
-  const { data: savedAds = [], isLoading, isError } = useSavedAdsQuery();
+  const { data: savedAds = [], isLoading, isError, isFetching, refetch } = useSavedAdsQuery();
   const [removingId, setRemovingId] = useState<string | null>(null);
 
   const [message, setMessage] = useState("");
@@ -31,5 +31,5 @@ export function useSavedAdsTabModel({ navigateTo }: SavedAdsTabProps) {
     }
   };
 
-    return { navigateTo, savedAds, isLoading, isError, removingId, handleUnsave, message };
+    return { navigateTo, savedAds, isLoading, isError, isFetching, refetch, removingId, handleUnsave, message };
 }

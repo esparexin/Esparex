@@ -78,6 +78,18 @@ describe('ListingDetailsScreen', () => {
     } as any);
   });
 
+  it('retries an incomplete saved list without sending a favorite mutation', () => {
+    const refetch = jest.fn();
+    const mutate = jest.fn();
+    (useSavedListings as jest.Mock).mockReturnValueOnce({ isError: true, refetch });
+    (useToggleSaveListing as jest.Mock).mockReturnValueOnce({ mutate });
+    (useListingDetails as jest.Mock).mockReturnValueOnce({ data: sampleListing });
+    const screen = render(<ListingDetailsScreen />);
+    fireEvent.press(screen.getByLabelText('Retry loading favorites'));
+    expect(refetch).toHaveBeenCalledTimes(1);
+    expect(mutate).not.toHaveBeenCalled();
+  });
+
   it('renders loading activity indicator when details query is pending', () => {
     mockUseListingDetails.mockReturnValue({
       data: undefined,

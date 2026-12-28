@@ -1,6 +1,7 @@
 "use client";
 import { SafeImage } from "@/components/common/SafeImage";
-import { ArrowLeft, Button, Share2, Heart, ChevronLeft, ChevronRight } from "@esparex/ui";
+import { ArrowLeft, Button, Share2, ChevronLeft, ChevronRight } from "@esparex/ui";
+import { FavoriteButton } from "../ad-card/primitives/AdCardActions";
 import { DETAIL_IMAGE_SIZES } from "@/lib/imageSizes";
 import { useCarouselNavigation } from './useCarouselNavigation';
 
@@ -49,19 +50,7 @@ export function renderCarouselStage(carouselNavigationState: NonNullable<ReturnT
                     >
                         <Share2 className="h-4 w-4 text-foreground" />
                     </Button>
-                    <Button
-                        size="icon"
-                        variant="secondary"
-                        className={actionClass}
-                        onClick={onFavorite}
-                        aria-label={isFavorited ? "Remove from saved ads" : "Save this listing"}
-                    >
-                        <Heart
-                            className={`h-4 w-4 transition-colors ${
-                                isFavorited ? "fill-destructive text-destructive" : "text-foreground"
-                            }`}
-                        />
-                    </Button>
+                    <FavoriteButton detail status={isFavorited} className={actionClass} onClick={onFavorite} />
                 </div>
             )}
 

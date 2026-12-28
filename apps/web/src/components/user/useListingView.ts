@@ -1,8 +1,8 @@
 "use client";
-import { useMemo, useReducer, useCallback } from "react";
+import { useReducer, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { canUserPerformAction } from "../../lib/logic/ownership";
-import { useListingDetailQuery, useSavedAdsQuery } from "@/hooks/queries/useListingsQuery";
+import { useListingDetailQuery } from "@/hooks/queries/useListingsQuery";
 import { useAuth } from "@/context/AuthContext";
 import { useViewTracking } from "./hooks/useViewTracking";
 import { useAdStatus } from "./hooks/useAdStatus";
@@ -43,7 +43,6 @@ export function useListingView({
   const setShowBoostDialog = useCallback((payload: boolean) => dispatchUi({ type: "setShowBoostDialog", payload }), []);
   const setShowSoldDialog = useCallback((payload: boolean) => dispatchUi({ type: "setShowSoldDialog", payload }), []);
 
-  const { data: savedAds = [] } = useSavedAdsQuery({ enabled: !!user });
   const categoryLabel = resolveListingCategoryLabel(ad, "Category");
   const categoryRoute = resolveListingCategoryBrowseValue(ad);
 
@@ -57,7 +56,6 @@ export function useListingView({
   const { revealedPhone, phoneMessage, isPhoneLoading, handleRevealPhone } = usePhoneReveal(ad, user, router);
   const { showAnalyticsDialog, setShowAnalyticsDialog, isAnalyticsLoading, analyticsSummary } = useAnalyticsDialog(ad, viewCount);
 
-  const isFavorited = useMemo(() => Boolean(user && adId && savedAds.some((saved) => String(saved.id) === String(adId))), [adId, savedAds, user]);
   const isOwner = canUserPerformAction(ad ? { sellerId: ad.sellerId } : null, user || null);
   useViewTracking(ad?.id, isOwner, queryClient);
 
@@ -77,7 +75,7 @@ export function useListingView({
     handleDeleteClick,
     handleDeleteConfirm,
     handleChatWithSeller,
-    handleFavorite,
+    handleFavorite, isFavorited,
     handleShare,
     handleReport,
     handleListingUnavailable,
@@ -86,7 +84,6 @@ export function useListingView({
     user: user ?? undefined,
     isAuthResolved,
     isOwner,
-    isFavorited,
     adStatus,
     categoryLabel,
     navigateTo,

@@ -1,11 +1,11 @@
-import { USER_ROUTES } from '@esparex/shared';
+import { USER_ROUTES, collectSavedAds } from '@esparex/shared';
 import { IListingRepository } from './IListingRepository';
 import { Listing } from '../domain/Listing';
 import { CreatedListing } from '../domain/CreatedListing';
 import { ListingMapper } from '../infrastructure/mappers/ListingMapper';
 import { CreatedListingMapper } from '../infrastructure/mappers/CreatedListingMapper';
 import { apiClient } from '../../../infrastructure/api/apiClient';
-import { listingProjectionSchema, listingResourceSchema, listingRowsSchema, responseData, type ListingContactNumberResponse } from '@esparex/contracts';
+import { savedAdMutationSchema, listingProjectionSchema, listingResourceSchema, listingRowsSchema, responseData, type ListingContactNumberResponse } from '@esparex/contracts';
 import { ListingQueryParams, CreateListingRequest } from '@esparex/contracts';
 
 export class ApiListingRepository implements IListingRepository {
@@ -38,16 +38,18 @@ export class ApiListingRepository implements IListingRepository {
   }
 
   public async getSavedListings(): Promise<readonly Listing[]> {
-    const response = await apiClient.get<unknown>(`/${USER_ROUTES.USERS_SAVED_ADS}`);
-    return listingRowsSchema.parse(responseData(response.data)).map(ListingMapper.mapAdToListing);
+    const ads = await collectSavedAds(async params => {
+      const response = await apiClient.get<unknown>(`/${USER_ROUTES.USERS_SAVED_ADS}`, { params });
+      return response.data;
+    });
+    return ads.map(ListingMapper.mapAdToListing);
   }
 
   public async toggleSaveListing(adId: string, isSaved: boolean): Promise<void> {
-    if (isSaved) {
-      await apiClient.delete(`/${USER_ROUTES.USERS_SAVED_AD_DETAIL(adId)}`);
-    } else {
-      await apiClient.post(`/${USER_ROUTES.USERS_SAVED_ADS}`, { adId });
-    }
+    const response = isSaved
+      ? await apiClient.delete(`/${USER_ROUTES.USERS_SAVED_AD_DETAIL(adId)}`)
+      : await apiClient.post(`/${USER_ROUTES.USERS_SAVED_ADS}`, { adId });
+    savedAdMutationSchema.parse(response.data);
   }
 
   public async create(request: CreateListingRequest, idempotencyKey: string): Promise<CreatedListing> {

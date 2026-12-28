@@ -80,6 +80,16 @@ test('listing images and locations stay visible when switching views and removin
         const image = card.getByRole('img', { name: 'iPhone 13 128GB Midnight' });
         await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.naturalHeight / node.naturalWidth)).toBeCloseTo(2, 1);
         await expect(image).toHaveCSS('object-fit', 'contain');
+        const spotlight = card.getByLabel('Spotlight listing');
+        const save = card.getByRole('button', { name: /favorites/ });
+        await expect(spotlight).toBeVisible();
+        await expect(save).toBeVisible();
+        const badgeBox = await spotlight.boundingBox();
+        const saveBox = await save.boundingBox();
+        if (!badgeBox || !saveBox) throw new Error('Missing promotion or save bounds');
+        expect(saveBox.width).toBeGreaterThanOrEqual(44);
+        expect(saveBox.height).toBeGreaterThanOrEqual(44);
+        expect(badgeBox.x + badgeBox.width).toBeLessThanOrEqual(saveBox.x);
         const price = card.locator('[aria-label^="Price:"]');
         await expect(price).toHaveCSS('font-variant-numeric', 'tabular-nums');
         expect(await price.evaluate(node => {

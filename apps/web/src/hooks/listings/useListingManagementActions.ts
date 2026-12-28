@@ -14,7 +14,6 @@ export function useListingManagementActions({
     user,
     isAuthResolved,
     isOwner,
-    isFavorited,
     adStatus,
     categoryLabel,
     navigateTo,
@@ -134,7 +133,7 @@ export function useListingManagementActions({
     };
 
     return {
-        ad, user, isAuthResolved, isOwner, isFavorited, categoryLabel, setShowReportDialog,
+        ad, user, isAuthResolved, isOwner, categoryLabel, setShowReportDialog,
         router, showLogin, showDeleteDialog, setShowDeleteDialog, isDeleting, listingUnavailableMessage,
         isStartingChat, setIsStartingChat, pendingChatIntentRef, handleListingUnavailable, handleEdit,
         handleMarkSoldClick, handleSoldConfirm, handlePromote, handleDeleteClick, handleDeleteConfirm,

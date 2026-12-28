@@ -1,7 +1,7 @@
 "use client";
 import { useId, useRef } from "react";
 import { Controller } from "react-hook-form";
-import { AlertTriangle, BellRing, Button, CheckCircle2, FormError, Switch, Trash2 } from "@esparex/ui";
+import { BellRing, Button, CheckCircle2, FormError, Switch, Trash2 } from "@esparex/ui";
 import { useSettingsTabModel } from "./useSettingsTabModel";
 
 export function SettingsTab(...args: Parameters<typeof useSettingsTabModel>) {
@@ -13,15 +13,15 @@ export function SettingsTab(...args: Parameters<typeof useSettingsTabModel>) {
 
     return (
         <div className="space-y-4">
-            <div className="rounded-2xl border border-border bg-card shadow-sm divide-y divide-border/60 overflow-hidden">
-                <section aria-labelledby={titleId} className="p-4 sm:p-5">
+            <div className="divide-y divide-border">
+                <section aria-labelledby={titleId} className="py-4">
                     <div className="flex items-center justify-between gap-4">
                         <div className="flex items-start gap-3.5 min-w-0">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
+                            <div className="pt-0.5 text-foreground-secondary shrink-0">
                                 <BellRing aria-hidden="true" className="size-[18px]" />
                             </div>
                             <div className="space-y-0.5 min-w-0">
-                                <p id={titleId} className="font-semibold text-body text-foreground">Notification Settings</p>
+                                <p id={titleId} className="font-semibold text-body-lg text-foreground">Notification Settings</p>
                                 <p className="text-caption text-muted-foreground leading-relaxed">
                                     Real-time push and email alerts for messages and ad updates.
                                 </p>
@@ -52,28 +52,16 @@ export function SettingsTab(...args: Parameters<typeof useSettingsTabModel>) {
                     )}
                 </section>
 
-                <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-destructive/[0.02]">
-                    <div className="flex items-start gap-3.5 min-w-0">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-destructive/10 text-destructive shrink-0 mt-0.5">
-                            <Trash2 className="h-[18px] w-[18px]" />
-                        </div>
-                        <div className="space-y-0.5 min-w-0">
-                            <p className="font-semibold text-body text-destructive">Delete Account</p>
-                            <p className="text-caption text-muted-foreground leading-relaxed">
-                                Permanently remove your account and all listings.
-                            </p>
-                        </div>
-                    </div>
-
-                    <Button
-                        type="button"
-                        variant="destructive"
+                <div className="py-4">
+                    <Button type="button" variant="ghost" aria-describedby="delete-account-description"
                         onClick={() => setShowDeleteDialog(true)}
-                        className="h-10 gap-2 font-semibold text-body px-4 rounded-xl shrink-0 w-full sm:w-auto cursor-pointer"
-                    >
-                        <AlertTriangle className="h-4 w-4" />
-                        <span>Delete Account</span>
+                        className="min-h-11 gap-3 px-0 text-body font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive">
+                        <Trash2 aria-hidden="true" className="size-5" />
+                        Delete Account
                     </Button>
+                    <p id="delete-account-description" className="pl-8 text-small text-foreground-secondary">
+                        Permanently remove your account and all listings.
+                    </p>
                 </div>
             </div>
         </div>

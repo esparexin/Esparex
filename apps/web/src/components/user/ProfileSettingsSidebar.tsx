@@ -20,7 +20,7 @@ export function ProfileSettingsSidebar(props: ProfileSettingsProps) {
       {!isViewingActiveChat && (
         <AccountHeader
           activeTab={activeTab}
-          onBackToMenu={() => navigateTo("home")}
+          onBackToMenu={() => activeTab === "more" ? navigateTo("home") : handleTabChange("more")}
           rightElement={
             activeTab === "mylistings" ? (
               <Button

@@ -127,7 +127,7 @@ test("invalid profile controls use the error border and focus in page order", as
   await expect(gstin).toHaveAccessibleDescription("Enter a valid GSTIN.");
   const invalid = page.locator('input[aria-invalid="true"]');
   await expect(invalid).toHaveCount(3);
-  const errorColor = await page.locator("#profile-name-error").evaluate(el => getComputedStyle(el).color);
+  const errorColor = await page.getByText("Enter your full name.", { exact: true }).evaluate(el => getComputedStyle(el).color);
   for (const input of [name, email, gstin]) await expect(input).toHaveCSS("border-color", errorColor);
   const label = page.locator('label[for="profile-name"]');
   await expect.poll(() => label.evaluate(el => {
@@ -226,4 +226,23 @@ test("settings keeps focus and retries a failed change once without a popup", as
   await expect(region.getByRole("alert")).toHaveCount(0);
   await expect(dialog).toHaveCount(0);
   expect(writes).toEqual(Array(2).fill({ notificationSettings: requested }));
+});
+
+test("account menu returns to the selected action and protects profile edits", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 629 });
+  await page.goto("/account/profile");
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  const menu = page.getByRole("navigation", { name: "Account options" });
+  const settings = menu.getByRole("button", { name: /^Settings/ });
+  await settings.click();
+  await expect(page).toHaveURL(/account\/settings$/);
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(settings).toBeFocused();
+  await menu.getByRole("button", { name: /View and edit profile/ }).click();
+  await expect(page).toHaveURL(/account\/profile$/);
+  await page.getByLabel("Full name").fill("Edited profile");
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(page.getByRole("alertdialog", { name: "Discard Unsaved Changes?" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByLabel("Full name")).toHaveValue("Edited profile");
 });

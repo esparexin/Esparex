@@ -14,7 +14,7 @@ export const ListingDetailsScreen = () => {
     const listingDetailsScreenState = useListingDetailsScreen();
     const {
         showReportModal, setShowReportModal, scrollViewRef, recordTabOffset, handleTabChange, listing,
-        isLoading, error, isSaved, handleToggleFavorite, handleShare, handleReportPress, actions,
+        isLoading, error, isSaved, saveStatus, handleToggleFavorite, handleShare, handleReportPress, actions,
     } = listingDetailsScreenState;
 
   if (isLoading) {
@@ -54,6 +54,7 @@ export const ListingDetailsScreen = () => {
         <ImageCarousel
           images={imageUrls}
           isSaved={isSaved}
+          saveStatus={saveStatus}
           onToggleSave={handleToggleFavorite}
           onShare={handleShare}
         />
