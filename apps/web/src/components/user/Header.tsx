@@ -37,7 +37,7 @@ export function Header(props: HeaderProps) {
     <header
       data-mobile-search={editing || undefined}
       style={zIndexStyle("userHeader")}
-      className="fixed top-0 left-0 right-0 w-full bg-background border-b border-border shadow-sm transition-shadow duration-200 pt-[env(safe-area-inset-top)] md:pt-0"
+      className={cn(chromePolicy.accountHeader && "hidden md:block", "fixed top-0 left-0 right-0 w-full bg-background border-b border-border shadow-sm transition-shadow duration-200 pt-[env(safe-area-inset-top)] md:pt-0")}
     >
       <div className="h-full md:h-auto md:mx-auto md:grid md:grid-cols-[minmax(0,1fr)_theme(spacing.11)] md:max-w-7xl md:items-center md:gap-2 md:px-3">
         {renderHeaderToolbar(headerNavigationState)}
@@ -133,7 +133,7 @@ export function Header(props: HeaderProps) {
             </div>
           )}
         </div>
-        <BottomNavChrome isMobile={isMobile} />
+        {!chromePolicy.accountHeader && <BottomNavChrome isMobile={isMobile} />}
       </div>
 
       <LocationOverlayHost

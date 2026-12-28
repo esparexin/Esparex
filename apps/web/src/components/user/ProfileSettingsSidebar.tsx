@@ -1,8 +1,8 @@
 "use client";
 import { Button, UnsavedChangesDialog } from "@esparex/ui";
 import { DeleteAccountDialog } from "./profile/dialogs/DeleteAccountDialog";
+import { BottomNavChrome } from "../layout/BottomNavChrome";
 import { AccountHeader } from "./AccountHeader";
-import { AccountTabBar } from "./profile/AccountTabBar";
 import { useProfileSidebar } from './UseProfileSidebar';
 import { renderProfileNavigation } from './RenderProfileNavigation';
 import { type ProfileSettingsProps } from './profileSettingsSidebarTypes';
@@ -11,7 +11,7 @@ export function ProfileSettingsSidebar(props: ProfileSettingsProps) {
     const profileSidebarState = useProfileSidebar(props);
     const {
         navigateTo, activeTab, isViewingActiveChat, showUnsavedModal, setShowUnsavedModal,
-        handleTabChange, handleConfirmDiscard, chatUnreadCount, deleteAccountState,
+        handleTabChange, handleConfirmDiscard, deleteAccountState,
     } = profileSidebarState;
 
   return (
@@ -39,11 +39,7 @@ export function ProfileSettingsSidebar(props: ProfileSettingsProps) {
       {renderProfileNavigation(profileSidebarState)}
 
       {!isViewingActiveChat && (
-        <AccountTabBar
-          activeTab={activeTab}
-          onTabChange={handleTabChange}
-          unreadCount={chatUnreadCount}
-        />
+        <BottomNavChrome account={{ activeTab, unread: profileSidebarState.chatUnreadCount, select: handleTabChange }} />
       )}
 
       {/* Extracted Dialogs */}

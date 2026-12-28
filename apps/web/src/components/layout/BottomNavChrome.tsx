@@ -6,6 +6,7 @@ import { useChatUnreadCount, chatBadge } from "@/hooks/useChatUnreadCount";
 import { isProtectedPath } from "@/config/protectedRoutes";
 import Link from "next/link";
 import { useBackgroundPathname } from "@/context/PostAdModalContext";
+import { ACCOUNT_MENU_HASH } from "@/lib/accountHistory";
 import { getPageRoute } from "@/lib/routeUtils";
 import { Building2, BottomNavigation, PlusCircle } from "@esparex/ui";
 import { getMobileChromePolicy } from "@/lib/mobile/chromePolicy";
@@ -13,7 +14,7 @@ import { usePostAdNavigation } from "@/hooks/usePostAdNavigation";
 import { useAuth } from "@/context/AuthContext";
 import { useAuthModal } from "@/context/AuthModalContext";
 import { useBottomBar } from "@/context/BottomBarContext";
-import { getNavigationItems } from "@/config/navigation";
+import { getNavigationItems, resolveBottomNavActiveTab, type ProfileTabValue } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 
 /**
@@ -23,10 +24,18 @@ import { cn } from "@/lib/utils";
  * - center "Post Ad" action with backend-availability gating
  * - hidden while the auth modal is open or a contextual action bar is visible
  *
- * Rendered by `Header`; a chrome sub-section, not a competing
- * viewport implementation.
+ * Account pages supply their current tab and reuse the menu’s unread count.
  */
-export function BottomNavChrome({ isMobile }: { isMobile: boolean }) {
+type FooterProps = { isMobile: boolean; account?: never } | {
+    isMobile?: never;
+    account: {
+        activeTab: ProfileTabValue;
+        unread: number;
+        select: (tab: "more" | "messages" | "home") => void;
+    };
+};
+
+export function BottomNavChrome({ isMobile, account }: FooterProps) {
     const router = useRouter();
     const pathname = useBackgroundPathname();
     const { showLogin, isAuthModalOpen } = useAuthModal();
@@ -43,7 +52,8 @@ export function BottomNavChrome({ isMobile }: { isMobile: boolean }) {
     const navItems = getNavigationItems("mobile-bottom-nav", { isLoggedIn, user });
     const hasContextActionBar = isBottomActionsVisible && actions.length > 0;
     const shouldRender = policy.showMobileBottomNav && !hasContextActionBar;
-    const unread = useChatUnreadCount(user?.id, isMobile && shouldRender && isLoggedIn);
+    const count = useChatUnreadCount(user?.id, Boolean(isMobile && shouldRender && isLoggedIn));
+    const unread = account?.unread ?? count;
 
     if (!shouldRender) {
         return null;
@@ -57,24 +67,32 @@ export function BottomNavChrome({ isMobile }: { isMobile: boolean }) {
                 if (event.target instanceof Element) event.target.closest("button")?.focus({ preventScroll: true });
             }}
             className={cn(
-                "fixed inset-x-0 bottom-0 z-50 flex items-center border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:contents",
+                "fixed inset-x-0 bottom-0 z-50 flex items-center border-t border-border bg-background pb-[env(safe-area-inset-bottom)]",
+                account ? "md:hidden" : "md:contents",
                 isAuthModalOpen && "invisible"
             )}
         >
             <BottomNavigation
                 navigation={{
                     primary: navItems.map((item) => ({
-                        id: item.id,
+                        id: item.page,
                         label: item.label,
                         disabled: status === "loading",
-                        href: getPageRoute(item.page),
+                        href: getPageRoute(item.page) + (item.page === "profile" ? ACCOUNT_MENU_HASH : ""),
                         badge: item.page === "messages" ? chatBadge(unread) : undefined,
                         icon: item.icon,
                     })),
                 }}
                 LinkComponent={Link}
-                onSelectItem={isLoggedIn ? undefined : (item) => {
+                isItemActive={account ? item => item.id === resolveBottomNavActiveTab(account.activeTab) : undefined}
+                onSelectItem={isLoggedIn && !account ? undefined : (item) => {
                     if (status === "loading") return;
+                    if (account && isLoggedIn) {
+                        const page = item.id;
+                        if (page === "home" || page === "messages") account.select(page);
+                        else if (page === "profile") account.select("more");
+                        return;
+                    }
                     if (isProtectedPath(item.href)) showLogin(item.href);
                     else router.push(item.href);
                 }}

@@ -5,7 +5,7 @@ import { getMobileChromePolicy } from "@/lib/mobile/chromePolicy";
 describe("mobile chrome policy", () => {
     it.each(["/account", "/account/profile", "/chat", "/account/messages", "/admin", "/post-ad"])(
         "keeps public shortcuts and footer out of %s", route => {
-            expect(getMobileChromePolicy(route)).toMatchObject({ showMobileBottomNav: false, showFooter: false });
+            expect(getMobileChromePolicy(route)).toMatchObject({ showMobileBottomNav: route.startsWith("/account"), showFooter: false });
         }
     );
     it("preserves marketplace shortcuts and public footer links", () => {
@@ -31,8 +31,8 @@ describe("mobile chrome policy", () => {
 
     it("correctly manages mobile chrome policy on account routes", () => {
         const walletPolicy = getMobileChromePolicy("/account/wallet");
-        expect(walletPolicy.showMobileBottomNav).toBe(false); // Public nav is off
-        expect(walletPolicy.hasAnyBottomNav).toBe(true);      // MobileAccountBottomNav is active
+        expect(walletPolicy.showMobileBottomNav).toBe(true);
+        expect(walletPolicy.hasAnyBottomNav).toBe(true);
         expect(walletPolicy.showMobileSearch).toBe(false);    // Suppressed to reclaim vertical space
         expect(walletPolicy.showMobileLocation).toBe(false);  // Suppressed to reclaim vertical space
 
@@ -46,7 +46,22 @@ describe("mobile chrome policy", () => {
         const profilePolicy = getMobileChromePolicy("/account/profile");
         expect(profilePolicy.showMobileSearch).toBe(false);
         expect(profilePolicy.showMobileLocation).toBe(false);
-        expect(profilePolicy.showMobileBottomNav).toBe(false);
+        expect(profilePolicy.showMobileBottomNav).toBe(true);
         expect(profilePolicy.hasAnyBottomNav).toBe(true);
+    });
+
+    it.each(["/account/settings", "/account/messages", "/account/alerts"])(
+        "lets the account header own mobile navigation on %s", path => {
+            expect(getMobileChromePolicy(path)).toMatchObject({
+                accountHeader: true, showMobileSearch: false, showMobileLocation: false,
+                showMobileBottomNav: true, hasAnyBottomNav: true, showBottomActionsBar: false,
+            });
+        }
+    );
+
+    it("preserves the standalone conversation header", () => {
+        for (const route of ["/account/messages/abc", "/account/business/apply"]) {
+            expect(getMobileChromePolicy(route)).toMatchObject({ accountHeader: false, showMobileBottomNav: false });
+        }
     });
 });
