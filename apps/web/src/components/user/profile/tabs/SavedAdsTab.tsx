@@ -25,7 +25,7 @@ export function SavedAdsTab(...args: Parameters<typeof useSavedAdsTabModel>) {
 
   if (isLoading) return <BrowseGridSkeleton className={gridCardLayout.grid} />;
 
-  if (isError && !savedAds.length) {
+  if (isError) {
     return (
       <EmptyState variant="simple" role="alert" title="Couldn’t load saved ads"
         description="Check your connection and try again."
@@ -59,6 +59,7 @@ export function SavedAdsTab(...args: Parameters<typeof useSavedAdsTabModel>) {
               key={ad.id}
               ad={ad}
               isSaved
+              navigationDisabled={isFetching}
               expired={ad.status === LISTING_STATUS.EXPIRED}
               showBusinessBadge={false}
               savePending={removingId === String(ad.id)}

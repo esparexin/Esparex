@@ -8,6 +8,13 @@ import { services } from '../bootstrap';
 import { navigate } from '../navigation/navigationRef';
 import { ROUTES } from '../navigation/routes';
 
+let mockFocused = true;
+jest.mock('@react-navigation/native', () => ({
+  useFocusEffect: (effect: () => void) => {
+    const focused = mockFocused;
+    require('react').useEffect(() => (focused ? effect() : undefined), [effect, focused]);
+  },
+}));
 let mockStatus = 'anonymous';
 jest.mock('../providers/AuthProvider', () => ({ useAuth: () => ({ status: mockStatus }) }));
 jest.mock('../navigation/navigationRef', () => ({ navigate: jest.fn() }));
@@ -34,25 +41,57 @@ it('disables expired saved listings independently of Unsave and follows refreshe
   const part = ListingMapper.mapAdToListing({ id: 'part', title: 'Charging board', status: 'expired' });
   const live = { ...part, status: 'live' };
   read.mockResolvedValueOnce([part]).mockResolvedValueOnce([live]).mockResolvedValueOnce([part]).mockResolvedValueOnce([]);
-  const screen = render(
+  const view = () => (
     <QueryClientProvider client={client}>
       <SavedAdsScreen onPressListing={open} />
     </QueryClientProvider>
   );
+  const screen = render(view());
+  const returnToSaved = () => {
+    mockFocused = false;
+    screen.rerender(view());
+    mockFocused = true;
+    screen.rerender(view());
+  };
   await screen.findByText('Expired');
   const card = () => screen.getByRole('button', { name: /^Charging board/ });
   expect(card().props.accessibilityState.disabled).toBe(true);
   fireEvent.press(card());
   expect(open).not.toHaveBeenCalled();
-  await client.invalidateQueries();
+  returnToSaved();
   await waitFor(() => expect(card().props.accessibilityState.disabled).toBe(false));
   fireEvent.press(card());
   expect(open).toHaveBeenCalledWith(part.id);
-  await client.invalidateQueries();
+  returnToSaved();
   await screen.findByText('Expired');
   fireEvent.press(screen.getByLabelText('Remove Charging board from saved'));
   await screen.findByText('No Saved Ads Yet');
   expect(services.listingService.toggleSaveListing).toHaveBeenCalledWith(part.id, true);
+});
+
+it('keeps cached cards inert until remount confirms seller deletion', async () => {
+  mockStatus = 'authenticated';
+  const client = new QueryClient({ defaultOptions: { queries: { refetchOnMount: false } } });
+  const live = ListingMapper.mapAdToListing({ id: 'board', title: 'USB board', status: 'live' });
+  client.setQueryData(['listings', 'saved'], [live]);
+  let release!: () => void;
+  const pending = new Promise<never[]>(resolve => { release = () => resolve([]); });
+  const read = jest.mocked(services.listingService.getSavedListings).mockReturnValueOnce(pending);
+  const open = jest.fn();
+  const screen = render(
+    <QueryClientProvider client={client}>
+      <SavedAdsScreen onPressListing={open} />
+    </QueryClientProvider>
+  );
+  const card = await screen.findByRole('button', { name: /^USB board/ });
+  await waitFor(() => expect(card.props.accessibilityState.disabled).toBe(true));
+  fireEvent.press(card);
+  expect(open).not.toHaveBeenCalled();
+  release();
+  await screen.findByText('No Saved Ads Yet');
+  expect(read).toHaveBeenCalledTimes(1);
+  screen.unmount();
+  client.clear();
 });
 
 describe.each([

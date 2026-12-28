@@ -14,6 +14,7 @@ interface AdCardGridProps {
   ad: AdCardData;
   isSaved?: boolean;
   expired?: boolean;
+  navigationDisabled?: boolean;
   /**
    * IMPORTANT: Stabilize with useCallback at the call site.
    */
@@ -31,6 +32,7 @@ export const AdCardGrid = memo(function AdCardGrid({
   ad,
   isSaved,
   expired = false,
+  navigationDisabled,
   onToggleSave,
   onClick,
   showBusinessBadge = true,
@@ -56,7 +58,7 @@ export const AdCardGrid = memo(function AdCardGrid({
       />
 
       <CardContent className={gridCardLayout.content}>
-        <AdCardMeta ad={ad} {...(expired ? {} : { href: resolvedHref, onClick })} variant="default" />
+        <AdCardMeta ad={ad} {...(expired || navigationDisabled ? {} : { href: resolvedHref, onClick })} variant="default" />
       </CardContent>
       <AdCardActions
         adId={adId}

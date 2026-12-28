@@ -74,12 +74,14 @@ test("saved listings follow the latest status and expired items can still be rem
   const part = { ...reviewListings[2]!, images: [], status: "expired" };
   const device = { ...reviewListings[0]!, images: [], status: "live" };
   let rows = [part, device];
-  await page.route("**/api/v1/users/saved-ads**", route => {
+  let pause: Promise<void> | undefined;
+  await page.route("**/api/v1/users/saved-ads**", async route => {
     if (route.request().method() === "DELETE") {
       expect(route.request().url()).toContain(`/saved-ads/${part.id}`);
       rows = [];
       return fulfillJson(route, envelope({}));
     }
+    await pause;
     return fulfillJson(route, savedAdsPage(rows, 1, rows.length, 50));
   });
   await page.goto("/account/saved");
@@ -94,10 +96,14 @@ test("saved listings follow the latest status and expired items can still be rem
   expect(scan.violations, scan.report).toEqual([]);
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await expect(page.getByRole("navigation", { name: "Account options" })).toBeVisible();
+  rows = [{ ...part, status: "live" }];
+  let release!: () => void;
+  pause = new Promise<void>(resolve => { release = resolve; });
   await page.getByRole("button", { name: /Saved Ads/ }).click();
   await expect(card.getByText("Expired")).toBeVisible();
-  rows = [{ ...part, status: "live" }];
-  await page.reload();
+  await expect(live).toBeVisible();
+  await expect(live.getByRole("link")).toHaveCount(0);
+  release();
   await expect(card.getByRole("link")).toHaveAttribute("href", new RegExp(part.id));
   await expect(live).toHaveCount(0);
   rows = [part];

@@ -7,7 +7,8 @@ import { ListingFavoriteButton } from './ListingFavoriteButton';
 import { type ListingCardProps, styles } from './listingCardStyles';
 
 export { listingThumbnailStyle } from './listingCardStyles';
-export const ListingCard = React.memo<ListingCardProps>(({ listing, onPress, isSaved, saveStatus, onToggleSave, expired = false }) => {
+export const ListingCard = React.memo<ListingCardProps>(({ listing, onPress, isSaved, saveStatus, onToggleSave, expired = false, navigationDisabled = false }) => {
+  const disabled = expired || navigationDisabled;
   const primaryImage = listing.images.find((img) => img.isPrimary)?.url || listing.images[0]?.url;
 
   const condition = listing.condition && (listing.condition === 'power_on' ? 'Power On' : 'Power Off');
@@ -20,9 +21,9 @@ export const ListingCard = React.memo<ListingCardProps>(({ listing, onPress, isS
   return (
     <View className="flex-1 max-w-[48.5%] mb-3">
       <TouchableOpacity
-        disabled={expired}
-        accessibilityState={{ disabled: expired }}
-        onPress={expired ? undefined : () => onPress(listing.id)}
+        disabled={disabled}
+        accessibilityState={{ disabled }}
+        onPress={disabled ? undefined : () => onPress(listing.id)}
         activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={label}

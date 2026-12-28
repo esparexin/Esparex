@@ -1,5 +1,6 @@
-import React from 'react';
-import { FlatList, ActivityIndicator, RefreshControl } from 'react-native';
+import React, { useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { AppState, FlatList, ActivityIndicator, RefreshControl } from 'react-native';
 import { Screen, Container, AppButton } from '@esparex/mobile-ui';
 import { base } from '@esparex/design-tokens';
 import { LISTING_STATUS } from '@esparex/contracts';
@@ -25,6 +26,16 @@ export function SavedAdsScreen({ onPressListing, onExploreListings, onBack }: Sa
   const { data: listings, isError, isLoading, isRefetching, refetch } = useSavedListings(authStatus === 'authenticated');
   const toggleSaveMutation = useToggleSaveListing();
 
+  useFocusEffect(useCallback(() => {
+    if (authStatus !== 'authenticated') return;
+    const refresh = () => void refetch({ cancelRefetch: false });
+    refresh();
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') refresh();
+    });
+    return () => subscription.remove();
+  }, [authStatus, refetch]));
+
   const handleToggleFavorite = (adId: string) => {
     toggleSaveMutation.mutate({ adId, isSaved: true });
   };
@@ -32,6 +43,7 @@ export function SavedAdsScreen({ onPressListing, onExploreListings, onBack }: Sa
   const renderItem = ({ item }: { item: Listing }) => (
     <ListingCard
       listing={item}
+      navigationDisabled={isRefetching}
       expired={item.status === LISTING_STATUS.EXPIRED}
       onPress={(id) => onPressListing?.(id)}
       isSaved={true}
@@ -59,7 +71,7 @@ export function SavedAdsScreen({ onPressListing, onExploreListings, onBack }: Sa
           />
         ) : authStatus !== 'authenticated' || isLoading ? (
           <ActivityIndicator size="large" color={base.brand[500]} className="mt-8" />
-        ) : isError && !listings?.length ? (
+        ) : isError ? (
           <ErrorState title="Couldn’t load saved ads" onRetry={() => refetch()} />
         ) : (
           <FlatList
