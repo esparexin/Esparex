@@ -7,24 +7,28 @@ import { ListingFavoriteButton } from './ListingFavoriteButton';
 import { type ListingCardProps, styles } from './listingCardStyles';
 
 export { listingThumbnailStyle } from './listingCardStyles';
-export const ListingCard = React.memo<ListingCardProps>(({ listing, onPress, isSaved, saveStatus, onToggleSave }) => {
+export const ListingCard = React.memo<ListingCardProps>(({ listing, onPress, isSaved, saveStatus, onToggleSave, expired = false, navigationDisabled = false }) => {
+  const disabled = expired || navigationDisabled;
   const primaryImage = listing.images.find((img) => img.isPrimary)?.url || listing.images[0]?.url;
 
   const condition = listing.condition && (listing.condition === 'power_on' ? 'Power On' : 'Power Off');
+  const overlay = expired ? 'Expired' : listing.isSpotlight && 'Spotlight';
   const label = [
     listing.title, listing.price.formatted, condition, listing.location?.display,
-    listing.isSpotlight && 'Spotlight', listing.seller.isVerified && 'Verified seller',
+    overlay, listing.seller.isVerified && 'Verified seller',
   ].filter(Boolean).join(', ');
 
   return (
     <View className="flex-1 max-w-[48.5%] mb-3">
       <TouchableOpacity
-        onPress={() => onPress(listing.id)}
+        disabled={disabled}
+        accessibilityState={{ disabled }}
+        onPress={disabled ? undefined : () => onPress(listing.id)}
         activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={label}
       >
-        <Card padded={false} className={`overflow-hidden rounded-2xl border ${listing.isSpotlight ? 'border-warning' : 'border-border'}`}>
+        <Card padded={false} className={`overflow-hidden rounded-2xl border ${overlay && !expired ? 'border-warning' : 'border-border'}`}>
           {/* Media Thumbnail */}
           <View style={styles.thumbnailContainer} className="w-full bg-muted relative overflow-hidden">
             {primaryImage ? (
@@ -41,10 +45,10 @@ export const ListingCard = React.memo<ListingCardProps>(({ listing, onPress, isS
               </View>
             )}
 
-            {listing.isSpotlight && (
+            {overlay && (
               <View className="absolute bottom-2 left-2 right-2 items-start">
-                <AppText variant="tiny" className="text-foreground bg-warning px-2 py-0.5 rounded font-bold">
-                  Spotlight
+                <AppText variant="tiny" className={`text-foreground px-2 py-0.5 rounded font-bold ${expired ? 'bg-card' : 'bg-warning'}`}>
+                  {overlay}
                 </AppText>
               </View>
             )}
