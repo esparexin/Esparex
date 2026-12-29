@@ -15,6 +15,14 @@ export interface TraceableJobData {
     [key: string]: unknown;
 }
 
+export function withJobTrace<T extends TraceableJobData>(data: T, userId?: string): T {
+    const requestId = TraceContext.getCorrelationId();
+    return {
+        ...data,
+        _trace: { requestId: requestId !== 'no-context' ? requestId : `gen-${Date.now()}`, userId },
+    };
+}
+
 /**
  * Standardized job addition with Trace ID injection
  */
@@ -25,17 +33,7 @@ export async function addJobWithTrace<T extends TraceableJobData>(
     opts: JobsOptions = {},
     userId?: string
 ) {
-    const requestId = TraceContext.getCorrelationId();
-    
-    const enrichedData: T = {
-        ...data,
-        _trace: {
-            requestId: requestId !== 'no-context' ? requestId : `gen-${Date.now()}`,
-            userId
-        }
-    };
-
-     
+    const enrichedData = withJobTrace(data, userId);
     type QueueAddParams = Parameters<Queue<T>['add']>;
     const typedJobName = name as QueueAddParams[0];
     const typedPayload = enrichedData as QueueAddParams[1];

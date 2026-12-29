@@ -45,6 +45,7 @@ export const BasePlanPayloadSchema = z.object({
     currency: z.string().default('INR'),
     durationDays: z.number().int().min(0).optional(),
     isDefault: z.boolean().optional(),
+    credits: z.number().int().nonnegative().optional(),
     active: z.boolean().optional(),
     limits: limitsSchema,
     features: featuresSchema,
@@ -55,7 +56,7 @@ export const BasePlanPayloadSchema = z.object({
 export { BasePlanPayloadSchema as PlanPayloadSchema };
 
 /** Partial update schema */
-export const PartialPlanPayloadSchema = BasePlanPayloadSchema.partial();
+export const PartialPlanPayloadSchema = BasePlanPayloadSchema.partial().extend({ currency: z.string().optional() });
 
 export type PlanPayload = z.infer<typeof BasePlanPayloadSchema>;
 export type PartialPlanPayload = z.infer<typeof PartialPlanPayloadSchema>;
