@@ -62,13 +62,17 @@ export const useHomeAdsQuery = (
 /**
  * Hook to fetch listings saved (bookmarked) by current user
  */
-export const useSavedAdsQuery = (options?: { enabled?: boolean }) => {
+export const useSavedAdsQuery = (options?: { enabled?: boolean; revalidateOnEntry?: boolean }) => {
     const { status } = useAuthStatus();
     return useQuery<SavedAd[]>({
         queryKey: queryKeys.ads.saved(),
         queryFn: getSavedAds,
         retry: false,
-        retryOnMount: false,
+        retryOnMount: options?.revalidateOnEntry ?? false,
+        ...(options?.revalidateOnEntry && {
+            refetchOnMount: "always" as const,
+            refetchOnWindowFocus: "always" as const,
+        }),
         staleTime: 5 * 60 * 1000,
         enabled: (options?.enabled ?? true) && status === "authenticated",
     });
