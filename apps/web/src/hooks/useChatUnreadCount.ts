@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { chatApi } from '@/lib/api/chatApi';
+import { useChatInboxQuery } from './queries/useChatInboxQuery';
 import { CHAT_INBOX_UPDATED_EVENT } from '@/lib/chatEvents';
 import type { IConversationDTO } from "@esparex/contracts";
 
@@ -23,6 +23,7 @@ function getUnreadCount(conversations: IConversationDTO[], currentUserId?: strin
 }
 
 export function useChatUnreadCount(currentUserId?: string | null, enabled = true): number {
+  const readInbox = useChatInboxQuery();
   const [inbox, setInbox] = useState<{ owner: string; count: number }>();
 
   useEffect(() => {
@@ -34,7 +35,7 @@ export function useChatUnreadCount(currentUserId?: string | null, enabled = true
 
     const loadUnreadCount = async () => {
       try {
-        const response = await chatApi.list(undefined, 'active');
+        const response = await readInbox(currentUserId, 'active');
         if (!cancelled) {
           setInbox({ owner: currentUserId, count: getUnreadCount(response.data ?? [], currentUserId) });
         }
@@ -64,7 +65,7 @@ export function useChatUnreadCount(currentUserId?: string | null, enabled = true
       window.clearInterval(intervalId);
       window.removeEventListener(CHAT_INBOX_UPDATED_EVENT, handleInboxUpdated);
     };
-  }, [currentUserId, enabled]);
+  }, [currentUserId, enabled, readInbox]);
 
   // Return 0 when disabled or not logged in — avoids setState-in-effect for the reset case.
   return enabled && inbox && inbox.owner === currentUserId ? inbox.count : 0;

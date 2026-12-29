@@ -28,7 +28,7 @@ test.describe('WCAG 2.2 AA Runtime Accessibility Suite', () => {
       await page.goto('/');
       await page.waitForLoadState('networkidle');
 
-      // Run full-page Axe scan
+      await expect(page.getByRole('region', { name: 'No listings available right now.' })).toHaveCSS('animation-name', 'none');
       await expectNoAxeViolations(page, {
         exclude: ['iframe', '#google-maps-container']
       });

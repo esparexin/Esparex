@@ -70,6 +70,48 @@ for (const [direction, entry] of [["back", "profile"], ["forward", "profile"], [
   });
 }
 
+test("saved listings follow the latest status and expired items can still be removed", async ({ page }) => {
+  const part = { ...reviewListings[2]!, images: [], status: "expired" };
+  const device = { ...reviewListings[0]!, images: [], status: "live" };
+  let rows = [part, device];
+  let pause: Promise<void> | undefined;
+  await page.route("**/api/v1/users/saved-ads**", async route => {
+    if (route.request().method() === "DELETE") {
+      expect(route.request().url()).toContain(`/saved-ads/${part.id}`);
+      rows = [];
+      return fulfillJson(route, envelope({}));
+    }
+    await pause;
+    return fulfillJson(route, savedAdsPage(rows, 1, rows.length, 50));
+  });
+  await page.goto("/account/saved");
+  const card = page.getByRole("article", { name: part.title });
+  const live = page.getByRole("article", { name: device.title });
+  await expect(live.getByRole("link")).toHaveAttribute("href", new RegExp(device.id));
+  await expect(card.getByText("Expired")).toBeVisible();
+  await expect(card.getByRole("link")).toHaveCount(0);
+  await card.getByText(part.title).click();
+  await expect(page).toHaveURL(/account\/saved$/);
+  const scan = await runAxeScan(page, { include: ["article"] });
+  expect(scan.violations, scan.report).toEqual([]);
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(page.getByRole("navigation", { name: "Account options" })).toBeVisible();
+  rows = [{ ...part, status: "live" }];
+  let release!: () => void;
+  pause = new Promise<void>(resolve => { release = resolve; });
+  await page.getByRole("button", { name: /Saved Ads/ }).click();
+  await expect(card.getByText("Expired")).toBeVisible();
+  await expect(live).toBeVisible();
+  await expect(live.getByRole("link")).toHaveCount(0);
+  release();
+  await expect(card.getByRole("link")).toHaveAttribute("href", new RegExp(part.id));
+  await expect(live).toHaveCount(0);
+  rows = [part];
+  await page.reload();
+  await card.getByRole("button", { name: "Remove from favorites" }).press("Enter");
+  await expect(page.getByText("No saved ads yet")).toBeVisible();
+});
+
 test("a failed favorites read retries once across grid and list without writing", async ({ page }) => {
   await verifyFavoritesRetry(page, 1);
 });

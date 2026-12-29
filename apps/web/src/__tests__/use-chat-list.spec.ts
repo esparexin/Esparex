@@ -1,4 +1,15 @@
-import { describe, expect, it } from "vitest";
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from "vitest";
+import { act, createElement } from "react";
+import { createRoot } from "react-dom/client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { chatApi } from "@/lib/api/chatApi";
+import { dispatchChatInboxUpdated } from "@/lib/chatEvents";
+import { useChatUnreadCount } from "@/hooks/useChatUnreadCount";
+import { useChatList } from "@/hooks/useChatList";
+
+vi.mock("@/lib/api/chatApi", () => ({ chatApi: { list: vi.fn() } }));
+vi.mock("@/lib/chatSocket", () => ({ getChatSocket: vi.fn() }));
 
 import { mergeRefreshedConversations } from "@/hooks/useChatList";
 import type { IConversationDTO } from "@esparex/contracts";
@@ -66,4 +77,64 @@ describe("mergeRefreshedConversations", () => {
             "x",
         ]);
     });
+});
+
+it("shares active reads across inbox and badge without losing updates or polling in background", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    const client = new QueryClient();
+    const host = document.createElement("div");
+    const root = createRoot(host);
+    const row = conversation("a", "2026-03-28T09:00:00.000Z");
+    const list = vi.mocked(chatApi.list).mockResolvedValue({ success: true, data: [{ ...row, unreadBuyer: 2 }] });
+    function Inbox({ archived }: { archived: boolean }) {
+        const inbox = useChatList(row.buyer.id, archived ? "archived" : "active");
+        const count = useChatUnreadCount(row.buyer.id);
+        return createElement("div", null, inbox.conversations.length + "/" + count);
+    }
+    const show = (archived: boolean) => act(async () => {
+        root.render(createElement(QueryClientProvider, { client }, createElement(Inbox, { archived })));
+    });
+    try {
+        await show(false);
+        expect(host.textContent).toBe("1/2");
+        expect(list).toHaveBeenCalledTimes(1);
+        await act(async () => { vi.advanceTimersByTime(10_000); });
+        await act(async () => { vi.advanceTimersByTime(10_000); });
+        await act(async () => { vi.advanceTimersByTime(10_000); });
+        expect(list).toHaveBeenCalledTimes(4);
+        visibility.mockReturnValue("hidden");
+        await act(async () => { vi.advanceTimersByTime(30_000); });
+        expect(list).toHaveBeenCalledTimes(4);
+        list.mockResolvedValue({ success: true, data: [] });
+        await act(async () => dispatchChatInboxUpdated());
+        expect(list).toHaveBeenCalledTimes(5);
+        expect(host.textContent).toBe("0/0");
+        let release!: () => void;
+        const pending = new Promise<void>(resolve => { release = resolve; });
+        list.mockImplementationOnce(async () => {
+            await pending;
+            return { success: true, data: [] };
+        });
+        list.mockResolvedValue({ success: true, data: [{ ...row, unreadBuyer: 3 }] });
+        await act(async () => dispatchChatInboxUpdated());
+        await act(async () => dispatchChatInboxUpdated());
+        expect(list).toHaveBeenCalledTimes(6);
+        await act(async () => release());
+        expect(list).toHaveBeenCalledTimes(7);
+        expect(host.textContent).toBe("1/3");
+        await show(true);
+        list.mockClear();
+        await act(async () => dispatchChatInboxUpdated());
+        expect(list).toHaveBeenCalledTimes(2);
+        expect(list).toHaveBeenCalledWith(undefined, "active");
+        expect(list).toHaveBeenCalledWith(undefined, "archived");
+    } finally {
+        act(() => root.unmount());
+        client.clear();
+        visibility.mockRestore();
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+    }
 });
