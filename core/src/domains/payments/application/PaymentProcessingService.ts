@@ -59,6 +59,7 @@ export async function processSuccessfulPayment(
                 amount: walletIncrement,
                 reason: `Package Purchase: ${tx.planSnapshot?.name || tx.planSnapshot?.code}`,
                 metadata: {
+                    transactionId: committedTransactionId,
                     gatewayPaymentId,
                     gatewayOrderId,
                     source
