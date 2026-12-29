@@ -41,10 +41,8 @@ import Transaction from "../../models/Transaction";
 import { credit } from "../../domains/payments/application/WalletService";
 import { recordRevenue } from "../../domains/payments/application/RevenueAnalytics";
 import { processSuccessfulPayment, recoverPendingPayment } from "../../domains/payments/application/PaymentProcessingService";
-
 describe("PaymentProcessingService", () => {
     beforeEach(() => { jest.clearAllMocks(); });
-
     const payment = {
         source: "webhook",
         gatewayPaymentId: "pay_456",
@@ -77,7 +75,6 @@ describe("PaymentProcessingService", () => {
             status: "INITIATED",
             save: jest.fn().mockResolvedValue(undefined),
         };
-
         (Transaction.findOneAndUpdate as jest.Mock).mockResolvedValue(tx);
         const bindSession = jest.fn().mockResolvedValue(null);
         (Invoice.findOne as jest.Mock).mockReturnValue({ session: bindSession });
@@ -144,6 +141,10 @@ describe("PaymentProcessingService", () => {
 
         await expect(processSuccessfulPayment(payment)).resolves.toMatchObject({ result: "processed" });
         expect(credit).toHaveBeenCalledTimes(1);
+        expect(credit).toHaveBeenCalledWith(expect.objectContaining({
+            session: mockSession,
+            metadata: expect.objectContaining({ transactionId: 'tx-2', gatewayPaymentId: payment.gatewayPaymentId }),
+        }));
         expect(lifecycleEvents.dispatch).toHaveBeenCalledTimes(1);
     });
 
