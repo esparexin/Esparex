@@ -75,7 +75,6 @@ export const adminCreatePlan = async (payload: Record<string, unknown>): Promise
 
 export const adminUpdatePlan = async (planId: string, input: unknown): Promise<IPlan | null> => {
     const payload = PartialPlanPayloadSchema.parse(input);
-    syncPlanStatusAndActive(payload);
     const existing = await findPlanByIdOrCode(planId);
     if (!existing) return null;
 
@@ -102,11 +101,8 @@ export const adminUpdatePlan = async (planId: string, input: unknown): Promise<I
     if (payload.isDefault === true) {
         const targetType = payload.type ?? existing.type;
         if (targetType !== 'FREE_DEFAULT') {
-            throw new AppError(
-                'Only Free Plans can be designated as the platform system default.',
-                400,
-                'INVALID_DEFAULT_PLAN_TYPE'
-            );
+            throw new AppError('Only Free Plans can be designated as the platform system default.',
+                400, 'INVALID_DEFAULT_PLAN_TYPE');
         }
     }
 
@@ -118,13 +114,16 @@ export const adminUpdatePlan = async (planId: string, input: unknown): Promise<I
         );
     }
 
-    const { limits, ...fields } = payload;
-    const changes: Record<string, unknown> = fields;
-    if (limits && existing.type === 'FREE_DEFAULT') {
-        for (const key of PlanPayloadSchema.shape.limits.unwrap().keyof().options) {
-            if (limits[key] !== undefined) changes[`limits.${key}`] = limits[key];
-        }
-    } else if (limits) changes.limits = limits;
+    const changes: Record<string, unknown> = {};
+    for (const field of PartialPlanPayloadSchema.keyof().options) {
+        if (field === 'limits' && existing.type === 'FREE_DEFAULT') {
+            for (const key of PlanPayloadSchema.shape.limits.unwrap().keyof().options) {
+                const value = payload.limits?.[key];
+                if (value !== undefined) changes[`limits.${key}`] = value;
+            }
+        } else if (payload[field] !== undefined) changes[field] = payload[field];
+    }
+    syncPlanStatusAndActive(changes);
     if (payload.isDefault === true && !existing.isDefault) {
         const db = getUserConnection();
         const session = await db.startSession();
