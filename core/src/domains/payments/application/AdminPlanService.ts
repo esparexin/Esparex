@@ -1,3 +1,4 @@
+import { PartialPlanPayloadSchema, PlanPayloadSchema } from '@esparex/contracts';
 import type { ClientSession, Types } from 'mongoose';
 import Plan, { type IPlan } from '../../../models/Plan';
 import UserPlan from '../../../models/UserPlan';
@@ -72,12 +73,11 @@ export const adminCreatePlan = async (payload: Record<string, unknown>): Promise
     return created;
 };
 
-export const adminUpdatePlan = async (planId: string, payload: Record<string, unknown>): Promise<IPlan | null> => {
+export const adminUpdatePlan = async (planId: string, input: unknown): Promise<IPlan | null> => {
+    const payload = PartialPlanPayloadSchema.parse(input);
     syncPlanStatusAndActive(payload);
     const existing = await findPlanByIdOrCode(planId);
-    if (!existing) {
-        return null;
-    }
+    if (!existing) return null;
 
     if (existing.isDefault && payload.active === false) {
         throw new AppError(
@@ -96,15 +96,11 @@ export const adminUpdatePlan = async (planId: string, payload: Record<string, un
     }
 
     if (existing.isDefault && typeof payload.price === 'number' && payload.price > 0) {
-        throw new AppError(
-            'The Default Free Plan must always have a price of 0.',
-            400,
-            'DEFAULT_PLAN_MUST_BE_FREE'
-        );
+        throw new AppError('The Default Free Plan must always have a price of 0.', 400, 'DEFAULT_PLAN_MUST_BE_FREE');
     }
 
     if (payload.isDefault === true) {
-        const targetType = (payload.type as string) ?? existing.type;
+        const targetType = payload.type ?? existing.type;
         if (targetType !== 'FREE_DEFAULT') {
             throw new AppError(
                 'Only Free Plans can be designated as the platform system default.',
@@ -123,9 +119,12 @@ export const adminUpdatePlan = async (planId: string, payload: Record<string, un
     }
 
     const { limits, ...fields } = payload;
-    if (existing.type === 'FREE_DEFAULT' && limits && typeof limits === 'object') {
-        payload = { ...fields, ...Object.fromEntries(Object.entries(limits).map(([key, value]) => [`limits.${key}`, value])) };
-    }
+    const changes: Record<string, unknown> = fields;
+    if (limits && existing.type === 'FREE_DEFAULT') {
+        for (const key of PlanPayloadSchema.shape.limits.unwrap().keyof().options) {
+            if (limits[key] !== undefined) changes[`limits.${key}`] = limits[key];
+        }
+    } else if (limits) changes.limits = limits;
     if (payload.isDefault === true && !existing.isDefault) {
         const db = getUserConnection();
         const session = await db.startSession();
@@ -134,7 +133,7 @@ export const adminUpdatePlan = async (planId: string, payload: Record<string, un
             await atomicDemoteAndPromoteDefault(existing._id, session);
             const updated = await Plan.findByIdAndUpdate(
                 existing._id,
-                { ...payload, isSystemPlan: true, active: true },
+                { $set: { ...changes, isSystemPlan: true, active: true } },
                 { returnDocument: 'after', session }
             );
             await session.commitTransaction();
@@ -147,7 +146,7 @@ export const adminUpdatePlan = async (planId: string, payload: Record<string, un
         }
     }
 
-    return Plan.findByIdAndUpdate(existing._id, payload, { returnDocument: 'after' });
+    return Plan.findByIdAndUpdate(existing._id, { $set: changes }, { returnDocument: 'after' });
 };
 
 export const adminArchivePlan = async (
