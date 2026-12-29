@@ -1,7 +1,7 @@
 import { parseHexObjectId } from '../../../utils/idUtils';
 import UserPlan from '../../../models/UserPlan';
 import Entitlement from '../../../models/Entitlement';
-import UserWallet from '../../../models/UserWallet';
+import { getAdPostingBalance } from '../../boosts/application/services/AdSlotService';
 
 export interface ExpiryNotificationSummary {
   expiringSubscription: boolean;
@@ -24,7 +24,7 @@ export class PlansWalletNotificationService {
     const now = new Date();
     const sevenDaysFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
 
-    const [userPlan, expiringPacks, wallet] = await Promise.all([
+    const [userPlan, expiringPacks, balance] = await Promise.all([
       UserPlan.findOne({ userId: userObjId, status: 'active' }).lean(),
       Entitlement.find({
         userId: userObjId,
@@ -32,7 +32,7 @@ export class PlansWalletNotificationService {
         remaining: { $gt: 0 },
         expiresAt: { $ne: null, $lte: sevenDaysFromNow, $gte: now },
       }).lean(),
-      UserWallet.findOne({ userId: userObjId }).lean(),
+      getAdPostingBalance(userId),
     ]);
 
     let expiringSubscription = false;
@@ -47,7 +47,7 @@ export class PlansWalletNotificationService {
       }
     }
 
-    const lowCreditWarning = (wallet?.adCredits || 0) <= 1 && (wallet?.monthlyFreeAdsUsed || 0) >= 10;
+    const lowCreditWarning = balance.paidCredits <= 1 && balance.freeUsed >= 10;
 
     return {
       expiringSubscription,

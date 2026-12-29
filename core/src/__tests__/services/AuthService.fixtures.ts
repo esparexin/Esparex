@@ -28,14 +28,15 @@ jest.mock('../../config/env', () => ({
 const { OtpProvider } = jest.requireActual('@esparex/contracts');
 
 export const mockSession = {
-    startTransaction: jest.fn(), commitTransaction: jest.fn(), abortTransaction: jest.fn(), endSession: jest.fn(),
+    inTransaction: () => true, startTransaction: jest.fn(), commitTransaction: jest.fn(), abortTransaction: jest.fn(), endSession: jest.fn(),
 };
 export const mockBootstrap = jest.fn();
 jest.mock('../../config/db', () => ({
     getUserConnection: () => ({ startSession: async () => mockSession }),
 }));
-jest.mock('../../models/UserWallet', () => ({
-    __esModule: true, default: { findOneAndUpdate: (...args: unknown[]) => mockBootstrap(...args) },
+jest.mock('../../models/UserWallet', () => ({ __esModule: true, default: {} }));
+jest.mock('../../models/Entitlement', () => ({
+    __esModule: true, default: { create: (...args: unknown[]) => mockBootstrap(...args) },
 }));
 
 jest.mock('../../models/User', () => ({
@@ -80,11 +81,6 @@ jest.mock('../../utils/securityMonitoring', () => ({
 
 import { env } from '../../config/env';
 import { AuthService } from '../../domains/identity/application/auth/AuthService';
-import User from '../../models/User';
-import Otp from '../../models/Otp';
-import Plan from '../../models/Plan';
-import UserPlan from '../../models/UserPlan';
-import Business from '../../models/Business';
 import { generateToken } from '../../domains/identity/application/auth/auth';
 import { verifyOtpHash } from '../../utils/otpSecurity';
 import { Role } from '@esparex/contracts';
@@ -92,11 +88,12 @@ import { USER_STATUS } from '@esparex/contracts';
 
 // ── Typed Mocks ──────────────────────────────────────────────────────────────
 
-const mockUserModel = User as any;
-const mockOtpModel = Otp as any;
-const mockPlanModel = Plan as any;
-const mockUserPlanModel = UserPlan as any;
-const mockBusinessModel = Business as any;
+type MockModel = { default: Record<string, jest.Mock> };
+const mockUserModel = jest.requireMock<MockModel>('../../models/User').default;
+const mockOtpModel = jest.requireMock<MockModel>('../../models/Otp').default;
+const mockPlanModel = jest.requireMock<MockModel>('../../models/Plan').default;
+const mockUserPlanModel = jest.requireMock<MockModel>('../../models/UserPlan').default;
+const mockBusinessModel = jest.requireMock<MockModel>('../../models/Business').default;
 const mockGenerateToken = generateToken as jest.Mock;
 const mockVerifyOtpHash = verifyOtpHash as jest.Mock;
 

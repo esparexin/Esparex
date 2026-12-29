@@ -2,7 +2,8 @@ import { isAlertDue } from './SmartAlertMatchUtils';
 import { consumeCredit } from '../../payments';
 import { SmartAlertModel, type SmartAlertDocument } from './SmartAlertService';
 import { fetchSmartAlertSlotState } from './smartAlertSlotState';
-import { resetMonthlyCycleForUser, incrementMonthlyUsage } from '../../entitlements/application/EntitlementWalletWriter';
+import { getActiveFreeDefaultPlan } from '../../payments/application/planQueryHelpers';
+import { withWalletTransaction, incrementMonthlyUsage } from '../../entitlements/application/EntitlementWalletWriter';
 import { AppError } from '../../../shared-kernel/errors/AppError';
 import { UnifiedMutationEngine } from '../../../db/mutations/UnifiedMutationEngine';
 import type { SmartAlertPayload } from '@esparex/contracts';
@@ -66,8 +67,8 @@ export const createSmartAlertMutation = async ({
         throw new AppError('Unauthorized', 401, 'UNAUTHORIZED');
     }
 
-    await resetMonthlyCycleForUser({ userId });
-    const { freeAlertBase: planLimit, monthlyUsed, activePaidSlots } = await fetchSmartAlertSlotState(userId);
+    const plan = getActiveFreeDefaultPlan();
+    const { freeAlertBase: planLimit, monthlyUsed, activePaidSlots } = await fetchSmartAlertSlotState(userId, plan);
     const requiresWalletSlot = monthlyUsed >= planLimit;
 
     if (requiresWalletSlot && activePaidSlots <= 0) {
@@ -84,26 +85,20 @@ export const createSmartAlertMutation = async ({
     await normalizeSmartAlertLocationPayload(safeBody);
     await resolveSmartAlertCriteriaIds(safeBody.criteria);
 
-    if (requiresWalletSlot) {
-        await consumeCredit({
-            userId,
-            creditType: 'smartAlertSlots',
-            amount: 1,
-            reason: 'Smart Alert slot consumed',
-            metadata: { action: 'create_smart_alert' },
-        });
-    } else {
-        // P0-6: routed through the entitlements-owned write API — the increment now
-        // runs inside a transaction (opening its own session when the caller has none),
-        // fixing the previous no-session write (D-03).
-        await incrementMonthlyUsage({ userId, field: 'monthlyFreeAlertsUsed', amount: 1, limit: planLimit });
-    }
-
-    return SmartAlertModel.create({
-        ...safeBody,
-        userId,
-        isActive: true,
-        expiresAt: buildAlertExpiry(),
+    return withWalletTransaction(undefined, async session => {
+        if (requiresWalletSlot) {
+            await consumeCredit({
+                userId, creditType: 'smartAlertSlots', amount: 1, session,
+                reason: 'Smart Alert slot consumed',
+                metadata: { action: 'create_smart_alert' },
+            });
+        } else {
+            await incrementMonthlyUsage({ userId, field: 'monthlyFreeAlertsUsed', plan: await plan, session });
+        }
+        const [alert] = await SmartAlertModel.create([{
+            ...safeBody, userId, isActive: true, expiresAt: buildAlertExpiry(),
+        }], { session });
+        return alert;
     });
 };
 

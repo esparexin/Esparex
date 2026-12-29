@@ -12,13 +12,7 @@ jest.mock('../../models/SmartAlert', () => ({
     countDocuments: jest.fn(),
 }));
 
-jest.mock('../../models/UserWallet', () => ({
-    __esModule: true,
-    default: {
-        findOne: jest.fn(),
-    },
-}));
-
+const mockUsage = jest.fn();
 jest.mock('../../models/Entitlement', () => ({
     __esModule: true,
     default: {
@@ -28,7 +22,7 @@ jest.mock('../../models/Entitlement', () => ({
 
 jest.mock('../../domains/entitlements/application/EntitlementWalletWriter', () => ({
     getMonthlyCycleStart: () => new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1)),
-    resetMonthlyCycleForUser: jest.fn().mockResolvedValue(undefined),
+    readMonthlyUsage: () => mockUsage(),
 }));
 
 const mockFindDefault = jest.fn();
@@ -38,7 +32,6 @@ import { optionalDocumentField } from '../../utils/serialize';
 import mongoose from 'mongoose';
 import Notification from '../../models/Notification';
 import Ad from '../../models/Ad';
-import UserWallet from '../../models/UserWallet';
 import Entitlement from '../../models/Entitlement';
 import { getSmartAlertMatchesForUser, getSmartAlertQuotaForUser } from '../../domains/notifications/application/SmartAlertQueryService';
 import { adminAlertFilter, deliveryAd, deliveryAlert } from '../../domains/notifications/application/SmartAlertMatchUtils';
@@ -189,20 +182,13 @@ describe('SmartAlertQueryService - getSmartAlertQuotaForUser', () => {
 
     it.each([0, 7])('uses the configured free limit %i independently of the stored wallet base', async smartAlerts => {
         mockFindDefault.mockResolvedValue({ limits: { smartAlerts } });
-        (UserWallet.findOne as jest.Mock).mockReturnValue({
-            lean: jest.fn().mockResolvedValue({ monthlyFreeAlertsUsed: 0, smartAlertSlots: 9 }),
-        });
+        mockUsage.mockResolvedValue({ used: 0 });
         await expect(getSmartAlertQuotaForUser(userId)).resolves.toMatchObject({ limit: smartAlerts, remaining: smartAlerts });
     });
 
     it('returns default 2 limit and accurate remaining when free user has 1 used', async () => {
         mockFindDefault.mockResolvedValue({ limits: { smartAlerts: 2 } });
-        (UserWallet.findOne as jest.Mock).mockReturnValue({
-            lean: jest.fn().mockResolvedValue({
-                monthlyFreeAlertsUsed: 1,
-                smartAlertSlots: 2,
-            }),
-        });
+        mockUsage.mockResolvedValue({ used: 1 });
 
         const quota = await getSmartAlertQuotaForUser(userId);
 
@@ -216,12 +202,7 @@ describe('SmartAlertQueryService - getSmartAlertQuotaForUser', () => {
 
     it('includes paid entitlement slots in total limit and remaining capacity', async () => {
         mockFindDefault.mockResolvedValue({ limits: { smartAlerts: 2 } });
-        (UserWallet.findOne as jest.Mock).mockReturnValue({
-            lean: jest.fn().mockResolvedValue({
-                monthlyFreeAlertsUsed: 2, // free exhausted
-                smartAlertSlots: 5,
-            }),
-        });
+        mockUsage.mockResolvedValue({ used: 2 });
         (Entitlement.find as jest.Mock).mockReturnValue({
             lean: jest.fn().mockResolvedValue([
                 { remaining: 3, type: 'SMART_ALERT_SLOT', status: 'ACTIVE' },

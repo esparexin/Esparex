@@ -1,14 +1,7 @@
 import { purchasedRights } from '../../entitlements/application/FEFOEntitlementConsumptionEngine';
 import { configuredLimit, getActiveFreeDefaultPlan } from '../../payments/application/planQueryHelpers';
-import { getMonthlyCycleStart } from '../../entitlements/application/EntitlementWalletWriter';
-import { AppError } from '../../../shared-kernel/errors/AppError';
-import UserWallet from '../../../models/UserWallet';
+import { readMonthlyUsage } from '../../entitlements/application/EntitlementWalletWriter';
 import Entitlement from '../../../models/Entitlement';
-
-interface SmartAlertWalletSnapshot {
-    lastMonthlyReset?: Date;
-    monthlyFreeAlertsUsed?: unknown;
-}
 
 export interface SmartAlertSlotState {
     monthlyUsed: number;
@@ -16,19 +9,10 @@ export interface SmartAlertSlotState {
     freeAlertBase: number;
 }
 
-export function monthlyAlertUsage(wallet: SmartAlertWalletSnapshot | null) {
-    if (wallet?.lastMonthlyReset && wallet.lastMonthlyReset < getMonthlyCycleStart()) return 0;
-    const used = wallet?.monthlyFreeAlertsUsed;
-    if (typeof used !== 'number' || !Number.isSafeInteger(used) || used < 0) {
-        throw new AppError('Alert usage unavailable.', 503, 'SERVICE_UNAVAILABLE');
-    }
-    return used;
-}
-
 export const fetchSmartAlertSlotState = async (userId: string, source = getActiveFreeDefaultPlan()): Promise<SmartAlertSlotState> => {
     const freeAlertBase = configuredLimit(await source, 'smartAlerts');
-    const [wallet, rawEntitlements] = await Promise.all([
-        UserWallet.findOne({ userId }).lean(),
+    const [usage, rawEntitlements] = await Promise.all([
+        readMonthlyUsage(userId, 'monthlyFreeAlertsUsed'),
         Entitlement.find({
             userId,
             type: 'SMART_ALERT_SLOT',
@@ -39,7 +23,7 @@ export const fetchSmartAlertSlotState = async (userId: string, source = getActiv
     const activePaidSlots = rawEntitlements.reduce((total, entry) => total + entry.remaining, 0);
 
     return {
-        monthlyUsed: monthlyAlertUsage(wallet),
+        monthlyUsed: usage.used,
         activePaidSlots,
         freeAlertBase,
     };

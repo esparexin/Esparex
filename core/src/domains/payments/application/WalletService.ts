@@ -1,4 +1,4 @@
-import { financialWritesHeld, requireFinancialWrites } from '../../../config/financialAvailability';
+import { requireFinancialWrites } from '../../../config/financialAvailability';
 import { generateObjectId, requireObjectId } from '../../../utils/idUtils';
 import type { ClientSession } from 'mongoose';
 import UserWallet from '../../../models/UserWallet';
@@ -12,7 +12,7 @@ import { FEFOEntitlementConsumptionEngine } from '../../entitlements/application
 import {
     withWalletTransaction,
     adjustWalletCredits,
-    bootstrapWallet, readUniqueWallet,
+    readUniqueWallet, readMonthlyUsage,
     type WalletCreditField,
 } from '../../entitlements/application/EntitlementWalletWriter';
 
@@ -45,8 +45,10 @@ export { withWalletTransaction };
  * 1. Fetch wallet by userId
  */
 export const getWallet = async (userId: string) => {
-    // P0-6: wallet bootstrap via the entitlements-owned write API.
-    return financialWritesHeld() ? readUniqueWallet(userId) : bootstrapWallet({ userId });
+    const wallet = await readUniqueWallet(userId);
+    const ads = await readMonthlyUsage(userId, 'monthlyFreeAdsUsed');
+    const alerts = await readMonthlyUsage(userId, 'monthlyFreeAlertsUsed');
+    return { ...wallet.toObject(), monthlyFreeAdsUsed: ads.used, monthlyFreeAlertsUsed: alerts.used, lastMonthlyReset: ads.cycle };
 };
 
 /**

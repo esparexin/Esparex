@@ -90,15 +90,7 @@ export const renewBusinessPlan = async (
     );
 };
 
-/**
- * Bulk monthly wallet cycle reset (monthly cron).
- *
- * @deprecated P0-6 consolidation (DECISION-GATE §1/§3): canonical owner is
- * entitlements (`EntitlementWalletWriter.resetMonthlyCycleBulk`), which resets the
- * full schema-derived monthly field set. The old implementation here reset only
- * `monthlyFreeAdsUsed` (the D-02 field-set drift). Delegating wrapper — the cron
- * job now imports the canonical API directly.
- */
+/** Preserve the scheduled renewal API for callers. */
 export const resetWalletsForNewCycle = async (now: Date = new Date()) => {
     return resetMonthlyCycleBulk({ now });
 };

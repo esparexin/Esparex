@@ -1,3 +1,4 @@
+import { createMarketplaceUser } from '../../auth/authRegistrationHelper';
 import User from '../../../../../models/User';
 import Ad from '../../../../../models/Ad';
 import { USER_STATUS, Role } from '@esparex/contracts';
@@ -132,16 +133,14 @@ export const createAdminUser = async (data: Record<string, unknown>, actorId: st
     const userData: Record<string, unknown> = {
         name: safeName,
         mobile: safeMobile,
-        role: Role.USER,
         email: safeEmail,
         isVerified: !!isVerified,
         isPhoneVerified: !!isVerified,
         isEmailVerified: !!isVerified && !!safeEmail,
-        status: USER_STATUS.LIVE,
         createdBy: actorId,
     };
     if (password?.trim()) userData.password = await hashPassword(password);
-    const newUser = await User.create(userData);
+    const newUser = await createMarketplaceUser(userData, new Date());
     const uo = normalizeAdminManagedUser(newUser); delete uo.password;
     await logFn('CREATE_USER', 'User', String(uo._id), { name: safeName, mobile: safeMobile, role: Role.USER }); return uo;
 };
