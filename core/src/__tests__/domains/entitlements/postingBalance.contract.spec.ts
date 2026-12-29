@@ -35,7 +35,10 @@ jest.mock('../../../models/Plan', () => ({
 }));
 
 jest.mock('../../../models/UserPlan', () => ({ __esModule: true, default: { find: jest.fn() } }));
-jest.mock('../../../models/Entitlement', () => ({ __esModule: true, default: {} }));
+const mockPaidPacks = jest.fn();
+jest.mock('../../../models/Entitlement', () => ({ __esModule: true, default: {
+  find: (filter: unknown) => ({ session: () => ({ lean: () => mockPaidPacks(filter) }) }),
+} }));
 jest.mock('../../../models/CreditTransaction', () => ({ __esModule: true, default: { create: jest.fn() } }));
 jest.mock('../../../models/Ad', () => ({ __esModule: true, default: {} }));
 
@@ -75,6 +78,7 @@ function mockWalletDoc(overrides: Record<string, unknown> = {}) {
 beforeEach(() => {
   jest.useFakeTimers({ now: CYCLE_START });
   jest.clearAllMocks();
+  mockPaidPacks.mockResolvedValue([{ remaining: 7 }]);
 });
 
 afterEach(() => {
@@ -202,4 +206,14 @@ describe('production ad posting during payment containment', () => {
     await expect(AdSlotService.consumeSlot(USER_ID)).rejects.toMatchObject({ statusCode: 503 });
     expect(mockUpdateOne).not.toHaveBeenCalled();
   });
+});
+
+it('does not spend wallet credits without a current purchased pack', async () => {
+  mockWalletDoc({ monthlyFreeAdsUsed: 5 });
+  mockPaidPacks.mockResolvedValueOnce([]);
+  await expect(getAdPostingBalance(USER_ID)).resolves.toMatchObject({ paidCredits: 0, totalRemaining: 0 });
+  expect(mockPaidPacks).toHaveBeenCalledWith(expect.objectContaining({
+    sourceType: 'PURCHASED_PACK', startsAt: { $lte: CYCLE_START },
+    $or: [{ expiresAt: { $gte: CYCLE_START } }, { expiresAt: null }],
+  }));
 });

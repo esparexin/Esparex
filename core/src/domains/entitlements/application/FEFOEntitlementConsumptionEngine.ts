@@ -20,6 +20,19 @@ export interface ConsumptionResult {
   packsAffected: string[];
 }
 
+export function activeRights(now = new Date()) {
+  return {
+    status: 'ACTIVE' as const,
+    remaining: { $gt: 0 },
+    startsAt: { $lte: now },
+    $or: [{ expiresAt: { $gte: now } }, { expiresAt: null }],
+  };
+}
+
+export function purchasedRights() {
+  return { ...activeRights(), sourceType: 'PURCHASED_PACK' as const };
+}
+
 export class FEFOEntitlementConsumptionEngine {
   static async recordDebit(entry: Pick<ConsumeEntitlementParams, 'userId' | 'listingId' | 'session' | 'metadata'> & {
     amount: number;
@@ -52,16 +65,16 @@ export class FEFOEntitlementConsumptionEngine {
     const userObjId = parseHexObjectId(userId) ?? userId;
 
     // Fetch active entitlement packs with remaining quota
+    const posting = type === 'AD_POSTING' || type === 'SMART_ALERT_SLOT';
     const packs = await Entitlement.find({
       userId: userObjId,
       type,
-      status: 'ACTIVE',
-      remaining: { $gt: 0 },
+      ...(posting ? purchasedRights() : { status: 'ACTIVE', remaining: { $gt: 0 } }),
     })
       .session(session || null)
       .lean();
 
-    if (!packs || packs.length === 0) {
+    if (!packs?.length || (posting && packs.reduce((sum, item) => sum + item.remaining, 0) < amount)) {
       return { success: false, consumedTotal: 0, packsAffected: [] };
     }
 
@@ -92,8 +105,8 @@ export class FEFOEntitlementConsumptionEngine {
       const newRemaining = availableInPack - toDeduct;
       const newStatus = newRemaining === 0 ? 'EXHAUSTED' : 'ACTIVE';
 
-      await Entitlement.updateOne(
-        { _id: pack._id },
+      const update = await Entitlement.updateOne(
+        { _id: pack._id, ...(posting && { ...purchasedRights(), remaining: availableInPack }) },
         {
           $set: {
             consumed: newConsumed,
@@ -104,6 +117,7 @@ export class FEFOEntitlementConsumptionEngine {
         { session: session || undefined }
       );
 
+      if (posting && update.modifiedCount !== 1) throw new Error('Purchased entitlement changed during debit.');
       remainingNeeded -= toDeduct;
       consumedTotal += toDeduct;
       packsAffected.push(pack._id.toString());

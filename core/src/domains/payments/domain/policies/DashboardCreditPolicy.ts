@@ -6,6 +6,12 @@ type Snapshot = Record<string, unknown>;
 export function resolveDashboardCredits(freeAlertSlotsBase: number, userWallet?: Snapshot, entitlements?: Snapshot[]) {
   const nowTime = Date.now();
   const isEntitlementActive = (e: Record<string, unknown>): boolean => {
+    if (e.type === 'AD_POSTING' || e.type === 'SMART_ALERT_SLOT') {
+      if (e.sourceType !== 'PURCHASED_PACK' || e.status !== 'ACTIVE' ||
+          !(new Date(e.startsAt instanceof Date ? e.startsAt : String(e.startsAt)).getTime() <= nowTime)) return false;
+      return typeof e.remaining === 'number' && e.remaining > 0 &&
+        (e.expiresAt == null || new Date(e.expiresAt instanceof Date ? e.expiresAt : String(e.expiresAt)).getTime() >= nowTime);
+    }
     const rawStatus = ((e.status as string) || 'ACTIVE').toUpperCase();
     if (['EXPIRED', 'EXHAUSTED', 'CONSUMED', 'REVOKED'].includes(rawStatus)) return false;
     const remaining = typeof e.remaining === 'number' ? e.remaining : 0;
@@ -14,7 +20,7 @@ export function resolveDashboardCredits(freeAlertSlotsBase: number, userWallet?:
       return new Date(String(e.expiresAt)).getTime() >= nowTime;
     }
     if (typeof e.planDurationDays === 'number' && e.planDurationDays > 0) {
-      const startsAt = e.startsAt ? new Date(String(e.startsAt)).getTime() : 0;
+      const startsAt = e.startsAt ? new Date(e.startsAt instanceof Date ? e.startsAt : String(e.startsAt)).getTime() : 0;
       return startsAt + (e.planDurationDays as number) * 24 * 60 * 60 * 1000 >= nowTime;
     }
     return true;
@@ -48,9 +54,11 @@ export function resolveDashboardCredits(freeAlertSlotsBase: number, userWallet?:
 export function evaluateCreditPack(ent: Snapshot, nowTime: number) {
   const startsAt = ent.startsAt ? new Date(String(ent.startsAt)) : new Date();
 
-  let resolvedExpiry: Date;
+  let resolvedExpiry: Date | null;
   if (ent.expiresAt) {
-    resolvedExpiry = new Date(String(ent.expiresAt));
+    resolvedExpiry = new Date(ent.expiresAt instanceof Date ? ent.expiresAt : String(ent.expiresAt));
+  } else if (ent.expiresAt === null || ent.type === 'AD_POSTING' || ent.type === 'SMART_ALERT_SLOT') {
+    resolvedExpiry = null;
   } else if (typeof ent.planDurationDays === 'number' && ent.planDurationDays > 0) {
     resolvedExpiry = new Date(startsAt.getTime() + ent.planDurationDays * 24 * 60 * 60 * 1000);
   } else {
@@ -58,7 +66,7 @@ export function evaluateCreditPack(ent: Snapshot, nowTime: number) {
   }
 
   const rawRemaining = typeof ent.remaining === 'number' ? ent.remaining : 0;
-  const isExpired = resolvedExpiry.getTime() < nowTime;
+  const isExpired = resolvedExpiry !== null && resolvedExpiry.getTime() < nowTime;
   const rawStatus = ((ent.status as string) || 'ACTIVE').toUpperCase();
   let status: EntitlementStatus;
   if (rawStatus === 'EXHAUSTED' || rawStatus === 'CONSUMED' || rawRemaining === 0) {

@@ -1,3 +1,4 @@
+import { purchasedRights } from '../../entitlements/application/FEFOEntitlementConsumptionEngine';
 import { configuredLimit, getActiveFreeDefaultPlan } from '../../payments/application/planQueryHelpers';
 import { getMonthlyCycleStart } from '../../entitlements/application/EntitlementWalletWriter';
 import { AppError } from '../../../shared-kernel/errors/AppError';
@@ -31,9 +32,7 @@ export const fetchSmartAlertSlotState = async (userId: string, source = getActiv
         Entitlement.find({
             userId,
             type: 'SMART_ALERT_SLOT',
-            status: 'ACTIVE',
-            remaining: { $gt: 0 },
-            $or: [{ expiresAt: { $gte: new Date() } }, { expiresAt: null }],
+            ...purchasedRights(),
         }).lean(),
     ]);
 
