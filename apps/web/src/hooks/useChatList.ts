@@ -7,6 +7,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { chatApi, type ConversationListView } from "@/lib/api/chatApi";
 import { CHAT_INBOX_UPDATED_EVENT } from '@/lib/chatEvents';
+import { useChatInboxQuery } from './queries/useChatInboxQuery';
 import { getChatSocket } from '@/lib/chatSocket';
 import type { IConversationDTO } from "@esparex/contracts";
 
@@ -39,7 +40,8 @@ export function mergeRefreshedConversations(
   return [...refreshed, ...preservedTail];
 }
 
-export function useChatList(view: ConversationListView = 'active'): UseChatListReturn {
+export function useChatList(currentUserId: string, view: ConversationListView = 'active'): UseChatListReturn {
+  const readInbox = useChatInboxQuery();
   const [conversations, setConversations] = useState<IConversationDTO[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -53,7 +55,7 @@ export function useChatList(view: ConversationListView = 'active'): UseChatListR
     try {
       setIsLoading(true);
       setError(null);
-      const res = await chatApi.list(undefined, view);
+      const res = await readInbox(currentUserId, view);
       hasLoadedMoreRef.current = false;
       setConversations(res.data ?? []);
       setHasMore(!!res.nextCursor);
@@ -63,11 +65,11 @@ export function useChatList(view: ConversationListView = 'active'): UseChatListR
     } finally {
       setIsLoading(false);
     }
-  }, [view]);
+  }, [currentUserId, readInbox, view]);
 
   const refresh = useCallback(async () => {
     try {
-      const res = await chatApi.list(undefined, view);
+      const res = await readInbox(currentUserId, view);
       const refreshed = res.data ?? [];
 
       setConversations((prev) =>
@@ -83,7 +85,7 @@ export function useChatList(view: ConversationListView = 'active'): UseChatListR
     } catch {
       // silent refresh
     }
-  }, [view]);
+  }, [currentUserId, readInbox, view]);
 
   const loadMore = useCallback(async () => {
     if (!hasMore || !cursor || isLoadingMore) return;
@@ -121,16 +123,11 @@ export function useChatList(view: ConversationListView = 'active'): UseChatListR
     };
     window.addEventListener(CHAT_INBOX_UPDATED_EVENT, handleInboxUpdate);
 
-    const socket = getChatSocket();
-    if (socket) {
-      socket.on('chat:inbox_updated', handleInboxUpdate);
-    }
+    // The socket singleton forwards inbox updates to the window event above.
+    getChatSocket();
 
     return () => {
       window.removeEventListener(CHAT_INBOX_UPDATED_EVENT, handleInboxUpdate);
-      if (socket) {
-        socket.off('chat:inbox_updated', handleInboxUpdate);
-      }
     };
   }, [refresh]);
 

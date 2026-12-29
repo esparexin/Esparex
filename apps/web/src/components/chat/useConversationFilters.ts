@@ -28,7 +28,7 @@ export function useConversationFilters({
   const [activeTab, setActiveTab] = useState<FilterTab>(view === 'archived' ? 'archived' : 'active');
 
   const fetchView: ConversationListView = activeTab === 'archived' ? 'archived' : 'active';
-  const { conversations, isLoading, isLoadingMore, error, hasMore, loadMore, retry, unhideConversation } = useChatList(fetchView);
+  const { conversations, isLoading, isLoadingMore, error, hasMore, loadMore, retry, unhideConversation } = useChatList(currentUserId, fetchView);
 
   const handleTabChange = (tab: FilterTab) => {
     setActiveTab(tab);
