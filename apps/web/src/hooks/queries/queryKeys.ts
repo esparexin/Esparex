@@ -21,6 +21,9 @@ const businessKeys = {
 };
 
 export const queryKeys = {
+    chat: {
+        inbox: (userId: string, view: string) => ['chat', 'inbox', userId, view] as const,
+    },
     locations: {
         regions: (parentId?: string, page = 1) => ['locations', 'regions', parentId, page] as const,
         nearby: (id: string | undefined, point: Coordinates | null) =>

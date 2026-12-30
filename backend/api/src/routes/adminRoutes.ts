@@ -1,3 +1,5 @@
+import { PartialPlanPayloadSchema, PlanPayloadSchema } from '@esparex/contracts';
+import { validateRequest } from '../middleware/validateRequest';
 import { NOTIFICATIONS_MANAGE } from '@esparex/shared';
 import express from 'express';
 import { requireAdmin, requireMutationPermission, requirePermission } from '../middleware/adminAuth';
@@ -65,10 +67,10 @@ router.post('/admin-sessions/:id/revoke', requirePermission('system:config'), ad
 
 // Plans
 router.get('/plans', adminPlans.getPlans);
-router.post('/plans', requirePermission('system:config'), adminPlans.createPlan);
+router.post('/plans', requirePermission('system:config'), validateRequest(PlanPayloadSchema), adminPlans.createPlan);
 router.get('/plans/:id', adminPlans.getPlanById);
-router.patch('/plans/:id', requirePermission('system:config'), adminPlans.updatePlan);
-router.put('/plans/:id', requirePermission('system:config'), adminPlans.updatePlan);
+router.patch('/plans/:id', requirePermission('system:config'), validateRequest(PartialPlanPayloadSchema), adminPlans.updatePlan);
+router.put('/plans/:id', requirePermission('system:config'), validateRequest(PartialPlanPayloadSchema), adminPlans.updatePlan);
 router.patch('/plans/:id/toggle', requirePermission('system:config'), adminPlans.togglePlan);
 router.post('/plans/:id/archive', requirePermission('system:config'), adminPlans.archivePlan);
 router.post('/plans/:id/restore', requirePermission('system:config'), adminPlans.restorePlan);

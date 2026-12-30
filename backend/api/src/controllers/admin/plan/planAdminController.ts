@@ -3,7 +3,7 @@ import { logAdminAction } from '../../../utils/adminLogger';
 import { respond } from "../../../utils/respond";
 import { sendErrorResponse } from "../../../utils/errorResponse";
 import { AppError, escapeRegExp } from '@esparex/core';
-import { buildPlanPayload, getErrorMessage, getRequiredPlanId } from './shared';
+import { getErrorMessage, getRequiredPlanId } from './shared';
 import {
     adminCreatePlan,
     adminUpdatePlan,
@@ -16,7 +16,7 @@ import {
 export const createPlan = async (req: Request, res: Response) => {
     try {
         const adminId = req.user?._id ? String(req.user._id) : undefined;
-        const safeBody = buildPlanPayload(req.body as Record<string, unknown>, adminId);
+        const safeBody = { ...req.body, ...(adminId && { createdByAdmin: adminId }) };
 
         const plan = await adminCreatePlan(safeBody);
         const planId = plan._id;
@@ -31,7 +31,7 @@ export const createPlan = async (req: Request, res: Response) => {
 export const updatePlan = async (req: Request, res: Response) => {
     try {
         const planId = getRequiredPlanId(req);
-        const safeBody = buildPlanPayload(req.body as Record<string, unknown>);
+        const safeBody = req.body;
 
         const plan = await adminUpdatePlan(planId, safeBody);
         if (!plan) {
