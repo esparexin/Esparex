@@ -1,3 +1,4 @@
+import { activeRights } from '../../entitlements/application/FEFOEntitlementConsumptionEngine';
 import { requireObjectId } from '../../../utils/idUtils';
 import type { ClientSession, Types } from 'mongoose';
 import Entitlement, { IEntitlement } from '../../../models/Entitlement';
@@ -27,8 +28,7 @@ export class MonetizationRulesEngine {
         const query = Entitlement.find({
             userId: requireObjectId(userId),
             type: 'AD_POSTING',
-            status: 'ACTIVE',
-            remaining: { $gt: 0 },
+            ...activeRights(),
         });
 
         if (session) {

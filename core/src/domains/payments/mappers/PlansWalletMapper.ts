@@ -103,7 +103,7 @@ export class PlansWalletMapper {
         remaining,
         sourceType: ((ent.sourceType as string) || 'PURCHASED_PACK') as EntitlementSourceType,
         purchaseDate: startsAt.toISOString(),
-        expiresAt: resolvedExpiry.toISOString(),
+        expiresAt: resolvedExpiry?.toISOString() ?? null,
         status,
       };
     });

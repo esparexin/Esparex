@@ -7,11 +7,12 @@ import type { ClientSession } from 'mongoose';
  * Read-optimized: getAdPostingBalance executes fast read before triggering wallet sync.
  */
 import UserWallet from "../../../../models/UserWallet";
+import { FEFOEntitlementConsumptionEngine, purchasedRights } from '../../../entitlements/application/FEFOEntitlementConsumptionEngine';
 import Entitlement from "../../../../models/Entitlement";
 import CreditTransaction from "../../../../models/CreditTransaction";
 import { AppError } from "../../../../shared-kernel/errors/AppError";
 import { BusinessErrorCode } from "@esparex/contracts";
-import { getMonthlyCycleStart as canonicalGetMonthlyCycleStart, readUniqueWallet, resetMonthlyCycleForUser, adjustWalletCredits, incrementMonthlyUsage } from "../../../entitlements/application/EntitlementWalletWriter";
+import { getMonthlyCycleStart as canonicalGetMonthlyCycleStart, readUniqueWallet, resetMonthlyCycleForUser, adjustWalletCredits, withWalletTransaction, incrementMonthlyUsage } from "../../../entitlements/application/EntitlementWalletWriter";
 import { configuredLimit, getActiveFreeDefaultPlan } from "../../../payments/application/planQueryHelpers";
 import logger from "../../../../utils/logger";
 import { invalidatePlansWallet } from "../../../../utils/redisCache/invalidation";
@@ -97,23 +98,26 @@ export async function getAdPostingBalance(
     }
 
     if (!wallet) throw new AppError("Wallet unavailable.", 503, "SERVICE_UNAVAILABLE");
-    return projectBalance(wallet, requiresReset && held, source);
+    return projectBalance(userId, wallet, requiresReset && held, source, session);
 }
 
 /** A dashboard read must never initialize a wallet or persist a reset. */
 export async function readPostingSnapshot(userId: string) {
     const [document, freePlan] = await Promise.all([readUniqueWallet(userId), getActiveFreeDefaultPlan()]);
     const wallet = document.toObject();
-    const balance = await projectBalance(wallet, Boolean(wallet.lastMonthlyReset && wallet.lastMonthlyReset < canonicalGetMonthlyCycleStart()), Promise.resolve(freePlan));
+    const balance = await projectBalance(userId, wallet, Boolean(wallet.lastMonthlyReset && wallet.lastMonthlyReset < canonicalGetMonthlyCycleStart()), Promise.resolve(freePlan));
     return { wallet, balance, freePlan };
 }
 
-async function projectBalance(wallet: { monthlyFreeAdsUsed?: number; adCredits?: number }, stale: boolean, source?: FreePlanRead) {
+async function projectBalance(userId: string, wallet: { monthlyFreeAdsUsed?: number; adCredits?: number }, stale: boolean, source?: FreePlanRead, session?: ClientSession) {
     const held = financialWritesHeld();
     const freeSlotLimit = await getMonthlyFreeAdSlotLimit(source);
     const freeUsed = stale ? 0 : Math.max(0, Number(wallet?.monthlyFreeAdsUsed ?? 0));
     const freeRemaining = Math.max(0, freeSlotLimit - freeUsed);
-    const paidCredits = Math.max(0, Number(wallet?.adCredits ?? 0));
+    const stored = Math.max(0, Number(wallet.adCredits ?? 0));
+    const packs = stored > 0 ? await Entitlement.find({ userId, type: 'AD_POSTING', ...purchasedRights() })
+        .session(session ?? null).lean() : [];
+    const paidCredits = Math.min(stored, packs.reduce((sum, pack) => sum + pack.remaining, 0));
 
     return {
         freeLimit: freeSlotLimit,
@@ -182,53 +186,27 @@ export const AdSlotService = {
         const isFreeSlot = balance.freeRemaining > 0;
         const source: AdPostingSlotSource = isFreeSlot ? "free_slot" : "ad_credit";
 
-        if (isFreeSlot) {
-            // P0-6: wallet write via the entitlements-owned API.
-            await incrementMonthlyUsage({ userId, field: 'monthlyFreeAdsUsed', limit: balance.freeLimit, session });
-        } else {
-            // P0-6: wallet write via the entitlements-owned API.
-            await adjustWalletCredits({ userId, delta: { adCredits: -1 }, session });
-            await Entitlement.findOneAndUpdate(
-                {
-                    userId: requireObjectId(userId),
-                    type: 'AD_POSTING',
-                    status: 'ACTIVE',
-                    remaining: { $gt: 0 }
-                },
-                [
-                    {
-                        $set: {
-                            consumed: { $add: ['$consumed', 1] },
-                            remaining: { $subtract: ['$remaining', 1] },
-                            status: {
-                                $cond: {
-                                    if: { $lte: [{ $subtract: ['$remaining', 1] }, 0] },
-                                    then: 'EXHAUSTED',
-                                    else: '$status'
-                                }
-                            },
-                            updatedAt: new Date()
-                        }
-                    }
-                ],
-                { sort: { createdAt: 1 }, session }
-            );
-        }
-
-        // Audit Trail: Log immutable credit transaction record
-        await CreditTransaction.create(
-            [
-                {
+        await withWalletTransaction(session, async activeSession => {
+            if (isFreeSlot) {
+                await incrementMonthlyUsage({
+                    userId, field: 'monthlyFreeAdsUsed', limit: balance.freeLimit, session: activeSession,
+                });
+                await CreditTransaction.create([{
                     userId: requireObjectId(userId),
                     listingId: parseHexObjectId(adId) ?? undefined,
-                    creditPool: isFreeSlot ? 'MONTHLY_FREE' : 'PURCHASED',
+                    creditPool: 'MONTHLY_FREE',
                     amount: 1,
                     type: 'DEBIT',
                     reason: 'Ad slot consumption',
-                },
-            ],
-            { session }
-        );
+                }], { session: activeSession });
+            } else {
+                const debit = await FEFOEntitlementConsumptionEngine.consumeFEFO({
+                    userId, type: 'AD_POSTING', listingId: adId, reason: 'Ad slot consumption', session: activeSession,
+                });
+                if (!debit.success) throw new AppError('Purchased credits unavailable.', 409, 'INSUFFICIENT_CREDITS');
+                await adjustWalletCredits({ userId, delta: { adCredits: -1 }, session: activeSession });
+            }
+        });
 
         void invalidatePlansWallet(userId);
 

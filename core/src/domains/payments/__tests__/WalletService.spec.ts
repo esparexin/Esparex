@@ -11,7 +11,7 @@ jest.mock('../../../models/Entitlement', () => ({ create: jest.fn() }));
 jest.mock('../../../models/Transaction', () => ({ create: jest.fn().mockResolvedValue([{}]) }));
 jest.mock('../../../models/UserWallet', () => ({ findOne: jest.fn() }));
 jest.mock('../../entitlements/application/FEFOEntitlementConsumptionEngine', () => ({
-    FEFOEntitlementConsumptionEngine: { consumeFEFO: jest.fn() },
+    FEFOEntitlementConsumptionEngine: { consumeFEFO: jest.fn().mockResolvedValue({ success: true }) },
 }));
 jest.mock('../../entitlements/application/EntitlementWalletWriter', () => ({
     withWalletTransaction: (session: ClientSession, run: (s: ClientSession) => unknown) => run(session),
@@ -59,5 +59,13 @@ it('checks every balance before the first write', async () => {
         .rejects.toThrow('Insufficient Smart Alert Slots.');
     expect(adjustWalletCredits).not.toHaveBeenCalled();
     expect(FEFOEntitlementConsumptionEngine.consumeFEFO).not.toHaveBeenCalled();
+    expect(Transaction.create).not.toHaveBeenCalled();
+});
+
+it('rejects an unmatched purchased debit inside the transaction', async () => {
+    jest.mocked(FEFOEntitlementConsumptionEngine.consumeFEFO).mockResolvedValueOnce({
+        success: false, consumedTotal: 0, packsAffected: [],
+    });
+    await expect(debit(operation)).rejects.toThrow('Purchased credits unavailable');
     expect(Transaction.create).not.toHaveBeenCalled();
 });

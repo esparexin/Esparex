@@ -31,7 +31,7 @@ export class DashboardFacade {
     ]);
     const freeAlertSlotsBase = configuredLimit(freePlan, 'smartAlerts');
     const balance = { ...posting, freeAlertSlotsBase, monthlyFreeAlertsUsed: monthlyAlertUsage(wallet) };
-    if (cached) {
+    if (cached && cached.creditPacks.every(pack => pack.status !== 'ACTIVE' || pack.expiresAt == null || Date.parse(pack.expiresAt) >= Date.now())) {
       return { ...cached, wallet: { ...cached.wallet, ...PlansWalletMapper.monthlyAllowance(balance),
         freeAlertSlotsBase, smartAlertSlots: freeAlertSlotsBase + cached.wallet.paidAlertSlots } };
     }
@@ -76,7 +76,7 @@ export class DashboardFacade {
       if (result.status === 'rejected') throw result.reason;
     }
     const userPlan = userPlanResult.status === 'fulfilled' ? userPlanResult.value : undefined;
-    const rawEntitlements = entitlementsResult.status === 'fulfilled' ? entitlementsResult.value || [] : [];
+    const rawEntitlements = entitlementsResult.status === 'fulfilled' ? (entitlementsResult.value || []).filter(entry => entry.sourceType !== 'FREE_ALLOWANCE') : [];
 
     // Batch resolve planName & durationDays from Transaction.planSnapshot via sourceId (0 N+1 queries)
     const sourceIds = Array.from(

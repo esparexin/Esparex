@@ -1,3 +1,4 @@
+import { activeRights } from './FEFOEntitlementConsumptionEngine';
 import { requireObjectId } from '../../../utils/idUtils';
 import Entitlement from '../../../models/Entitlement';
 import { readPostingSnapshot, type AdPostingBalance } from '../../boosts/application/services/AdSlotService';
@@ -34,16 +35,13 @@ export async function resolveBalances(userId: string): Promise<ResolvedBalances>
     const [entitlements, { balance: posting, wallet, freePlan }, userPlan] = await Promise.all([
         Entitlement.find({
             userId: idFilter,
-            status: 'ACTIVE',
-            remaining: { $gt: 0 },
+            ...activeRights(),
         }).lean(),
         readPostingSnapshot(userId),
         UserPlan.findOne({ userId: idFilter, status: 'active' }).lean(),
     ]);
 
-    const adCredits = entitlements
-        .filter((e) => e.type === 'AD_POSTING' && e.sourceType === 'PURCHASED_PACK')
-        .reduce((sum, e) => sum + Number(e.remaining ?? 0), 0);
+    const adCredits = posting.paidCredits;
 
     const spotlightCredits = entitlements
         .filter((e) => e.type === 'SPOTLIGHT_CAT' || e.type === 'SPOTLIGHT_HP')
@@ -54,7 +52,7 @@ export async function resolveBalances(userId: string): Promise<ResolvedBalances>
         .reduce((sum, e) => sum + Number(e.remaining ?? 0), 0);
 
     const smartAlertSlots = configuredLimit(freePlan, 'smartAlerts') + entitlements
-        .filter((e) => e.type === 'SMART_ALERT_SLOT' && (!e.expiresAt || e.expiresAt >= new Date()))
+        .filter((e) => e.type === 'SMART_ALERT_SLOT' && e.sourceType === 'PURCHASED_PACK')
         .reduce((sum, e) => sum + Number(e.remaining ?? 0), 0);
 
 

@@ -1,43 +1,42 @@
 import { FEFOEntitlementConsumptionEngine } from '../application/FEFOEntitlementConsumptionEngine';
 
-describe('FEFOEntitlementConsumptionEngine', () => {
-  it('should correctly sort packs by earliest expiresAt first, placing null expiresAt last', () => {
-    const now = new Date();
-    const packExpiringSoon = {
-      _id: 'pack_1',
-      expiresAt: new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000), // 2 days
-      createdAt: new Date('2026-01-01'),
-      remaining: 5,
-    };
-    const packExpiringLater = {
-      _id: 'pack_2',
-      expiresAt: new Date(now.getTime() + 10 * 24 * 60 * 60 * 1000), // 10 days
-      createdAt: new Date('2026-01-01'),
-      remaining: 5,
-    };
-    const packNeverExpiring = {
-      _id: 'pack_3',
-      expiresAt: null,
-      createdAt: new Date('2026-01-01'),
-      remaining: 5,
-    };
+const mockFind = jest.fn();
+const mockUpdate = jest.fn();
+const mockDebit = jest.fn();
+jest.mock('../../../models/Entitlement', () => ({
+  find: (query: unknown) => ({ session: () => ({ lean: () => mockFind(query) }) }),
+  updateOne: (...args: unknown[]) => mockUpdate(...args),
+}));
+jest.mock('../../../models/CreditTransaction', () => ({ create: (...args: unknown[]) => mockDebit(...args) }));
 
-    const packs = [packNeverExpiring, packExpiringLater, packExpiringSoon];
+const userId = '123456789012345678901234';
+const now = new Date('2026-10-15T10:00:00Z');
+beforeEach(() => {
+  jest.useFakeTimers({ now });
+  jest.clearAllMocks();
+  mockUpdate.mockResolvedValue({ modifiedCount: 1 });
+});
+afterEach(() => { jest.useRealTimers(); });
 
-    const sorted = packs.sort((a, b) => {
-      if (a.expiresAt && b.expiresAt) {
-        const diff = new Date(a.expiresAt).getTime() - new Date(b.expiresAt).getTime();
-        if (diff !== 0) return diff;
-      } else if (a.expiresAt && !b.expiresAt) {
-        return -1;
-      } else if (!a.expiresAt && b.expiresAt) {
-        return 1;
-      }
-      return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-    });
+it('should correctly sort packs by earliest expiresAt first, placing null expiresAt last', async () => {
+  mockFind.mockResolvedValue([
+    { _id: 'open', remaining: 2, expiresAt: null },
+    { _id: 'later', remaining: 1, expiresAt: new Date('2026-11-01') },
+    { _id: 'today', remaining: 1, expiresAt: now },
+  ]);
+  const result = await FEFOEntitlementConsumptionEngine.consumeFEFO({ userId, type: 'AD_POSTING', amount: 3 });
+  expect(mockFind).toHaveBeenCalledWith(expect.objectContaining({
+    sourceType: 'PURCHASED_PACK', status: 'ACTIVE', startsAt: { $lte: now },
+    $or: [{ expiresAt: { $gte: now } }, { expiresAt: null }],
+  }));
+  expect(result.packsAffected).toEqual(['today', 'later', 'open']);
+  expect(mockDebit).toHaveBeenCalledTimes(1);
+});
 
-    expect(sorted[0]._id).toBe('pack_1'); // 2 days
-    expect(sorted[1]._id).toBe('pack_2'); // 10 days
-    expect(sorted[2]._id).toBe('pack_3'); // never expiring (null)
-  });
+it('does not record a debit if another request used the selected alert pack', async () => {
+  mockFind.mockResolvedValue([{ _id: 'alert', remaining: 1 }]);
+  mockUpdate.mockResolvedValueOnce({ modifiedCount: 0 });
+  await expect(FEFOEntitlementConsumptionEngine.consumeFEFO({ userId, type: 'SMART_ALERT_SLOT' }))
+    .rejects.toThrow('Purchased entitlement changed');
+  expect(mockDebit).not.toHaveBeenCalled();
 });

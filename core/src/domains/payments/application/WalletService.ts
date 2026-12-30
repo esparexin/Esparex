@@ -149,9 +149,12 @@ export const debit = async ({
         for (const [field, type] of creditPools) {
             const quantity = amount[field];
             if (!quantity || quantity <= 0) continue;
-            await FEFOEntitlementConsumptionEngine.consumeFEFO({
+            const debitResult = await FEFOEntitlementConsumptionEngine.consumeFEFO({
                 userId, type, amount: quantity, reason, session: activeSession,
             });
+            if ((type === 'AD_POSTING' || type === 'SMART_ALERT_SLOT') && !debitResult.success) {
+                throw new AppError('Purchased credits unavailable.', 409, 'INSUFFICIENT_CREDITS');
+            }
         }
 
         await recordTransaction({
