@@ -1,3 +1,4 @@
+import type { ClientSession } from 'mongoose';
 import type { AdminAlertQuery } from './SmartAlertQueryService';
 import { SMART_ALERT_BATCH_SIZE, adminAlertFilter, deliveryAd, deliveryAlert } from './SmartAlertMatchUtils';
 import SmartAlert from '../../../models/SmartAlert';
@@ -106,7 +107,7 @@ const rawSmartAlertModel: unknown = SmartAlert;
 
 export const SmartAlertModel = rawSmartAlertModel as {
     countDocuments: (query: Record<string, unknown>) => Promise<number>;
-    create: (payload: Record<string, unknown>) => Promise<SmartAlertDocument>;
+    create: (payload: Record<string, unknown>[], options: { session?: ClientSession }) => Promise<SmartAlertDocument[]>;
     find: (query: Record<string, unknown>) => SmartAlertQuery;
     findById: (id: string) => Promise<SmartAlertDocument | null>;
     findByIdAndDelete: (id: string) => Promise<unknown>;

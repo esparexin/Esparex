@@ -1,5 +1,4 @@
 import { configuredLimit } from './planQueryHelpers';
-import { monthlyAlertUsage } from '../../notifications/application/smartAlertSlotState';
 import UserPlan from '../../../models/UserPlan';
 import { readPostingSnapshot } from '../../boosts/application/services/AdSlotService';
 import Entitlement from '../../../models/Entitlement';
@@ -26,11 +25,11 @@ export class DashboardFacade {
     }
 
     // Attempt Redis cache read first
-    const [cached, { wallet, balance: posting, freePlan }] = await Promise.all([
+    const [cached, { monthlyFreeAlertsUsed, balance: posting, freePlan }] = await Promise.all([
       this.getCachedSnapshot(userId), readPostingSnapshot(userId),
     ]);
     const freeAlertSlotsBase = configuredLimit(freePlan, 'smartAlerts');
-    const balance = { ...posting, freeAlertSlotsBase, monthlyFreeAlertsUsed: monthlyAlertUsage(wallet) };
+    const balance = { ...posting, freeAlertSlotsBase, monthlyFreeAlertsUsed };
     if (cached && cached.creditPacks.every(pack => pack.status !== 'ACTIVE' || pack.expiresAt == null || Date.parse(pack.expiresAt) >= Date.now())) {
       return { ...cached, wallet: { ...cached.wallet, ...PlansWalletMapper.monthlyAllowance(balance),
         freeAlertSlotsBase, smartAlertSlots: freeAlertSlotsBase + cached.wallet.paidAlertSlots } };
@@ -121,7 +120,7 @@ export class DashboardFacade {
 
     const snapshot = plansWalletV1Schema.parse(PlansWalletMapper.mapToV1DTO({
       userPlan: userPlan || undefined,
-      userWallet: wallet,
+      userWallet: { userId },
       postingBalance: balance,
       entitlements,
       boosts,

@@ -3,7 +3,6 @@ import { requireObjectId } from '../../../utils/idUtils';
 import Entitlement from '../../../models/Entitlement';
 import { readPostingSnapshot, type AdPostingBalance } from '../../boosts/application/services/AdSlotService';
 import { configuredLimit } from '../../payments/application/planQueryHelpers';
-import { monthlyAlertUsage } from '../../notifications/application/smartAlertSlotState';
 import UserPlan from '../../../models/UserPlan';
 import Plan from '../../../models/Plan';
 
@@ -24,7 +23,7 @@ export interface ResolvedBalances {
  * 
  * SSOT read-through service for all entitlement balance queries.
  * Aggregates active Entitlements (authoritative ledger) for paid credits.
- * Reads UserWallet strictly for monthly free slot usage.
+ * Uses the posting snapshot for both UTC usage totals.
  * Resolves active UserPlan subscription metadata.
  */
 export async function resolveBalances(userId: string): Promise<ResolvedBalances> {
@@ -32,7 +31,7 @@ export async function resolveBalances(userId: string): Promise<ResolvedBalances>
 
     const idFilter = { $in: [userObjId, userId] };
 
-    const [entitlements, { balance: posting, wallet, freePlan }, userPlan] = await Promise.all([
+    const [entitlements, { balance: posting, monthlyFreeAlertsUsed, freePlan }, userPlan] = await Promise.all([
         Entitlement.find({
             userId: idFilter,
             ...activeRights(),
@@ -70,7 +69,7 @@ export async function resolveBalances(userId: string): Promise<ResolvedBalances>
         spotlightCredits,
         topAdCredits,
         smartAlertSlots,
-        monthlyFreeAlertsUsed: monthlyAlertUsage(wallet),
+        monthlyFreeAlertsUsed,
         monthlyFreeAdsUsed: posting.freeUsed,
         posting,
         activePlanName,

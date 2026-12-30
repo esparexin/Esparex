@@ -1,53 +1,32 @@
-/**
- * P0-6 CONTRACT — single entitlements-owned `UserWallet` write API.
- *
- * Pins the consolidation of the 5 direct `UserWallet` writers (payments, boosts,
- * notifications, identity) behind `EntitlementWalletWriter`:
- *  - the monthly reset field set is schema-derived and covers the UNION of the old
- *    bulk reset (payments `PlanService`: only `monthlyFreeAdsUsed`) and the old lazy
- *    reset (boosts `AdSlotService`: both counters) — the differing field sets were the bug;
- *  - the no-session write from notifications' `SmartAlertMutationService` is fixed:
- *    every write runs inside a transaction;
- *  - no `UserWallet` update call sites remain outside the entitlements domain
- *    (except the deprecated retired promotion flow, deletion Phase 4).
- */
 import { walletAdjustmentSchema } from '@esparex/contracts';
 import * as fs from 'fs';
 import * as path from 'path';
+import { getActiveFreeDefaultPlan } from '../../../domains/payments/application/planQueryHelpers';
+import { withWalletTransaction, provisionMonthlyUsage, readMonthlyUsage } from '../../../domains/entitlements/application/EntitlementWalletWriter';
+
 const mockUpdateOne = jest.fn();
-const mockUpdateMany = jest.fn();
-const mockFindOne = jest.fn();
 const mockFindOneAndUpdate = jest.fn();
+const mockRows = jest.fn();
+const mockAggregate = jest.fn();
+const mockCreate = jest.fn();
 jest.mock('../../../models/UserWallet', () => ({
-    __esModule: true,
-    default: {
-        updateOne: (...args: unknown[]) => mockUpdateOne(...args),
-        updateMany: (...args: unknown[]) => mockUpdateMany(...args),
-        findOne: (...args: unknown[]) => mockFindOne(...args),
-        findOneAndUpdate: (...args: unknown[]) => mockFindOneAndUpdate(...args),
-        schema: {
-            paths: {
-                userId: {},
-                adCredits: {},
-                boostCredits: {},
-                monthlyFreeAdsUsed: {},
-                monthlyFreeAlertsUsed: {},
-                spotlightCredits: {},
-                smartAlertSlots: {},
-                consumedSlots: {},
-                lastMonthlyReset: {},
-                createdAt: {},
-                updatedAt: {},
-            },
-        },
-    },
+    findOneAndUpdate: (...args: unknown[]) => mockFindOneAndUpdate(...args),
 }));
+jest.mock('../../../models/Entitlement', () => ({
+    find: () => ({ limit: () => ({ session: () => ({ lean: mockRows }) }) }),
+    updateOne: (...args: unknown[]) => mockUpdateOne(...args),
+    aggregate: (...args: unknown[]) => mockAggregate(...args),
+    create: (...args: unknown[]) => mockCreate(...args),
+}));
+jest.mock('../../../models/Plan', () => ({
+    findOne: async () => ({ _id: 'plan', limits: { maxAds: 8, smartAlerts: 3 } }),
+}));
+jest.mock('../../../models/UserPlan', () => ({}));
 const mockStartSession = jest.fn();
 jest.mock('../../../config/db', () => ({
     getUserConnection: () => ({ startSession: (...args: unknown[]) => mockStartSession(...args) }),
 }));
 import {
-    getMonthlyResetFields,
     getMonthlyCycleStart,
     resetMonthlyCycleForUser,
     resetMonthlyCycleBulk,
@@ -55,9 +34,11 @@ import {
     adjustWalletCredits,
     bootstrapWallet,
 } from '../../../domains/entitlements/application/EntitlementWalletWriter';
-const USER_ID = 'user_123';
+const USER_ID = '123456789012345678901234';
+const prior = { _id: 'usage', sourceId: 'plan', consumed: 2, remaining: 1, quantity: 3,
+    status: 'ACTIVE', startsAt: new Date('2020-01-01'), expiresAt: null };
 const mockSession = {
-    startTransaction: jest.fn(),
+    startTransaction: jest.fn(), inTransaction: () => true,
     commitTransaction: jest.fn().mockResolvedValue(undefined),
     abortTransaction: jest.fn().mockResolvedValue(undefined),
     endSession: jest.fn(),
@@ -65,104 +46,88 @@ const mockSession = {
 beforeEach(() => {
     jest.clearAllMocks();
     mockStartSession.mockResolvedValue(mockSession);
-    mockFindOne.mockImplementation(() => ({
-        session: jest.fn().mockReturnThis(),
-        lean: jest.fn().mockResolvedValue({ userId: USER_ID, lastMonthlyReset: new Date('2020-01-01') }),
-    }));
+    mockRows.mockResolvedValue([prior]);
+    mockAggregate.mockReturnValue({ cursor: () => [{ row: prior }] });
     mockUpdateOne.mockResolvedValue({ modifiedCount: 1 });
-    mockUpdateMany.mockResolvedValue({ modifiedCount: 42 });
     mockFindOneAndUpdate.mockResolvedValue({ userId: USER_ID });
 });
 describe('EntitlementWalletWriter contract (P0-6)', () => {
-    describe('schema-driven monthly reset field set (D-02 reconciliation)', () => {
-        it('covers every monthly* schema path plus the reset marker', () => {
-            // The union the two old resets disagreed on: bulk reset forgot
-            // monthlyFreeAlertsUsed. The unified set is derived from the schema.
-            expect([...getMonthlyResetFields()].sort()).toEqual(
-                ['monthlyFreeAdsUsed', 'monthlyFreeAlertsUsed'].sort()
-            );
-        });
-        it('bulk reset zeroes ALL monthly counters and stamps the cycle start', async () => {
-            const now = new Date('2026-10-06T12:00:00Z');
-            const { cycleStart, modifiedCount } = await resetMonthlyCycleBulk({ now });
-            expect(mockUpdateMany).toHaveBeenCalledTimes(1);
-            const [, update] = mockUpdateMany.mock.calls[0];
-            // UNION field set — the old bulk reset only set monthlyFreeAdsUsed.
-            expect(update.$set.monthlyFreeAdsUsed).toBe(0);
-            expect(update.$set.monthlyFreeAlertsUsed).toBe(0);
-            // Reconciled marker: cycle start, not the cron run time.
-            expect(update.$set.lastMonthlyReset).toEqual(cycleStart);
-            expect(update.$set.lastMonthlyReset).toEqual(getMonthlyCycleStart(now));
-            expect(modifiedCount).toBe(42);
-        });
-        it('bulk reset only touches wallets whose marker predates the cycle', async () => {
-            const now = new Date('2026-10-06T12:00:00Z');
-            const cycleStart = getMonthlyCycleStart(now);
-            await resetMonthlyCycleBulk({ now });
-
-            const [filter] = mockUpdateMany.mock.calls[0];
-            expect(filter).toEqual({
-                $or: [
-                    { lastMonthlyReset: { $exists: false } },
-                    { lastMonthlyReset: { $lt: cycleStart } },
-                ],
-            });
-        });
-
-        it('lazy per-user reset uses the identical field set (no drift)', async () => {
-            await resetMonthlyCycleForUser({ userId: USER_ID });
-
-            expect(mockUpdateOne).toHaveBeenCalledTimes(1);
-            const [, update] = mockUpdateOne.mock.calls[0];
-            expect(update.$set.monthlyFreeAdsUsed).toBe(0);
-            expect(update.$set.monthlyFreeAlertsUsed).toBe(0);
-            expect(update.$set.lastMonthlyReset).toEqual(getMonthlyCycleStart());
-        });
-
-        it('lazy reset is a no-op when the marker is current', async () => {
-            mockFindOne.mockImplementation(() => ({
-                session: jest.fn().mockReturnThis(),
-                lean: jest.fn().mockResolvedValue({
-                    userId: USER_ID,
-                    lastMonthlyReset: new Date(),
-                }),
-            }));
-
-            await resetMonthlyCycleForUser({ userId: USER_ID });
-
-            expect(mockUpdateOne).not.toHaveBeenCalled();
-        });
+    // Preserve the original regression identifiers while moving both counters off wallets.
+    it('covers every monthly* schema path plus the reset marker', async () => {
+        const plan = await getActiveFreeDefaultPlan();
+        const now = new Date('2026-10-12');
+        await withWalletTransaction(undefined, session => provisionMonthlyUsage(USER_ID, plan, now, session));
+        expect(mockCreate).toHaveBeenCalledWith([
+            expect.objectContaining({ type: 'AD_POSTING', quantity: 8, consumed: 0, startsAt: getMonthlyCycleStart(now) }),
+            expect.objectContaining({ type: 'SMART_ALERT_SLOT', quantity: 3, consumed: 0, startsAt: getMonthlyCycleStart(now) }),
+        ], { session: mockSession, ordered: true });
+        expect(mockFindOneAndUpdate).not.toHaveBeenCalled();
     });
 
-    describe('no-session write fix (D-03)', () => {
-        it('incrementMonthlyUsage opens its own session+transaction when the caller has none', async () => {
-            await incrementMonthlyUsage({ userId: USER_ID, field: 'monthlyFreeAlertsUsed', amount: 1 });
+    it('bulk reset zeroes ALL monthly counters and stamps the cycle start', async () => {
+        const { cycleStart, modifiedCount } = await resetMonthlyCycleBulk();
+        expect(modifiedCount).toBe(2);
+        for (const [filter, update] of mockUpdateOne.mock.calls) {
+            expect(filter.sourceType).toBe('FREE_ALLOWANCE');
+            expect(update.$set).toMatchObject({ consumed: 0, startsAt: cycleStart,
+                remaining: filter.type === 'AD_POSTING' ? 8 : 3 });
+        }
+    });
 
-            expect(mockStartSession).toHaveBeenCalledTimes(1);
-            expect(mockSession.startTransaction).toHaveBeenCalledTimes(1);
-            expect(mockUpdateOne).toHaveBeenCalledWith(
-                { userId: USER_ID },
-                { $inc: { monthlyFreeAlertsUsed: 1 } },
-                { upsert: true, session: mockSession }
-            );
-            expect(mockSession.commitTransaction).toHaveBeenCalledTimes(1);
+    it('bulk reset only touches wallets whose marker predates the cycle', async () => {
+        const { cycleStart } = await resetMonthlyCycleBulk();
+        expect(mockAggregate.mock.calls[0][0][2].$match).toEqual({ count: 1, 'row.startsAt': { $lt: cycleStart } });
+        expect(mockUpdateOne.mock.calls[0][0]).toMatchObject({ startsAt: prior.startsAt, consumed: prior.consumed });
+        expect(mockFindOneAndUpdate).not.toHaveBeenCalled();
+    });
+
+    it('lazy per-user reset uses the identical field set (no drift)', async () => {
+        await resetMonthlyCycleForUser({ userId: USER_ID });
+        expect(mockUpdateOne).toHaveBeenCalledTimes(2);
+        expect(mockUpdateOne.mock.calls[0][1].$set).toMatchObject({ consumed: 0, startsAt: getMonthlyCycleStart() });
+        expect(String(mockAggregate.mock.calls[0][0][0].$match.userId)).toBe(USER_ID);
+    });
+
+    it('lazy reset is a no-op when the marker is current', async () => {
+        mockAggregate.mockReturnValue({ cursor: () => [{ row: { ...prior, startsAt: getMonthlyCycleStart() } }] });
+        await resetMonthlyCycleForUser({ userId: USER_ID });
+        expect(mockUpdateOne).not.toHaveBeenCalled();
+    });
+
+    it.each([[], [prior, prior], [{ ...prior, consumed: null }], [{ ...prior, remaining: 0 }]].map(rows => ({ rows })))(
+        'never infers zero from ambiguous or incomplete history %#', async ({ rows }) => {
+            mockRows.mockResolvedValue(rows);
+            await expect(readMonthlyUsage(USER_ID, 'monthlyFreeAdsUsed')).rejects.toMatchObject({ statusCode: 503 });
+            expect(mockUpdateOne).not.toHaveBeenCalled();
         });
 
-        it('reuses the caller session when one is provided', async () => {
-            await incrementMonthlyUsage({
-                userId: USER_ID,
-                field: 'monthlyFreeAdsUsed',
-                amount: 1,
-                session: mockSession as never,
-            });
+    it('preserves verified current-cycle consumption through a plan change and rolls back a failed write', async () => {
+        const plan = await getActiveFreeDefaultPlan();
+        mockRows.mockResolvedValue([{ ...prior, startsAt: getMonthlyCycleStart() }]);
+        const params = { userId: USER_ID, field: 'monthlyFreeAdsUsed', plan } as const;
+        await incrementMonthlyUsage(params);
+        expect(mockUpdateOne.mock.calls[0][1].$set).toMatchObject({ consumed: 3, remaining: 5 });
+        mockUpdateOne.mockResolvedValueOnce({ modifiedCount: 0 });
+        await expect(incrementMonthlyUsage(params)).rejects.toMatchObject({ statusCode: 409 });
+        expect(mockSession.abortTransaction).toHaveBeenCalledTimes(1);
+        expect(mockSession.commitTransaction).toHaveBeenCalledTimes(1);
+    });
 
-            expect(mockStartSession).not.toHaveBeenCalled();
-            expect(mockUpdateOne).toHaveBeenCalledWith(
-                { userId: USER_ID },
-                { $inc: { monthlyFreeAdsUsed: 1 } },
-                { upsert: true, session: mockSession }
-            );
-        });
+    it('incrementMonthlyUsage opens its own session+transaction when the caller has none', async () => {
+        const plan = await getActiveFreeDefaultPlan();
+        await incrementMonthlyUsage({ userId: USER_ID, field: 'monthlyFreeAlertsUsed', plan });
+        expect(mockSession.startTransaction).toHaveBeenCalledTimes(1);
+        expect(mockUpdateOne).toHaveBeenCalledWith(expect.objectContaining({ consumed: 2 }),
+            { $set: expect.objectContaining({ consumed: 1, remaining: 2 }) }, { upsert: false, session: mockSession });
+        expect(mockSession.commitTransaction).toHaveBeenCalledTimes(1);
+    });
+
+    it('reuses the caller session when one is provided', async () => {
+        const plan = await getActiveFreeDefaultPlan();
+        await withWalletTransaction(undefined, session =>
+            incrementMonthlyUsage({ userId: USER_ID, field: 'monthlyFreeAdsUsed', plan, session }));
+        expect(mockStartSession).toHaveBeenCalledTimes(1);
+        expect(mockUpdateOne.mock.calls[0][2]).toEqual({ upsert: false, session: mockSession });
     });
 
     describe('single write API surface', () => {
@@ -185,7 +150,6 @@ describe('EntitlementWalletWriter contract (P0-6)', () => {
                     $setOnInsert: expect.objectContaining({
                         adCredits: 0,
                         boostCredits: 0,
-                        monthlyFreeAdsUsed: 0,
                         spotlightCredits: 0,
                         smartAlertSlots: 2,
                     }),
