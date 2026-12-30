@@ -124,6 +124,7 @@ describe('Wallet & Credits UI/UX Architecture', () => {
       topAdCredits: 3,
       smartAlertSlots: 6,
       freeAlertSlotsBase: 2,
+      monthlyFreeAlertsUsed: 1,
       paidAlertSlots: 4,
       nextMonthlyResetDate: '2026-10-01T00:00:00.000Z',
     };
@@ -156,7 +157,7 @@ describe('Wallet & Credits UI/UX Architecture', () => {
     // Free Allowances Boxes
     expect(html).toContain('Free Ads');
     expect(html).toContain('5 Available');
-    expect(html).toContain('2 Active');
+    expect(html).toContain('2 monthly, 1 used');
 
     // Purchased Credits Boxes
     expect(html).toContain('Spotlight');

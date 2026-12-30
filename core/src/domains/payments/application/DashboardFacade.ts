@@ -1,3 +1,5 @@
+import { configuredLimit } from './planQueryHelpers';
+import { monthlyAlertUsage } from '../../notifications/application/smartAlertSlotState';
 import UserPlan from '../../../models/UserPlan';
 import { readPostingSnapshot } from '../../boosts/application/services/AdSlotService';
 import Entitlement from '../../../models/Entitlement';
@@ -24,11 +26,14 @@ export class DashboardFacade {
     }
 
     // Attempt Redis cache read first
-    const [cached, { wallet, balance }] = await Promise.all([
+    const [cached, { wallet, balance: posting, freePlan }] = await Promise.all([
       this.getCachedSnapshot(userId), readPostingSnapshot(userId),
     ]);
+    const freeAlertSlotsBase = configuredLimit(freePlan, 'smartAlerts');
+    const balance = { ...posting, freeAlertSlotsBase, monthlyFreeAlertsUsed: monthlyAlertUsage(wallet) };
     if (cached) {
-      return { ...cached, wallet: { ...cached.wallet, ...PlansWalletMapper.monthlyAllowance(balance) } };
+      return { ...cached, wallet: { ...cached.wallet, ...PlansWalletMapper.monthlyAllowance(balance),
+        freeAlertSlotsBase, smartAlertSlots: freeAlertSlotsBase + cached.wallet.paidAlertSlots } };
     }
 
     // Lookup user listings to query active boosts correctly

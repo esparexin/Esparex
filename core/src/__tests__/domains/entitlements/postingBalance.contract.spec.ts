@@ -30,10 +30,11 @@ jest.mock('../../../models/UserWallet', () => ({
 jest.mock('../../../models/Plan', () => ({
   __esModule: true,
   default: {
-    findOne: () => mockPlan(),
+    findOne: (filter: unknown) => mockPlan(filter),
   },
 }));
 
+jest.mock('../../../models/UserPlan', () => ({ __esModule: true, default: { find: jest.fn() } }));
 jest.mock('../../../models/Entitlement', () => ({ __esModule: true, default: {} }));
 jest.mock('../../../models/CreditTransaction', () => ({ __esModule: true, default: { create: jest.fn() } }));
 jest.mock('../../../models/Ad', () => ({ __esModule: true, default: {} }));
@@ -53,6 +54,7 @@ jest.mock('../../../utils/redisCache/invalidation', () => ({
 }));
 
 import { invalidatePlansWallet } from '../../../utils/redisCache/invalidation';
+import UserPlan from '../../../models/UserPlan';
 import CreditTransaction from '../../../models/CreditTransaction';
 import { AdSlotService, getAdPostingBalance } from '../../../domains/boosts/application/services/AdSlotService';
 import { getPostingBalanceByUserId } from '../../../domains/payments/application/WalletQueryService';
@@ -85,6 +87,8 @@ describe('ad-slot balance agreement (C-15)', () => {
     const viaBoosts = await getAdPostingBalance(USER_ID);
     const viaPayments = await getPostingBalanceByUserId(USER_ID);
     expect(viaPayments).toEqual(viaBoosts);
+    expect(mockPlan).toHaveBeenCalledWith({ type: 'FREE_DEFAULT', isDefault: true, active: true, isSystemPlan: true });
+    expect(UserPlan.find).not.toHaveBeenCalled();
   });
 
   it('computes the documented balance shape from wallet state', async () => {
@@ -124,11 +128,11 @@ describe('ad-slot balance agreement (C-15)', () => {
     const balance = await getPostingBalanceByUserId(USER_ID);
     expect(mockUpdateOne).toHaveBeenCalledTimes(1);
     expect(mockUpdateOne).toHaveBeenCalledWith(
-      { userId: USER_ID },
+      { userId: USER_ID, lastMonthlyReset: new Date('2026-12-01T00:00:00Z') },
       expect.objectContaining({
         $set: expect.objectContaining({ lastMonthlyReset: january, monthlyFreeAdsUsed: 0 }),
       }),
-      expect.objectContaining({ upsert: true }),
+      expect.objectContaining({ upsert: false }),
     );
     expect(balance).toMatchObject({ freeRemaining: 5, paidCredits: 7, totalRemaining: 12 });
   });
@@ -169,6 +173,14 @@ describe('production ad posting during payment containment', () => {
     mockPlan.mockResolvedValueOnce({ limits: { maxAds: 8 } });
     await expect(getAdPostingBalance(USER_ID)).resolves.toMatchObject({ freeUsed: 0, totalRemaining: 8 });
     expect(mockUpdateOne).not.toHaveBeenCalled();
+  });
+
+  it('distinguishes an absent ad limit from an explicit zero even with stored credits', async () => {
+    wallets(0);
+    mockPlan.mockResolvedValueOnce({ limits: {}, credits: 9 });
+    await expect(getAdPostingBalance(USER_ID)).rejects.toMatchObject({ statusCode: 503 });
+    mockPlan.mockResolvedValueOnce({ limits: { maxAds: 0 }, credits: 9 });
+    await expect(getAdPostingBalance(USER_ID)).resolves.toMatchObject({ freeLimit: 0, totalRemaining: 0 });
   });
 
   it('rejects a failed plan lookup without substituting a quota', async () => {

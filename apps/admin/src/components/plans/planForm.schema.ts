@@ -14,11 +14,11 @@ export const planFormSchema = z.object({
     durationDays: z.number({ error: "Validity must be a number" }).int("Validity must be an integer").min(0, "Validity cannot be negative"),
     isDefault: z.boolean(),
     active: z.boolean(),
-    maxAds: z.number({ error: "Ad Slots must be a number" }).int().min(0),
-    maxServices: z.number({ error: "Max Services must be a number" }).int().min(0),
-    maxParts: z.number({ error: "Max Parts must be a number" }).int().min(0),
+    maxAds: z.number({ error: "Ad Slots must be a number" }).int().min(0).optional(),
+    maxServices: z.number({ error: "Max Services must be a number" }).int().min(0).optional(),
+    maxParts: z.number({ error: "Max Parts must be a number" }).int().min(0).optional(),
     spotlightCredits: z.number({ error: "Spotlight Credits must be a number" }).int().min(0),
-    smartAlerts: z.number({ error: "Alert Slots must be a number" }).int().min(0),
+    smartAlerts: z.number({ error: "Alert Slots must be a number" }).int().min(0).optional(),
     matchFrequency: z.enum(['instant', 'hourly', 'daily']),
     radiusLimitKm: z.number({ error: "Radius must be a number" }).int().min(0),
     notificationChannels: z.array(z.string()),
@@ -34,6 +34,14 @@ export const planFormSchema = z.object({
             code: z.ZodIssueCode.custom,
             message: "Validity must be at least 1 day for non-default plans",
         });
+    }
+
+    if (data.type === "FREE_DEFAULT") {
+        for (const key of ["maxServices", "maxParts", "smartAlerts"] as const) {
+            if (data[key] === undefined) {
+                ctx.addIssue({ path: [key], code: "custom", message: "Enter a limit, or 0 to allow none" });
+            }
+        }
     }
 
     // 2. FREE_DEFAULT plan must have price = 0

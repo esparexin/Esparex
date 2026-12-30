@@ -1,8 +1,9 @@
-import { PLATFORM_QUOTAS, type EntitlementStatus } from '@esparex/contracts';
+import type { EntitlementStatus } from '@esparex/contracts';
+import { walletPaidAlerts } from '@esparex/shared';
 
 type Snapshot = Record<string, unknown>;
 
-export function resolveDashboardCredits(userWallet?: Snapshot, entitlements?: Snapshot[]) {
+export function resolveDashboardCredits(freeAlertSlotsBase: number, userWallet?: Snapshot, entitlements?: Snapshot[]) {
   const nowTime = Date.now();
   const isEntitlementActive = (e: Record<string, unknown>): boolean => {
     const rawStatus = ((e.status as string) || 'ACTIVE').toUpperCase();
@@ -32,18 +33,15 @@ export function resolveDashboardCredits(userWallet?: Snapshot, entitlements?: Sn
   const spotlightCredits = hasEntitlementsList ? balance('SPOTLIGHT_CAT', 'SPOTLIGHT_HP') : ((userWallet?.spotlightCredits as number) || 0);
   const topAdCredits = hasEntitlementsList ? balance('PUSH_TO_TOP') : ((userWallet?.boostCredits as number) || 0);
   const paidAdCredits = hasEntitlementsList ? balance('AD_POSTING') : ((userWallet?.adCredits as number) || 0);
-  const FREE_ALERT_BASE = PLATFORM_QUOTAS.FREE_SMART_ALERT_LIMIT; // base free slots per ADR-001 / UserWallet default
-  const smartAlertSlots = hasEntitlementsList
-    ? FREE_ALERT_BASE + activeSmartAlertEntitlements
-    : ((userWallet?.smartAlertSlots as number | undefined) || FREE_ALERT_BASE);
+  const paidAlertSlots = hasEntitlementsList ? activeSmartAlertEntitlements : walletPaidAlerts(userWallet?.smartAlertSlots);
 
   return {
     paidAdCredits,
     spotlightCredits,
     topAdCredits,
-    smartAlertSlots,
-    freeAlertSlotsBase: FREE_ALERT_BASE,
-    paidAlertSlots: hasEntitlementsList ? activeSmartAlertEntitlements : Math.max(0, ((userWallet?.smartAlertSlots as number | undefined) || FREE_ALERT_BASE) - FREE_ALERT_BASE),
+    smartAlertSlots: freeAlertSlotsBase + paidAlertSlots,
+    freeAlertSlotsBase,
+    paidAlertSlots,
   };
 }
 

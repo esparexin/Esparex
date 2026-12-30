@@ -16,9 +16,8 @@ import { resetMonthlyCycleBulk } from '../../entitlements/application/Entitlemen
 import { AppError } from '../../../shared-kernel/errors/AppError';
 import { calculateUserPlan } from '../domain/policies/PlanEngine';
 export { calculateUserPlan };
-import logger from '../../../utils/logger';
 import { withUserPostingLock } from '../../boosts/application/services/AdSlotService';
-import { getSystemConfigForRead } from '../../admin/application/SystemConfigService';
+import { inventoryLimits } from './planQueryHelpers';
 import { findPlanByIdOrCode } from './planQueryHelpers';
 export { findPlanByIdOrCode };
 
@@ -124,19 +123,6 @@ export const checkPostLimit = async (
     session?: ClientSession
 ): Promise<boolean> => {
     return withUserPostingLock(userId, 15, async () => {
-        let activeUserPlansQuery = UserPlan.find({
-            userId,
-            status: 'active',
-            $or: [{ endDate: { $gte: new Date() } }, { endDate: null }]
-        }).populate('planId');
-        if (session) activeUserPlansQuery = activeUserPlansQuery.session(session);
-        const activeUserPlans = await activeUserPlansQuery.lean();
-
-        const plans = activeUserPlans.map((up) => (up as UserPlanWithPlanId).planId).filter(Boolean);
-        const permissions = calculateUserPlan(plans);
-
-        let limit = 0;
-
         if (type === 'ad') {
             const balance = await adSlotGetBalance(userId, session);
             if (balance.totalRemaining <= 0) {
@@ -147,45 +133,16 @@ export const checkPostLimit = async (
                 );
             }
             return true;
-        } else if (type === 'service') {
-            let defaultLimit = 100;
-            try {
-                const config = await getSystemConfigForRead();
-                if (typeof config?.listing?.thresholds?.businessServiceLimit === 'number') {
-                    defaultLimit = config.listing.thresholds.businessServiceLimit;
-                }
-            } catch (err) {
-                logger.warn('checkPostLimit: failed to fetch businessServiceLimit config', { err });
-            }
-            limit = (permissions.maxServices || defaultLimit);
-        } else if (type === 'spare_part_listing') {
-            let defaultLimit = 100;
-            try {
-                const config = await getSystemConfigForRead();
-                if (typeof config?.listing?.thresholds?.businessSparePartLimit === 'number') {
-                    defaultLimit = config.listing.thresholds.businessSparePartLimit;
-                }
-            } catch (err) {
-                logger.warn('checkPostLimit: failed to fetch businessSparePartLimit config', { err });
-            }
-            limit = (permissions.maxParts || defaultLimit);
         }
 
-        let currentCount = 0;
-
-        if (type === 'service') {
-            currentCount = await getListingRepository().countActiveBySeller({
-                sellerId: userId,
-                listingType: LISTING_TYPE.SERVICE,
-                session,
-            });
-        } else if (type === 'spare_part_listing') {
-            currentCount = await getListingRepository().countActiveBySeller({
-                sellerId: userId,
-                listingType: LISTING_TYPE.SPARE_PART,
-                session,
-            });
-        }
+        const service = type === 'service';
+        const limits = await inventoryLimits(userId, session);
+        const limit = limits(service ? 'maxServices' : 'maxParts');
+        const currentCount = await getListingRepository().countActiveBySeller({
+            sellerId: userId,
+            listingType: service ? LISTING_TYPE.SERVICE : LISTING_TYPE.SPARE_PART,
+            session,
+        });
 
         if (currentCount >= limit) {
             throw new AppError(

@@ -50,9 +50,9 @@ export const WalletOverviewCard: React.FC<WalletOverviewCardProps> = (...args: P
             <StatTile
               label="Smart Alerts"
               value={freeAlerts}
-              unit="Active"
-              subtext={`0 Used • ${freeAlerts} Base Allowance`}
-              ariaLabel={`Free Smart Alerts: ${freeAlerts} Active, 0 Used`}
+              unit="Monthly"
+              subtext={wallet.monthlyFreeAlertsUsed === undefined ? "Base allowance" : `${wallet.monthlyFreeAlertsUsed} Used`}
+              ariaLabel={`Free Smart Alerts: ${freeAlerts} monthly${wallet.monthlyFreeAlertsUsed === undefined ? "" : `, ${wallet.monthlyFreeAlertsUsed} used`}`}
               onClick={undefined}
             />
           </Grid>

@@ -12,16 +12,16 @@ import CreditTransaction from "../../../../models/CreditTransaction";
 import { AppError } from "../../../../shared-kernel/errors/AppError";
 import { BusinessErrorCode } from "@esparex/contracts";
 import { getMonthlyCycleStart as canonicalGetMonthlyCycleStart, readUniqueWallet, resetMonthlyCycleForUser, adjustWalletCredits, incrementMonthlyUsage } from "../../../entitlements/application/EntitlementWalletWriter";
-import { getActiveFreeDefaultPlan } from "../../../payments/application/planQueryHelpers";
+import { configuredLimit, getActiveFreeDefaultPlan } from "../../../payments/application/planQueryHelpers";
 import logger from "../../../../utils/logger";
 import { invalidatePlansWallet } from "../../../../utils/redisCache/invalidation";
 
 export { withUserPostingLock } from './PostingQuotaLock';
-export async function getMonthlyFreeAdSlotLimit(): Promise<number> {
+type FreePlanRead = ReturnType<typeof getActiveFreeDefaultPlan>;
+export async function getMonthlyFreeAdSlotLimit(source?: FreePlanRead): Promise<number> {
     try {
-        const plan = await getActiveFreeDefaultPlan();
-        const limit = plan.limits?.maxAds ?? plan.credits;
-        if (typeof limit === 'number' && Number.isSafeInteger(limit) && limit >= 0) return limit;
+        const plan = await (source ?? getActiveFreeDefaultPlan());
+        return configuredLimit(plan, 'maxAds');
     } catch {
         logger.error('Default plan read failed');
     }
@@ -79,7 +79,8 @@ export async function syncWalletCycle(
  */
 export async function getAdPostingBalance(
     userId: string,
-    session?: ClientSession
+    session?: ClientSession,
+    source?: FreePlanRead
 ): Promise<AdPostingBalance> {
     const cycleStart = canonicalGetMonthlyCycleStart();
     const held = financialWritesHeld();
@@ -96,19 +97,20 @@ export async function getAdPostingBalance(
     }
 
     if (!wallet) throw new AppError("Wallet unavailable.", 503, "SERVICE_UNAVAILABLE");
-    return projectBalance(wallet, requiresReset && held);
+    return projectBalance(wallet, requiresReset && held, source);
 }
 
 /** A dashboard read must never initialize a wallet or persist a reset. */
 export async function readPostingSnapshot(userId: string) {
-    const wallet = (await readUniqueWallet(userId)).toObject();
-    const balance = await projectBalance(wallet, Boolean(wallet.lastMonthlyReset && wallet.lastMonthlyReset < canonicalGetMonthlyCycleStart()));
-    return { wallet, balance };
+    const [document, freePlan] = await Promise.all([readUniqueWallet(userId), getActiveFreeDefaultPlan()]);
+    const wallet = document.toObject();
+    const balance = await projectBalance(wallet, Boolean(wallet.lastMonthlyReset && wallet.lastMonthlyReset < canonicalGetMonthlyCycleStart()), Promise.resolve(freePlan));
+    return { wallet, balance, freePlan };
 }
 
-async function projectBalance(wallet: { monthlyFreeAdsUsed?: number; adCredits?: number }, stale: boolean) {
+async function projectBalance(wallet: { monthlyFreeAdsUsed?: number; adCredits?: number }, stale: boolean, source?: FreePlanRead) {
     const held = financialWritesHeld();
-    const freeSlotLimit = await getMonthlyFreeAdSlotLimit();
+    const freeSlotLimit = await getMonthlyFreeAdSlotLimit(source);
     const freeUsed = stale ? 0 : Math.max(0, Number(wallet?.monthlyFreeAdsUsed ?? 0));
     const freeRemaining = Math.max(0, freeSlotLimit - freeUsed);
     const paidCredits = Math.max(0, Number(wallet?.adCredits ?? 0));

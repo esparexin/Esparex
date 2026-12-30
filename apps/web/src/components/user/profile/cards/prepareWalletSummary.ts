@@ -11,8 +11,8 @@ export function prepareWalletSummary({
   const freeAdsRemaining = wallet.monthlyFreeAdsRemaining;
   const paidAds = wallet.paidAdCredits ?? 0;
 
-  const freeAlerts = wallet.freeAlertSlotsBase ?? 2;
-  const extraAlerts = wallet.paidAlertSlots ?? Math.max(0, (wallet.smartAlertSlots ?? 0) - freeAlerts);
+  const freeAlerts = wallet.freeAlertSlotsBase;
+  const extraAlerts = wallet.paidAlertSlots;
 
   const adExpiry = paidAds > 0 ? nearestExpiry(creditPacks, 'AD_POSTING') : null;
   const alertExpiry = extraAlerts > 0 ? nearestExpiry(creditPacks, 'SMART_ALERT_SLOT') : null;

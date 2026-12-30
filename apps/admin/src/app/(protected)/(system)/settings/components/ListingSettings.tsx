@@ -30,22 +30,6 @@ const FIELDS: SettingsFieldSchema[] = [
   },
   {
     type: "number",
-    label: "Service Posting Limit",
-    description: "Maximum active service listings allowed per verified business.",
-    path: "thresholds.businessServiceLimit",
-    default: 100,
-    min: 1,
-  },
-  {
-    type: "number",
-    label: "Spare-Part Posting Limit",
-    description: "Maximum active spare-part listings allowed per verified business.",
-    path: "thresholds.businessSparePartLimit",
-    default: 100,
-    min: 1,
-  },
-  {
-    type: "number",
     label: "Individual Spare-Part Limit",
     description: "Maximum live or pending spare-part listings allowed before business upgrade is required.",
     path: "thresholds.proSparePartLimit",

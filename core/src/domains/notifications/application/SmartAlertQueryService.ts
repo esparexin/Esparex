@@ -1,12 +1,12 @@
 import { parseHexObjectId, parseHexObjectIds } from '../../../utils/idUtils';
 import { adminAlertFilter, adminAlertRecord } from './SmartAlertMatchUtils';
-import { SMART_ALERT_MATCH_PAGE, NOTIFICATION_TYPE, PLAN_STATUS, PLATFORM_QUOTAS, type FetchSmartAlertMatchesParams, type SmartAlertMatchesResponseDTO, type SmartAlertQuotaDTO } from '@esparex/contracts';
+import { SMART_ALERT_MATCH_PAGE, NOTIFICATION_TYPE, type FetchSmartAlertMatchesParams, type SmartAlertMatchesResponseDTO, type SmartAlertQuotaDTO } from '@esparex/contracts';
 import { optionalDocumentField } from '../../../utils/serialize';
 import SmartAlert from '../../../models/SmartAlert';
 import Notification from '../../../models/Notification';
 import Ad from '../../../models/Ad';
 import { fetchSmartAlertSlotState } from './smartAlertSlotState';
-import { calculateUserPlan, UserPlanModel, PlanModel } from '../../payments';
+import { nextMonthlyResetDate } from '../../boosts/application/services/AdSlotService';
 // P0-6: monthly cycle reset is owned by entitlements (DECISION-GATE §1/§3).
 import { resetMonthlyCycleForUser } from '../../entitlements/application/EntitlementWalletWriter';
 
@@ -147,36 +147,19 @@ export const getSmartAlertMatchesForUser = async (
 export const getSmartAlertQuotaForUser = async (userId: string): Promise<SmartAlertQuotaDTO> => {
     await resetMonthlyCycleForUser({ userId });
 
-    const activeUserPlans = await UserPlanModel.find({
-        userId,
-        status: PLAN_STATUS.ACTIVE,
-        $or: [{ endDate: { $gte: new Date() } }, { endDate: null }],
-    }).lean();
+    return readSmartAlertQuota(userId);
+};
 
-    const FREE_ALERT_BASE = PLATFORM_QUOTAS.FREE_SMART_ALERT_LIMIT;
-    let basePlanLimit: number = FREE_ALERT_BASE;
-
-    if (activeUserPlans.length > 0) {
-        const planIds = activeUserPlans.map((up: { planId: unknown }) => up.planId);
-        const plans = await PlanModel.find({ _id: { $in: planIds } }).lean();
-        const userRights = calculateUserPlan(plans);
-        basePlanLimit = userRights.smartAlerts || FREE_ALERT_BASE;
-    }
-
-    const { wallet, activePaidSlots } = await fetchSmartAlertSlotState(userId);
-
-    const freeAlertsUsed = Number(wallet?.monthlyFreeAlertsUsed || 0);
+export const readSmartAlertQuota = async (userId: string, source?: Parameters<typeof fetchSmartAlertSlotState>[1]): Promise<SmartAlertQuotaDTO> => {
+    const { freeAlertBase: basePlanLimit, monthlyUsed: freeAlertsUsed, activePaidSlots } = await fetchSmartAlertSlotState(userId, source);
     const freeRemaining = Math.max(0, basePlanLimit - freeAlertsUsed);
     const totalRemaining = freeRemaining + activePaidSlots;
     const totalLimit = basePlanLimit + activePaidSlots;
-
-    const now = new Date();
-    const resetsAt = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1, 0, 0, 0, 0)).toISOString();
 
     return {
         limit: totalLimit,
         used: freeAlertsUsed,
         remaining: totalRemaining,
-        resetsAt,
+        resetsAt: nextMonthlyResetDate(),
     };
 };

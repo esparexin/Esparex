@@ -1,11 +1,24 @@
 import { describe, it, expect } from "vitest";
 
-import { DEFAULT_FORM, formToPayload } from "../components/plans/PlanFormHelpers";
+import { planFormSchema } from "../components/plans/planForm.schema";
+import { DEFAULT_FORM, formToPayload, planToForm } from "../components/plans/PlanFormHelpers";
 
 it.each([0, 8])("maps default monthly slots to the plan limit (%i)", maxAds => {
-    expect(formToPayload({ ...DEFAULT_FORM, type: "FREE_DEFAULT", maxAds })).toMatchObject({
-        credits: maxAds, limits: { maxAds },
+    expect(formToPayload({ ...DEFAULT_FORM, type: "FREE_DEFAULT", maxAds, maxParts: 0, maxServices: 8, smartAlerts: 3 })).toMatchObject({
+        credits: maxAds, limits: { maxAds, maxParts: 0, maxServices: 8, smartAlerts: 3 },
     });
+});
+
+it("requires explicit inventory and alert limits without copying ad credits", () => {
+    const form = planToForm({
+        id: "free", code: "FREE", name: "Free", type: "FREE_DEFAULT", userType: "both",
+        active: true, credits: 7, price: 0, currency: "INR", limits: {},
+    });
+    expect(form.maxAds).toBeUndefined();
+    expect(form.smartAlerts).toBeUndefined();
+    expect(planFormSchema.safeParse(form).success).toBe(false);
+    const valid = planFormSchema.parse({ ...form, maxAds: 7, maxServices: 0, maxParts: 3, smartAlerts: 0 });
+    expect(formToPayload(valid).limits).toEqual({ maxAds: 7, maxParts: 3, maxServices: 0, smartAlerts: 0 });
 });
 
 describe("Admin Finance & Subscription Plans SSOT", () => {

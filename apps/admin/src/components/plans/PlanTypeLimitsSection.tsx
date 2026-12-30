@@ -13,20 +13,26 @@ export function PlanTypeLimitsSection(props: PlanTypeLimitsSectionProps) {
       </p>
       {formType === "FREE_DEFAULT" && (
         <div className="grid grid-cols-1 gap-4">
-          <div>
-            <label className={labelCls}>Monthly Free Ad Slots (maxAds)</label>
-            <input
-              type="number"
-              min={1}
-              {...register("maxAds", { valueAsNumber: true })}
-              className={inputCls}
-              aria-invalid={Boolean(errors.maxAds)}
-            />
-            <FieldError message={errors.maxAds?.message} />
-            <p className="mt-1 text-tiny text-foreground-subtle">
-              Number of free ad slots reset automatically every month for registered users.
-            </p>
-          </div>
+          {([
+            ["maxAds", "Monthly free ads"],
+            ["maxServices", "Active services"],
+            ["maxParts", "Active spare parts"],
+            ["smartAlerts", "Monthly free Smart Alerts"],
+          ] as const).map(([field, label]) => (
+            <div key={field}>
+              <label className={labelCls} htmlFor={field}>{label}</label>
+              <input
+                id={field}
+                type="number"
+                min={field === "maxAds" ? 1 : 0}
+                {...register(field, { valueAsNumber: true })}
+                className={inputCls}
+                aria-invalid={Boolean(errors[field])}
+                aria-describedby={errors[field] ? `${field}-error` : undefined}
+              />
+              <FieldError id={`${field}-error`} message={errors[field]?.message} />
+            </div>
+          ))}
         </div>
       )}
       {formType === "AD_PACK" && (

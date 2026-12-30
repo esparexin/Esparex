@@ -1,3 +1,11 @@
+import { PLATFORM_QUOTAS } from "@esparex/contracts";
+
+// Stored wallets include the historical opening balance. Never subtract today's
+// plan from old wallet totals: a plan decrease must not manufacture paid credits.
+export function walletPaidAlerts(stored: unknown) {
+    return typeof stored === 'number' ? Math.max(0, stored - PLATFORM_QUOTAS.FREE_SMART_ALERT_LIMIT) : 0;
+}
+
 type NumericLike = number | null | undefined;
 
 export type PlanEntitlementsLike = {

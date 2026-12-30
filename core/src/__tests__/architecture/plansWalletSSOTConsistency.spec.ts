@@ -1,7 +1,7 @@
 import { PLATFORM_QUOTAS } from '@esparex/contracts';
 import { PlansWalletMapper } from '../../domains/payments/mappers/PlansWalletMapper';
 
-const postingBalance = { freeLimit: 8, freeUsed: 1, freeRemaining: 7 };
+const postingBalance = { freeAlertSlotsBase: 2, monthlyFreeAlertsUsed: 0, freeLimit: 8, freeUsed: 1, freeRemaining: 7 };
 
 describe('Architecture SSOT Gate: Plans, Wallet & Smart Alert Quota Consistency', () => {
     it('enforces canonical platform quota baseline constants', () => {
@@ -10,7 +10,16 @@ describe('Architecture SSOT Gate: Plans, Wallet & Smart Alert Quota Consistency'
     });
 
     it('maps freeAlertSlotsBase from PLATFORM_QUOTAS and computes total slots without double-counting', () => {
-        const dto = PlansWalletMapper.mapToV1DTO({ postingBalance,
+        const freeAlertSlotsBase = PLATFORM_QUOTAS.FREE_SMART_ALERT_LIMIT;
+        const dto = PlansWalletMapper.mapToV1DTO({
+            postingBalance: { ...postingBalance, freeAlertSlotsBase },
+            entitlements: [{ type: 'SMART_ALERT_SLOT', status: 'ACTIVE', remaining: 3 }],
+        });
+        expect(dto.wallet).toMatchObject({ freeAlertSlotsBase, paidAlertSlots: 3, smartAlertSlots: 5 });
+    });
+
+    it('maps freeAlertSlotsBase from the active plan and computes total slots without double-counting', () => {
+        const dto = PlansWalletMapper.mapToV1DTO({ postingBalance: { ...postingBalance, freeAlertSlotsBase: 6, monthlyFreeAlertsUsed: 4 },
             userWallet: {
                 userId: 'user_123',
                 monthlyFreeAdsUsed: 1,
@@ -28,11 +37,10 @@ describe('Architecture SSOT Gate: Plans, Wallet & Smart Alert Quota Consistency'
             paymentTransactions: [],
         });
 
-        // free base is 2
-        expect(dto.wallet.freeAlertSlotsBase).toBe(PLATFORM_QUOTAS.FREE_SMART_ALERT_LIMIT);
+        expect(dto.wallet.freeAlertSlotsBase).toBe(6);
+        expect(dto.wallet.monthlyFreeAlertsUsed).toBe(4);
         expect(dto.wallet.paidAlertSlots).toBe(3);
-        // total alert slots = 2 free base + 3 paid = 5
-        expect(dto.wallet.smartAlertSlots).toBe(5);
+        expect(dto.wallet.smartAlertSlots).toBe(9);
         expect(dto.wallet.monthlyFreeAdsTotal).toBe(8);
         expect(dto.wallet.monthlyFreeAdsRemaining).toBe(7);
     });
