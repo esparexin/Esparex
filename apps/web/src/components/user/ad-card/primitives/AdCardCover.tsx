@@ -2,7 +2,8 @@
 
 import { GRID_IMAGE_SIZES } from "@/lib/imageSizes";
 import { memo } from "react";
-import { Badge, Image as ImageIcon } from "@esparex/ui";
+import { Badge, Image as ImageIcon, StatusChip } from "@esparex/ui";
+import { LISTING_STATUS } from "@esparex/contracts";
 import { SafeImage } from "@/components/common/SafeImage";
 import { cn } from "@/lib/utils";
 import { LISTING_LABEL } from "../AdCardBadges";
@@ -16,6 +17,7 @@ interface AdCardCoverProps {
   className?: string;
   showBusinessBadge?: boolean;
   customStatus?: React.ReactNode;
+  expired?: boolean;
   children?: React.ReactNode;
 }
 
@@ -27,6 +29,7 @@ export const AdCardCover = memo(function AdCardCover({
   className,
   showBusinessBadge = true,
   customStatus,
+  expired,
   children,
 }: AdCardCoverProps) {
   const adRecord = ad as Record<string, unknown>;
@@ -37,8 +40,10 @@ export const AdCardCover = memo(function AdCardCover({
     (typeof customStatus === "string" &&
       customStatus.toLowerCase().includes("sold"));
 
-  // Resolve promotion badge once — hide on sold items per business rules
-  const planBadge = isSold ? null : getPlanBadge(ad);
+  const planBadge = isSold || expired ? null : getPlanBadge(ad);
+  const lifecycle = expired
+    ? <StatusChip status={LISTING_STATUS.EXPIRED} className="rounded-md bg-card px-2 py-1" />
+    : customStatus;
 
   return (
     <div className={cn("relative overflow-hidden bg-muted/50", className)}>
@@ -52,7 +57,7 @@ export const AdCardCover = memo(function AdCardCover({
           sizes={sizes}
           className={cn(
             "object-contain object-center",
-            isSold ? "opacity-60" : ""
+            isSold || expired ? "opacity-60" : ""
           )}
         />
       ) : (
@@ -68,10 +73,10 @@ export const AdCardCover = memo(function AdCardCover({
       )}
 
       {/* Top-Left Overlay Badge (Spotlight / Custom Status) */}
-      {(planBadge || customStatus) && (
+      {(planBadge || lifecycle) && (
         <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 z-10 flex flex-wrap items-center gap-1 pointer-events-none">
           {planBadge}
-          {customStatus}
+          {lifecycle}
         </div>
       )}
 

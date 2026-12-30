@@ -1,3 +1,4 @@
+import { requireObjectId } from '../../../utils/idUtils';
 import type { ClientSession } from 'mongoose';
 import { credit, debit } from '../application/WalletService';
 import { adjustWalletCredits } from '../../entitlements/application/EntitlementWalletWriter';
@@ -28,16 +29,17 @@ beforeEach(() => {
 });
 
 it('grants each pool in order and records the adjustment in the caller session', async () => {
-    await credit(operation);
+    const transactionId = '123456789012345678901235';
+    await credit({ ...operation, metadata: { transactionId } });
     expect(Entitlement.create).toHaveBeenCalledTimes(4);
     pools.forEach((type, i) => {
         expect(Entitlement.create).toHaveBeenNthCalledWith(i + 1, [
-            expect.objectContaining({ type, quantity: i + 1, remaining: i + 1 }),
+            expect.objectContaining({ type, sourceId: requireObjectId(transactionId), quantity: i + 1, remaining: i + 1 }),
         ], { session });
     });
     expect(adjustWalletCredits).toHaveBeenCalledWith(expect.objectContaining({ delta: amount, session }));
     expect(Transaction.create).toHaveBeenCalledWith([expect.objectContaining({
-        amount: 0, metadata: { operation: 'credit', adjustment: amount },
+        amount: 0, metadata: { operation: 'credit', adjustment: amount, transactionId },
     })], { session });
 });
 
