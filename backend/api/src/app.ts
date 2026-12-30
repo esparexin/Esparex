@@ -123,9 +123,7 @@ import { apiLatencyMiddleware, memoryUsageMiddleware } from './middleware/metric
 
 app.use(requestIdMiddleware); // FIRST: establishes correlationId in AsyncLocalStorage
 app.use((req, res, next) => {
-    logger.info(`[INCOMING_REQUEST] ${req.method} ${req.url}`, {
-        headers: req.headers,
-    });
+    logger.info(`[INCOMING_REQUEST] ${req.method} ${req.path}`, { requestId: req.requestId });
     next();
 });
 app.use(sentryRequestHandler); // Sentry request context
