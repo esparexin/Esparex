@@ -32,6 +32,7 @@
     "test:watch": "cross-env NODE_NO_WARNINGS=1 jest --watch",
     "test:coverage": "cross-env NODE_NO_WARNINGS=1 jest --coverage",
     "test:ci": "cross-env NODE_NO_WARNINGS=1 jest --coverage --passWithNoTests --ci",
+    "audit:monthly-usage": "node scripts/20261229-monthly-usage.js",
     "scan:master-data-integrity": "node scripts/master-data-integrity-scan.js",
     "validate:master-catalog-health": "node scripts/validate-master-catalog-health.js",
     "ops:indexes:apply": "ts-node scripts/syncUserIndexes.ts && ts-node scripts/sync_ad_indexes.ts",

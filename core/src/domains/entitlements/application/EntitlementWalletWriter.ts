@@ -77,12 +77,21 @@ function monthlySnapshot(field: WalletMonthlyUsageField, plan: FreePlan, startsA
 }
 
 const fields = Object.keys(monthlyTypes) as WalletMonthlyUsageField[];
+export function monthlyUsageRows(userId: string, plan: FreePlan, now: Date, usage: Record<WalletMonthlyUsageField, number>) {
+    return fields.map(field => {
+        const consumed = usage[field];
+        if (!Number.isSafeInteger(consumed) || consumed < 0) throw new AppError('Invalid monthly usage.', 503);
+        return {
+            userId, sourceType: 'FREE_ALLOWANCE' as const, type: monthlyTypes[field],
+            ...monthlySnapshot(field, plan, getMonthlyCycleStart(now), consumed),
+        };
+    });
+}
+
 export async function provisionMonthlyUsage(userId: string, plan: FreePlan, now: Date, session?: ClientSession) {
     if (!session?.inTransaction()) throw new AppError('Registration transaction required.', 503);
-    await Entitlement.create(fields.map(field => ({
-        userId, sourceType: 'FREE_ALLOWANCE', type: monthlyTypes[field],
-        ...monthlySnapshot(field, plan, getMonthlyCycleStart(now), 0),
-    })), { session, ordered: true });
+    const rows = monthlyUsageRows(userId, plan, now, { monthlyFreeAdsUsed: 0, monthlyFreeAlertsUsed: 0 });
+    await Entitlement.create(rows, { session, ordered: true });
 }
 
 export async function readMonthlyUsage(userId: string, field: WalletMonthlyUsageField, session?: ClientSession, now = new Date()) {
