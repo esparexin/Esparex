@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { UserBenefitsResponseDTO, ApiResponse } from '@esparex/contracts';
+import { userBenefitsResponseSchema, type UserBenefitsResponseDTO, type ApiResponse } from '@esparex/contracts';
 import { apiClient } from '@/lib/api/client';
 import { queryKeys } from '@/hooks/queries/queryKeys';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
@@ -11,12 +11,9 @@ async function fetchUserBenefitsApi(): Promise<UserBenefitsResponseDTO | null> {
 
     if (!response?.success) return null;
 
-    const rawData = response.data as unknown;
-    const cleanDTO = (rawData && typeof rawData === 'object' && 'data' in rawData)
-        ? (rawData as { data: UserBenefitsResponseDTO }).data
-        : (rawData as UserBenefitsResponseDTO);
-
-    return (cleanDTO && 'balances' in cleanDTO) ? cleanDTO : null;
+    const rawData: unknown = response.data;
+    const payload = rawData && typeof rawData === 'object' && 'data' in rawData ? rawData.data : rawData;
+    return userBenefitsResponseSchema.parse(payload);
 }
 
 export function useUserBenefits() {

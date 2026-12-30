@@ -1,3 +1,4 @@
+import { requireFinancialWrites } from '../../../config/financialAvailability';
 import { isAlertDue } from './SmartAlertMatchUtils';
 import { consumeCredit } from '../../payments';
 import { SmartAlertModel, type SmartAlertDocument } from './SmartAlertService';
@@ -68,13 +69,11 @@ export const createSmartAlertMutation = async ({
     }
 
     const plan = getActiveFreeDefaultPlan();
-    const { freeAlertBase: planLimit, monthlyUsed, activePaidSlots } = await fetchSmartAlertSlotState(userId, plan);
-    const requiresWalletSlot = monthlyUsed >= planLimit;
-
-    if (requiresWalletSlot && activePaidSlots <= 0) {
-        const totalLimit = planLimit + activePaidSlots;
+    const { used, limit, remaining, requiresWalletSlot, held } = await fetchSmartAlertSlotState(userId, plan);
+    if (held) requireFinancialWrites();
+    if (remaining <= 0) {
         throw new AppError(
-            `Smart Alert monthly limit reached (${monthlyUsed}/${totalLimit}). Upgrade plan or buy slots.`,
+            `Smart Alert monthly limit reached (${used}/${limit}). Upgrade plan or buy slots.`,
             403,
             'SMART_ALERT_LIMIT_REACHED'
         );

@@ -10,9 +10,7 @@ const mockUsage = jest.fn();
 jest.mock('../../models/Entitlement', () => ({
     __esModule: true,
     default: {
-        find: jest.fn().mockReturnValue({
-            lean: jest.fn().mockResolvedValue([]),
-        }),
+        find: jest.fn(),
     },
 }));
 
@@ -40,7 +38,12 @@ jest.mock('../../domains/location/application/LocationNormalizer', () => ({
     normalizeLocation: jest.fn(),
 }));
 
+jest.mock('../../models/UserPlan', () => ({
+    __esModule: true, default: { findOne: () => ({ lean: async () => null }) },
+}));
+
 import mongoose from 'mongoose';
+import { resolveBalances } from '../../domains/entitlements/application/EntitlementBalanceService';
 import { consumeCredit, credit } from '../../domains/payments';
 import Entitlement from '../../models/Entitlement';
 import { SmartAlertModel } from '../../domains/notifications/application/SmartAlertService';
@@ -84,6 +87,7 @@ const makeAlert = (overrides: Record<string, unknown> = {}) => ({
 
 beforeEach(() => {
     jest.clearAllMocks();
+    (Entitlement.find as jest.Mock).mockReturnValue({ lean: async () => [] });
 
     mockFindDefault.mockResolvedValue({ limits: { smartAlerts: 1 } });
     mockUsage.mockResolvedValue({ used: 0 });
@@ -99,6 +103,23 @@ beforeEach(() => {
 });
 
 describe('SmartAlertMutationService', () => {
+    it.each([
+        [0, 0, 0, false], [2, 1, 0, true], [2, 2, 0, false], [1, 3, 1, true],
+    ] as const)('aligns Benefits with creation for limit %i, used %i, paid %i', async (smartAlerts, used, paid, allowed) => {
+        const input = phoneAlert('Local availability');
+        mockFindDefault.mockResolvedValue({ limits: { smartAlerts, maxAds: 1 } });
+        mockUsage.mockResolvedValue({ used });
+        const rows = paid ? [{ type: 'SMART_ALERT_SLOT', sourceType: 'PURCHASED_PACK', remaining: paid }] : [];
+        (Entitlement.find as jest.Mock).mockReturnValue({
+            lean: async () => rows, session: () => ({ lean: async () => [] }),
+        });
+        const balances = await resolveBalances(String(input.user._id));
+        expect(balances.canCreateSmartAlert).toBe(allowed);
+        expect(Entitlement.find).toHaveBeenCalledTimes(2);
+        if (allowed) await expect(createSmartAlertMutation(input)).resolves.toBeDefined();
+        else await expect(createSmartAlertMutation(input)).rejects.toMatchObject({ statusCode: 403 });
+    });
+
     it('does not spend or grant a slot for zero free allowance and no paid credits', async () => {
         mockFindDefault.mockResolvedValueOnce({ limits: { smartAlerts: 0 } });
         await expect(createSmartAlertMutation(phoneAlert('No slots'))).rejects.toMatchObject({ statusCode: 403 });

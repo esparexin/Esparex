@@ -83,22 +83,31 @@ export interface PostingEntitlementMatrixDTO {
   smartAlerts: SingleEntitlementState;
 }
 
-export interface UserBenefitsResponseDTO {
-  userTier: string;
-  capabilities: {
-    canPostAd: boolean;
-    canCreateSmartAlert: boolean;
-    canAccessBusinessPage: boolean;
-    analyticsTier: 'BASIC' | 'ADVANCED' | 'ENTERPRISE';
-  };
-  balances: {
-    freeMonthlySlots: { total: number; used: number; remaining: number; resetsAt: string };
-    purchasedAdCredits: { remaining: number; expires?: string | null };
-    spotlightCredits: { remaining: number; expires?: string | null };
-    topAdCredits: { remaining: number; expires?: string | null };
-    smartAlertSlots: { used: number; totalCap: number };
-  };
-}
+const creditBalance = z.object({
+  remaining: z.number(),
+  expires: z.string().nullable().optional(),
+});
+
+export const userBenefitsResponseSchema = z.object({
+  userTier: z.string(),
+  capabilities: z.object({
+    canPostAd: z.boolean(),
+    canCreateSmartAlert: z.boolean(),
+    canAccessBusinessPage: z.boolean(),
+    analyticsTier: z.enum(['BASIC', 'ADVANCED', 'ENTERPRISE']),
+  }),
+  balances: z.object({
+    freeMonthlySlots: z.object({
+      total: z.number(), used: z.number(), remaining: z.number(), resetsAt: z.string(),
+    }),
+    purchasedAdCredits: creditBalance,
+    spotlightCredits: creditBalance,
+    topAdCredits: creditBalance,
+    smartAlertSlots: z.object({ used: z.number(), totalCap: z.number() }),
+  }),
+});
+
+export type UserBenefitsResponseDTO = z.infer<typeof userBenefitsResponseSchema>;
 
 export const entitlementSchema = z.object({
   id: z.string(),
