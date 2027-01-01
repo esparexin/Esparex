@@ -30,9 +30,9 @@ describe('scheduler leases', () => {
     afterEach(() => { jest.useRealTimers(); });
 
     it('requires atomic release and never deletes a replacement lock', async () => {
-        const legacy = { status: 'ready', get: async () => 'owner', del: jest.fn() };
-        await releaseLock(legacy, 'test', 'owner');
-        expect(legacy.del).not.toHaveBeenCalled();
+        const nonAtomicClient = { status: 'ready', get: async () => 'owner', del: jest.fn() };
+        await releaseLock(nonAtomicClient, 'test', 'owner');
+        expect(nonAtomicClient.del).not.toHaveBeenCalled();
     });
 
     it('fails closed by default and skips contention', async () => {
