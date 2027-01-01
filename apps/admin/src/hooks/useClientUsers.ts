@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { adminFetch } from "@/lib/api/adminClient";
 import { AdminApiError } from "@/lib/api/adminClient";
 import { ADMIN_ROUTES } from "@/lib/api/routes";
@@ -33,6 +33,7 @@ type UsersOverview = {
 
 export function useClientUsers() {
     const [users, setUsers] = useState<ManagedUser[]>([]);
+    const latest = useRef(0);
     const [loading, setLoading] = useState(false);
     const [isMutating, setIsMutating] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -52,8 +53,8 @@ export function useClientUsers() {
         verifiedBusinesses: 0,
         blockedUsers: 0,
     });
-
     const fetchUsers = useCallback(async (filters: UserFilters = {}) => {
+        const request = ++latest.current;
         setLoading(true);
         setError(null);
         try {
@@ -65,12 +66,11 @@ export function useClientUsers() {
             if (filters.status && filters.status !== "all") queryParams.set("status", filters.status);
             if (filters.role && filters.role !== "all") queryParams.set("role", filters.role);
             if (filters.isVerified && filters.isVerified !== "all") queryParams.set("isVerified", filters.isVerified);
-
             const [response, overviewResponse] = await Promise.all([
                 adminFetch<ManagedUser[] | { items?: ManagedUser[] }>(`${ADMIN_ROUTES.USERS}?${queryParams.toString()}`),
                 adminFetch<UsersOverview>(ADMIN_ROUTES.USER_OVERVIEW)
             ]);
-
+            if (request !== latest.current) return;
             const parsed = parseAdminResponse<ManagedUser>(response);
             setUsers(parsed.items.map(normalizeManagedUser));
             
@@ -81,7 +81,6 @@ export function useClientUsers() {
                     limit: parsed.pagination.limit ?? 20
                 });
             }
-
             const ov = parseAdminResponse<never, UsersOverview>(overviewResponse).data || {};
             setOverview({
                 totalUsers: Number(ov.totalUsers || 0),
@@ -97,12 +96,13 @@ export function useClientUsers() {
 
             return { success: true };
         } catch (err) {
+            if (request !== latest.current) return;
             const msg = AdminApiError.resolveMessage(err, "Failed to load users");
             setError(msg);
             showAdminPopup({ type: "error", title: "Error", message: msg });
             return { success: false, error: msg };
         } finally {
-            setLoading(false);
+            if (request === latest.current) setLoading(false);
         }
     }, []);
 

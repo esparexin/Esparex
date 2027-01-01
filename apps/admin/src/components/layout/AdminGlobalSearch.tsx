@@ -1,5 +1,6 @@
 "use client";
 
+import { scheduleSearch } from "@esparex/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Search } from "@esparex/ui";
@@ -46,29 +47,23 @@ export function AdminGlobalSearch({ autoFocus, onClose }: { autoFocus?: boolean;
             setLoading(true);
         })();
 
-        let cancelled = false;
-        const timer = setTimeout(async () => {
+        return scheduleSearch(async signal => {
             const trimmed = query.trim();
             if (trimmed.length < 2) return;
             try {
                 const nextState = await searchAdminRecords(trimmed);
-                if (cancelled) return;
+                if (signal.aborted) return;
                 setResults(nextState);
             } catch {
-                if (!cancelled) {
+                if (!signal.aborted) {
                     setResults(EMPTY_ADMIN_SEARCH_STATE);
                 }
             } finally {
-                if (!cancelled) {
+                if (!signal.aborted) {
                     setLoading(false);
                 }
             }
         }, 250);
-
-        return () => {
-            cancelled = true;
-            clearTimeout(timer);
-        };
     }, [query]);
 
     const sections = useMemo(

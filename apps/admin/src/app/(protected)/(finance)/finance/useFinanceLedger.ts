@@ -1,10 +1,10 @@
 "use client";
 import { mapErrorToMessage } from '@/lib/mapErrorToMessage';
-import { useEffect, useState, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import { Transaction, FinanceStats } from "@/types/transaction";
 import { fetchFinanceStats, fetchFinanceTransactions } from "@/lib/api/finance";
-import { useAdminQuerySync } from "@/hooks/useAdminQuerySync";
+import { useAdminQuerySync, useAdminSearchRequest } from "@/hooks/useAdminQuerySync";
 import { normalizeSearchParamValue, parsePositiveIntParam } from "@/lib/urlSearchParams";
 
 const DEFAULT_STATUS = "all";
@@ -43,7 +43,7 @@ export function useFinanceLedger() {
         totalPages: pagination.pages,
     });
 
-    const fetchFinanceData = useCallback(async () => {
+    const fetchFinanceData = useCallback(async (signal?: AbortSignal) => {
         setLoading(true);
         setError("");
         try {
@@ -56,6 +56,7 @@ export function useFinanceLedger() {
                 }),
                 fetchFinanceStats(),
             ]);
+            if (signal?.aborted) return;
             setTransactions(items);
             setPagination({
                 total: nextPagination.total,
@@ -64,18 +65,13 @@ export function useFinanceLedger() {
             });
             setStats(statsData);
         } catch (err) {
-            setError(mapErrorToMessage(err, "Failed to load finance data"));
+            if (!signal?.aborted) setError(mapErrorToMessage(err, "Failed to load finance data"));
         } finally {
-            setLoading(false);
+            if (!signal?.aborted) setLoading(false);
         }
     }, [page, search, statusFilter]);
 
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            void fetchFinanceData();
-        }, 300);
-        return () => clearTimeout(timer);
-    }, [fetchFinanceData]);
+    useAdminSearchRequest(search, fetchFinanceData);
 
     return { transactions, stats, loading, error, pagination, search, statusFilter, page, replaceQueryState };
 }

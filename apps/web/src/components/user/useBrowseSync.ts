@@ -22,7 +22,7 @@ export function useBrowseSync<TItem, TFilters>(browseQueryState: ReturnType<type
   useEffect(() => {
     const pendingSearch = debounceRef;
     return () => {
-      if (pendingSearch.current) clearTimeout(pendingSearch.current);
+      pendingSearch.current?.();
     };
   }, [debounceRef, routeParams]);
 
@@ -70,6 +70,7 @@ export function useBrowseSync<TItem, TFilters>(browseQueryState: ReturnType<type
   });
 
   const updateBrowse = useCallback((changes: PublicBrowseRouteParams) => {
+    debounceRef.current?.();
     const url = buildPublicBrowseRoute({
       ...routeParams,
       type: browseType,
@@ -80,7 +81,7 @@ export function useBrowseSync<TItem, TFilters>(browseQueryState: ReturnType<type
       ...changes,
     });
     router.push(url, { scroll: false });
-  }, [routeParams, browseType, query, selectedCategory, router]);
+  }, [routeParams, browseType, query, selectedCategory, router, debounceRef]);
 
   return { activeFilterBadges, activeFilterCount, updateBrowse };
 }

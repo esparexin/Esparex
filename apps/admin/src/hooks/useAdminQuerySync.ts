@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { scheduleSearch } from "@esparex/shared";
+import { useCallback, useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import {
@@ -36,7 +37,7 @@ export function useAdminQuerySync(options?: UseAdminQuerySyncOptions) {
         loading = false,
         initialPage = 1,
         totalPages = 1,
-        debounceMs = 300,
+        debounceMs,
     } = options ?? {};
 
     const replaceQueryState = useCallback(
@@ -88,16 +89,27 @@ export function useAdminQuerySync(options?: UseAdminQuerySyncOptions) {
             return;
         }
 
-        const timer = window.setTimeout(() => {
+        return scheduleSearch(() => {
             replaceQueryState({
                 q: normalizedSearch || null,
                 search: null,
                 page: null,
             });
         }, debounceMs);
-
-        return () => window.clearTimeout(timer);
     }, [debounceMs, initialSearch, replaceQueryState, searchInput]);
 
     return { replaceQueryState };
+}
+
+// Route-driven tables refresh immediately on initial load, pagination and filter changes.
+export function useAdminSearchRequest(term: string, load: (signal: AbortSignal) => void, delay?: number) {
+    const previous = useRef(term);
+    useEffect(() => {
+        const changed = previous.current !== term;
+        previous.current = term;
+        if (changed) return scheduleSearch(load, delay);
+        const request = new AbortController();
+        load(request.signal);
+        return () => request.abort();
+    }, [term, load, delay]);
 }

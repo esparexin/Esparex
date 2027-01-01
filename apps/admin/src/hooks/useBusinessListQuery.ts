@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useAdminSearchRequest } from "@/hooks/useAdminQuerySync";
+import { useCallback, useState } from "react";
 import { adminFetch } from "@/lib/api/adminClient";
 import { parseAdminResponse } from "@/lib/api/parseAdminResponse";
 import { ADMIN_ROUTES } from "@/lib/api/routes";
@@ -65,7 +66,7 @@ export function useBusinessListQuery<TOverview extends Record<string, number>>({
 
     const extraQueryKey = JSON.stringify(extraQueryParams ?? {});
 
-    const fetchBusinesses = useCallback(async () => {
+    const fetchBusinesses = useCallback(async (signal?: AbortSignal) => {
         const resolvedExtraQueryParams = JSON.parse(extraQueryKey) as Record<string, string>;
         setLoading(true);
         setError("");
@@ -89,6 +90,7 @@ export function useBusinessListQuery<TOverview extends Record<string, number>>({
                 adminFetch<unknown>(`${ADMIN_ROUTES.BUSINESS_ACCOUNTS}?${queryParams.toString()}`),
                 adminFetch<unknown>(ADMIN_ROUTES.BUSINESS_OVERVIEW),
             ]);
+            if (signal?.aborted) return;
 
             const parsed = parseAdminResponse<Business>(response);
             setBusinesses(parsed.items);
@@ -110,19 +112,13 @@ export function useBusinessListQuery<TOverview extends Record<string, number>>({
             const overviewSource = asRecord((overviewResponse as { data?: unknown } | null)?.data ?? overviewResponse);
             setOverview(mapOverview(overviewSource));
         } catch (err) {
-            setError(getErrorMessage(err, "Failed to load businesses"));
+            if (!signal?.aborted) setError(getErrorMessage(err, "Failed to load businesses"));
         } finally {
-            setLoading(false);
+            if (!signal?.aborted) setLoading(false);
         }
     }, [activeTab, extraQueryKey, mapOverview, page, search]);
 
-    useEffect(() => {
-        const timer = window.setTimeout(() => {
-            void fetchBusinesses();
-        }, 300);
-
-        return () => window.clearTimeout(timer);
-    }, [fetchBusinesses]);
+    useAdminSearchRequest(search, fetchBusinesses);
 
     return {
         search, page, rejectValidationMessage, businesses, loading, error, setError, pagination,

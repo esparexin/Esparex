@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { ADMIN_NOTIFICATION_TOPIC_OPTIONS } from "@esparex/contracts";
 import { adminFetch } from "@/lib/api/adminClient";
@@ -61,7 +61,7 @@ export function useNotificationHistory() {
         ? (searchParams.get("targetType") as "all" | "topic" | "users")
         : "any";
 
-    const { replaceQueryState } = useAdminQuerySync();
+    const { replaceQueryState } = useAdminQuerySync({ searchInput, initialSearch: q, initialPage: page });
 
     const historyRoute = useMemo(() => {
         const params = new URLSearchParams();
@@ -74,10 +74,15 @@ export function useNotificationHistory() {
         return `${ADMIN_ROUTES.NOTIFICATIONS_HISTORY}${queryStr ? `?${queryStr}` : ""}`;
     }, [historyTargetType, page, q, status]);
 
+    const current = useRef<AbortController | null>(null);
     const fetchHistory = useCallback(async () => {
+        current.current?.abort();
+        const request = new AbortController();
+        current.current = request;
         setLoading(true);
         try {
-            const response = await adminFetch<unknown>(historyRoute);
+            const response = await adminFetch<unknown>(historyRoute, { signal: request.signal });
+            if (request.signal.aborted) return;
             const parsed = parseAdminResponse<NotificationLog>(response);
             setHistory(parsed.items);
             setPagination({
@@ -88,7 +93,7 @@ export function useNotificationHistory() {
         } catch {
             // Error intentionally swallowed; component relies on prior state
         } finally {
-            setLoading(false);
+            if (!request.signal.aborted) setLoading(false);
         }
     }, [historyRoute]);
 
@@ -99,19 +104,14 @@ export function useNotificationHistory() {
         void (async () => { setSearchInput(q); })();
     }, [q]);
 
-    useEffect(() => {
-        const timer = window.setTimeout(() => {
-            const normalized = normalizeSearchParamValue(searchInput);
-            if (normalized !== q) {
-                replaceQueryState({ q: normalized || null, page: null });
-            }
-        }, 300);
-        return () => window.clearTimeout(timer);
-    }, [q, searchInput, replaceQueryState]);
-
     // Fetch history on route change
     useEffect(() => {
-        void (async () => { await fetchHistory(); })();
+        let active = true;
+        queueMicrotask(() => { if (active) void fetchHistory(); });
+        return () => {
+            active = false;
+            current.current?.abort();
+        };
     }, [historyRoute, fetchHistory]);
 
     // Page existence validation

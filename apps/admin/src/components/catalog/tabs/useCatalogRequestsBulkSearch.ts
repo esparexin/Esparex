@@ -1,5 +1,6 @@
 "use client";
 
+import { scheduleSearch } from "@esparex/shared";
 import { useState, useEffect } from "react";
 import { getBrands } from "@/lib/api/brands";
 import { getModels } from "@/lib/api/models";
@@ -17,33 +18,30 @@ export function useCatalogRequestsBulkSearch({ requestType }: UseCatalogRequests
   const [selectedTargetId, setSelectedTargetId] = useState<string | null>(null);
 
   useEffect(() => {
-    const timer = setTimeout(async () => {
+    return scheduleSearch(async signal => {
       if (searchQuery.length < 2) {
+        setSearching(false);
         setSearchResults([]);
         return;
       }
       setSearching(true);
       try {
-        if (requestType === "brand") {
-          const res = await getBrands({ search: searchQuery });
-          const parsed = parseAdminResponse<{ id: string; name: string }>(res);
-          setSearchResults(parsed.items.map((item) => ({ id: item.id, name: item.name })));
-        } else {
-          const res = await getModels({ search: searchQuery });
-          const parsed = parseAdminResponse<{ id: string; name: string }>(res);
-          setSearchResults(parsed.items.map((item) => ({ id: item.id, name: item.name })));
-        }
+        const lookup = requestType === "brand" ? getBrands : getModels;
+        const res = await lookup({ search: searchQuery });
+        if (signal.aborted) return;
+        const parsed = parseAdminResponse<{ id: string; name: string }>(res);
+        setSearchResults(parsed.items.map(({ id, name }) => ({ id, name })));
       } catch (e) {
+        if (signal.aborted) return;
         showAdminPopup({
           type: "error",
           title: "Search Failed",
           message: e instanceof Error ? e.message : "Unable to complete catalog search.",
         });
       } finally {
-        setSearching(false);
+        if (!signal.aborted) setSearching(false);
       }
-    }, 300);
-    return () => clearTimeout(timer);
+    });
   }, [searchQuery, requestType]);
 
   const resetSearch = () => {
