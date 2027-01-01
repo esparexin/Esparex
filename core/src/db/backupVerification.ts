@@ -4,13 +4,17 @@ import * as path from 'path';
 import logger from '../utils/logger';
 
 // Keep worker heartbeats running and keep command output and credentials out of logs.
-export const runBackupCommand = (tool: 'bash' | 'gzip', args: string[], input = '') =>
+export const runBackupCommand = (tool: 'bash' | 'gzip', args: string[], input?: string) =>
     new Promise<void>((resolve, reject) => {
-        const child = spawn(tool, args, { env: { PATH: process.env.PATH }, stdio: ['pipe', 'ignore', 'ignore'] });
+        // File-only gzip can exit before even an empty stdin write reaches it.
+        const child = spawn(tool, args, {
+            env: { PATH: process.env.PATH },
+            stdio: [input ? 'pipe' : 'ignore', 'ignore', 'ignore'],
+        });
         child.once('error', reject);
-        child.stdin.once('error', reject);
+        child.stdin?.once('error', reject);
         child.once('close', code => code === 0 ? resolve() : reject(new Error('Backup command failed')));
-        child.stdin.end(input);
+        child.stdin?.end(input);
     });
 
 export const BACKUP_DIR = process.env.BACKUP_DIR || path.join(process.cwd(), 'backups');

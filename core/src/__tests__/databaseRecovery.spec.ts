@@ -1,11 +1,11 @@
-import { execFileSync } from 'node:child_process';
+import childProcess, { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { MongoUnitOfWorkBase } from '../adapters/outbound/database/MongoUnitOfWorkBase';
-import { verifyBackup } from '../db/backupVerification';
+import { runBackupCommand, verifyBackup } from '../db/backupVerification';
 
 const session = {
     startTransaction: jest.fn(),
@@ -41,6 +41,29 @@ it('returns the result after committing the bound write', async () => {
     expect(await unit.executeTransaction(work)).toBe(0);
     expect(work).toHaveBeenCalledWith(session);
     expect(session.commitTransaction).toHaveBeenCalledTimes(1);
+});
+
+it('never opens a writable stdin pipe for a file-only gzip command', async () => {
+    const spawn = jest.spyOn(childProcess, 'spawn');
+    try {
+        await runBackupCommand('gzip', ['--version']);
+        expect(spawn.mock.results[0].value.stdin).toBeNull();
+    } finally {
+        spawn.mockRestore();
+    }
+});
+
+it('rejects a broken pipe when the backup command requires input', async () => {
+    const spawn = jest.spyOn(childProcess, 'spawn');
+    try {
+        const command = runBackupCommand('bash', ['-c', 'cat >/dev/null'], 'input');
+        const pipe = spawn.mock.results[0].value.stdin;
+        const error = Object.assign(new Error('Broken pipe'), { code: 'EPIPE' });
+        pipe.emit('error', error);
+        await expect(command).rejects.toBe(error);
+    } finally {
+        spawn.mockRestore();
+    }
 });
 
 it('checks encrypted and plain gzip streams and rejects a wrong key or truncation', async () => {
