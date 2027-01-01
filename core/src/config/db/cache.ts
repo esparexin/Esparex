@@ -42,8 +42,7 @@ export const resetConnectionCaches = async (isUnified: boolean): Promise<void> =
         closeConnectionForRetry(userCache.conn),
         isUnified ? Promise.resolve() : closeConnectionForRetry(adminCache.conn),
     ]);
-    userCache.conn = null;
-    adminCache.conn = null;
+    // Reopen these instances so module-level models keep their connection bindings.
     userCache.isReady = false;
     adminCache.isReady = false;
 };

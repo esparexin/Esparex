@@ -81,6 +81,18 @@ export function validateProductionEnvOrThrow(sourceEnv: NodeJS.ProcessEnv): void
         throw new Error('ADMIN_MONGODB_URI cannot use localhost in production');
     }
 
+    for (const uri of [mongodbUri, adminMongodbUri]) {
+        const options = Array.from(new URLSearchParams(uri.split('?')[1]), ([key, value]) =>
+            [key.toLowerCase(), value.toLowerCase()] as const);
+        const tls = options.filter(([key]) => key === 'tls' || key === 'ssl');
+        const unsafe = options.some(([key, value]) =>
+            ['tlsinsecure', 'tlsallowinvalidcertificates', 'tlsallowinvalidhostnames'].includes(key) && value !== 'false');
+        if (unsafe || tls.some(([, value]) => value !== 'true') ||
+            (!uri.startsWith('mongodb+srv://') && !tls.length)) {
+            throw new Error('MongoDB requires verified TLS in production');
+        }
+    }
+
     const redisConfig = resolveRedisConfig({
         REDIS_URL: sourceEnv.REDIS_URL,
         REDIS_HOST: sourceEnv.REDIS_HOST,
@@ -94,16 +106,10 @@ export function validateProductionEnvOrThrow(sourceEnv: NodeJS.ProcessEnv): void
         throw new Error('REDIS_URL/REDIS_HOST cannot use localhost in production');
     }
 
-    bootstrapLogger.debug('[DIAGNOSTIC] NODE_ENV:', sourceEnv.NODE_ENV);
-    bootstrapLogger.debug('[DIAGNOSTIC] ALLOW_REDIS raw:', typeof sourceEnv.ALLOW_REDIS, JSON.stringify(sourceEnv.ALLOW_REDIS));
-    bootstrapLogger.debug('[DIAGNOSTIC] REDIS_URL exists:', hasValue(sourceEnv.REDIS_URL));
-    bootstrapLogger.debug('[DIAGNOSTIC] REDIS_HOST exists:', hasValue(sourceEnv.REDIS_HOST));
-    bootstrapLogger.debug('[DIAGNOSTIC] REDIS_PORT exists:', hasValue(sourceEnv.REDIS_PORT));
-    bootstrapLogger.debug('[DIAGNOSTIC] REDIS_DB exists:', hasValue(sourceEnv.REDIS_DB));
-    bootstrapLogger.debug('[DIAGNOSTIC] REDIS_USERNAME exists:', hasValue(sourceEnv.REDIS_USERNAME));
-    bootstrapLogger.debug('[DIAGNOSTIC] REDIS_PASSWORD exists:', hasValue(sourceEnv.REDIS_PASSWORD));
-    bootstrapLogger.debug('[DIAGNOSTIC] isLocalRedisHost:', isLocalRedisHost(redisConfig.host));
-    bootstrapLogger.debug('[DIAGNOSTIC] process.env keys:', Object.keys(sourceEnv).filter(k => k.includes('REDIS') || k.includes('ENV')));
+    if (!redisConfig.tlsEnabled) {
+        throw new Error('Redis requires TLS (rediss) in production');
+    }
+
 
     if (!isEnabledFlag(sourceEnv.ALLOW_REDIS)) {
         throw new Error('ALLOW_REDIS must be true in production');
