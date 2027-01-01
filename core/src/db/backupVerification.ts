@@ -1,4 +1,4 @@
-import { execSync } from 'child_process';
+import { execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import logger from '../utils/logger';
@@ -15,8 +15,6 @@ export interface VerificationResult {
     collections?: number;
     error?: string;
 }
-
-export const shellQuote = (value: string): string => `'${value.replace(/'/g, `'\\''`)}'`;
 
 /**
  * Verify a single backup file
@@ -44,13 +42,18 @@ export function verifyBackup(backupFile: string): VerificationResult {
         }
 
         try {
-            execSync(`gzip -t ${shellQuote(backupFile)}`, {
-                stdio: 'pipe',
-            });
-            result.collections = 0;
+            if (backupFile.endsWith('.enc')) {
+                const key = process.env.BACKUP_ENCRYPTION_KEY;
+                if (!key) throw new Error('Backup encryption key required');
+                execFileSync('bash', ['-o', 'pipefail', '-c',
+                    'openssl enc -d -aes-256-cbc -pbkdf2 -pass stdin -in "$1" | gzip -t',
+                    'verify-backup', backupFile], { input: key, stdio: 'pipe', env: { PATH: process.env.PATH } });
+            } else {
+                execFileSync('gzip', ['-t', '--', backupFile], { stdio: 'pipe' });
+            }
             result.valid = true;
         } catch {
-            result.error = 'Failed gzip integrity check (archive is corrupted)';
+            result.error = 'Backup decryption or gzip integrity check failed';
             return result;
         }
 
@@ -74,7 +77,7 @@ export async function verifyAllBackups(): Promise<VerificationResult[]> {
         }
 
         const files = fs.readdirSync(BACKUP_DIR)
-            .filter(file => file.endsWith('.gz'))
+            .filter(file => file.endsWith('.gz') || file.endsWith('.gz.enc'))
             .sort()
             .reverse();
 
@@ -93,7 +96,6 @@ export async function verifyAllBackups(): Promise<VerificationResult[]> {
             if (result.valid) {
                 logger.info(`✅ ${file}`, {
                     size: result.size,
-                    collections: result.collections,
                 });
             } else {
                 logger.error(`❌ ${file}`, { error: result.error });
@@ -105,7 +107,7 @@ export async function verifyAllBackups(): Promise<VerificationResult[]> {
         logger.error('Failed to verify backups', {
             error: error instanceof Error ? error.message : String(error),
         });
-        return results;
+        throw error;
     }
 }
 

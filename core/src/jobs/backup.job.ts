@@ -6,7 +6,7 @@
  * @module jobs/backup.job
  */
 
-import { backupDatabase, cleanupOldBackups, verifyBackup } from '../db/backup';
+import { backupDatabase, cleanupOldBackups } from '../db/backup';
 import { env, isProduction } from '../config/env';
 import logger from '../utils/logger';
 import { runWithDistributedJobLock } from '../utils/distributedJobLock';
@@ -26,46 +26,10 @@ export async function runBackupJob() {
         { ttlMs: 6 * 60 * 60 * 1000, failOpen: false },
         async () => {
             logger.info('Starting automated backup job');
-            const backups: string[] = [];
-
-            try {
-                // Backup user database
-                const userBackup = await backupDatabase(env.MONGODB_URI, 'User Database');
-                backups.push(userBackup);
-
-                // Backup admin database
-                const adminBackup = await backupDatabase(env.ADMIN_MONGODB_URI, 'Admin Database');
-                backups.push(adminBackup);
-
-                // Verify backups
-                for (const backupFile of backups) {
-                    const result = await verifyBackup(backupFile);
-                    if (!result.valid) {
-                        logger.error('Backup verification failed', {
-                            file: result.file,
-                            error: result.error,
-                        });
-                    } else {
-                        logger.info('Backup verified successfully', {
-                            file: result.file,
-                            size: result.size,
-                            collections: result.collections,
-                        });
-                    }
-                }
-
-                // Clean up old backups
-                cleanupOldBackups();
-
-                logger.info('Automated backup job completed', {
-                    backupsCreated: backups.length,
-                });
-            } catch (error) {
-                logger.error('Automated backup job failed', {
-                    error: error instanceof Error ? error.message : String(error),
-                    stack: error instanceof Error ? error.stack : undefined,
-                });
-            }
+            await backupDatabase(env.MONGODB_URI, 'User Database');
+            await backupDatabase(env.ADMIN_MONGODB_URI, 'Admin Database');
+            cleanupOldBackups();
+            logger.info('Automated backup job completed');
         }
     );
 }

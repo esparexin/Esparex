@@ -39,7 +39,6 @@ async function main() {
                 logger.info('✅ Backup is valid', {
                     file: result.file,
                     size: result.size,
-                    collections: result.collections,
                 });
             } else {
                 logger.error('❌ Backup is invalid', {
@@ -57,7 +56,7 @@ async function main() {
             process.exit(0);
         }
 
-        const hasInvalid = results.some(r => !r.valid);
+        const hasInvalid = results.length === 0 || results.some(r => !r.valid);
         process.exit(hasInvalid ? 1 : 0);
     } catch (error) {
         logger.error('Verification failed', {

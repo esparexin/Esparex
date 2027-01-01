@@ -51,6 +51,7 @@ async function main() {
             backups.push(adminBackup);
         }
 
+        if (!backups.length) throw new Error('Invalid backup target');
         // Clean up old backups
         cleanupOldBackups();
 
