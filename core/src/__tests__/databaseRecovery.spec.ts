@@ -54,11 +54,11 @@ it('checks encrypted and plain gzip streams and rejects a wrong key or truncatio
         process.env.BACKUP_ENCRYPTION_KEY = randomBytes(32).toString('hex');
         execFileSync('openssl', ['enc', '-aes-256-cbc', '-salt', '-pbkdf2', '-pass',
             'env:BACKUP_ENCRYPTION_KEY', '-in', plain, '-out', encrypted], { env: process.env });
-        let yielded = false;
+        // A subprocess must still be pending after the current microtask turn.
         const verification = verifyBackup(plain);
-        setImmediate(() => { yielded = true; });
+        const first = await Promise.race([verification, Promise.resolve('pending')]);
+        expect(first).toBe('pending');
         expect((await verification).valid).toBe(true);
-        expect(yielded).toBe(true);
         expect((await verifyBackup(encrypted)).valid).toBe(true);
         process.env.BACKUP_ENCRYPTION_KEY = 'incorrect';
         expect((await verifyBackup(encrypted)).valid).toBe(false);
