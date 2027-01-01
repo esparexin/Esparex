@@ -1,8 +1,8 @@
-// Force test semantics before any application modules read process.env.
-process.env.NODE_ENV ??= 'test';
+import { isolateTestDatabases } from '../../../../tests/databaseEnvironment';
+
+isolateTestDatabases(process.env);
 // Never inherit a real delivery provider from developer credentials.
 process.env.OTP_PROVIDER = 'test';
-process.env.ALLOW_REDIS ??= 'false';
 
 // Test-only environment normalization to reduce noisy logs in CI/local test output.
 process.env.DOTENV_CONFIG_QUIET = 'true';
@@ -13,8 +13,6 @@ if (!process.env.RAZORPAY_WEBHOOK_SECRET) {
 }
 
 // Fallbacks for core/src/config/env.ts validation in test environment
-process.env.MONGODB_URI ??= 'mongodb://localhost:27017/esparex_test';
-process.env.ADMIN_MONGODB_URI ??= 'mongodb://localhost:27017/esparex_admin_test';
 process.env.JWT_SECRET ??= 'test_secret_key_at_least_32_characters_long';
 process.env.HMAC_SECRET ??= 'test_hmac_secret_at_least_32_characters_long';
 
