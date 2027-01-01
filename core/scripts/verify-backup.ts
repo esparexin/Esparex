@@ -32,7 +32,7 @@ async function main() {
 
         if (fileArg) {
             const backupFile = fileArg.split('=')[1] || '';
-            const result = verifyBackup(backupFile);
+            const result = await verifyBackup(backupFile);
             results = [result];
 
             if (result.valid) {

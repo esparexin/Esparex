@@ -43,7 +43,7 @@ it('returns the result after committing the bound write', async () => {
     expect(session.commitTransaction).toHaveBeenCalledTimes(1);
 });
 
-it('checks encrypted and plain gzip streams and rejects a wrong key or truncation', () => {
+it('checks encrypted and plain gzip streams and rejects a wrong key or truncation', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'archive-check-'));
     const previous = process.env.BACKUP_ENCRYPTION_KEY;
     try {
@@ -54,14 +54,18 @@ it('checks encrypted and plain gzip streams and rejects a wrong key or truncatio
         process.env.BACKUP_ENCRYPTION_KEY = randomBytes(32).toString('hex');
         execFileSync('openssl', ['enc', '-aes-256-cbc', '-salt', '-pbkdf2', '-pass',
             'env:BACKUP_ENCRYPTION_KEY', '-in', plain, '-out', encrypted], { env: process.env });
-        expect(verifyBackup(plain).valid).toBe(true);
-        expect(verifyBackup(encrypted).valid).toBe(true);
+        let yielded = false;
+        const verification = verifyBackup(plain);
+        setImmediate(() => { yielded = true; });
+        expect((await verification).valid).toBe(true);
+        expect(yielded).toBe(true);
+        expect((await verifyBackup(encrypted)).valid).toBe(true);
         process.env.BACKUP_ENCRYPTION_KEY = 'incorrect';
-        expect(verifyBackup(encrypted).valid).toBe(false);
+        expect((await verifyBackup(encrypted)).valid).toBe(false);
         delete process.env.BACKUP_ENCRYPTION_KEY;
-        expect(verifyBackup(encrypted).valid).toBe(false);
+        expect((await verifyBackup(encrypted)).valid).toBe(false);
         writeFileSync(plain, data.subarray(0, -10));
-        expect(verifyBackup(plain).valid).toBe(false);
+        expect((await verifyBackup(plain)).valid).toBe(false);
     } finally {
         if (previous === undefined) delete process.env.BACKUP_ENCRYPTION_KEY;
         else process.env.BACKUP_ENCRYPTION_KEY = previous;

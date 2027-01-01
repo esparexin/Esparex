@@ -5,7 +5,7 @@ import logger from '../utils/logger';
 export const runHomeFeedWarmupJob = async () => {
     await runWithDistributedJobLock(
         'home_feed_warmup',
-        { ttlMs: 45 * 1000, failOpen: false },
+        { ttlMs: 45 * 1000, throwOnUnavailable: true },
         async () => {
             try {
                 await warmHomeFeedCache();
@@ -13,6 +13,7 @@ export const runHomeFeedWarmupJob = async () => {
                 logger.error('Home feed warmup job failed', {
                     error: error instanceof Error ? error.message : String(error)
                 });
+                throw error;
             }
         }
     );

@@ -6,12 +6,11 @@
  *
  * @module db/backup
  */
-import { execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import logger from '../utils/logger';
 import { env } from '../config/env';
-import { BACKUP_DIR, verifyBackup } from './backupVerification';
+import { BACKUP_DIR, runBackupCommand, verifyBackup } from './backupVerification';
 
 export { BACKUP_DIR, type VerificationResult, verifyBackup, verifyAllBackups, generateReport } from './backupVerification';
 export const RETENTION_DAYS = parseInt(process.env.BACKUP_RETENTION_DAYS || '30', 10);
@@ -47,7 +46,7 @@ function getBackupFilename(database: string, isEncrypted: boolean): string {
 /**
  * Backup a MongoDB database
  */
-export function backupDatabase(uri: string, label: string): string {
+export async function backupDatabase(uri: string, label: string): Promise<string> {
     const database = extractDatabaseName(uri);
     const encryptionKey = process.env.BACKUP_ENCRYPTION_KEY;
     if (env.NODE_ENV === 'production' && !encryptionKey) {
@@ -63,12 +62,9 @@ export function backupDatabase(uri: string, label: string): string {
         ? dump + ' | openssl enc -aes-256-cbc -salt -pass fd:3 -pbkdf2 -out "$1"'
         : dump + ' > "$1"';
     try {
-        execFileSync('bash', ['-o', 'pipefail', '-c', 'exec 3<&0; ' + command, 'backup', backupFile], {
-            input: JSON.stringify({ uri }) + '\n' + (encryptionKey || ''),
-            env: { PATH: process.env.PATH },
-            stdio: 'pipe',
-        });
-        if (!verifyBackup(backupFile).valid) throw new Error('Archive integrity check failed');
+        await runBackupCommand('bash', ['-o', 'pipefail', '-c', 'exec 3<&0; ' + command, 'backup', backupFile],
+            JSON.stringify({ uri }) + '\n' + (encryptionKey || ''));
+        if (!(await verifyBackup(backupFile)).valid) throw new Error('Archive integrity check failed');
         logger.info('Backup integrity verified', { database, label });
         return backupFile;
     } catch {

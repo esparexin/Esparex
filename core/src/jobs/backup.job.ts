@@ -23,7 +23,7 @@ export async function runBackupJob() {
 
     await runWithDistributedJobLock(
         'database_backup_job',
-        { ttlMs: 6 * 60 * 60 * 1000, failOpen: false },
+        { ttlMs: 6 * 60 * 60 * 1000, throwOnUnavailable: true },
         async () => {
             logger.info('Starting automated backup job');
             await backupDatabase(env.MONGODB_URI, 'User Database');

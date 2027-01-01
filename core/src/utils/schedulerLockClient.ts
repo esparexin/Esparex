@@ -4,24 +4,46 @@ export type RedisLockClient = {
     status?: string;
     set?: (...args: Array<string | number>) => Promise<string | null>;
     eval?: (...args: Array<string | number>) => Promise<number>;
-    get?: (key: string) => Promise<string | null>;
-    del?: (...keys: string[]) => Promise<number>;
     incr?: (key: string) => Promise<number>;
     expire?: (key: string, seconds: number) => Promise<number>;
 };
 
-const READY_STATES = new Set(['ready', 'connect']);
-
-export const hasCommand = <K extends keyof RedisLockClient>(
+const hasCommand = <K extends keyof RedisLockClient>(
     client: RedisLockClient,
     key: K
 ): client is RedisLockClient & Required<Pick<RedisLockClient, K>> =>
     typeof client[key] === 'function';
 
-export const isRedisLockCapable = (client: RedisLockClient): boolean => {
-    if (!hasCommand(client, 'set')) return false;
-    if (!client.status) return true;
-    return READY_STATES.has(client.status);
+type LockClient = RedisLockClient & Required<Pick<RedisLockClient, 'set' | 'eval'>>;
+
+export const isRedisLockCapable = (client: unknown): client is LockClient =>
+    typeof client === 'object' && client !== null && 'status' in client && client.status === 'ready' &&
+    'set' in client && typeof client.set === 'function' && 'eval' in client && typeof client.eval === 'function';
+
+export const renewWhileOwned = (client: LockClient, key: string, token: string, ttl: number) => {
+    let stopped = false;
+    const delay = Math.max(1, Math.floor(ttl / 3));
+    const renew = async () => {
+        try {
+            const extended = await client.eval(
+                'if redis.call("GET", KEYS[1]) == ARGV[1] then return redis.call("PEXPIRE", KEYS[1], ARGV[2]) else return 0 end',
+                1, key, token, ttl
+            );
+            if (stopped) return;
+            if (extended !== 1) {
+                logger.warn('Scheduler lease ownership lost');
+                return;
+            }
+            timer = setTimeout(renew, delay);
+        } catch {
+            if (!stopped) logger.warn('Scheduler lease renewal failed');
+        }
+    };
+    let timer = setTimeout(renew, delay);
+    return () => {
+        stopped = true;
+        clearTimeout(timer);
+    };
 };
 
 export const releaseLock = async (
@@ -37,20 +59,9 @@ export const releaseLock = async (
                 lockKey,
                 token
             );
-            return;
         }
-
-        if (hasCommand(client, 'get') && hasCommand(client, 'del')) {
-            const ownerToken = await client.get(lockKey);
-            if (ownerToken === token) {
-                await client.del(lockKey);
-            }
-        }
-    } catch (error) {
-        logger.warn('Failed to release distributed scheduler lock', {
-            lockKey,
-            error: error instanceof Error ? error.message : String(error),
-        });
+    } catch {
+        logger.warn('Failed to release distributed scheduler lock');
     }
 };
 
