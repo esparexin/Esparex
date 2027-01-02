@@ -147,15 +147,6 @@ export const getSmartAlertQuotaForUser = async (userId: string): Promise<SmartAl
 };
 
 export const readSmartAlertQuota = async (userId: string, source?: Parameters<typeof fetchSmartAlertSlotState>[1]): Promise<SmartAlertQuotaDTO> => {
-    const { freeAlertBase: basePlanLimit, monthlyUsed: freeAlertsUsed, activePaidSlots } = await fetchSmartAlertSlotState(userId, source);
-    const freeRemaining = Math.max(0, basePlanLimit - freeAlertsUsed);
-    const totalRemaining = freeRemaining + activePaidSlots;
-    const totalLimit = basePlanLimit + activePaidSlots;
-
-    return {
-        limit: totalLimit,
-        used: freeAlertsUsed,
-        remaining: totalRemaining,
-        resetsAt: nextMonthlyResetDate(),
-    };
+    const { limit, used, remaining } = await fetchSmartAlertSlotState(userId, source);
+    return { limit, used, remaining, resetsAt: nextMonthlyResetDate() };
 };

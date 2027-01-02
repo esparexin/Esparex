@@ -18,7 +18,7 @@ import {
 import { LISTING_TYPE, type PostingEntitlementMatrixDTO, type SingleEntitlementState } from '@esparex/contracts';
 import { getListingRepository } from '../../../composition/listings';
 import { getActiveFreeDefaultPlan, inventoryLimits } from '../../payments/application/planQueryHelpers';
-import { readSmartAlertQuota } from '../../notifications/application/SmartAlertQueryService';
+import { fetchSmartAlertSlotState } from '../../notifications/application/smartAlertSlotState';
 import logger from '../../../utils/logger';
 
 export class EntitlementOrchestrator {
@@ -86,10 +86,11 @@ export class EntitlementOrchestrator {
   private static async getSmartAlertsEntitlement(
     userId: string, plan: ReturnType<typeof getActiveFreeDefaultPlan>,
   ): Promise<SingleEntitlementState> {
-    const { limit, used, remaining, resetsAt } = await readSmartAlertQuota(userId, plan);
+    const { limit, used, remaining, held } = await fetchSmartAlertSlotState(userId, plan);
+    if (held) return EntitlementOrchestrator.createFallbackState('SERVICE_UNAVAILABLE', 'CONTACT_SUPPORT');
     const allowed = remaining > 0;
     return {
-      allowed, limit, used, remaining, resetDate: resetsAt,
+      allowed, limit, used, remaining, resetDate: nextMonthlyResetDate(),
       reason: allowed ? 'OK' : 'QUOTA_EXHAUSTED',
       action: allowed ? 'POST' : 'BUY_AD_PACK',
     };

@@ -1,3 +1,4 @@
+import { resolveSmartAlertSlots } from '../../notifications/application/smartAlertSlotState';
 import { activeRights } from './FEFOEntitlementConsumptionEngine';
 import { requireObjectId } from '../../../utils/idUtils';
 import Entitlement from '../../../models/Entitlement';
@@ -11,6 +12,7 @@ export interface ResolvedBalances {
     spotlightCredits: number;
     topAdCredits: number;
     smartAlertSlots: number;
+    canCreateSmartAlert: boolean;
     monthlyFreeAlertsUsed: number;
     monthlyFreeAdsUsed: number;
     posting: AdPostingBalance;
@@ -50,11 +52,10 @@ export async function resolveBalances(userId: string): Promise<ResolvedBalances>
         .filter((e) => e.type === 'PUSH_TO_TOP')
         .reduce((sum, e) => sum + Number(e.remaining ?? 0), 0);
 
-    const smartAlertSlots = configuredLimit(freePlan, 'smartAlerts') + entitlements
+    const paidAlerts = entitlements
         .filter((e) => e.type === 'SMART_ALERT_SLOT' && e.sourceType === 'PURCHASED_PACK')
-        .reduce((sum, e) => sum + Number(e.remaining ?? 0), 0);
-
-
+        .reduce((sum, e) => sum + e.remaining, 0);
+    const alerts = resolveSmartAlertSlots(configuredLimit(freePlan, 'smartAlerts'), monthlyFreeAlertsUsed, paidAlerts);
 
     let activePlanName: string | null = null;
     if (userPlan?.planId) {
@@ -68,7 +69,8 @@ export async function resolveBalances(userId: string): Promise<ResolvedBalances>
         adCredits,
         spotlightCredits,
         topAdCredits,
-        smartAlertSlots,
+        smartAlertSlots: alerts.limit,
+        canCreateSmartAlert: alerts.remaining > 0,
         monthlyFreeAlertsUsed,
         monthlyFreeAdsUsed: posting.freeUsed,
         posting,

@@ -6,12 +6,12 @@ import { sendErrorResponse } from '../../utils/errorResponse';
 import { resolveBalances } from '@esparex/core/domains/entitlements';
 import { getStorageSafeId } from './shared';
 import type { AuthUser } from '../../types/auth.types';
-import type { UserBenefitsResponseDTO } from '@esparex/contracts';
+import { resourceEnvelope, userBenefitsResponseSchema, type UserBenefitsResponseDTO } from '@esparex/contracts';
 
 /**
  * Single entry point Benefit Resolver API (/api/v1/user/benefits/resolve).
  * Per ADR-003 & BR-006:
- * Aggregates Entitlements + UserPlan + Wallet Snapshot into single client payload.
+ * Aggregates Entitlements + UserPlan + posting snapshot into single client payload.
  */
 export const resolveUserBenefits = async (
     req: Request,
@@ -41,7 +41,7 @@ export const resolveUserBenefits = async (
             userTier: balances.activePlanName ? balances.activePlanName : 'FREE_SELLER',
             capabilities: {
                 canPostAd: posting.totalRemaining > 0,
-                canCreateSmartAlert: true,
+                canCreateSmartAlert: balances.canCreateSmartAlert,
                 canAccessBusinessPage: balances.hasActivePlan,
                 analyticsTier: balances.hasActivePlan ? 'ADVANCED' : 'BASIC',
             },
@@ -71,7 +71,7 @@ export const resolveUserBenefits = async (
             },
         };
 
-        sendSuccessResponse(res, responsePayload);
+        sendSuccessResponse(res, responsePayload, { schema: resourceEnvelope(userBenefitsResponseSchema) });
         return;
     } catch (err) {
         next(err);

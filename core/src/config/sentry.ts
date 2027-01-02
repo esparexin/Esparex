@@ -48,7 +48,12 @@ export function initSentry() {
 
             // Profiling
             profilesSampleRate: isProduction ? 0.1 : 1.0,
-            integrations: nodeProfilingIntegration ? [nodeProfilingIntegration()] : [],
+            integrations: [
+                Sentry.requestDataIntegration({
+                    include: { headers: false, cookies: false, data: false, query_string: false },
+                }),
+                ...(nodeProfilingIntegration ? [nodeProfilingIntegration()] : []),
+            ],
 
             // Release tracking
             release: process.env.npm_package_version,
