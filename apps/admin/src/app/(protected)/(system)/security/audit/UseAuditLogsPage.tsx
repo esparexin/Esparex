@@ -1,9 +1,9 @@
 "use client";
 import { type ColumnDef, Shield, User, Database, Calendar, Terminal } from "@esparex/ui";
-import { useEffect, useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { AdminLog } from "@/types/audit";
-import { useAdminQuerySync } from "@/hooks/useAdminQuerySync";
+import { useAdminQuerySync, useAdminSearchRequest } from "@/hooks/useAdminQuerySync";
 import { normalizeSearchParamValue, parsePositiveIntParam } from "@/lib/urlSearchParams";
 import { useAuditLogs } from "@/hooks/useAuditLogs";
 import { formatAppDate, formatAppTime } from "@esparex/shared";
@@ -48,18 +48,10 @@ export function useAuditLogsPage() {
         ];
     }, [actionFilter]);
 
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            void getAuditLogs({
-                q: search,
-                action: actionFilter,
-                targetType: targetTypeFilter,
-                page,
-                limit: 50,
-            });
-        }, 300);
-        return () => clearTimeout(timer);
+    const load = useCallback((signal: AbortSignal) => {
+        void getAuditLogs({ q: search, action: actionFilter, targetType: targetTypeFilter, page, limit: 50 }, signal);
     }, [actionFilter, targetTypeFilter, page, search, getAuditLogs]);
+    useAdminSearchRequest(search, load);
 
     const columns: ColumnDef<AdminLog>[] = [
         {

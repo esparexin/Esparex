@@ -1,4 +1,5 @@
 "use client";
+import { scheduleSearch } from "@esparex/shared";
 import { useState, useEffect, useCallback, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Shield, AlertTriangle, Ban, X } from "@esparex/ui";
@@ -64,27 +65,28 @@ export function useAdminChatViewModel() {
     const trimmedInput = searchInput.trim();
     if (trimmedInput === search) return;
 
-    const timeoutId = window.setTimeout(() => {
+    return scheduleSearch(() => {
       replaceQueryState({ q: trimmedInput || null, search: null, page: null });
     }, 300);
-
-    return () => window.clearTimeout(timeoutId);
   }, [replaceQueryState, search, searchInput]);
 
   useEffect(() => {
+    const request = new AbortController();
     void (async () => {
       try {
         setIsLoading(true);
         setError("");
         const res = await fetchAdminChats({ filter, q: search, page, limit: 20 });
+        if (request.signal.aborted) return;
         setItems(res.data ?? []);
         setTotal(res.total ?? 0);
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Failed to load chats");
+        if (!request.signal.aborted) setError(e instanceof Error ? e.message : "Failed to load chats");
       } finally {
-        setIsLoading(false);
+        if (!request.signal.aborted) setIsLoading(false);
       }
     })();
+    return () => request.abort();
   }, [filter, page, refreshKey, search]);
 
   const refresh = () => setRefreshKey((k) => k + 1);

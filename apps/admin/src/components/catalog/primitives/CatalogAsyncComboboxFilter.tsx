@@ -1,5 +1,6 @@
 "use client";
 
+import { scheduleSearch } from "@esparex/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Search } from "@esparex/ui";
 import type { SelectOption } from "./types";
@@ -30,8 +31,7 @@ export function CatalogAsyncComboboxFilter({
     const rootRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
-        const timer = window.setTimeout(() => onSearchChange?.(search), 250);
-        return () => window.clearTimeout(timer);
+        return scheduleSearch(() => onSearchChange?.(search), 250);
     }, [onSearchChange, search]);
 
     useEffect(() => {

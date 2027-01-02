@@ -11,6 +11,7 @@ export { normalizeMobileVisibility } from './constants/mobileVisibility';
 
 // UTILS (remain in @esparex/shared)
 export * from './utils/formatters';
+export { scheduleSearch } from './utils/searchDebounce';
 export * from './utils/statusNormalization';
 export * from './utils/userStatus';
 export * from './utils/securityPatterns';

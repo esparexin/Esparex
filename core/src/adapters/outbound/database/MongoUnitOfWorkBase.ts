@@ -1,38 +1,25 @@
-import mongoose from 'mongoose';
 import { getUserConnection } from '../../../config/db';
 import logger from '../../../utils/logger';
 
 export class MongoUnitOfWorkBase {
     async executeTransaction<T>(work: (context: unknown) => Promise<T>): Promise<T> {
-        let session: mongoose.ClientSession | null = null;
+        const session = await getUserConnection().startSession();
         try {
-            session = await getUserConnection().startSession();
-            if (session) {
-                session.startTransaction();
-                const result = await work(session);
-                await session.commitTransaction();
-                return result;
-            }
-            return await work(null);
-        } catch (e: unknown) {
-            if (session) {
-                try { await session.abortTransaction(); } catch { /* ignore */ }
-
-                const errorMessage = e instanceof Error ? e.message : String(e);
-                const isSessionError = /session|transaction|mongoclient/i.test(errorMessage);
-
-                if (isSessionError) {
-                    logger.warn(`Transaction session failed (${errorMessage}). Retrying sequential sessionless...`);
-                    try { await session.endSession(); } catch { /* ignore */ }
-                    session = null;
-                    return await work(null);
+            session.startTransaction();
+            let result: T;
+            try {
+                result = await work(session);
+            } catch (error) {
+                if (session.inTransaction()) {
+                    await session.abortTransaction().catch(() => logger.error('Transaction rollback failed'));
                 }
+                throw error;
             }
-            throw e;
+            // The driver handles retryable commits. Never replay a callback with external effects.
+            await session.commitTransaction();
+            return result;
         } finally {
-            if (session) {
-                try { await session.endSession(); } catch { /* ignore */ }
-            }
+            await session.endSession().catch(() => logger.warn('Transaction session cleanup failed'));
         }
     }
 }

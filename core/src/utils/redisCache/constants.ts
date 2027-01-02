@@ -49,7 +49,7 @@ export const GOVERNED_CACHE_PATTERNS: ReadonlyArray<string> = [
 export const REDIS_HEALTH_PROBE_TTL_SECONDS = 5;
 export const REDIS_TTL_AUDIT_SAMPLE_LIMIT = 200;
 export const REDIS_MEMORY_PRESSURE_THRESHOLD = 0.7;
-export const RECOMMENDED_REDIS_EVICTION_POLICY = 'allkeys-lru';
+export const RECOMMENDED_REDIS_EVICTION_POLICY = 'noeviction';
 export const REDIS_PROBE_TIMEOUT_MS = 2_000;
 
 export const parseInfoNumberMetric = (info: string, metric: string): number | null => {

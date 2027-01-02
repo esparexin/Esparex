@@ -70,6 +70,9 @@ describe("locationService regression", () => {
             mockLocationModel.aggregate.mockResolvedValueOnce([district, city, areas[0]]).mockResolvedValueOnce(areas);
             const rows = await searchLocations(' GUNTUR ');
             expect(rows.map(row => row.id)).toEqual([district, ...areas.slice(0, 4), city].map(row => row._id));
+            const [atlas, verified] = mockLocationModel.aggregate.mock.calls[0][0];
+            expect(atlas.$search.compound.filter).toEqual([{ equals: { path: 'isActive', value: true } }]);
+            expect(verified).toEqual({ $match: { isActive: true, verificationStatus: 'verified' } });
             expect(mockLocationModel.aggregate.mock.calls[0][0]).toContainEqual({
                 $sort: expect.objectContaining({ matchRank: 1, isPopular: -1 })
             });

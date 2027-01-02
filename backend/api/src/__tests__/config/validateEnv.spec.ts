@@ -22,8 +22,8 @@ const baseProductionEnv: NodeJS.ProcessEnv = {
     OTP_HASH_SECRET: 'otp_hash_secret',
     JWT_SECRET: 'jwt_secret_value_long_enough_for_tests',
     REDIS_URL: 'rediss://redis-user:redis-pass@redis.example.com:6379/0',
-    MONGODB_URI: 'mongodb://db.example.com:27017/esparex_test',
-    ADMIN_MONGODB_URI: 'mongodb://admin-db.example.com:27017/esparex_admin',
+    MONGODB_URI: 'mongodb://db.example.com:27017/esparex_test?tls=true',
+    ADMIN_MONGODB_URI: 'mongodb://admin-db.example.com:27017/esparex_admin?ssl=true',
     AWS_ACCESS_KEY_ID: VALID_ACCESS_KEY_ID,
     AWS_SECRET_ACCESS_KEY: VALID_SECRET_ACCESS_KEY,
     S3_BUCKET_NAME: 'esparex-test-bucket',
@@ -32,6 +32,22 @@ const baseProductionEnv: NodeJS.ProcessEnv = {
 };
 
 describe('validateProductionEnvOrThrow', () => {
+    it.each([
+        { REDIS_URL: 'redis://cache.example.com' },
+        { MONGODB_URI: 'mongodb://db.example.com/user' },
+        { MONGODB_URI: 'mongodb+srv://db.example.com/user?TLS=false' },
+        { ADMIN_MONGODB_URI: 'mongodb+srv://db.example.com/admin?tlsInsecure=true' },
+        { ADMIN_MONGODB_URI: 'mongodb://db.example.com/admin?ssl=true&tlsAllowInvalidHostnames=true' },
+    ])('rejects unsafe database transport %j', overrides => {
+        expect(() => validateProductionEnvOrThrow({ ...baseProductionEnv, ...overrides })).toThrow(/TLS/);
+    });
+
+    it('accepts implicit SRV encryption and explicit TLS aliases', () => {
+        expect(() => validateProductionEnvOrThrow({
+            ...baseProductionEnv, MONGODB_URI: 'mongodb+srv://db.example.com/user',
+        })).not.toThrow();
+    });
+
     it('throws when required production secrets are missing', () => {
         const env = { ...baseProductionEnv };
         delete env.JWT_SECRET;

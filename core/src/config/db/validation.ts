@@ -22,9 +22,6 @@ export function validateDatabaseUris(): { userDbUri: string; adminDbUri: string 
             if (uri.includes('root:')) {
                 throw new Error(`🚨 SECURITY ERROR: Root user detected in ${label} MONGODB_URI. Use a least-privilege DB user.`);
             }
-            if (!uri.includes('tls=true') && !uri.includes('ssl=true')) {
-                logger.warn(`⚠️  SECURITY: ${label} MONGODB_URI should enforce tls=true or ssl=true in production.`);
-            }
             if (!uri.includes('authMechanism=SCRAM')) {
                 logger.warn(`⚠️  SECURITY: ${label} MONGODB_URI should explicitly use authMechanism=SCRAM-SHA-256 for secure handshakes.`);
             }

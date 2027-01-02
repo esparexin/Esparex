@@ -89,7 +89,6 @@ export function getUserConnection(): Connection {
             userCache.conn = mongoose.createConnection();
             return userCache.conn;
         }
-        logger.debug('Connecting to User DB', { uri: USER_DB_URI.split('@')[1] || 'localhost' });
         userCache.conn = mongoose.createConnection(USER_DB_URI, DB_CONNECTION_OPTIONS);
         attachUserDBLogs(userCache.conn, userCache, adminCache, isUnified);
 
@@ -116,7 +115,6 @@ export function getAdminConnection(): Connection {
             adminCache.conn = mongoose.createConnection();
             return adminCache.conn;
         }
-        logger.debug('Connecting to Admin DB', { uri: ADMIN_DB_URI.split('@')[1] || 'localhost' });
         adminCache.conn = mongoose.createConnection(ADMIN_DB_URI, DB_CONNECTION_OPTIONS);
 
         attachAdminDBLogs(adminCache.conn, userCache, adminCache, isUnified);
@@ -150,8 +148,8 @@ export async function connectDB() {
 
             await withTimeout(
                 Promise.all([
-                    userConn.asPromise(),
-                    adminConn.asPromise(),
+                    attempt === 1 ? userConn.asPromise() : userConn.openUri(USER_DB_URI, DB_CONNECTION_OPTIONS),
+                    ...(isUnified ? [] : [attempt === 1 ? adminConn.asPromise() : adminConn.openUri(ADMIN_DB_URI, DB_CONNECTION_OPTIONS)]),
                 ]).then(() => undefined),
                 DB_CONNECT_TIMEOUT_MS,
                 'Mongo bootstrap'

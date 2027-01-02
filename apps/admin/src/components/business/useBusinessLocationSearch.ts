@@ -1,5 +1,6 @@
 "use client";
 
+import { scheduleSearch } from "@esparex/shared";
 import { useState, useEffect } from "react";
 import { LIFECYCLE_STATUS } from "@esparex/contracts";
 import { AdminApiError } from "@/lib/api/adminClient";
@@ -66,8 +67,7 @@ export function useBusinessLocationSearch({
       return;
     }
 
-    let active = true;
-    const timer = window.setTimeout(async () => {
+    return scheduleSearch(async signal => {
       setLocationSearchLoading(true);
       setLocationSearchError("");
       try {
@@ -77,25 +77,20 @@ export function useBusinessLocationSearch({
           limit: 8,
         });
 
-        if (!active) return;
+        if (signal.aborted) return;
         setLocationResults(
           nextResults.filter((loc) => loc.level !== "country" && loc.level !== "state")
         );
       } catch (searchError) {
-        if (!active) return;
+        if (signal.aborted) return;
         setLocationResults([]);
         setLocationSearchError(
           AdminApiError.resolveMessage(searchError, "Failed to search active locations")
         );
       } finally {
-        if (active) setLocationSearchLoading(false);
+        if (!signal.aborted) setLocationSearchLoading(false);
       }
     }, 250);
-
-    return () => {
-      active = false;
-      window.clearTimeout(timer);
-    };
   }, [locationQuery]);
 
   const handleCanonicalLocationSelect = (location: Location) => {

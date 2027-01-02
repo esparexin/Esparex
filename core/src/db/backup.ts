@@ -6,12 +6,11 @@
  *
  * @module db/backup
  */
-import { execSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import logger from '../utils/logger';
 import { env } from '../config/env';
-import { BACKUP_DIR, shellQuote } from './backupVerification';
+import { BACKUP_DIR, runBackupCommand, verifyBackup } from './backupVerification';
 
 export { BACKUP_DIR, type VerificationResult, verifyBackup, verifyAllBackups, generateReport } from './backupVerification';
 export const RETENTION_DAYS = parseInt(process.env.BACKUP_RETENTION_DAYS || '30', 10);
@@ -47,52 +46,29 @@ function getBackupFilename(database: string, isEncrypted: boolean): string {
 /**
  * Backup a MongoDB database
  */
-export function backupDatabase(uri: string, label: string): string {
+export async function backupDatabase(uri: string, label: string): Promise<string> {
     const database = extractDatabaseName(uri);
     const encryptionKey = process.env.BACKUP_ENCRYPTION_KEY;
     if (env.NODE_ENV === 'production' && !encryptionKey) {
-        logger.warn('⚠️ BACKUP_ENCRYPTION_KEY missing in production. Daily snapshot backups will be unencrypted.');
+        throw new Error('Production backup encryption key required');
     }
-
-    const isEncrypted = !!encryptionKey;
-    const backupFile = path.join(BACKUP_DIR, getBackupFilename(database, isEncrypted));
-    const quotedBackupFile = shellQuote(backupFile);
-
-    logger.info(`Starting backup: ${label}`, {
-        database,
-        backupFile,
-    });
-
+    if (encryptionKey && /[\r\n]/.test(encryptionKey)) throw new Error('Invalid multiline backup key');
+    if (database === 'unknown_db' || path.basename(database) !== database) throw new Error('Invalid backup target');
+    ensureBackupDir();
+    const backupFile = path.join(BACKUP_DIR, getBackupFilename(database, !!encryptionKey));
+    // Only fixed commands reach Bash. Pass credentials over stdin and the dump config through a pipe.
+    const dump = 'umask 077; IFS= read -r config && mongodump --config=<(printf "%s" "$config") --archive --gzip 3<&- </dev/null';
+    const command = encryptionKey
+        ? dump + ' | openssl enc -aes-256-cbc -salt -pass fd:3 -pbkdf2 -out "$1"'
+        : dump + ' > "$1"';
     try {
-        let command = `mongodump --uri=${shellQuote(uri)}`;
-
-        if (isEncrypted) {
-            command += ` --archive | gzip | openssl enc -aes-256-cbc -salt -pass pass:${encryptionKey} -pbkdf2 -out ${quotedBackupFile}`;
-        } else {
-            command += ` --archive=${quotedBackupFile} --gzip`;
-        }
-
-        const startTime = Date.now();
-        execSync(command, { stdio: 'pipe' });
-        const duration = Date.now() - startTime;
-
-        const stats = fs.statSync(backupFile);
-        const sizeMB = (stats.size / 1024 / 1024).toFixed(2);
-
-        logger.info(`Backup completed: ${label}`, {
-            database,
-            backupFile,
-            size: `${sizeMB} MB`,
-            duration: `${duration}ms`,
-        });
-
+        await runBackupCommand('bash', ['-o', 'pipefail', '-c', 'exec 3<&0; ' + command, 'backup', backupFile],
+            JSON.stringify({ uri }) + '\n' + (encryptionKey || ''));
+        if (!(await verifyBackup(backupFile)).valid) throw new Error('Archive integrity check failed');
+        logger.info('Backup integrity verified', { database, label });
         return backupFile;
-    } catch (error) {
-        logger.error(`Backup failed: ${label}`, {
-            database,
-            error: error instanceof Error ? error.message : String(error),
-        });
-        throw error;
+    } catch {
+        throw new Error('Database backup or integrity verification failed');
     }
 }
 
@@ -100,6 +76,7 @@ export function backupDatabase(uri: string, label: string): string {
  * Clean up old backups based on retention policy
  */
 export function cleanupOldBackups(): void {
+    if (!Number.isSafeInteger(RETENTION_DAYS) || RETENTION_DAYS <= 0) throw new Error('Invalid backup retention');
     logger.info('Cleaning up old backups', { retentionDays: RETENTION_DAYS });
 
     const now = Date.now();

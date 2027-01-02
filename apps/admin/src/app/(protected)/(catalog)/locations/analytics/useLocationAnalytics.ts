@@ -1,4 +1,5 @@
 "use client";
+import { scheduleSearch } from "@esparex/shared";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { getDistinctStates, getLocationAnalytics, LocationAnalyticsData, LocationAnalyticsFilters } from "@/lib/api/locations";
@@ -58,40 +59,27 @@ export function useLocationAnalytics({
     }, []);
 
     useEffect(() => {
-        const timer = window.setTimeout(() => {
-            const normalizedCity = normalizeSearchParamValue(cityInput);
-            if (normalizedCity !== initialCity) {
-                replaceQueryState({
-                    city: normalizedCity || null,
-                });
-            }
-        }, 300);
-
-        return () => window.clearTimeout(timer);
-    }, [cityInput, initialCity, replaceQueryState]);
+        const city = normalizeSearchParamValue(cityInput);
+        const district = normalizeSearchParamValue(districtInput);
+        if (city === initialCity && district === initialDistrict) return;
+        return scheduleSearch(() => replaceQueryState({ city: city || null, district: district || null }));
+    }, [cityInput, initialCity, districtInput, initialDistrict, replaceQueryState]);
 
     useEffect(() => {
-        const timer = window.setTimeout(() => {
-            const normalizedDistrict = normalizeSearchParamValue(districtInput);
-            if (normalizedDistrict !== initialDistrict) {
-                replaceQueryState({
-                    district: normalizedDistrict || null,
-                });
-            }
-        }, 300);
-
-        return () => window.clearTimeout(timer);
-    }, [districtInput, initialDistrict, replaceQueryState]);
-
-    useEffect(() => {
+        let active = true;
         void (async () => {
             setLoading(true);
             setError(null);
-            getLocationAnalytics(filters)
-                .then(setData)
-                .catch((e: Error) => setError(e.message || "Failed to load analytics"))
-                .finally(() => setLoading(false));
+            try {
+                const result = await getLocationAnalytics(filters);
+                if (active) setData(result);
+            } catch (error) {
+                if (active) setError(error instanceof Error ? error.message : "Failed to load analytics");
+            } finally {
+                if (active) setLoading(false);
+            }
         })();
+        return () => { active = false; };
     }, [filters]);
 
     const adsByStateRows = (() => {

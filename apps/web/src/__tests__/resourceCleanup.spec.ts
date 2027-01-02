@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { scheduleSearch } from "@esparex/shared";
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useUserRequestState } from '@/context/auth/useUserRequestState';
@@ -49,7 +50,7 @@ it('releases resources created after mount and keeps remote previews intact', as
     const revoke = vi.fn();
     vi.stubGlobal('URL', class extends URL { static override revokeObjectURL = revoke; });
     const root = createRoot(document.createElement('div'));
-    const debounceRef = { current: null as ReturnType<typeof setTimeout> | null };
+    const debounceRef = { current: null as (() => void) | null };
     const runSearch = vi.fn();
     let auth!: ReturnType<typeof useUserRequestState>;
     let images!: ReturnType<typeof useListingImages>;
@@ -67,7 +68,7 @@ it('releases resources created after mount and keeps remote previews intact', as
     try {
         act(() => root.render(createElement(Probe)));
         vi.useFakeTimers();
-        debounceRef.current = setTimeout(() => runSearch(), 100);
+        debounceRef.current = scheduleSearch(() => runSearch(), 100);
         const request = new AbortController();
         auth.abortControllerRef.current = request;
         act(() => images.setListingImages([

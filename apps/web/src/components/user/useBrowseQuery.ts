@@ -48,7 +48,7 @@ export function useBrowseQuery<TItem, TFilters>({
   const query = routeParams.q ?? initialSearchQuery;
   const [view, setView] = usePersistedBrowseView("grid");
   const { minPrice, maxPrice, condition: deviceCondition, brands: brandId, modelId } = routeParams;
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const debounceRef = useRef<(() => void) | null>(null);
   const skippedInitialFetchRef = useRef(false);
   const urlLocationId = routeParams.locationId ?? "";
   const urlLocationLabel = sanitizeLocationLabel(routeParams.location) ?? "";

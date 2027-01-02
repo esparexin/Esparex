@@ -5,6 +5,7 @@ import {
     CATALOG_APPROVAL_STATUS_VALUES,
     CatalogApprovalStatusValue,
 } from '@esparex/contracts';
+import { optionalDocumentField } from '../utils/serialize';
 import { applyCatalogGovernanceDefaults } from '../utils/catalogGovernance';
 import { IMarketplaceTrust, catalogIdentityFields } from '../domains/catalog';
 
@@ -43,7 +44,7 @@ const ModelSchema: Schema = new Schema({
     variantOfModelId: { type: Schema.Types.ObjectId, ref: 'Model', default: null },
     hierarchyPath: { type: [String], default: [] },
     treeDepth: { type: Number, default: 0, min: 0 },
-    variantType: { type: String, trim: true, default: null },
+    variantType: { type: String, trim: true },
     isParentModel: { type: Boolean, default: false },
     isActive: { type: Boolean, default: true },
     approvalStatus: {
@@ -52,8 +53,8 @@ const ModelSchema: Schema = new Schema({
         default: CATALOG_APPROVAL_STATUS.APPROVED,
     },
     status: { type: String, enum: CATALOG_STATUS_VALUES, default: CATALOG_STATUS.ACTIVE },
-    suggestedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
-    rejectionReason: { type: String, default: null },
+    suggestedBy: { type: Schema.Types.ObjectId, ref: 'User' },
+    rejectionReason: String,
 }, {
     timestamps: true,
     toJSON: {
@@ -125,7 +126,17 @@ ModelSchema.index({ brandId: 1, categoryIds: 1 }, { name: 'model_brand_categoryI
 import softDeletePlugin from '../utils/softDeletePlugin';
 ModelSchema.plugin(softDeletePlugin);
 
+const optionalMetadata = ['variantType', 'suggestedBy', 'rejectionReason'] as const;
+ModelSchema.pre('init', function (raw) {
+    for (const field of optionalMetadata) {
+        if (raw[field] === null) delete raw[field];
+    }
+});
+
 ModelSchema.pre('validate', function (this: IModel) {
+    for (const field of optionalMetadata) {
+        if (this.get(field) === null) this.set(field, optionalDocumentField(this.get(field)));
+    }
     applyCatalogGovernanceDefaults(this);
 
     if (!this.approvalStatus) {

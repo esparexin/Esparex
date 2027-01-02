@@ -29,7 +29,12 @@ export const catalogResponseSchemas = {
         hasScreenSizes: CategorySchema.shape.hasScreenSizes.optional(),
     })),
     Brand: named(BrandSchema.shape.name),
-    Model: named(ModelSchema.shape.name),
+    Model: identifiedResource(z.looseObject({
+        ...fields, id: key, name: ModelSchema.shape.name,
+        variantType: z.string().optional(),
+        suggestedBy: reference.optional(),
+        rejectionReason: z.string().optional(),
+    })),
     SparePart: named(SparePartSchema.shape.name),
     ServiceType: named(ServiceTypeSchema.shape.name),
     ScreenSize: identifiedResource(z.looseObject({

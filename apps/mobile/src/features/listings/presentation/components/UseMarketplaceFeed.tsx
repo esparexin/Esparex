@@ -1,3 +1,4 @@
+import { scheduleSearch } from "@esparex/shared";
 import { useState, useCallback, useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ListingQueryParams, LocationMeta } from '@esparex/contracts';
@@ -12,18 +13,13 @@ export function useMarketplaceFeed() {
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [selectedLocationDisplay, setSelectedLocationDisplay] = useState('All India');
 
-  // Debounced search query updating filters
+  const term = searchQuery.trim() || undefined;
   useEffect(() => {
-    const handler = setTimeout(() => {
-      setFilters((prev) => ({
-        ...prev,
-        search: searchQuery.trim() || undefined,
-        page: 1,
-      }));
+    if (filters.search === term) return;
+    return scheduleSearch(() => {
+      setFilters(prev => ({ ...prev, search: term, page: 1 }));
     }, 400);
-
-    return () => clearTimeout(handler);
-  }, [searchQuery]);
+  }, [term, filters.search]);
 
   const {
     data,

@@ -1,4 +1,5 @@
 "use client";
+import { scheduleSearch } from "@esparex/shared";
 import { useEffect } from "react";
 import { ADMIN_NOTIFICATION_TARGET_TYPE } from "@esparex/contracts";
 import { adminFetch } from "@/lib/api/adminClient";
@@ -35,12 +36,13 @@ export function useRecipientSearch(notificationHistoryState: ReturnType<typeof u
             return;
         }
 
-        const timer = window.setTimeout(async () => {
+        return scheduleSearch(async signal => {
             setRecipientSearchLoading(true);
             setRecipientSearchError("");
             try {
                 const params = new URLSearchParams({ limit: "8", q: query });
-                const response = await adminFetch<unknown>(`${ADMIN_ROUTES.NOTIFICATIONS_RECIPIENTS}?${params.toString()}`);
+                const response = await adminFetch<unknown>(`${ADMIN_ROUTES.NOTIFICATIONS_RECIPIENTS}?${params.toString()}`, { signal });
+                if (signal.aborted) return;
                 const parsed = parseAdminResponse<Record<string, unknown>>(response);
                 const selectedIds = new Set(selectedUsers.map((user) => user.id));
                 setRecipientResults(
@@ -50,14 +52,13 @@ export function useRecipientSearch(notificationHistoryState: ReturnType<typeof u
                         .filter((user) => !selectedIds.has(user.id))
                 );
             } catch (err) {
+                if (signal.aborted) return;
                 setRecipientResults([]);
                 setRecipientSearchError(mapErrorToMessage(err, "Failed to search users"));
             } finally {
-                setRecipientSearchLoading(false);
+                if (!signal.aborted) setRecipientSearchLoading(false);
             }
         }, 250);
-
-        return () => window.clearTimeout(timer);
     }, [setRecipientResults, setRecipientSearchError, setRecipientSearchLoading, recipientQuery, selectedUsers, targetType]);
 
     // ── Handlers ─────────────────────────────────────────────────────────────

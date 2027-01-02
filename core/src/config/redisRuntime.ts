@@ -19,7 +19,7 @@ export interface CanonicalRedisRuntimeConfig {
 }
 
 const resolveRedisRuntimeConfig = (): CanonicalRedisRuntimeConfig => {
-    return resolveRedisConfig({
+    const config = resolveRedisConfig({
         REDIS_URL: env.REDIS_URL,
         REDIS_HOST: env.REDIS_HOST,
         REDIS_PORT: env.REDIS_PORT,
@@ -27,6 +27,10 @@ const resolveRedisRuntimeConfig = (): CanonicalRedisRuntimeConfig => {
         REDIS_USERNAME: env.REDIS_USERNAME,
         REDIS_PASSWORD: env.REDIS_PASSWORD,
     });
+    if (env.ALLOW_REDIS && !config.tlsEnabled && !isLocalRedisHost(config.host)) {
+        throw new Error('Remote Redis requires TLS (rediss)');
+    }
+    return config;
 };
 
 const assertProductionRedisRuntimeSafety = (config: CanonicalRedisRuntimeConfig): void => {
