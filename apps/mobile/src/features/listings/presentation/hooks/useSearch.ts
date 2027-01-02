@@ -1,26 +1,22 @@
+import { scheduleSearch } from "@esparex/shared";
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { ListingQueryParams } from '@esparex/contracts';
 import { services } from '../../../../bootstrap';
 
 const DEFAULT_PAGE_SIZE = 20;
-const DEBOUNCE_DELAY_MS = 300;
+
 
 export const useSearch = (initialFilters?: ListingQueryParams) => {
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [filters, setFilters] = useState<ListingQueryParams>(initialFilters ?? {});
 
-  // Automatically debounce query changes by 300ms
+  const term = query.trim();
   useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedQuery(query.trim());
-    }, DEBOUNCE_DELAY_MS);
-
-    return () => {
-      clearTimeout(handler);
-    };
-  }, [query]);
+    if (term === debouncedQuery) return;
+    return scheduleSearch(() => setDebouncedQuery(term));
+  }, [term, debouncedQuery]);
 
   // Combined search query parameters
   const activeParams: ListingQueryParams = useMemo(() => {

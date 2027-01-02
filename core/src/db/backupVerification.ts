@@ -1,9 +1,22 @@
-import { execSync } from 'child_process';
+import { spawn } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import logger from '../utils/logger';
 
-// Backup configuration
+// Keep worker heartbeats running and keep command output and credentials out of logs.
+export const runBackupCommand = (tool: 'bash' | 'gzip', args: string[], input?: string) =>
+    new Promise<void>((resolve, reject) => {
+        // File-only gzip can exit before even an empty stdin write reaches it.
+        const child = spawn(tool, args, {
+            env: { PATH: process.env.PATH },
+            stdio: [input ? 'pipe' : 'ignore', 'ignore', 'ignore'],
+        });
+        child.once('error', reject);
+        child.stdin?.once('error', reject);
+        child.once('close', code => code === 0 ? resolve() : reject(new Error('Backup command failed')));
+        child.stdin?.end(input);
+    });
+
 export const BACKUP_DIR = process.env.BACKUP_DIR || path.join(process.cwd(), 'backups');
 
 const MIN_BACKUP_SIZE_MB = 0.1;
@@ -16,12 +29,10 @@ export interface VerificationResult {
     error?: string;
 }
 
-export const shellQuote = (value: string): string => `'${value.replace(/'/g, `'\\''`)}'`;
-
 /**
  * Verify a single backup file
  */
-export function verifyBackup(backupFile: string): VerificationResult {
+export async function verifyBackup(backupFile: string): Promise<VerificationResult> {
     const result: VerificationResult = {
         file: path.basename(backupFile),
         valid: false,
@@ -44,13 +55,18 @@ export function verifyBackup(backupFile: string): VerificationResult {
         }
 
         try {
-            execSync(`gzip -t ${shellQuote(backupFile)}`, {
-                stdio: 'pipe',
-            });
-            result.collections = 0;
+            if (backupFile.endsWith('.enc')) {
+                const key = process.env.BACKUP_ENCRYPTION_KEY;
+                if (!key) throw new Error('Backup encryption key required');
+                await runBackupCommand('bash', ['-o', 'pipefail', '-c',
+                    'openssl enc -d -aes-256-cbc -pbkdf2 -pass stdin -in "$1" | gzip -t',
+                    'verify-backup', backupFile], key);
+            } else {
+                await runBackupCommand('gzip', ['-t', '--', backupFile]);
+            }
             result.valid = true;
         } catch {
-            result.error = 'Failed gzip integrity check (archive is corrupted)';
+            result.error = 'Backup decryption or gzip integrity check failed';
             return result;
         }
 
@@ -74,7 +90,7 @@ export async function verifyAllBackups(): Promise<VerificationResult[]> {
         }
 
         const files = fs.readdirSync(BACKUP_DIR)
-            .filter(file => file.endsWith('.gz'))
+            .filter(file => file.endsWith('.gz') || file.endsWith('.gz.enc'))
             .sort()
             .reverse();
 
@@ -87,13 +103,12 @@ export async function verifyAllBackups(): Promise<VerificationResult[]> {
 
         for (const file of files) {
             const filePath = path.join(BACKUP_DIR, file);
-            const result = verifyBackup(filePath);
+            const result = await verifyBackup(filePath);
             results.push(result);
 
             if (result.valid) {
                 logger.info(`✅ ${file}`, {
                     size: result.size,
-                    collections: result.collections,
                 });
             } else {
                 logger.error(`❌ ${file}`, { error: result.error });
@@ -105,7 +120,7 @@ export async function verifyAllBackups(): Promise<VerificationResult[]> {
         logger.error('Failed to verify backups', {
             error: error instanceof Error ? error.message : String(error),
         });
-        return results;
+        throw error;
     }
 }
 

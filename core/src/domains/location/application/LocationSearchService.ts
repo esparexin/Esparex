@@ -19,7 +19,7 @@ function rankingStages(query: string, normalized: string): PipelineStage[] {
             matchRank: { $switch: {
                 branches: [
                     { case: { $eq: ['$normalizedName', normalized] }, then: 0 },
-                    { case: { $regexMatch: { input: '$name', regex: word } }, then: 1 },
+                    { case: { $regexMatch: { input: { $ifNull: ['$name', ''] }, regex: word } }, then: 1 },
                     { case: { $regexMatch: { input: { $ifNull: ['$normalizedName', ''] }, regex: prefix } }, then: 2 }
                 ],
                 default: 3
@@ -86,12 +86,6 @@ export const searchLocations = async (
                                     path: 'isActive',
                                     value: true
                                 }
-                            },
-                            {
-                                equals: {
-                                    path: 'verificationStatus',
-                                    value: VERIFIED_LOCATION_STATUS
-                                }
                             }
                         ],
                         should: [
@@ -127,6 +121,8 @@ export const searchLocations = async (
                     }
                 }
             },
+            // The static autocomplete mapping has no verificationStatus field.
+            { $match: { isActive: true, verificationStatus: VERIFIED_LOCATION_STATUS } },
             ...stages
         ]);
     } catch (error) {

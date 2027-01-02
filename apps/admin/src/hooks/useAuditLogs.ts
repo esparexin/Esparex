@@ -21,7 +21,7 @@ export function useAuditLogs() {
         limit: 50,
     });
 
-    const getAuditLogs = useCallback(async (filters: AuditLogFilters) => {
+    const getAuditLogs = useCallback(async (filters: AuditLogFilters, signal?: AbortSignal) => {
         setLoading(true);
         setError("");
         try {
@@ -32,6 +32,7 @@ export function useAuditLogs() {
                 page: filters.page,
                 limit: filters.limit,
             });
+            if (signal?.aborted) return;
             setLogs(items);
             setPagination({
                 total: nextPagination.total,
@@ -39,9 +40,9 @@ export function useAuditLogs() {
                 limit: nextPagination.limit,
             });
         } catch (err) {
-            setError(mapErrorToMessage(err, "Failed to load audit logs"));
+            if (!signal?.aborted) setError(mapErrorToMessage(err, "Failed to load audit logs"));
         } finally {
-            setLoading(false);
+            if (!signal?.aborted) setLoading(false);
         }
     }, []);
 

@@ -1,4 +1,5 @@
 "use client";
+import { scheduleSearch } from "@esparex/shared";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ModerationItem } from "@/components/moderation/moderationTypes";
@@ -49,16 +50,13 @@ export function useReportQueue() {
     }, [search]);
 
     useEffect(() => {
-        const timer = setTimeout(() => {
-            void fetchReports({
-                status,
-                adStatus: adStatus !== "all" ? adStatus : undefined,
-                q: search,
-                page,
-                limit: 20,
-            });
-        }, 300);
-        return () => clearTimeout(timer);
+        void fetchReports({
+            status,
+            adStatus: adStatus !== "all" ? adStatus : undefined,
+            q: search,
+            page,
+            limit: 20,
+        });
     }, [fetchReports, status, adStatus, search, page]);
 
     useEffect(() => {
@@ -76,7 +74,7 @@ export function useReportQueue() {
 
     // Cleanup: search sync from input
     useEffect(() => {
-        const timer = setTimeout(() => {
+        return scheduleSearch(() => {
             if (searchInput === (search || "")) return;
             const nextUrl = ADMIN_UI_ROUTES.reports({
                 status,
@@ -85,7 +83,6 @@ export function useReportQueue() {
             });
             void router.replace(nextUrl, { scroll: false });
         }, 400);
-        return () => clearTimeout(timer);
     }, [searchInput, search, status, adStatus, router]);
 
     return {

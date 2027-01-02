@@ -17,7 +17,6 @@ import { createServer } from 'http';
 import { initializeEventDispatcher } from '@esparex/core';
 import { assertCriticalStartupReadiness, validateMetadataHealth } from '@esparex/core';
 import { warmAllCaches } from '@esparex/core';
-import { runCatalogApprovalStatusMigration } from '@esparex/core';
 import { gracefulShutdown } from '@esparex/core';
 import { redisClient } from '@esparex/core';
 import { startReliabilityProbeLoop, stopReliabilityProbeLoop } from './reliabilityProbe';
@@ -92,7 +91,6 @@ export async function bootstrap(): Promise<{ shouldRunSchedulers: boolean }> {
     await assertCriticalStartupReadiness();
     // Ensure at least one LIVE admin is present for operations
     await ensureLiveAdminPresence();
-    await runCatalogApprovalStatusMigration();
 
     const shouldRunSchedulers =
         env.PROCESS_ROLE === 'scheduler'

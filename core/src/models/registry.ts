@@ -70,7 +70,7 @@ import './StatusHistory';
 
 import { getUserConnection, getAdminConnection } from '../config/db';
 import { getIndexAuditTargets } from '../db/indexAuditTargets';
-import { governSchema, runStartupIndexAudit } from '../db/indexGovernance';
+import { auditIndexDrift, governSchema, runStartupIndexAudit } from '../db/indexGovernance';
 
 if (env.NODE_ENV !== 'test') {
     logger.info('All Mongoose models registered. Initializing Index Governance Audit...');
@@ -93,4 +93,16 @@ if (env.NODE_ENV !== 'test') {
     });
 
     runStartupIndexAudit();
+    if (env.AUDIT_INDEX_DRIFT && !env.ALLOW_BOOT_AUTO_INDEX) {
+        const inspect = async () => {
+            const findings = await auditIndexDrift(auditTargets);
+            for (const finding of findings) logger.warn('[Index Governance] Review required', finding);
+            logger.info('[Index Governance] Database comparison finished', { findings: findings.length });
+        };
+        const whenOpen = (conn: typeof userConn) => conn.readyState === 1
+            ? Promise.resolve()
+            : new Promise<void>(resolve => conn.once('open', resolve));
+        void Promise.all([whenOpen(userConn), whenOpen(adminConn)]).then(inspect)
+            .catch(() => logger.error('[Index Governance] Database comparison unavailable'));
+    }
 }

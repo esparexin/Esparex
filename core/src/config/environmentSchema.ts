@@ -15,6 +15,7 @@ export const envSchema = z.object({
     // 2. Database
     MONGODB_URI: z.string().url('Invalid MONGODB_URI'),
     ADMIN_MONGODB_URI: z.string().url('Invalid ADMIN_MONGODB_URI'),
+    AUDIT_INDEX_DRIFT: z.string().transform(val => val === 'true').prefault('false'),
     ALLOW_BOOT_AUTO_INDEX: z.string().transform(val => val === 'true').prefault('false'),
     ALLOW_DB_CONNECT: z.string().transform(val => val === 'true').prefault('false'),
 

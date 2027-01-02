@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { adminFetch } from "@/lib/api/adminClient";
 import { parseAdminResponse } from "@/lib/api/parseAdminResponse";
 import { ADMIN_ROUTES } from "@/lib/api/routes";
@@ -16,6 +16,7 @@ interface ReportFilters {
 
 export function useModerationReports() {
     const [items, setItems] = useState<ReportQueueItem[]>([]);
+    const latest = useRef(0);
     const [loading, setLoading] = useState(true);
     const [isMutating, setIsMutating] = useState(false);
     const [error, setError] = useState("");
@@ -26,6 +27,7 @@ export function useModerationReports() {
     });
 
     const fetchReports = useCallback(async (filters: ReportFilters) => {
+        const request = ++latest.current;
         setLoading(true);
         setError("");
 
@@ -45,6 +47,7 @@ export function useModerationReports() {
             }
 
             const response = await adminFetch<unknown>(`${ADMIN_ROUTES.REPORTS}?${query.toString()}`);
+            if (request !== latest.current) return;
             const parsed = parseAdminResponse<Record<string, unknown>>(response);
             setItems(parsed.items.map(normalizeReportItem));
             setPagination({
@@ -53,11 +56,12 @@ export function useModerationReports() {
                 limit: parsed.pagination?.limit ?? filters.limit,
             });
         } catch (fetchError) {
+            if (request !== latest.current) return;
             const msg = fetchError instanceof Error ? fetchError.message : "Failed to load reports";
             setError(msg);
             showAdminPopup({ type: "error", title: "Error", message: msg });
         } finally {
-            setLoading(false);
+            if (request === latest.current) setLoading(false);
         }
     }, []);
 

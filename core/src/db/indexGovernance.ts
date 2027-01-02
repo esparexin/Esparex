@@ -92,3 +92,25 @@ export function runStartupIndexAudit() {
 export function resetIndexGovernanceForTests() {
   registeredIndexes.length = 0;
 }
+
+// Mongoose compares key order, text weights, TTL, partial filters, collation and uniqueness.
+// These are review candidates only. An unmatched deployed index may serve another workload.
+export async function auditIndexDrift(targets: readonly import('./indexAuditTargets').IndexAuditTarget[]) {
+  const findings = [];
+  for (const { scope, connection } of targets) {
+    for (const model of Object.values(connection.models)) {
+      const collection = model.collection.name;
+      try {
+        const { toCreate, toDrop } = await model.diffIndexes({ indexOptionsToCreate: true });
+        if (toCreate.length || toDrop.length) {
+          const expected = toCreate.map(([, options]) => String(options.name));
+          const unmatched = toDrop.map(String);
+          findings.push({ scope, collection, expected, unmatched });
+        }
+      } catch {
+        findings.push({ scope, collection, unavailable: true });
+      }
+    }
+  }
+  return findings;
+}

@@ -1,4 +1,5 @@
 "use client";
+import { useAdminSearchRequest } from "@/hooks/useAdminQuerySync";
 import { mapErrorToMessage } from '@/lib/mapErrorToMessage';
 import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -57,41 +58,37 @@ export function useInvoices() {
     }
   }, [pathname, router, searchParams]);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      void (async () => {
-        setLoading(true);
-        try {
-          const query = new URLSearchParams({
-            page: String(page),
-            limit: "20",
-          });
-          if (search) {
-            query.set("q", search);
-          }
-          if (status !== "all") {
-            query.set("status", status);
-          }
+  const load = useCallback(async (signal: AbortSignal) => {
+    setLoading(true);
+    try {
+      const query = new URLSearchParams({
+        page: String(page),
+        limit: "20",
+      });
+      if (search) {
+        query.set("q", search);
+      }
+      if (status !== "all") {
+        query.set("status", status);
+      }
 
-          const response = await adminFetch<unknown>(`${ADMIN_ROUTES.INVOICES}?${query.toString()}`);
-          const parsed = parseAdminResponse<AdminInvoice>(response);
-          setItems(parsed.items);
-          setPagination({
-            total: parsed.pagination?.total ?? parsed.items.length,
-            pages: parsed.pagination?.pages ?? parsed.pagination?.totalPages ?? 1,
-            limit: parsed.pagination?.limit ?? 20,
-          });
-          setError("");
-        } catch (err) {
-          setError(mapErrorToMessage(err, "Failed to load invoices"));
-        } finally {
-          setLoading(false);
-        }
-      })();
-    }, 250);
-
-    return () => clearTimeout(timer);
+      const response = await adminFetch<unknown>(`${ADMIN_ROUTES.INVOICES}?${query.toString()}`, { signal });
+      if (signal.aborted) return;
+      const parsed = parseAdminResponse<AdminInvoice>(response);
+      setItems(parsed.items);
+      setPagination({
+        total: parsed.pagination?.total ?? parsed.items.length,
+        pages: parsed.pagination?.pages ?? parsed.pagination?.totalPages ?? 1,
+        limit: parsed.pagination?.limit ?? 20,
+      });
+      setError("");
+    } catch (err) {
+      if (!signal.aborted) setError(mapErrorToMessage(err, "Failed to load invoices"));
+    } finally {
+      if (!signal.aborted) setLoading(false);
+    }
   }, [page, search, status]);
+  useAdminSearchRequest(search, load, 250);
 
   useEffect(() => {
     const nextUrl = buildUrlWithSearchParams(

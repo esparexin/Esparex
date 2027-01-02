@@ -1,3 +1,4 @@
+import { scheduleSearch } from "@esparex/shared";
 import { EsparexError } from "@/lib/errorHandler";
 import { useEffect } from "react";
 import { searchLocations, type Location } from "@/lib/api/user/locations";
@@ -53,14 +54,9 @@ export function useLocationSearchEffect(locationSearchStateState: ReturnType<typ
             }
         }
 
-        const skeletonTimer = setTimeout(() => {
-            if (!signal.aborted) {
-                setShowSkeleton(true);
-            }
-        }, SEARCH_DEBOUNCE_MS);
-
         setIsSearching(true);
-        const debounce = setTimeout(async () => {
+        const cancelSearch = scheduleSearch(async () => {
+            setShowSkeleton(true);
             let requestTimeoutId: ReturnType<typeof setTimeout> | null = null;
             try {
                 const timeoutPromise = new Promise<never>((_, reject) => {
@@ -114,7 +110,6 @@ export function useLocationSearchEffect(locationSearchStateState: ReturnType<typ
                 }
             } finally {
                 if (requestTimeoutId) clearTimeout(requestTimeoutId);
-                clearTimeout(skeletonTimer);
                 if (!signal.aborted) {
                     setIsSearching(false);
                     setShowSkeleton(false);
@@ -123,8 +118,7 @@ export function useLocationSearchEffect(locationSearchStateState: ReturnType<typ
         }, SEARCH_DEBOUNCE_MS);
 
         return () => {
-            clearTimeout(debounce);
-            clearTimeout(skeletonTimer);
+            cancelSearch();
             abortControllerRef.current?.abort();
             setIsSearching(false);
             setShowSkeleton(false);

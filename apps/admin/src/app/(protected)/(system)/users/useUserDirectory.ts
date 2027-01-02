@@ -1,4 +1,5 @@
 "use client";
+import { scheduleSearch } from "@esparex/shared";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { DEFAULT_USER_ACTION_STATE, normalizeUserManagementStatusFilter, type ManagedUser, type UserActionState, type UserActionType } from "@/components/system/users/userManagement";
@@ -43,16 +44,13 @@ export function useUserDirectory() {
     const page = readPositiveIntParam(searchParams.get("page"), 1);
 
     useEffect(() => {
-        const timer = setTimeout(() => {
-            void fetchUsers({
-                page,
-                q: committedSearch,
-                status: statusFilter,
-                role: roleFilter !== "all" ? roleFilter : undefined,
-                isVerified: verifiedFilter !== "all" ? verifiedFilter : undefined
-            });
-        }, 300);
-        return () => clearTimeout(timer);
+        void fetchUsers({
+            page,
+            q: committedSearch,
+            status: statusFilter,
+            role: roleFilter !== "all" ? roleFilter : undefined,
+            isVerified: verifiedFilter !== "all" ? verifiedFilter : undefined
+        });
     }, [fetchUsers, committedSearch, page, statusFilter, roleFilter, verifiedFilter]);
 
     useEffect(() => {
@@ -81,7 +79,7 @@ export function useUserDirectory() {
             return;
         }
 
-        const timer = setTimeout(() => {
+        return scheduleSearch(() => {
             const nextUrl = ADMIN_UI_ROUTES.users({
                 status: statusFilter !== "all" ? statusFilter : undefined,
                 role: roleFilter !== "all" ? roleFilter : undefined,
@@ -93,8 +91,6 @@ export function useUserDirectory() {
                 void router.replace(nextUrl, { scroll: false });
             }
         }, 300);
-
-        return () => clearTimeout(timer);
     }, [committedSearch, pathname, router, searchInput, searchParams, statusFilter, roleFilter, verifiedFilter]);
 
     const openActionModal = (type: UserActionType, user: ManagedUser) => {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { act, render, fireEvent, waitFor } from '@testing-library/react-native';
 import { LocationSelectorModal } from '../LocationSelectorModal';
 
 const mockSearchLocations = jest.fn();
@@ -126,6 +126,27 @@ describe('LocationSelectorModal', () => {
       })
     );
     expect(mockOnClose).toHaveBeenCalled();
+  });
+
+  it('ignores an older location response after the next search finishes', async () => {
+    jest.useFakeTimers();
+    try {
+      let finish!: (rows: unknown[]) => void;
+      mockSearchLocations.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }))
+        .mockResolvedValueOnce([{ locationId: 'new', name: 'New City', display: 'New City' }]);
+      const modal = render(<LocationSelectorModal visible onClose={mockOnClose} onSelectLocation={mockOnSelectLocation} />);
+      const input = modal.getByPlaceholderText('Search city, area or state…');
+      fireEvent.changeText(input, 'Old');
+      await act(async () => { jest.advanceTimersByTime(350); });
+      fireEvent.changeText(input, 'New');
+      await act(async () => { jest.advanceTimersByTime(350); });
+      expect(modal.getByText('New City')).toBeTruthy();
+      await act(async () => { finish([{ locationId: 'old', name: 'Old City', display: 'Old City' }]); });
+      expect(modal.queryByText('Old City')).toBeNull();
+      expect(modal.getByText('New City')).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('renders popular metro city chips and selects a city when pressed', () => {

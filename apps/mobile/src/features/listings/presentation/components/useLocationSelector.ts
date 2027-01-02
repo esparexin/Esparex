@@ -1,3 +1,4 @@
+import { scheduleSearch } from "@esparex/shared";
 import { useState, useEffect, useCallback } from 'react';
 import { LocationMeta } from '@esparex/contracts';
 import { services } from '../../../../bootstrap';
@@ -37,22 +38,21 @@ export function useLocationSelector({
 
   useEffect(() => {
     const trimmed = searchQuery.trim();
-    if (trimmed.length < 2) return;
+    if (!visible || trimmed.length < 2) return;
 
-    const handler = setTimeout(async () => {
+    return scheduleSearch(async signal => {
       try {
         const results = await services.locationService.searchLocations(trimmed);
-        setSearchResults(results);
+        if (!signal.aborted) setSearchResults(results);
       } catch {
+        if (signal.aborted) return;
         setErrorMessage('Failed to search locations. Please try again.');
         setSearchResults([]);
       } finally {
-        setIsSearching(false);
+        if (!signal.aborted) setIsSearching(false);
       }
     }, 350);
-
-    return () => clearTimeout(handler);
-  }, [searchQuery]);
+  }, [searchQuery, visible]);
 
   const handleDetectLocation = useCallback(async () => {
     setIsDetecting(true);
